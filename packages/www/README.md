@@ -18,6 +18,7 @@ Open [the English site](http://localhost:4321/foldy/) or [the Russian site](http
 ## Where to edit
 
 - **Guides.** Edit the Markdown files in each library’s `docs/` directory and the translations under `docs/ru/`. Keep the same heading order and code blocks. Use relative links between source files so they work on GitHub. [The Markdown plugin](src/docs/remark-workspace-links.ts) maps them to site routes at build time.
+- **Installation.** The [first guide](../frame/docs/start.md) and [root README](../../README.md) explain how to run examples locally. When the first release appears under [`@foldy` on npm](https://www.npmjs.com/org/foldy), update both sets of instructions and their translations together.
 - **New pages.** Add a guide in [routes.ts](src/docs/routes.ts). The first paragraph supplies the page description. Section titles feed navigation, language switching and search. English is the default at `/foldy/`. Russian pages start at `/foldy/ru/`.
 - **Examples.** Put the runnable program in the library’s `examples/` folder. Add a question and expected result in both languages in [examples.ts](src/docs/examples.ts). Astro includes the actual TypeScript file.
 - **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). [data.ts](src/demos/data.ts) runs the examples during the build. The browser switches between the precomputed results. Test the answers in [demo.test.ts](test/demo.test.ts).

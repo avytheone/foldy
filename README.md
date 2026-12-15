@@ -37,7 +37,9 @@ console.table(await Effect.runPromise(program))
 
 ## Run locally
 
-Foldy is in development. Until the first npm release, the `@foldy/*` imports resolve inside this workspace. With [Bun](https://bun.sh/) and Git installed, run the following in a terminal.
+We’ll publish Foldy’s packages under [`@foldy` on npm](https://www.npmjs.com/org/foldy). The package named `foldy` belongs to a different project.
+
+Until the first release, run the examples from this repository. Install Git and [Bun](https://bun.sh/), then run these commands in a terminal. Bun links `@foldy/frame` and the other packages locally.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git

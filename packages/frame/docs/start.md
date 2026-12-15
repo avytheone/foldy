@@ -4,7 +4,7 @@ It’s five minutes to closing at Side B. The distributor wants tonight’s orde
 
 ## Run the example
 
-You’ll need [Bun](https://bun.sh/) and Git. Foldy is available from the repository while the first npm release is in preparation. Run these commands once in a terminal.
+Until the first npm release, run the example from the repository. You’ll need Git and [Bun](https://bun.sh/). Open a terminal and run these commands.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git
@@ -26,7 +26,9 @@ Dunes has six copies. Mono has exactly three, so it misses the cutoff. Open [she
 
 ## Write it yourself
 
-Create `shop.ts` in the repository root and run it with `bun shop.ts`. This version fits in one file.
+Save the code below as `shop.ts` in the repository root and run it with `bun shop.ts`. You can import `@foldy/frame` because `bun install` linked it from the repository.
+
+Look for the [`@foldy` prefix on npm](https://www.npmjs.com/org/foldy). The package named `foldy` belongs to a different project.
 
 ```ts
 import { Effect } from "effect"

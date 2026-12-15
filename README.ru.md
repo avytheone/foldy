@@ -37,7 +37,9 @@ console.table(await Effect.runPromise(program))
 
 ## Запустите локально
 
-Foldy в разработке. До первого релиза в npm импорты `@foldy/*` работают внутри этого репозитория. Установите [Bun](https://bun.sh/) и Git, затем выполните команды в терминале.
+Пакеты Foldy в npm будут выходить с префиксом [`@foldy`](https://www.npmjs.com/org/foldy). Пакет с именем `foldy` принадлежит другому проекту.
+
+До первого релиза запускайте примеры из репозитория. Установите Git и [Bun](https://bun.sh/), затем выполните команды в терминале. Bun подключит `@foldy/frame` и остальные пакеты локально.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git
