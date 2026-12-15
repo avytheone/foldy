@@ -74,7 +74,8 @@ button.plain:hover:not(:disabled) { color: var(--blue) }
 .search-status:not(:empty) { padding: 24px }
 html:has(#search[open]) { overflow: hidden }
 @media (max-width: 990px) {
-  .search-open span, .search-open kbd { display: none }
+  .search-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .search-open kbd { display: none }
   .search-open.plain, .gh-link { width: 30px; height: 44px }
 }
 @media (max-width: 760px) {

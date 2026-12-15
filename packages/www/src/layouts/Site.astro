@@ -44,7 +44,20 @@ const current = path.startsWith("docs/examples") ? "docs/examples" : path === "d
       <meta property="og:image:alt" content={en ? "Foldy, data frames for Effect" : "Foldy, таблицы для Effect"} />
       <meta name="twitter:card" content="summary_large_image" />
     </>}
-    <noscript><style>[data-needs-js], [data-record] button, .mobile-toggle { display: none !important } .doc-sidebar, .header-links { display: flex !important }</style></noscript>
+    <noscript>
+      <style is:inline>
+        [data-needs-js], [data-record] button, .mobile-toggle { display: none !important }
+        @media (max-width: 860px) {
+          .doc-grid .doc-sidebar { display: block; order: 2; margin-top: 40px }
+          .doc-grid .static-contents.text-link { display: block; padding-block: 16px; color: var(--blue) }
+        }
+        @media (max-width: 760px) {
+          body .site-header { position: static }
+          .site-header .header-row { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 4px }
+          .site-header .header-links { display: flex; position: static; order: 3; flex-basis: 100%; padding: 0 }
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <a class="skip" href="#main">{en ? "Skip to content" : "К содержанию"}</a>
@@ -57,7 +70,7 @@ const current = path.startsWith("docs/examples") ? "docs/examples" : path === "d
         <Search {lang} />
         <nav class="language" aria-label={en ? "Language" : "Язык"}>
           {languages.map(locale => <a href={url(locale, path)} hreflang={locale} lang={locale}
-            aria-label={locale === "en" ? "English" : "Русский"} aria-current={lang === locale ? "page" : undefined}>{locale.toUpperCase()}</a>)}
+            aria-label={locale === "en" ? "EN · English" : "RU · Русский"} aria-current={lang === locale ? "page" : undefined}>{locale.toUpperCase()}</a>)}
         </nav>
         <a href={github} aria-label="GitHub" class="gh-link"><Icon name="github" size={23}/></a>
         <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label={en ? "Site menu" : "Меню сайта"}><Icon name="menu" /></button>

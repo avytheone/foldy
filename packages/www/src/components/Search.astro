@@ -6,8 +6,8 @@ const { lang } = Astro.props
 const en = lang === "en"
 const label = en ? "Search the docs" : "Поиск по документации"
 ---
-<button class="search-open plain" data-search-open hidden aria-label={label} aria-haspopup="dialog">
-  <Icon name="search" size={18}/><span>{en ? "Search" : "Поиск"}</span><kbd>⌘ K</kbd>
+<button class="search-open plain" data-search-open hidden aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog">
+  <Icon name="search" size={18}/><span>{en ? "Search" : "Поиск"}</span><kbd aria-hidden="true">⌘ K</kbd>
 </button>
 <dialog id="search" aria-label={label} data-index={base + "search/" + lang + ".json"}
         data-empty={en ? "No results. Try a method name or an error tag." : "Ничего не найдено. Попробуйте имя метода или тег ошибки."}

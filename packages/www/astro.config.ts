@@ -11,6 +11,6 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: { type: "shiki" },
     processor: unified({ remarkPlugins: [remarkWorkspaceLinks] }),
-    shikiConfig: { theme: "github-light", wrap: false },
+    shikiConfig: { theme: "github-light-high-contrast", wrap: false },
   },
 })

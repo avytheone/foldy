@@ -34,6 +34,8 @@ bun run docs:preview
 
 Test navigation on a small screen, use Ctrl/⌘ K to find `Frame.withMaterialized` and switch languages from a section link. Use the keyboard to try the [first query](https://avytheone.github.io/foldy/docs/start/), [missing price](https://avytheone.github.io/foldy/docs/combine/), [late error](https://avytheone.github.io/foldy/docs/results/), [shared snapshot](https://avytheone.github.io/foldy/docs/execution/) and [disconnected till](https://avytheone.github.io/foldy/docs/layers/).
 
+On a narrow screen, tab to an overflowing table in the API reference and scroll with the arrow keys. Disable JavaScript and reload a guide. Its heading should remain visible below the header, and the Contents link should jump to the chapters after the article.
+
 ## Publish a reviewed build to GitHub Pages
 
 The project uses the root of the `gh-pages` branch. Build from the revision you intend to publish and preview it first. To update an existing deployment, use a temporary Git checkout for the generated site. This keeps the source branch separate.

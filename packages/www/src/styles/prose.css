@@ -10,6 +10,7 @@
 .margin div { margin-top: 21px }
 .margin div:first-child { margin-top: 0 }
 .guide { min-width: 0 }
+.static-contents.text-link { display: none }
 .guide .section-label { margin-bottom: 15px }
 .prose { font-size: 17px; line-height: 1.74; letter-spacing: -.018em; color: #33323c; overflow-wrap: anywhere }
 .prose h1, .prose h2, .prose h3 { color: var(--ink); font-weight: 630; line-height: 1.14; letter-spacing: -.049em; text-wrap: balance }
@@ -26,14 +27,14 @@
 .prose code { font: 490 .87em/1.5 var(--mono); color: #333152; background: #edecf1; padding: .08em .27em; letter-spacing: -.034em; border-radius: 3px }
 .prose a code { color: inherit }
 .prose pre, .code-panel, .code-wrap { min-width: 0; max-width: 100% }
-.prose pre:not(.sample) { padding: 23px 24px; overflow-x: auto; background-color: #f0eff5 !important; color: #1c182f; border-radius: 6px; font: 440 14px/1.68 var(--mono); letter-spacing: -.028em; margin: 22px 0; tab-size: 2 }
+.prose pre:not(.sample) { padding: 23px 24px; overflow-x: auto; background-color: #f4f4fb !important; color: #1c182f; border-radius: 6px; font: 440 14px/1.68 var(--mono); letter-spacing: -.028em; margin: 22px 0; tab-size: 2 }
 .prose pre code { color: inherit; font: inherit; padding: 0; background: none }
 .code-panel { margin-block: 23px }
 .code-panel pre { margin: 0 }
 .code-title { color: var(--secondary); font: 500 13px/1.5 var(--mono); margin-bottom: 10px }
 .code-wrap { position: relative; margin-block: 23px }
 .code-panel .code-wrap { margin: 0 }
-.code-wrap pre { margin: 0; padding-top: 35px }
+.prose .code-wrap pre { margin: 0; padding-top: 35px }
 .copy { position: absolute; top: 4px; right: 7px; border: none; color: #565372; background: inherit; font-size: 12px; font-weight: 530; padding: 6px 9px; border-radius: 4px }
 .copy:hover, .copy:focus-visible { color: var(--blue); background: #fff }
 .prose blockquote { margin: 24px 0; padding: 3px 22px; background: #fff0d6; border-radius: 5px; font-size: 16px; color: #482e1e }

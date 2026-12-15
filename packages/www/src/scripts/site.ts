@@ -18,6 +18,15 @@ document.addEventListener("keydown", event => {
   })
 })
 
+// Add a keyboard stop only for tables that actually need horizontal scrolling.
+const tableObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0")
+    else target.removeAttribute("tabindex")
+  }
+})
+document.querySelectorAll(".prose table").forEach(table => tableObserver.observe(table))
+
 if (navigator.clipboard) {
   for (const pre of document.querySelectorAll<HTMLPreElement>("pre.astro-code")) {
     const code = pre.querySelector("code")!

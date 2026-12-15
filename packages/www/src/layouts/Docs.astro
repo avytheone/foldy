@@ -24,7 +24,8 @@ const en = lang === "en"
     <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false">
       <Icon name="menu" size={17} />{en ? "Contents" : "Содержание"}<Icon name="down" size={16}/>
     </button>
-    <aside class="doc-sidebar" id="sidebar"><DocsNav {lang} {path} /></aside>
+    <a class="static-contents text-link" href="#sidebar">{en ? "Contents" : "Содержание"}</a>
+    <div class="doc-sidebar" id="sidebar"><DocsNav {lang} {path} /></div>
     <main id="main" class="guide">
       <div class="section-label">{label}</div>
       <article class="prose"><slot /></article>
@@ -36,7 +37,7 @@ const en = lang === "en"
         {next && <a rel="next" href={url(lang, next.path)}><span>{en ? "Next" : "Дальше"}<Icon name="arrow" size={16}/></span>{next.title}</a>}
       </nav>
     </main>
-    <aside class="margin">
+    <aside class="margin" aria-label={en ? "Page navigation" : "Навигация по странице"}>
       {headings.length > 0 && <nav aria-label={en ? "On this page" : "На странице"} data-toc>
         <h2>{en ? "On this page" : "На странице"}</h2>
         {headings.map(h => <a href={"#" + h.slug} data-translation={h.translation}>{h.text}</a>)}
