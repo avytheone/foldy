@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for pipe."><meta name="theme-color" content="#faf9f5"><link rel="icon" href="/foldy/mark.svg" type="image/svg+xml"><link rel="sitemap" href="/foldy/sitemap.xml" type="application/xml"><title>API reference · Foldy</title><link rel="canonical" href="https://avytheone.github.io/foldy/docs/api/"><link rel="alternate" hreflang="en" href="https://avytheone.github.io/foldy/docs/api/"><link rel="alternate" hreflang="ru" href="https://avytheone.github.io/foldy/ru/docs/api/"><link rel="alternate" hreflang="x-default" href="https://avytheone.github.io/foldy/docs/api/"><meta property="og:url" content="https://avytheone.github.io/foldy/docs/api/"><meta property="og:type" content="website"><meta property="og:title" content="API reference · Foldy"><meta property="og:description" content="Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for pipe."><meta property="og:site_name" content="Foldy"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://avytheone.github.io/foldy/foldy.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Foldy, data frames for Effect"><meta name="twitter:card" content="summary_large_image"><noscript><style>[data-needs-js], [data-record] button, .mobile-toggle { display: none !important } .doc-sidebar, .header-links { display: flex !important }</style></noscript><link rel="stylesheet" href="/foldy/_astro/Site.CirgQcF9.css"><link rel="stylesheet" href="/foldy/_astro/_..Dh1lCZet.css"></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="site-header"> <div class="wrap header-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" alt="" width="34" height="34">Foldy</a> <nav class="header-links" id="navigation" aria-label="Main"> <a href="/foldy/docs/">Docs</a><a href="/foldy/docs/examples/">Examples</a><a href="/foldy/docs/api/" aria-current="true">API</a> </nav> <button class="search-open plain" data-search-open hidden aria-label="Search the docs" aria-haspopup="dialog"> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Search</span><kbd>⌘ K</kbd> </button> <dialog id="search" aria-label="Search the docs" data-index="/foldy/search/en.json" data-empty="No results. Try a method name or an error tag." data-failure="Could not load the search index. Close and reopen to retry."> <form method="dialog"> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg> <input autofocus type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"> <button class="plain" aria-label="Close search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg></button> </form> <div data-results></div> <p class="search-status" role="status"></p> </dialog> <script type="module">const t=document.querySelector("#search"),p=document.querySelector("[data-search-open]"),s=t.querySelector("input"),u=t.querySelector("[data-results]"),f=t.querySelector("[role=status]");let d;const a=e=>e.toLowerCase().replaceAll("ё","е");function m(){if(!d)return;const e=a(s.value.trim()).split(/\s+/),r=d.map(o=>{const n=a(o.title),l=a(o.group),w=a(o.body??"");let c=0;for(const i of e)if(n.startsWith(i))c+=12;else if(n.includes(i))c+=9;else if(l.includes(i))c+=6;else if(w.includes(i))c+=1;else return{entry:o,score:0};return{entry:o,score:c}}).filter(({score:o})=>o>0).sort((o,n)=>n.score-o.score).slice(0,12);f.textContent=r.length?"":t.dataset.empty,u.replaceChildren(...r.map(({entry:o})=>{const n=document.createElement("a");n.href=o.href,n.addEventListener("click",()=>t.close());const l=document.createElement("small");return l.textContent=o.group,n.append(l,o.title),n})),u.scrollTop=0}async function h(){if(!t.open){if(s.value="",t.showModal(),s.focus(),!d){f.textContent="…";try{const e=await fetch(t.dataset.index);if(!e.ok)throw new Error("Missing search index");d=await e.json()}catch{f.textContent=t.dataset.failure;return}}m()}}/Mac|iPhone|iPad/.test(navigator.platform)||(p.querySelector("kbd").textContent="Ctrl K");p.hidden=!1;p.addEventListener("click",h);document.addEventListener("keydown",e=>{(e.ctrlKey||e.metaKey)&&(e.code==="KeyK"||e.key.toLowerCase()==="k")&&(e.preventDefault(),t.open?t.close():h())});s.addEventListener("input",m);t.querySelector("form").addEventListener("submit",e=>{document.activeElement===s&&(e.preventDefault(),u.querySelector("a")?.click())});t.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;e.preventDefault();const r=[s,...u.querySelectorAll("a")],o=r.findIndex(n=>n===document.activeElement);r[(o+(e.key==="ArrowDown"?1:-1)+r.length)%r.length]?.focus()});t.addEventListener("click",e=>{if(e.target!==t)return;const r=t.getBoundingClientRect();(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&t.close()});</script> <nav class="language" aria-label="Language"> <a href="/foldy/docs/api/" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a><a href="/foldy/ru/docs/api/" hreflang="ru" lang="ru" aria-label="Русский">RU</a> </nav> <a href="https://github.com/avytheone/foldy" aria-label="GitHub" class="gh-link"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C5.92 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.78 1.14 1.76 1.14 2.96 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v2.99c0 .29.2.64.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.08 1 12 1Z"></path></svg></a> <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label="Site menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg></button> </div> </header>  <div class="wrap doc-grid"> <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false"> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg>Contents<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"></path></svg> </button> <aside class="doc-sidebar" id="sidebar"><nav id="chapters" aria-label="Guides"> <a class="overview" href="/foldy/docs/">Overview</a> <section> <h2>First steps</h2> <a href="/foldy/docs/start/">Your first query</a><a href="/foldy/docs/order/">Price the order</a>  </section><section> <h2>Working with rows</h2> <a href="/foldy/docs/queries/">Rows and expressions</a><a href="/foldy/docs/aggregation/">Groups and quantiles</a><a href="/foldy/docs/combine/">Join, concat and diff</a><a href="/foldy/docs/window/">Window functions</a><a href="/foldy/docs/reshape/">Pivot and unpivot</a><a href="/foldy/docs/arithmetic/">Arithmetic and precision</a>  </section><section> <h2>Effect &amp; execution</h2> <a href="/foldy/docs/results/">Results and failures</a><a href="/foldy/docs/execution/">Plans and snapshots</a><a href="/foldy/docs/layers/">Services and layers</a><a href="/foldy/docs/adapters/">Writing an adapter</a>  </section><section> <h2>Files &amp; streams</h2> <a href="/foldy/docs/io/">Read JSON Lines</a><a href="/foldy/docs/csv/">Read CSV</a><a href="/foldy/docs/destinations/">Write CSV and JSONL</a><a href="/foldy/docs/polars/">Polars and Parquet</a>  </section><section> <h2>Analysis</h2> <a href="/foldy/docs/stats/">Statistics</a><a href="/foldy/docs/source-parity/">One report, four sources</a>  </section><section> <h2>Reference</h2> <a href="/foldy/docs/api/" aria-current="page">API reference</a> <a href="/foldy/docs/examples/">Examples</a> </section> </nav></aside> <main id="main" class="guide"> <div class="section-label">Reference</div> <article class="prose"><h1 id="api-reference">API reference</h1>
+<p>Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for <code>pipe</code>.</p>
+<h2 id="frame-inputs">Frame inputs</h2>
+<p>Import from <code>@foldy/frame</code>. A <code>Frame&#x3C;A, E, R></code> describes rows of type <code>A</code> with input failures <code>E</code> and services <code>R</code>. <a href="/foldy/docs/layers/">Types and layers</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Frame.fromRows(rows)</code></td>
+<td>Typed array. Add <code>{ schema }</code> to decode the entire array at execution.</td>
+</tr>
+<tr>
+<td><code>Frame.fromEffect(read)</code></td>
+<td>Run a read on every execution. For unknown input supply <code>{ schema }</code> for one row.</td>
+</tr>
+<tr>
+<td><code>Frame.fromStream(stream)</code></td>
+<td>Subscribe at run time. <code>{ schema }</code> decodes requested records one by one.</td>
+</tr>
+<tr>
+<td><code>Frame.Row&#x3C;T></code>, <code>Frame.Error&#x3C;T></code>, <code>Frame.Services&#x3C;T></code></td>
+<td>Extract a plan’s row, error and service types.</td>
+</tr>
+<tr>
+<td><code>Frame.Transform&#x3C;A, B></code></td>
+<td>Reusable plan transformation that preserves <code>E</code> and <code>R</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rows-columns-and-expressions">Rows, columns and expressions</h2>
+<p><a href="/foldy/docs/queries/">Write a predicate or select positions</a>. <a href="/foldy/docs/arithmetic/">Control rounding</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Rows.where(predicate)</code>, <code>Filter(name, { requires, where })</code></td>
+<td>Keep true results. Reuse a named rule across compatible frames.</td>
+</tr>
+<tr>
+<td><code>Frame.requireValues(...keys)</code></td>
+<td>Remove missing fields’ rows and narrow the type.</td>
+</tr>
+<tr>
+<td><code>Rows.orderBy($ => [$.id.asc()])</code></td>
+<td>Ordered by one or more <code>SortKey</code> values. Use <code>desc()</code> for descending.</td>
+</tr>
+<tr>
+<td><code>Rows.slice(start, end?)</code>, <code>Rows.takeAt(positions)</code></td>
+<td>Half-open range or exact positions. Negative offsets count from the end.</td>
+</tr>
+<tr>
+<td><code>Index.by(...keys).loc(labels)</code></td>
+<td>Strict ordered label lookup.</td>
+</tr>
+<tr>
+<td><code>Rows.dropDuplicates({ by, keep })</code></td>
+<td>Keep full rows using <code>"first"</code>, <code>"last"</code> or <code>"none"</code>.</td>
+</tr>
+<tr>
+<td><code>Frame.distinct(...keys)</code></td>
+<td>Unique projected keys, or unique whole rows without keys.</td>
+</tr>
+<tr>
+<td><code>Columns.select(build)</code>, <code>Columns.derive(build)</code></td>
+<td>Project fields, or add and replace fields.</td>
+</tr>
+<tr>
+<td><code>Expr.literal</code>, <code>Expr.ifElse</code>, <code>Expr.ratio</code></td>
+<td>Constant, conditional, division with null on zero.</td>
+</tr>
+<tr>
+<td><code>eq</code>, <code>lt</code>, <code>lte</code>, <code>gt</code>, <code>gte</code>, <code>isIn</code>, <code>and</code>, <code>or</code></td>
+<td>Comparisons and nullable boolean expressions.</td>
+</tr>
+<tr>
+<td><code>isNull</code>, <code>isNotNull</code>, <code>fillNull</code></td>
+<td>Test or replace missing values.</td>
+</tr>
+<tr>
+<td><code>add</code>, <code>sub</code>, <code>mul</code>, <code>div</code>, <code>asString</code>, <code>toFloat64</code></td>
+<td>Arithmetic and explicit conversion.</td>
+</tr>
+<tr>
+<td><code>Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" })</code></td>
+<td>Exact rational evaluation of finite double inputs locally.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="groups-and-series">Groups and series</h2>
+<p><a href="/foldy/docs/aggregation/">Group and summarize</a> or <a href="/foldy/docs/window/">compute a value for each row in a window</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Frame.groupBy(keys)</code></td>
+<td>A <code>Grouped</code> query awaiting a summary.</td>
+</tr>
+<tr>
+<td><code>Frame.summarize(build)</code></td>
+<td>One row per group or one global row.</td>
+</tr>
+<tr>
+<td><code>Agg.count</code>, <code>Agg.countWhere</code>, <code>Agg.nUnique</code>, <code>Agg.share</code></td>
+<td>Row count, matches, distinct count, share of known answers.</td>
+</tr>
+<tr>
+<td><code>Agg.sum</code>, <code>Agg.mean</code>, <code>Agg.min</code>, <code>Agg.max</code>, <code>Agg.weightedMean</code></td>
+<td>Summaries of known values.</td>
+</tr>
+<tr>
+<td><code>Agg.quantile(expr, p, { method })</code></td>
+<td>Group quantile using <code>"linear"</code> or <code>"nearestRank"</code>.</td>
+</tr>
+<tr>
+<td><code>Frame.series(plan, column)</code>, <code>Series.fromValues(values)</code></td>
+<td>A single column or array as a lazy series.</td>
+</tr>
+<tr>
+<td><code>Series.quantile(series, p, { method, empty: "null" })</code></td>
+<td>Effect of a single number or null.</td>
+</tr>
+<tr>
+<td><code>Frame.window(options)</code></td>
+<td>Ordered <code>lag</code> or whole-partition <code>max</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="combine-and-reshape">Combine and reshape</h2>
+<ul>
+<li><a href="/foldy/docs/combine/"><code>Frame.join(right, { on, how, cardinality })</code></a> supports <code>"inner"</code> and <code>"left"</code> with explicit <code>JoinCardinality</code>.</li>
+<li><a href="/foldy/docs/combine/"><code>Frame.concat(first, ...others)</code></a> appends compatible frames in order. Pass all arguments directly.</li>
+<li><a href="/foldy/docs/combine/"><code>Frame.diff(after, { key, compare })</code></a> returns <code>DiffRow</code> values for changes, additions and removals.</li>
+<li><a href="/foldy/docs/reshape/"><code>Frame.pivot({ index, columns, values, levels, fill })</code></a> turns named levels into columns.</li>
+<li><a href="/foldy/docs/reshape/"><code>Frame.unpivot({ columns, namesTo, valuesTo })</code></a> emits one row per selected column.</li>
+</ul>
+<h2 id="execute-and-inspect">Execute and inspect</h2>
+<p><a href="/foldy/docs/execution/">Plans and snapshots</a> · <a href="/foldy/docs/results/">Failure tags and recovery</a> · <a href="/foldy/docs/adapters/">Implement an executor</a></p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Frame.explain(plan)</code></td>
+<td>A synchronous <code>PlanView</code> containing <code>PlanNodeView</code> entries.</td>
+</tr>
+<tr>
+<td><code>Frame.check(plan)</code></td>
+<td>Validate through <code>Executor</code> without reading.</td>
+</tr>
+<tr>
+<td><code>Frame.limit(n)</code></td>
+<td>A new frame with a row limit.</td>
+</tr>
+<tr>
+<td><code>Frame.collect</code>, <code>Frame.collect({ maxRows })</code></td>
+<td>Effect returning a full array or failing with <code>OutputLimitExceeded</code>.</td>
+</tr>
+<tr>
+<td><code>Frame.preview({ rows })</code></td>
+<td>Effect returning a prefix.</td>
+</tr>
+<tr>
+<td><code>Frame.stream(plan)</code>, <code>Frame.run(sink)</code></td>
+<td>Effect stream or sink result.</td>
+</tr>
+<tr>
+<td><code>Frame.write(target)</code>, <code>Target.file(format, path, options?)</code></td>
+<td>Native export. <code>Sink.file</code> is a deprecated alias.</td>
+</tr>
+<tr>
+<td><code>Frame.materialize(plan)</code>, <code>Frame.withMaterialized(plan, use)</code></td>
+<td>A scoped <code>Frame.Materialized&#x3C;A></code> or the result of using one.</td>
+</tr>
+<tr>
+<td><code>Frame.local</code>, <code>Executor.make</code>, <code>Executor.of</code></td>
+<td>Local layer, partial or full <code>ExecutorService</code> constructor.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-packages">Other packages</h2>
+<ul>
+<li><code>@foldy/frame/adapter</code> provides <a href="/foldy/docs/adapters/">executor contracts</a>, including <code>Plan</code>, <code>Output</code>, <code>SeriesPlan</code>, <code>external</code> and <code>decodedStream</code>.</li>
+<li><code>@foldy/io</code> exports <a href="/foldy/docs/io/">Source.jsonl</a>, <a href="/foldy/docs/csv/">Source.csv</a>, <a href="/foldy/docs/destinations/">Destination.csv, Destination.jsonl and FileWriter</a>, <code>isLocalFilePath</code>, <code>SourceError</code>, <code>RecordError</code> and <code>WriteError</code>. <a href="/foldy/docs/layers/">NodeFiles</a> lives in <code>@foldy/io/node</code>.</li>
+<li><code>@foldy/polars</code> exports <a href="/foldy/docs/polars/">Polars.scanParquet, Polars.sinkParquet</a> and <code>Polars.layerReadOnly</code>, <code>Polars.layer</code>, <code>Polars.layerWithoutDependencies</code>.</li>
+<li><code>@foldy/stats</code> exports <a href="/foldy/docs/stats/">Stats.histogram, Stats.bootstrapMean, Stats.pca and Stats.project</a>, plus <code>StatsError</code>.</li>
+</ul></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/api.md"> View source on GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Continue reading"> <a rel="prev" href="/foldy/docs/source-parity/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Previous</span>One report, four sources</a> <a rel="next" href="/foldy/docs/examples/"><span>Next<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Examples</a> </nav> </main> <aside class="margin"> <nav aria-label="On this page" data-toc> <h2>On this page</h2> <a href="#frame-inputs" data-translation="источники-frame">Frame inputs</a><a href="#rows-columns-and-expressions" data-translation="строки-столбцы-и-выражения">Rows, columns and expressions</a><a href="#groups-and-series" data-translation="группы-и-ряды">Groups and series</a><a href="#combine-and-reshape" data-translation="объединение-и-форма">Combine and reshape</a><a href="#execute-and-inspect" data-translation="выполнение-и-проверка">Execute and inspect</a><a href="#other-packages" data-translation="другие-пакеты">Other packages</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>Built with <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Fonts</a> <a href="https://github.com/avytheone/foldy/issues">Report an issue <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const c=document.documentElement.lang==="en",i=document.querySelectorAll("[data-toggle]");function u(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t)}i.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";i.forEach(a=>u(a,t&&e===a))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&i.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(u(t,!1),t.focus())})});if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),a=document.createElement("div");a.className="code-wrap";const n=document.createElement("button"),o=c?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=o,e.before(a),a.append(e,n);let l;n.addEventListener("click",async()=>{clearTimeout(l);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=c?"Copied":"Скопировано"}catch{n.textContent=c?"Select text to copy":"Скопируйте вручную"}l=setTimeout(()=>{n.textContent=o},2200)})}const d=[...document.querySelectorAll(".prose h2[id]")],r=document.querySelector(".language a:not([aria-current])");if(r){const e=new URL(r.href),t=()=>{const a=d.findIndex(o=>o.id===g(location.hash.slice(1))),n=document.querySelectorAll("[data-toc] a")[a]?.dataset.translation;e.hash=n??"",r.href=e.href};t(),addEventListener("hashchange",t)}function g(e){try{return decodeURIComponent(e)}catch{return""}}const s=[...document.querySelectorAll("[data-toc] a")];if(s.length&&d.length){let e=function(){t=!1;const a=d.findLastIndex(n=>n.getBoundingClientRect().top<156);s.forEach((n,o)=>{o===a?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>
