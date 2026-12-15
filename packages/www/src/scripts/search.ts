@@ -1,0 +1,87 @@
+import type { searchIndex } from "../docs/content.ts"
+
+type Result = ReturnType<typeof searchIndex>[number]
+const dialog = document.querySelector<HTMLDialogElement>("#search")!
+const open = document.querySelector<HTMLButtonElement>("[data-search-open]")!
+const input = dialog.querySelector("input")!
+const list = dialog.querySelector<HTMLElement>("[data-results]")!
+const status = dialog.querySelector<HTMLElement>("[role=status]")!
+let entries: Result[] | undefined
+const normalize = (s: string) => s.toLowerCase().replaceAll("ё", "е")
+function render() {
+  if (!entries) return
+  const words = normalize(input.value.trim()).split(/\s+/)
+  const results = entries.map(entry => {
+    const title = normalize(entry.title)
+    const group = normalize(entry.group)
+    const body = normalize(entry.body ?? "")
+    let score = 0
+    for (const word of words) {
+      if (title.startsWith(word)) score += 12
+      else if (title.includes(word)) score += 9
+      else if (group.includes(word)) score += 6
+      else if (body.includes(word)) score += 1
+      else return { entry, score: 0 }
+    }
+    return { entry, score }
+  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 12)
+  status.textContent = results.length ? "" : dialog.dataset.empty!
+  list.replaceChildren(...results.map(({ entry }) => {
+    const link = document.createElement("a")
+    link.href = entry.href
+    link.addEventListener("click", () => dialog.close())
+    const group = document.createElement("small")
+    group.textContent = entry.group
+    link.append(group, entry.title)
+    return link
+  }))
+  list.scrollTop = 0
+}
+
+async function show() {
+  if (dialog.open) return
+  input.value = ""
+  dialog.showModal()
+  input.focus()
+  if (!entries) {
+    status.textContent = "…"
+    try {
+      const response = await fetch(dialog.dataset.index!)
+      if (!response.ok) throw new Error("Missing search index")
+      entries = await response.json() as Result[]
+    } catch {
+      status.textContent = dialog.dataset.failure!
+      return
+    }
+  }
+  render()
+}
+
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) open.querySelector("kbd")!.textContent = "Ctrl K"
+open.hidden = false
+open.addEventListener("click", show)
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && (event.code === "KeyK" || event.key.toLowerCase() === "k")) {
+    event.preventDefault()
+    if (dialog.open) dialog.close()
+    else void show()
+  }
+})
+input.addEventListener("input", render)
+dialog.querySelector("form")!.addEventListener("submit", event => {
+  if (document.activeElement !== input) return
+  event.preventDefault()
+  list.querySelector("a")?.click()
+})
+dialog.addEventListener("keydown", event => {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+  event.preventDefault()
+  const items = [input, ...list.querySelectorAll("a")]
+  const current = items.findIndex(item => item === document.activeElement)
+  items[(current + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus()
+})
+dialog.addEventListener("click", event => {
+  if (event.target !== dialog) return
+  const box = dialog.getBoundingClientRect()
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close()
+})

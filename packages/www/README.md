@@ -1,0 +1,56 @@
+# Foldy documentation
+
+[Website](https://avytheone.github.io/foldy/) · [Guide](https://avytheone.github.io/foldy/docs/) · [На русском](README.ru.md)
+
+Astro builds the guides, examples, diagrams and search index as static files. All fonts, code and illustration data are served from the same site.
+
+## Preview a change
+
+Use Node.js 24 and Bun from the repository root.
+
+```sh
+bun install --frozen-lockfile
+bun run docs:dev
+```
+
+Open [the English site](http://localhost:4321/foldy/) or [the Russian site](http://localhost:4321/foldy/ru/). The server prints the port if 4321 is taken.
+
+## Where to edit
+
+- **Guides.** Edit the Markdown files in each library’s `docs/` directory and the translations under `docs/ru/`. Keep the same heading order and code blocks. Use relative links between source files so they work on GitHub. [The Markdown plugin](src/docs/remark-workspace-links.ts) maps them to site routes at build time.
+- **New pages.** Add a guide in [routes.ts](src/docs/routes.ts). The first paragraph supplies the page description. Section titles feed navigation, language switching and search. English is the default at `/foldy/`. Russian pages start at `/foldy/ru/`.
+- **Examples.** Put the runnable program in the library’s `examples/` folder. Add a question and expected result in both languages in [examples.ts](src/docs/examples.ts). Astro includes the actual TypeScript file.
+- **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). [data.ts](src/demos/data.ts) runs the examples during the build. The browser switches between the precomputed results. Test the answers in [demo.test.ts](test/demo.test.ts).
+
+## Check the build
+
+```sh
+bun run --cwd packages/www test
+bun run check:examples
+bun run docs:check
+bun run docs:build
+bun run docs:preview
+```
+
+Test navigation on a small screen, use Ctrl/⌘ K to find `Frame.withMaterialized` and switch languages from a section link. Use the keyboard to try the [first query](https://avytheone.github.io/foldy/docs/start/), [missing price](https://avytheone.github.io/foldy/docs/combine/), [late error](https://avytheone.github.io/foldy/docs/results/), [shared snapshot](https://avytheone.github.io/foldy/docs/execution/) and [disconnected till](https://avytheone.github.io/foldy/docs/layers/).
+
+## Publish a reviewed build to GitHub Pages
+
+The project uses the root of the `gh-pages` branch. Build from the revision you intend to publish and preview it first. To update an existing deployment, use a temporary Git checkout for the generated site. This keeps the source branch separate.
+
+```sh
+site=$(mktemp -d)
+git clone --branch gh-pages --single-branch --depth 1 https://github.com/avytheone/foldy.git "$site"
+output="$PWD/packages/www/dist"
+test -f "$output/index.html" && test -f "$output/.nojekyll" && git -C "$site" --work-tree="$output" add -f -A
+git -C "$site" diff --cached --stat
+```
+
+Review the list. Only static site files should appear. Then commit and push that branch.
+
+```sh
+git -C "$site" commit -m "Publish documentation for $(git rev-parse --short HEAD)"
+git -C "$site" push origin gh-pages
+```
+
+Keep `.nojekyll` so Pages serves `_astro/` assets. If the owner or repository changes, update `project` in [routes.ts](src/docs/routes.ts) and check the new `base`, canonical URLs and repository links. [Astro deployment guide](https://docs.astro.build/en/guides/deploy/github/).

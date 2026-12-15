@@ -1,0 +1,83 @@
+const en = document.documentElement.lang === "en"
+const toggles = document.querySelectorAll<HTMLButtonElement>("[data-toggle]")
+function expand(button: HTMLButtonElement, open: boolean) {
+  button.setAttribute("aria-expanded", String(open))
+  document.getElementById(button.dataset.toggle!)!.classList.toggle("visible", open)
+}
+toggles.forEach(button => button.addEventListener("click", () => {
+  const opening = button.getAttribute("aria-expanded") !== "true"
+  toggles.forEach(other => expand(other, opening && button === other))
+}))
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return
+  toggles.forEach(button => {
+    if (button.getAttribute("aria-expanded") === "true") {
+      expand(button, false)
+      button.focus()
+    }
+  })
+})
+
+if (navigator.clipboard) {
+  for (const pre of document.querySelectorAll<HTMLPreElement>("pre.astro-code")) {
+    const code = pre.querySelector("code")!
+    const wrap = document.createElement("div")
+    wrap.className = "code-wrap"
+    const button = document.createElement("button")
+    const label = en ? "Copy" : "Копировать"
+    button.type = "button"
+    button.className = "copy"
+    button.setAttribute("aria-live", "polite")
+    button.textContent = label
+    pre.before(wrap)
+    wrap.append(pre, button)
+    let timer: ReturnType<typeof setTimeout>
+    button.addEventListener("click", async () => {
+      clearTimeout(timer)
+      try {
+        await navigator.clipboard.writeText(code.textContent?.trimEnd() ?? "")
+        button.textContent = en ? "Copied" : "Скопировано"
+      } catch {
+        button.textContent = en ? "Select text to copy" : "Скопируйте вручную"
+      }
+      timer = setTimeout(() => { button.textContent = label }, 2200)
+    })
+  }
+}
+
+// Match translated headings by position. All guide translations preserve the same sections.
+const headings = [...document.querySelectorAll<HTMLElement>(".prose h2[id]")]
+const otherLanguage = document.querySelector<HTMLAnchorElement>(".language a:not([aria-current])")
+if (otherLanguage) {
+  const target = new URL(otherLanguage.href)
+  const updateLanguage = () => {
+    const index = headings.findIndex(h => h.id === decodeURIComponentSafe(location.hash.slice(1)))
+    const translated = document.querySelectorAll<HTMLElement>("[data-toc] a")[index]?.dataset.translation
+    target.hash = translated ?? ""
+    otherLanguage.href = target.href
+  }
+  updateLanguage()
+  addEventListener("hashchange", updateLanguage)
+}
+function decodeURIComponentSafe(value: string) {
+  try { return decodeURIComponent(value) } catch { return "" }
+}
+
+const toc = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")]
+if (toc.length && headings.length) {
+  let queued = false
+  function selectSection() {
+    queued = false
+    const index = headings.findLastIndex(h => h.getBoundingClientRect().top < 156)
+    toc.forEach((link, i) => {
+      if (i === index) link.setAttribute("aria-current", "location")
+      else link.removeAttribute("aria-current")
+    })
+  }
+  selectSection()
+  addEventListener("scroll", () => {
+    if (!queued) requestAnimationFrame(selectSection)
+    queued = true
+  }, { passive: true })
+}
+export {}

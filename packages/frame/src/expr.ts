@@ -1,0 +1,202 @@
+import { expressionNode } from "./internal/expression.ts"
+import type { BinaryOperator, FieldNode, Literal, Ordered, ScalarNode, UnaryOperator } from "./internal/expression.ts"
+
+declare const exprType: unique symbol
+
+export type ExprPhase = "row" | "group"
+
+type Numeric = number | null
+type Predicate = boolean | null
+type NullIf<A> = null extends A ? null : never
+type Operand<A, P extends ExprPhase> = A | Expr<A, P>
+type ScalarFamily<A> = A extends number ? number
+  : A extends bigint ? bigint
+  : A extends string ? string
+  : A extends boolean ? boolean
+  : never
+type CompatibleScalar<A> = [A] extends [null] ? Exclude<Literal, null> : ScalarFamily<A>
+
+export interface SortKey<out P extends ExprPhase = "row"> {
+  readonly expression: Expr<Literal, P>
+  readonly direction: "asc" | "desc"
+}
+
+class Expression<out A, out P extends ExprPhase> {
+  declare readonly [exprType]: readonly [value: A, phase: P]
+  readonly [expressionNode]: ScalarNode
+
+  constructor(node: ScalarNode) {
+    this[expressionNode] = node
+  }
+
+  /** Compare values without coercion. Use `isNull()` to test for a missing value. */
+  eq<L extends Literal, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("eq", this, right)
+  }
+
+  /** Test membership in a fixed list of scalar literals. A null input stays unknown. */
+  isIn<L extends Literal>(this: Expr<L, P>, values: ReadonlyArray<CompatibleScalar<NoInfer<L>>>):
+    Expr<boolean | NullIf<L>, P> {
+    return makeExpr({
+      _tag: "IsIn",
+      value: this[expressionNode],
+      values: Array.isArray(values) ? [...values] : values,
+    })
+  }
+
+  /** Evaluate the fallback only for missing values. Keeps zero, false and empty strings. */
+  fillNull<L extends Literal, const R extends CompatibleScalar<NoInfer<L>> | null>(
+    this: Expr<L, P>, fallback: Operand<R, P>,
+  ): Expr<Exclude<L, null> | (null extends L ? R : never), P> {
+    return binary("fillNull", this, fallback)
+  }
+
+  gt<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("gt", this, right)
+  }
+
+  gte<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("gte", this, right)
+  }
+
+  lt<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("lt", this, right)
+  }
+
+  lte<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("lte", this, right)
+  }
+
+  and<L extends Predicate, R extends Predicate>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("and", this, right)
+  }
+
+  or<L extends Predicate, R extends Predicate>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<boolean | NullIf<L | R>, P> {
+    return binary("or", this, right)
+  }
+
+  isNull(): Expr<boolean, P> {
+    return unary("isNull", this)
+  }
+
+  isNotNull(): Expr<boolean, P> {
+    return unary("isNotNull", this)
+  }
+
+  add<L extends Numeric, R extends Numeric>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<number | NullIf<L | R>, P> {
+    return binary("add", this, right)
+  }
+
+  sub<L extends Numeric, R extends Numeric>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<number | NullIf<L | R>, P> {
+    return binary("sub", this, right)
+  }
+
+  mul<L extends Numeric, R extends Numeric>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<number | NullIf<L | R>, P> {
+    return binary("mul", this, right)
+  }
+
+  /** Divide two numbers. Use `Expr.ratio` if a zero denominator should yield null. */
+  div<L extends Numeric, R extends Numeric>(this: Expr<L, P>, right: Operand<R, P>):
+    Expr<number | NullIf<L | R>, P> {
+    return binary("div", this, right)
+  }
+
+  /** Round an exact local value to binary64 at this step. */
+  toFloat64<L extends Numeric>(this: Expr<L, P>): Expr<number | NullIf<L>, P> {
+    return unary("toFloat64", this)
+  }
+
+  asString<L extends Literal>(this: Expr<L, P>): Expr<string | NullIf<L>, P> {
+    return unary("asString", this)
+  }
+
+  asc(this: Expr<Literal, P>): SortKey<P> {
+    return { expression: this, direction: "asc" }
+  }
+
+  desc(this: Expr<Literal, P>): SortKey<P> {
+    return { expression: this, direction: "desc" }
+  }
+}
+
+export type Expr<A, P extends ExprPhase = "row"> = Expression<A, P>
+export type ExprValue<A> = A extends Expr<infer V, ExprPhase> ? V : A
+
+export function makeExpr<A, P extends ExprPhase = "row">(node: ScalarNode): Expr<A, P> {
+  return new Expression(node)
+}
+
+function toNode(value: Literal | Expr<unknown, ExprPhase>): ScalarNode {
+  return value instanceof Expression ? value[expressionNode] : { _tag: "Literal", value }
+}
+
+function unary<A, P extends ExprPhase>(operator: UnaryOperator, expression: Expr<unknown, P>): Expr<A, P> {
+  return makeExpr({ _tag: "Unary", operator, value: expression[expressionNode] })
+}
+
+function binary<A, P extends ExprPhase>(
+  operator: BinaryOperator, left: Expr<unknown, P>, right: Operand<Literal, P>,
+): Expr<A, P> {
+  return makeExpr({ _tag: "Binary", operator, left: left[expressionNode], right: toNode(right) })
+}
+
+export const Expr = {
+  /** Lift a constant into a row or group expression. */
+  literal<const A extends Literal, P extends ExprPhase = "row">(value: A): Expr<A, P> {
+    return makeExpr({ _tag: "Literal", value })
+  },
+  /** Pick the first branch for true and the fallback for false or null. */
+  ifElse<P extends ExprPhase, const T, const F>(
+    when: Expr<Predicate, P>,
+    then: T & Operand<Literal, NoInfer<P>>,
+    otherwise: F & Operand<Literal, NoInfer<P>>,
+  ): Expr<ExprValue<T> | ExprValue<F>, P> {
+    return makeExpr({
+      _tag: "IfElse",
+      when: when[expressionNode],
+      then: toNode(then),
+      otherwise: toNode(otherwise),
+    })
+  },
+  /** Divide with null for a missing operand or zero denominator. */
+  ratio<P extends ExprPhase>(numerator: Expr<Numeric, P>, denominator: Operand<Numeric, NoInfer<P>>):
+    Expr<Numeric, P> {
+    return binary("ratio", numerator, denominator)
+  },
+}
+
+type FieldName<A> = Extract<keyof A, string>
+type FieldExpr<A> = Expr<A> & (NonNullable<A> extends object
+  ? NonNullable<A> extends ReadonlyArray<unknown> ? unknown
+  : { readonly [K in Exclude<FieldName<NonNullable<A>>, keyof Expr<unknown>>]-?:
+    FieldExpr<NonNullable<A>[K] | (A & (null | undefined))> }
+  : unknown)
+export type Fields<A extends object> = { readonly [K in FieldName<A>]-?: FieldExpr<A[K]> }
+
+function field(scope: symbol, key: string, parent?: FieldNode): Expr<unknown> {
+  const node: FieldNode = { _tag: "Field", scope, key, parent }
+  return new Proxy(makeExpr(node), {
+    get(target, name, receiver) {
+      if (typeof name === "string" && (name === "constructor" || !Object.hasOwn(Expression.prototype, name))) {
+        return field(scope, name, node)
+      }
+      return Reflect.get(target, name, receiver)
+    },
+  })
+}
+
+export function makeFields<A extends object>(scope: symbol): Fields<A> {
+  return new Proxy({}, {
+    get: (_, key) => typeof key === "string" ? field(scope, key) : undefined,
+  }) as Fields<A>
+}

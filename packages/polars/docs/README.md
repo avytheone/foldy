@@ -1,0 +1,75 @@
+# Polars and Parquet
+
+After a year, the till archive lives in Parquet. We still want sales by title, but moving every receipt into an array would waste memory. Give the query to Polars and bring back just the summary.
+
+## Run a real archive query
+
+```sh
+bun packages/polars/examples/parquet-report.ts
+bun packages/polars/examples/write-parquet.ts
+```
+
+[The first program](../examples/parquet-report.ts) creates a temporary file with a text title, Float64 units and a receipt number. Both the local and native reports produce Relay × 3 and Orbit × 2. [The second program](../examples/write-parquet.ts) writes a new Parquet file and verifies it with a separate read.
+
+```ts
+import { Effect } from "effect"
+import { Agg, Frame, Rows } from "@foldy/frame"
+import { Polars } from "@foldy/polars"
+
+type Sale = { title: string; units: number }
+
+export const totals = (path: string) =>
+  Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
+    Rows.where($ => $.units.gt(0)),
+    Frame.groupBy($ => ({ title: $.title })),
+    Frame.summarize($ => ({ sold: Agg.sum($.units) })),
+    Rows.orderBy($ => [$.sold.desc(), $.title.asc()]),
+  )
+
+export const read = (path: string) => totals(path).pipe(
+  Frame.collect({ maxRows: 100 }),
+  Effect.provide(Polars.layerReadOnly),
+)
+```
+
+`scanParquet` describes a **trusted local file**. Supply the actual field types, nullability and ranges. There is no per-row Effect Schema decoding. Use a filesystem path. Empty strings, NUL, malformed Unicode and URI forms such as `s3://`, `file://` and `https://` are invalid. A missing physical column is a read error.
+
+## Select the executor
+
+| Layer | What it provides |
+| --- | --- |
+| `Polars.layerReadOnly` | Collect or preview. Native writes fail with `ExportDenied` before opening the input. |
+| `Polars.layer` | Also native writes through the standard [FileWriter](../../io/docs/destinations.md). |
+| `Polars.layerWithoutDependencies` | Supply your own `FileWriter` via `Layer.provide`. The driver needs access to its staging path. |
+
+The native driver loads when the layer is built. Polars opens its own input, independently of the writer’s filesystem. To export, run `totals(path).pipe(Frame.write(Polars.sinkParquet(output)), Effect.provide(Polars.layer))`. The default creates a file and rejects collisions. Pass `{ mode: "replace" }` to `sinkParquet` to replace one.
+
+## Check what transfers
+
+`Frame.explain` and `Frame.check` never open the input. Check validates the plan and declared columns. During execution, the driver probes physical types and may run extra queries for validation. A driver failure carries the original `cause` in `ExecutionFailed`. Unsupported plans fail explicitly, without switching executors.
+
+| Area | Support |
+| --- | --- |
+| Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Index.by(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
+| Columns | `select`, `derive`, compatible branches of `Expr.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
+| Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Expr.ratio` in summaries returns null for zero. |
+| Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum` and `mean` with or without `groupBy`. |
+| Multiple inputs | `concat` and `inner` or `left` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
+| Local only | Arrays, streams, `Frame.run`, snapshots, windows, pivot, unpivot, diff, quantiles, weighted means, exact fractions and histogram or PCA operations. |
+
+`preview` bounds the output. `collect({ maxRows })` fails on overflow. Neither bounds the cost of sorting or validating a join. Interrupting a wait during preparation can prevent the final query from starting. A native call already sent to the driver may finish.
+
+## Preserve 64-bit identifiers
+
+The binding can round adjacent signed `Int64` values to the same JavaScript number. `collect` and `preview` reject signed `Int64` in final columns, even nested inside a list, array or struct, and even with zero output rows. Scalar `UInt64` is returned as `bigint`. Use bigint labels for membership and indexed lookup on either type.
+
+Select safe fields or apply `$.id.asString()` for an exact decimal string. A native Parquet-to-Parquet write can retain signed IDs. `Rows.dropDuplicates` can compare a native 64-bit key before you project it away. Never promise a `number` to TypeScript for a signed 64-bit ID.
+
+## Understand joins and numeric limits
+
+- Multi-input `concat`, `distinct` and joins support scalar strings, booleans, Float32/64, integers up to 32 bits, UInt64 and null. Signed Int64 and nested fields are unsupported here. `distinct` checks only selected fields. Joins check even non-key columns. A single-input `concat` passes its input through.
+- Compatible mixed numeric keys and columns widen to Float64. UInt64 combines only with UInt64 or null. No implicit number-to-string conversion occurs. Physical type conflicts can surface at execution even after a successful check.
+- [Join cardinality](../../frame/docs/combine.md) is enforced before output, including a zero limit. Matches follow left then right input order. Null keys never match. For distinct and join key equality, NaN matches NaN and signed zeros match. In ordinary predicates, comparisons with NaN are false. NaN sort keys fail with `DataViolation`.
+- `sum` and `mean` skip nulls and require finite numbers. They accumulate binary units and round after the calculation. Value batches can cross into JavaScript for accumulation even when a native write avoids constructing result row objects. Known Int64 inputs are unsupported here. UInt64 is a bigint and fails numeric validation. Minima and maxima accept infinities but reject NaN.
+
+For repeatable checks, use stable input types and explicit ordering. Arbitrary Unicode ordering and floating-point calculations may differ between engines. [Compare one report on four sources](../../stats/docs/source-parity.md).

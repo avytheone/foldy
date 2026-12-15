@@ -1,0 +1,39 @@
+{
+  "name": "@foldy/root",
+  "version": "0.0.0",
+  "description": "Typed data frames for Effect and TypeScript.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun run --workspaces test",
+    "typecheck": "tsc --noEmit",
+    "check:examples": "bun scripts/check-examples.ts",
+    "pack:local": "bun scripts/pack.ts",
+    "docs:dev": "bun run --cwd packages/www dev",
+    "docs:build": "bun run --cwd packages/www build",
+    "docs:preview": "bun run --cwd packages/www preview",
+    "docs:check": "bun run --cwd packages/www check"
+  },
+  "devDependencies": {
+    "@foldy/frame": "workspace:*",
+    "@foldy/io": "workspace:*",
+    "@foldy/polars": "workspace:*",
+    "@foldy/stats": "workspace:*",
+    "@types/node": "^24.19.4",
+    "effect": "4.2.1",
+    "typescript": "^7"
+  },
+  "homepage": "https://avytheone.github.io/foldy/",
+  "bugs": {
+    "url": "https://github.com/avytheone/foldy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avytheone/foldy.git"
+  }
+}

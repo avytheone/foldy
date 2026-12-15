@@ -1,0 +1,41 @@
+---
+import { feed } from "./data.ts"
+import type { Language } from "../docs/routes.ts"
+import Icon from "../components/Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const scenarios = [
+  { code: "preview", end: 2, output: feed.preview.map(row => row.title).join(", "),
+    note: en ? "Two rows are enough. Preview stops before the invalid receipt." : "Хватает двух строк. До неверного чека предпросмотр не доходит." },
+  { code: "stream", end: 3, output: feed.seen.join(", ") + " → " + feed.streamError,
+    note: en ? "The consumer already saw two rows when decoding failed." : "К моменту ошибки получатель уже увидел две строки." },
+  { code: "collect", end: 3, output: feed.collectError,
+    note: en ? "Collection fails as a whole. There is no partial array to return." : "Весь расчёт завершился ошибкой. Частичного массива нет." },
+]
+---
+<figure class="lab" data-feed data-play={en ? "Play" : "Запуск"} data-pause={en ? "Pause" : "Пауза"} data-replay={en ? "Replay" : "Повторить"}>
+  <div class="choice" data-needs-js>
+    {scenarios.map((scenario, i) => <button data-mode={i} aria-pressed={i === 0 ? "true" : "false"}>{scenario.code}</button>)}
+  </div>
+  <svg viewBox="0 0 490 157" aria-hidden="true">
+    <path d="M71 99H414" fill="none" stroke="#bcbddd" stroke-width="2.5" stroke-dasharray="4 5" />
+    {["Orbit", "Dunes", "Relay"].map((title, i) => <g data-receipt={i} class:list={{ read: i < 2 }} transform={`translate(${i * 170 + 72} 86)`}>
+      <path d="M-65-57H65V56L50 48 36 56 21 48 7 56-7 48-21 56-36 48-50 56-65 48Z" fill={i === 2 ? "#c53219" : "#213edd"} />
+      <text y="-15" text-anchor="middle" fill="#fff">{title}</text>
+      <text y="18" class="number" text-anchor="middle" fill="#fff">× {feed.preview[i]?.units ?? "?"}</text>
+    </g>)}
+  </svg>
+  <div class="player" data-needs-js>
+    <button class="plain" data-playback>{en ? "Play" : "Запуск"}</button>
+    <button class="plain" data-step>{en ? "Step" : "Шаг"} <Icon name="arrow" size={16}/></button>
+    <output data-count>2 / 3</output>
+  </div>
+  <figcaption aria-live="polite">
+    <span data-running hidden>{en ? "Reading…" : "Чтение…"}</span>
+    {scenarios.map((s, i) => <div data-outcome={i} data-end={s.end} hidden={i !== 0}><strong>{s.output}</strong><br />{s.note}</div>)}
+  </figcaption>
+</figure>
+<script>
+  import "./feed.ts"
+</script>

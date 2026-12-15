@@ -1,0 +1,37 @@
+# `@foldy/io`
+
+[Guide](https://avytheone.github.io/foldy/docs/io/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+
+Read and write CSV and JSON Lines with Effect Schema. Use a file path or connect a byte stream and a sink from your application.
+
+## Read one sale from a stream
+
+```ts
+import { Effect, Schema, Stream } from "effect"
+import { Frame } from "@foldy/frame"
+import { Source } from "@foldy/io"
+
+const sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
+const bytes = Stream.make("title,units\nRelay,2\n").pipe(Stream.encodeText)
+const sales = Source.csv({ name: "till", bytes }, { schema: sale })
+
+console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Frame.local))))
+```
+
+`units` is now the number `2`. A malformed record gives a `RecordError` with the source name and one-based record number.
+
+## Add file access only where needed
+
+Import `NodeFiles` from `@foldy/io/node`. Supply `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` for a file reader or `Layer.merge(Frame.local, NodeFiles.layer)` for a file-to-file conversion.
+
+[CSV dialect](https://avytheone.github.io/foldy/docs/csv/) · [Destinations](https://avytheone.github.io/foldy/docs/destinations/) · [Convert a file](https://avytheone.github.io/foldy/docs/examples/io/convert/)
+
+## Run from source
+
+Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+
+```sh
+bun packages/io/examples/bytes.ts
+```
+
+[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

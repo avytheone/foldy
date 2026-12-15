@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "packages/frame/src/**/*.ts",
+    "packages/io/src/**/*.ts",
+    "packages/polars/src/**/*.ts",
+    "packages/stats/src/**/*.ts"
+  ],
+  "compilerOptions": {
+    "rootDir": "./packages",
+    "outDir": "./dist/modules",
+    "target": "ES2022",
+    "allowJs": false,
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true
+  }
+}

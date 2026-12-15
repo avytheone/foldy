@@ -1,0 +1,40 @@
+{
+  "name": "@foldy/stats",
+  "version": "0.0.0",
+  "description": "Histograms, cluster bootstrap intervals and principal components for Foldy.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src",
+    "docs",
+    "examples"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@foldy/frame": "workspace:*",
+    "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@foldy/frame": "workspace:*",
+    "@foldy/io": "workspace:*",
+    "@foldy/polars": "workspace:*",
+    "@effect/vitest": "4.2.1",
+    "effect": "4.2.1",
+    "nodejs-polars": "0.26.2",
+    "vitest": "5.1.2"
+  },
+  "homepage": "https://avytheone.github.io/foldy/",
+  "bugs": {
+    "url": "https://github.com/avytheone/foldy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avytheone/foldy.git",
+    "directory": "packages/stats"
+  }
+}

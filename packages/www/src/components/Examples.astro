@@ -1,0 +1,17 @@
+---
+import { chapters } from "../docs/examples.ts"
+import { url, type Language } from "../docs/routes.ts"
+import Icon from "./Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<h1>{en ? "Examples" : "Примеры"}</h1>
+<p>{en ? "Follow Side B, an independent record shop, from the first restock to a year of sales. Each example runs on its own with the fixtures in the repository." : "Пройдите путь магазина пластинок Side B от первого заказа до анализа продаж за год. Любой пример запускается отдельно на данных из репозитория."}</p>
+<p><a href={url(lang, "docs/start")}>{en ? "Set up the workspace" : "Подготовить окружение"}</a></p>
+{chapters.map((chapter, i) => <section>
+  <h2 id={"part-" + (i + 1)}>{chapter[lang]}</h2>
+  <ol class="example-list">
+    {chapter.examples.map(example => <li><a href={url(lang, example.path)}><span>{example.title[lang]}</span><small>{example.name}.ts</small><Icon name="arrow" size={16} /></a></li>)}
+  </ol>
+</section>)}

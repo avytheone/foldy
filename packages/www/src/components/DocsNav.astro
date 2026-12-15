@@ -1,0 +1,18 @@
+---
+import { sections, url, type Language } from "../docs/routes.ts"
+import { book } from "../docs/content.ts"
+import { exampleTitle } from "../docs/examples.ts"
+interface Props { lang: Language; path: string }
+const { lang, path } = Astro.props
+const pages = book(lang)
+---
+<nav id="chapters" aria-label={lang === "en" ? "Guides" : "Руководства"}>
+  <a class="overview" href={url(lang, "docs")} aria-current={path === "docs" ? "page" : undefined}>{lang === "en" ? "Overview" : "Обзор"}</a>
+  {Object.entries(sections).map(([id, label]) => <section>
+    <h2>{label[lang]}</h2>
+    {pages.filter(page => page.section === id).map(page => (
+      <a href={url(lang, page.path)} aria-current={path === page.path ? "page" : undefined}>{page.title}</a>
+    ))}
+    {id === "reference" && <a href={url(lang, "docs/examples")} aria-current={path.includes("examples") ? "page" : undefined}>{exampleTitle(lang)}</a>}
+  </section>)}
+</nav>

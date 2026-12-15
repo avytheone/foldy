@@ -1,0 +1,66 @@
+import { execFileSync } from "node:child_process"
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { join, resolve } from "node:path"
+
+const packages = ["frame", "io", "polars", "stats"]
+const output = resolve("dist/npm")
+await mkdir(output, { recursive: true })
+const staging = await mkdtemp("dist/pack-")
+
+interface Manifest {
+  name: string
+  version: string
+  types: string
+  private: boolean
+  exports: string | Record<string, string>
+  peerDependencies?: Record<string, string>
+  dependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
+  scripts?: Record<string, string>
+}
+
+async function manifest(pkg: string): Promise<Manifest> {
+  return JSON.parse(await readFile(`packages/${pkg}/package.json`, "utf8"))
+}
+
+const js = (file: string) => file.replace(/\.ts$/, ".js")
+const types = (file: string) => file.replace(/\.ts$/, ".d.ts")
+
+try {
+  execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", staging], { stdio: "inherit" })
+  const inputs = await Promise.all(packages.map(manifest))
+  const versions = new Map(inputs.map(input => [input.name, input.version]))
+  for (const [i, input] of inputs.entries()) {
+    const pkg = packages[i]!
+    const dir = join(staging, pkg)
+    const entries = typeof input.exports === "string" ? { ".": input.exports } : input.exports
+    const { devDependencies, scripts, ...metadata } = input
+    for (const dependencies of [metadata.dependencies, metadata.peerDependencies]) {
+      if (!dependencies) continue
+      for (const [name, range] of Object.entries(dependencies)) {
+        if (range !== "workspace:*") continue
+        const version = versions.get(name)
+        if (!version) throw new Error("Missing local dependency " + name)
+        dependencies[name] = version
+      }
+    }
+    // Local tarballs are installable but keep the workspace's private flag.
+    const packed = {
+      ...metadata,
+      files: ["src", "LICENSE", "README.md", "README.ru.md"],
+      types: types(input.types),
+      exports: Object.fromEntries(Object.entries(entries).map(([key, file]) =>
+        [key, { types: types(file), import: js(file), default: js(file) }])),
+    }
+    await writeFile(join(dir, "package.json"), JSON.stringify(packed, null, 2) + "\n")
+    await copyFile("LICENSE", join(dir, "LICENSE"))
+    for (const file of ["README.md", "README.ru.md"]) {
+      await copyFile(join("packages", pkg, file), join(dir, file))
+    }
+    execFileSync("npm", ["pack", "--ignore-scripts", "--loglevel=error", "--pack-destination", output], {
+      cwd: dir, stdio: "inherit",
+    })
+  }
+} finally {
+  await rm(staging, { recursive: true, force: true })
+}

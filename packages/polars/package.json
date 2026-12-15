@@ -1,0 +1,41 @@
+{
+  "name": "@foldy/polars",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Execute Foldy data frame queries over Parquet with Polars.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src",
+    "docs",
+    "examples"
+  ],
+  "scripts": {
+    "probe": "bun examples/parquet-report.ts && bun examples/write-parquet.ts",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@foldy/frame": "workspace:*",
+    "effect": "^4.2.1"
+  },
+  "dependencies": {
+    "@foldy/io": "workspace:*",
+    "nodejs-polars": "0.26.2"
+  },
+  "devDependencies": {
+    "@foldy/frame": "workspace:*",
+    "effect": "4.2.1",
+    "vitest": "5.1.2"
+  },
+  "homepage": "https://avytheone.github.io/foldy/",
+  "bugs": {
+    "url": "https://github.com/avytheone/foldy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avytheone/foldy.git",
+    "directory": "packages/polars"
+  }
+}

@@ -1,0 +1,83 @@
+---
+import type { Language } from "../docs/routes.ts"
+import { stock } from "../demos/data.ts"
+import Cover from "./Cover.astro"
+import Icon from "./Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<figure class="turntable" data-record>
+  <svg class="record-art" viewBox="0 0 650 508" aria-hidden="true">
+    <defs>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <linearGradient id="spine"><stop stop-color="#161330" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+    </defs>
+    <g class="print-shadow">
+      <g transform="translate(97 48) rotate(7 191 191)">
+        <rect width="382" height="383" fill="#19182b" />
+        <g transform="scale(1.05556)"><svg width="360" height="360"><Cover title="Dunes" small /></svg></g>
+      </g>
+      <g transform="translate(428 235)">
+        <g class="disc">
+          <circle r="193" fill="#11111b" stroke="#131124" stroke-width="3"/>
+          <circle r="189" fill="none" stroke="#444454" stroke-width="1.5" />
+          {Array.from({ length: 68 }, (_, i) =>
+            <circle r={72 + i * 1.68} fill="none" stroke={i % 13 === 1 ? "#676477" : "#48465c"} stroke-width={i % 9 === 0 ? 1.2 : .65} />)}
+          <path d="M2 0 61-181Q109-166 146-124Z M-1 0-58 183Q-111 168-148 124Z" fill="#fff" opacity=".062" />
+          <path d="M0 0 90-169 112-155Z M0 0-90 169-112 155Z" fill="#fff" opacity=".07" />
+          <circle r="64" fill="#11101c" stroke="#525161"/>
+          <circle r="58" fill="#ff5b30" />
+          <circle r="53" fill="none" stroke="#32151c" stroke-width=".8" />
+          <path d="M-25-24h50M-21-19h42M-17-14h34" fill="none" stroke="#19172c" stroke-width="2"/>
+          <text x="32" y="3" font-size="11" font-weight="750">B</text>
+          <circle r="6" fill="#efeee8" />
+          <text y="36" text-anchor="middle" font-size="9" font-weight="820">33⅓</text>
+        </g>
+      </g>
+      <g transform="translate(47 79) rotate(-10 190 190)">
+        <rect x="-2" y="2" width="383" height="382" fill="#15163a" />
+        {stock.map((album, i) => <svg width="380" height="380" data-sleeve={i} class:list={{ selected: i === 0 }}><Cover title={album.title}/></svg>)}
+        <rect x="0" width="6" height="380" fill="url(#spine)" />
+        <rect width="380" height="380" filter="url(#paper-grain)" opacity=".18" style="mix-blend-mode: soft-light" />
+      </g>
+    </g>
+  </svg>
+  <figcaption class="record-caption">
+    <button class="plain" data-prev aria-label={en ? "Previous record" : "Предыдущая пластинка"}><Icon name="back" size={18}/></button>
+    <div aria-live="polite" aria-atomic="true">
+      {stock.map((album, i) => <span hidden={i !== 0} data-album={i}>
+        <b>0{i + 1}</b> {album.title} <span> / </span>
+        {en ? album.copies + (album.copies === 1 ? " copy" : " copies") : album.copies + " шт."}
+      </span>)}
+    </div>
+    <button class="plain" data-next aria-label={en ? "Next record" : "Следующая пластинка"}><Icon name="arrow" size={18}/></button>
+  </figcaption>
+</figure>
+<script>
+  for (const player of document.querySelectorAll<HTMLElement>("[data-record]")) {
+    const covers = player.querySelectorAll("[data-sleeve]")
+    const labels = player.querySelectorAll<HTMLElement>("[data-album]")
+    const disc = player.querySelector<SVGGElement>(".disc")!
+    let index = 0
+    let turns = 0
+    function change(offset: number) {
+      index = (index + offset + covers.length) % covers.length
+      turns += offset
+      disc.style.transform = "rotate(" + turns * 135 + "deg)"
+      covers.forEach((sleeve, i) => sleeve.classList.toggle("selected", index === i))
+      labels.forEach((label, i) => { label.hidden = index !== i })
+    }
+    player.querySelector("[data-prev]")!.addEventListener("click", () => change(-1))
+    player.querySelector("[data-next]")!.addEventListener("click", () => change(1))
+    player.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault()
+        change(event.key === "ArrowRight" ? 1 : -1)
+      }
+    })
+  }
+</script>

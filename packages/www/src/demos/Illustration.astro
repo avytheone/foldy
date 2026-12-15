@@ -1,0 +1,26 @@
+---
+import type { Language } from "../docs/routes.ts"
+import Feed from "./Feed.astro"
+import Join from "./Join.astro"
+import Layers from "./Layers.astro"
+import Shelf from "./Shelf.astro"
+import Snapshot from "./Snapshot.astro"
+import "../styles/demos.css"
+interface Props { slug: string; lang: Language }
+const { slug, lang } = Astro.props
+---
+{slug === "start" && <Shelf {lang}/>}
+{slug === "combine" && <Join {lang}/>}
+{slug === "results" && <Feed {lang}/>}
+{slug === "execution" && <Snapshot {lang}/>}
+{slug === "layers" && <Layers {lang}/>}
+<script>
+  for (const lab of document.querySelectorAll("[data-switch]")) {
+    const choices = lab.querySelectorAll("button[data-choice]")
+    const views = lab.querySelectorAll<HTMLElement>("[data-view]")
+    choices.forEach((button, index) => button.addEventListener("click", () => {
+      choices.forEach((choice, i) => choice.setAttribute("aria-pressed", String(i === index)))
+      views.forEach(view => { view.hidden = Number(view.dataset.view) !== index })
+    }))
+  }
+</script>

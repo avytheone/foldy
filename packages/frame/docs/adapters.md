@@ -1,0 +1,54 @@
+# Writing an adapter
+
+A till SDK returns an array. A shipping client consumes rows. A database can run the entire query. These integrations need different entry points.
+
+## Choose the smallest contract
+
+| What the library owns | Use |
+| --- | --- |
+| One read returning an array | `Frame.fromEffect` with a row schema for untrusted input |
+| A sequence of records | `Frame.fromStream` and an Effect stream scoped to the subscription |
+| CSV or JSONL bytes | `Source.csv` or `Source.jsonl` with `{ name, bytes }` |
+| A consumer of records | `Frame.run` with a `Sink` from `effect` |
+| Query execution | `Executor` plus the types in `@foldy/frame/adapter` |
+
+Use `Effect.tryPromise` to suspend a promise-producing read and map failures into your application’s error type. Construct a client in a layer. Open a cursor per subscription and close it on completion, failure and interruption. [The byte example](../../io/examples/bytes.ts) works entirely without a path.
+
+## Decorate an executor
+
+Here is a layer that records how many rows `collect` and `preview` hand to the application. It needs an existing `Executor` during construction.
+
+```ts
+import { Effect, Layer, Ref } from "effect"
+import { Executor, Frame } from "@foldy/frame"
+
+const measured = (count: Ref.Ref<number>) => Layer.effect(
+  Executor,
+  Executor.useSync(base => Executor.of({
+    ...base,
+    execute: (plan, output) => base.execute(plan, output).pipe(
+      Effect.tap(rows => Ref.update(count, n => n + rows.length)),
+    ),
+  })),
+)
+
+const program = Effect.gen(function*() {
+  const count = yield* Ref.make(0)
+  const live = measured(count).pipe(Layer.provide(Frame.local))
+  const plan = Frame.fromRows([{ title: "Relay" }])
+  yield* Frame.collect(plan).pipe(Effect.provide(live))
+  return yield* Ref.get(count)
+})
+console.log(await Effect.runPromise(program))
+```
+
+The result is `1`. The spread keeps the other operations intact. [Compare the two layers](../examples/executors.ts) on one plan. When tracing is enabled, operations also open named spans such as `Frame.collect`, `Frame.stream`, `Frame.run` and `FileWriter.publish` without attaching data rows or file paths.
+
+## Implement a backend
+
+1. Declare your source through `external<Row>({ kind, location, columns })` from `@foldy/frame/adapter`. Only use `decodedStream` for rows your adapter has already decoded. The schema AST there describes fields.
+2. Implement `check` and `execute` against `Plan<E, R>` and `Output`. Use `PlanView` only for display. Validate capabilities before reads and enforce collection limits at the result boundary. Keep `E` and `R` on the run.
+3. `Executor.make({ check, execute })` supplies explicit `UnsupportedOperation` failures for omitted `stream`, `quantile`, `materialize` and `write`. `Executor.of` requires the complete service. Capture dependencies such as a driver or writer in `Layer.effect`.
+4. Distinguish an unavailable operation from a forbidden export. An [archive policy](../examples/executor-errors.ts) can permit a quantile and return `ExportDenied` for raw rows. A native `write` must keep data inside the engine.
+
+Test an empty input, a late failure, early cancellation, repeated reads and the exact boundary of `maxRows`. Compare supported queries with `Frame.local` on shared fixtures. See [Polars](../../polars/docs/README.md) and [the four-source test case](../../stats/docs/source-parity.md).

@@ -1,0 +1,38 @@
+# `@foldy/polars`
+
+[Руководство](https://avytheone.github.io/foldy/ru/docs/polars/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+
+Выполняйте запросы Foldy к локальным файлам Parquet с нативным драйвером Polars. Начните со слоя только для чтения и верните в TypeScript небольшой результат.
+
+## Посмотрите первые строки доверенного файла
+
+```ts
+import { Effect } from "effect"
+import { Frame, Rows } from "@foldy/frame"
+import { Polars } from "@foldy/polars"
+
+type Sale = { title: string; units: number }
+
+export const preview = (path: string) =>
+  Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
+    Rows.where($ => $.units.gt(0)),
+    Frame.preview({ rows: 10 }),
+    Effect.provide(Polars.layerReadOnly),
+  )
+```
+
+Описание должно соответствовать файлу, включая возможные пропуски и числовые типы. Исполнитель проверяет поддержку операций. Построчного декодирования по схеме нет.
+
+Для нативной записи используйте `Polars.layer` и `Frame.write(Polars.sinkParquet(path))`. Драйвер загружается при сборке слоя. [Готовый пример](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) сам создаёт и удаляет временный файл Parquet.
+
+[Поддерживаемые операции и 64-битные идентификаторы](https://avytheone.github.io/foldy/ru/docs/polars/) · [Запись итогов в Parquet](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/)
+
+## Запуск из исходников
+
+До первого релиза в npm [установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+
+```sh
+bun packages/polars/examples/parquet-report.ts
+```
+
+[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

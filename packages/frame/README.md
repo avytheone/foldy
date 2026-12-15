@@ -1,0 +1,46 @@
+# `@foldy/frame`
+
+[Guide](https://avytheone.github.io/foldy/docs/start/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+
+Build a typed table query and decide when to run it. A `Frame<Row, E, R>` keeps the result row, possible source errors and required services in its type.
+
+## Start with a question
+
+Which title should the shop restock first?
+
+```ts
+import { Effect } from "effect"
+import { Frame, Rows } from "@foldy/frame"
+
+const shelf = Frame.fromRows([
+  { title: "Orbit", copies: 2 },
+  { title: "Relay", copies: 1 },
+])
+
+const first = shelf.pipe(
+  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.preview({ rows: 1 }),
+)
+console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
+```
+
+Relay comes first. The same query can start with `Frame.fromEffect` or `Frame.fromStream`. Pass a row schema to decode untrusted input.
+
+## Choose a result
+
+- `Frame.collect` returns every row. `maxRows` fails if the answer exceeds the limit. [Preview or collect](https://avytheone.github.io/foldy/docs/results/).
+- `Frame.stream` emits rows. Use `Frame.run` to send them to an Effect sink. [Write CSV or JSONL](https://avytheone.github.io/foldy/docs/destinations/).
+- `Frame.write` asks the executor for a native export. [Write Parquet](https://avytheone.github.io/foldy/docs/polars/).
+- `Frame.withMaterialized` shares the same read between queries. [Compare two runs](https://avytheone.github.io/foldy/docs/execution/).
+
+[API reference](https://avytheone.github.io/foldy/docs/api/) · [Layers](https://avytheone.github.io/foldy/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/docs/adapters/)
+
+## Run from source
+
+Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+
+```sh
+bun packages/frame/examples/shelf.ts
+```
+
+[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

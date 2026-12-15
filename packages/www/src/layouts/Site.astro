@@ -1,0 +1,79 @@
+---
+import "@fontsource-variable/inter"
+import "@fontsource-variable/source-serif-4/opsz-italic.css"
+import "@fontsource-variable/jetbrains-mono"
+import "../styles/global.css"
+import { base, languages, project, github, url, type Language } from "../docs/routes.ts"
+import Icon from "../components/Icon.astro"
+import Search from "../components/Search.astro"
+interface Props { lang: Language; path: string; title: string; description: string; missing?: boolean }
+const { lang, path, title, description, missing = false } = Astro.props
+const en = lang === "en"
+const canonical = project.origin + url(lang, path)
+const pageTitle = title + " · " + project.name
+const nav = [
+  ["docs", en ? "Docs" : "Руководства"],
+  ["docs/examples", en ? "Examples" : "Примеры"],
+  ["docs/api", "API"],
+] as const
+const current = path.startsWith("docs/examples") ? "docs/examples" : path === "docs/api" ? path : path ? "docs" : ""
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f5" />
+    <link rel="icon" href={base + "mark.svg"} type="image/svg+xml" />
+    <link rel="sitemap" href={base + "sitemap.xml"} type="application/xml" />
+    <title>{pageTitle}</title>
+    {missing ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      {languages.map(locale => <link rel="alternate" hreflang={locale} href={project.origin + url(locale, path)} />)}
+      <link rel="alternate" hreflang="x-default" href={project.origin + url("en", path)} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:site_name" content={project.name} />
+      <meta property="og:locale" content={en ? "en_US" : "ru_RU"} />
+      <meta property="og:image" content={project.origin + base + "foldy.png"} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={en ? "Foldy, data frames for Effect" : "Foldy, таблицы для Effect"} />
+      <meta name="twitter:card" content="summary_large_image" />
+    </>}
+    <noscript><style>[data-needs-js], [data-record] button, .mobile-toggle { display: none !important } .doc-sidebar, .header-links { display: flex !important }</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">{en ? "Skip to content" : "К содержанию"}</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href={url(lang)}><img src={base + "mark.svg"} alt="" width="34" height="34" />{project.name}</a>
+        <nav class="header-links" id="navigation" aria-label={en ? "Main" : "Основная навигация"}>
+          {nav.map(([target, label]) => <a href={url(lang, target)} aria-current={current === target ? "true" : undefined}>{label}</a>)}
+        </nav>
+        <Search {lang} />
+        <nav class="language" aria-label={en ? "Language" : "Язык"}>
+          {languages.map(locale => <a href={url(locale, path)} hreflang={locale} lang={locale}
+            aria-label={locale === "en" ? "English" : "Русский"} aria-current={lang === locale ? "page" : undefined}>{locale.toUpperCase()}</a>)}
+        </nav>
+        <a href={github} aria-label="GitHub" class="gh-link"><Icon name="github" size={23}/></a>
+        <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label={en ? "Site menu" : "Меню сайта"}><Icon name="menu" /></button>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <a class="brand" href={url(lang)}><img src={base + "mark.svg"} width="25" height="25" alt="" />{project.name}</a>
+        <span>{en ? "Built with" : "На базе"} <a href="https://effect.website/">Effect 4</a></span>
+        <a href={github + "/blob/main/LICENSE"}>MIT</a>
+        <a href={base + "fonts.txt"}>{en ? "Fonts" : "Шрифты"}</a>
+        <a href={github + "/issues"}>{en ? "Report an issue" : "Сообщить об ошибке"} <Icon name="external" size={14}/></a>
+        <a href={github}>GitHub <Icon name="external" size={14}/></a>
+      </div>
+    </footer>
+    <script src="../scripts/site.ts"></script>
+  </body>
+</html>

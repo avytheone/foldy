@@ -1,0 +1,43 @@
+{
+  "name": "@foldy/frame",
+  "version": "0.0.0",
+  "description": "Compose typed data frame queries over arrays, Effect programs and streams.",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "effect",
+    "dataframe",
+    "typescript"
+  ],
+  "type": "module",
+  "files": [
+    "src",
+    "docs",
+    "examples"
+  ],
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapter": "./src/adapter.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.2.1",
+    "effect": "4.2.1",
+    "vitest": "5.1.2"
+  },
+  "homepage": "https://avytheone.github.io/foldy/",
+  "bugs": {
+    "url": "https://github.com/avytheone/foldy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avytheone/foldy.git",
+    "directory": "packages/frame"
+  }
+}

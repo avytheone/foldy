@@ -1,0 +1,59 @@
+.hero { display: grid; grid-template-columns: 1fr 1.06fr; align-items: center; padding: clamp(48px, 5vw, 84px) 0 clamp(58px, 6.7vw, 105px) }
+.hero-copy { padding: 0 0 22px }
+.hero h1 { font-size: clamp(68px, 7.45vw, 107px); line-height: .96; letter-spacing: -.069em; font-weight: 625 }
+.hero h1 em, .hero h1 i { font-family: var(--serif); font-size: 1.12em; font-weight: 460; line-height: .91; font-style: italic; letter-spacing: -.057em; color: var(--blue); font-variation-settings: "opsz" 60 }
+.hero h1 i { margin-left: .015em }
+.hero-copy p { margin: clamp(24px, 2.55vw, 40px) 0 34px; font-size: clamp(18px, 1.42vw, 21px); letter-spacing: -.024em; line-height: 1.55; color: var(--secondary); max-width: 25em; text-wrap: pretty }
+.turntable { min-width: 0; position: relative; margin-right: -3% }
+.record-art { width: 100%; height: auto; overflow: visible }
+.print-shadow { filter: drop-shadow(0 11px 6px rgb(34 23 9 / .12)) drop-shadow(0 3px 1px rgb(34 23 9 / .09)) }
+.sleeve { font-family: "Inter Variable", sans-serif }
+.disc { transform-origin: 0 0; transition: transform .75s cubic-bezier(.15,.55,.18,1) }
+[data-sleeve] { opacity: 0; transition: opacity .27s }
+[data-sleeve].selected { opacity: 1 }
+.record-caption { display: flex; align-items: center; gap: 12px; position: absolute; right: 6%; bottom: -1%; font: 460 13px/1 var(--mono) }
+.record-caption b { color: var(--blue); font-weight: 650; margin-right: 5px }
+.record-caption span span { color: #94939b }
+.record-caption button { width: 40px; height: 42px }
+.record-caption div { min-width: 172px; text-align: center }
+.workshop { background: var(--lavender); padding: clamp(68px, 7vw, 104px) 0 }
+.workshop .text-link { margin-top: 27px; color: var(--blue) }
+.workshop h2, .package-index h2 { font-size: clamp(36px, 3.65vw, 58px); line-height: 1.08; letter-spacing: -.065em; font-weight: 610; text-wrap: balance }
+.workshop p, .package-index p { font-size: 18px; font-weight: 420; letter-spacing: -.022em; color: var(--secondary); line-height: 1.6; margin-top: 20px; max-width: 28em }
+.package-index { padding-block: clamp(75px, 9vw, 150px); display: grid; align-items: start; grid-template-columns: 36% 1fr; gap: 11% }
+.package-index .text-link { margin-top: 27px }
+.package-list a { display: flex; align-items: center; gap: 16px; justify-content: space-between; padding: 27px 0; border-top: 1px solid var(--rule) }
+.package-list a:last-child { padding-bottom: 0 }
+.package-list a svg { flex: none; transition: transform .18s }
+.package-list a:hover svg { transform: translateX(4px) }
+.package-list h3 { font: 570 22px/1.3 var(--mono); letter-spacing: -.05em }
+.package-list h3 span { color: var(--muted) }
+.package-list p { max-width: 38em; font-size: 16px; margin-top: 8px }
+@media (min-width: 761px) and (max-width: 1060px) {
+  .hero h1 { font-size: 7.4vw }
+  .hero-copy { padding-bottom: 0 }
+  .hero-copy p { max-width: 90%; font-size: 17px }
+  .record-caption { right: 5%; bottom: -10%; font-size: 12px; gap: 4px }
+  .hero { padding-block: 65px 92px }
+  .package-index { gap: 7% }
+}
+@media (max-width: 760px) {
+  .hero { display: flex; flex-direction: column; align-items: stretch; padding-block: 39px 47px; gap: 25px }
+  .hero h1 { font-size: clamp(44px, 14.45vw, 92px) }
+  .hero-copy { padding: 0 }
+  .hero-copy p { font-size: 17px; margin: 21px 0 25px; max-width: 31em; line-height: 1.52 }
+  .turntable { width: min(100%, 486px); margin: 0 auto }
+  .record-caption { position: static; justify-content: center; gap: 8px; font-size: 12px; margin-top: 6px }
+  .workshop, .package-index { padding-block: 54px }
+  .workshop h2, .package-index h2 { font-size: clamp(34px, 8.6vw, 46px) }
+  .workshop p, .package-index p { margin-top: 14px; font-size: 16px }
+  .package-index { grid-template-columns: 1fr; gap: 30px }
+  .package-list a { padding-block: 21px }
+  .package-list h3 { font-size: 18px }
+  .package-list p { font-size: 15px; margin-top: 5px }
+}
+@media (max-width: 365px) {
+  .hero .actions { gap: 14px }
+  .hero .button { gap: 8px; padding: .85em 1em }
+  .hero .actions a { font-size: 14px }
+}

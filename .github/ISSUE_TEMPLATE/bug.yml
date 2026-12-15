@@ -1,0 +1,44 @@
+name: Bug report
+description: Show a query or a program that behaves unexpectedly.
+body:
+  - type: markdown
+    attributes:
+      value: Please write in English. Use made-up data and remove secrets and local paths from error messages.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Where did you see the problem?
+      options:
+        - "@foldy/frame"
+        - "@foldy/io"
+        - "@foldy/polars"
+        - "@foldy/stats"
+        - Website
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce this?
+      description: Include a small input, your query and the layer you provided, or a link and steps for a website problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the error tag or unexpected rows if available.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Foldy version or commit, Effect version, runtime or browser, OS and CPU architecture.

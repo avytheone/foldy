@@ -1,0 +1,44 @@
+{
+  "name": "@foldy/io",
+  "version": "0.0.0",
+  "description": "Decode and encode CSV and JSON Lines with Effect Schema, streams and sinks.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "types": "./src/index.ts",
+  "files": [
+    "src",
+    "docs",
+    "examples"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "probe": "bun examples/jsonl-report.ts && bun examples/csv-report.ts && bun examples/bytes.ts && bun examples/convert.ts"
+  },
+  "dependencies": {
+    "@effect/platform-node-shared": "4.2.1"
+  },
+  "peerDependencies": {
+    "@foldy/frame": "workspace:*",
+    "effect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@foldy/frame": "workspace:*",
+    "@effect/vitest": "4.2.1",
+    "effect": "4.2.1",
+    "vitest": "5.1.2"
+  },
+  "homepage": "https://avytheone.github.io/foldy/",
+  "bugs": {
+    "url": "https://github.com/avytheone/foldy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avytheone/foldy.git",
+    "directory": "packages/io"
+  }
+}

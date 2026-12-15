@@ -1,0 +1,23 @@
+---
+import { base, type Language } from "../docs/routes.ts"
+import Icon from "./Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const label = en ? "Search the docs" : "Поиск по документации"
+---
+<button class="search-open plain" data-search-open hidden aria-label={label} aria-haspopup="dialog">
+  <Icon name="search" size={18}/><span>{en ? "Search" : "Поиск"}</span><kbd>⌘ K</kbd>
+</button>
+<dialog id="search" aria-label={label} data-index={base + "search/" + lang + ".json"}
+        data-empty={en ? "No results. Try a method name or an error tag." : "Ничего не найдено. Попробуйте имя метода или тег ошибки."}
+        data-failure={en ? "Could not load the search index. Close and reopen to retry." : "Поиск не загрузился. Закройте окно и откройте снова."}>
+  <form method="dialog">
+    <Icon name="search" />
+    <input autofocus type="search" placeholder={label} aria-label={label} autocomplete="off" spellcheck="false" />
+    <button class="plain" aria-label={en ? "Close search" : "Закрыть поиск"}><Icon name="close"/></button>
+  </form>
+  <div data-results></div>
+  <p class="search-status" role="status"></p>
+</dialog>
+<script src="../scripts/search.ts"></script>

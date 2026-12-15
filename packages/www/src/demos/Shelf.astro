@@ -1,0 +1,63 @@
+---
+import { filters, stock } from "./data.ts"
+import type { Language } from "../docs/routes.ts"
+import Cover from "../components/Cover.astro"
+interface Props { lang: Language; home?: boolean }
+const { lang, home = false } = Astro.props
+const en = lang === "en"
+const top = 38
+const y = (index: number) => top + index * 64
+const flow = (i: number, j: number) => `M174 ${y(i)+23} C238 ${y(i)+23} 220 ${y(j)+23} 284 ${y(j)+23}`
+const outputs = filters.map(rows => rows.map(row => row.title))
+const label = en ? "Fewer than" : "Меньше чем"
+const start = `shelf.pipe(
+  Rows.where($ => $.copies.lt(`
+const end = `)),
+  Rows.orderBy($ => [
+    $.copies.asc(), $.title.asc()
+  ]),
+)`
+---
+<div class:list={["shelf-lab", { "home-lab": home }]} data-stock={JSON.stringify(outputs)}>
+  <div class="experiment">
+    <slot />
+    <div class="stepper" data-needs-js>
+      <span>{label}</span>
+      <button class="plain" data-dec aria-label={en ? "Lower the threshold" : "Уменьшить порог"}>−</button>
+      <output data-limit>3</output>
+      <button class="plain" data-inc aria-label={en ? "Raise the threshold" : "Увеличить порог"}>+</button>
+      <span>{en ? "copies" : "шт."}</span>
+    </div>
+    <pre class="sample" aria-label="TypeScript"><code>{start}<mark data-literal>3</mark>{end}</code></pre>
+  </div>
+  <figure>
+    <svg viewBox="0 0 460 294" aria-hidden="true">
+      <g class="axis"><text x="0" y="16">{en ? "On the shelf" : "На полке"}</text><text x="296" y="16">{en ? "Reorder" : "К заказу"}</text></g>
+      {stock.map((album, i) => {
+        const j = outputs[2]!.indexOf(album.title)
+        const paths = stock.map((_, k) => flow(i, k))
+        return <g class:list={["track", { active: j !== -1 }]} data-track={album.title} data-paths={JSON.stringify(paths)}>
+          <g transform={`translate(0 ${y(i)})`}>
+            <svg width="46" height="46"><Cover title={album.title} small/></svg>
+            <text x="59" y="30">{album.title}</text>
+            <text x="151" y="30" class="number">{album.copies}</text>
+          </g>
+          <path class="wire" d={paths[Math.max(j, 0)]} />
+          <g class="target" transform={`translate(296 ${y(Math.max(j,0))})`}>
+            <svg width="46" height="46"><Cover title={album.title} small/></svg>
+            <text x="59" y="30">{album.title}</text>
+            <text x="148" y="30" class="number">{album.copies}</text>
+          </g>
+        </g>
+      })}
+      <text x="296" y={y(0)+26} class="empty" opacity="0">{en ? "No titles" : "Пусто"}</text>
+    </svg>
+    <figcaption class="sr-only" aria-live="polite">
+      {en ? "Input" : "На входе"} {stock.map(row => row.title + " " + row.copies).join(", ")}.
+      {en ? "Output" : "Результат"} <span data-result>{outputs[2]!.join(", ")}</span>
+    </figcaption>
+  </figure>
+</div>
+<script>
+  import "./shelf.ts"
+</script>

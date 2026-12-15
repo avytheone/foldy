@@ -1,0 +1,19 @@
+name: Feature request
+description: Describe a query or integration you want to make possible.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Please write in English. A small input and the result you need help us understand the use case.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: How do you handle this today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would a good API look like?
+      description: A sketch of a call or the types you expect is welcome.

@@ -1,0 +1,21 @@
+name: Documentation feedback
+description: Help improve a guide, a translation or an example.
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or example
+      description: Link to the section you were reading.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Where did you get stuck?
+      description: Please describe the issue in English. You can quote the original Russian wording when reporting a translation problem.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would make this clearer?

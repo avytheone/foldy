@@ -1,0 +1,63 @@
+# Groups and quantiles
+
+Relay appeared on three receipts. Four copies changed hands. One receipt belonged to a club member and another lost its membership flag. What share did members buy?
+
+## Choose what to count
+
+```ts
+import { Effect } from "effect"
+import { Agg, Expr, Frame } from "@foldy/frame"
+
+const sales = Frame.fromRows([
+  { title: "Relay", units: 2, member: true },
+  { title: "Relay", units: 1, member: null },
+  { title: "Relay", units: 1, member: false },
+])
+
+const report = sales.pipe(
+  Frame.groupBy($ => ({ title: $.title })),
+  Frame.summarize($ => ({
+    receipts: Agg.count(),
+    copies: Agg.sum($.units),
+    amongKnown: Agg.share($.member),
+    amongAll: Expr.ratio(Agg.countWhere($.member), Agg.count()),
+  })),
+)
+console.table(await Effect.runPromise(Frame.collect(report).pipe(Effect.provide(Frame.local))))
+```
+
+`groupBy` picks the keys. `summarize` returns one row per key. A group has many input rows, so each output expression must say how to combine their values.
+
+| Column | Relay | Why |
+| --- | ---: | --- |
+| `receipts` | 3 | `count` counts rows. |
+| `copies` | 4 | `sum` adds the sizes of the sales. |
+| `amongKnown` | 0.5 | One of two known flags is true. |
+| `amongAll` | ⅓ | One confirmed member among three receipts. |
+
+Both shares count receipts. To answer a question about **copies**, sum units instead. The confirmed member bought two of the four copies, so the confirmed share by volume is 50%. [Compare with Orbit](../examples/groups.ts).
+
+## Missing values and empty groups
+
+- `Agg.countWhere` counts true predicates. `Agg.nUnique` counts distinct values and skips nulls unless `includeNull: true`.
+- `sum`, `mean`, `min`, `max` and `quantile` skip nulls, include zero and return `null` if no value is known. A global summary over empty input produces one row with a count of zero. Grouped empty input produces no rows.
+- `Agg.weightedMean($.price, { weight: $.units })` gives each copy equal weight. Missing pairs and zero weights contribute nothing. A negative weight with a known value fails. No positive weight gives `null`.
+
+Sums and means require finite inputs. Minima, maxima and quantiles reject `NaN`. Linear interpolation across opposite infinities fails with `DataViolation`. Bad quantile options fail at [plan validation](execution.md) even for an empty table.
+
+## Estimate a delivery date
+
+Four known shipments took 2, 4, 10 and 20 days. A fifth has no arrival date. Which lead time covered at least 90% of the observed shipments?
+
+```ts
+import { Effect } from "effect"
+import { Frame, Series } from "@foldy/frame"
+
+const days = Series.fromValues([2, 4, null, 10, 20])
+const p90 = Series.quantile(days, 0.9, { method: "nearestRank", empty: "null" })
+console.log(await Effect.runPromise(p90.pipe(Effect.provide(Frame.local))))
+```
+
+[Run both methods](../examples/quantile.ts). `nearestRank` takes the observed value at one-based rank `max(1, ceil(p × n))`. The fourth value is **20**. `linear` uses zero-based position `(n − 1) × p`, here 2.7. Interpolating from 10 to 20 gives **17**, a useful estimate that only three shipments actually met.
+
+Use `Frame.series(shipments, $ => $.days)` for a column and `Agg.quantile($.days, 0.9, { method: "linear" })` inside a summary for each supplier. The probability must be finite and between 0 and 1 inclusive.

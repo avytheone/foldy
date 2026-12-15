@@ -1,0 +1,31 @@
+---
+import { separate, shared } from "./data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<figure class="lab" data-switch>
+  <div class="choice" data-needs-js>
+    {[en ? "Two runs" : "Два запуска", "withMaterialized"].map((text, i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{text}</button>)}
+  </div>
+  {[separate, shared].map((state, i) => <div data-view={i} hidden={i !== 0}>
+    <svg viewBox="0 0 510 188" aria-hidden="true">
+      <g class="axis"><text x="0" y="16">{en ? "Till" : "Касса"}</text><text x="189" y="16">{i ? (en ? "Snapshot" : "Снимок") : (en ? "Read" : "Чтение")}</text>
+        <text x="350" y="16">{en ? "Report" : "Отчёт"}</text></g>
+      <path d={i ? "M55 108H224Q258 108 258 72Q258 60 275 60H331M225 108Q258 108 258 144Q258 156 275 156H331" :
+        "M55 108H96Q133 108 133 72Q133 60 158 60H331M96 108Q133 108 133 144Q133 156 158 156H331"} fill="none" stroke="#2646e4" stroke-width="2.5"/>
+      <path d="M5 70l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5v76l-6-5-6 5-6-5-6 5-6-5-6 5-6-5-6 5Z" fill="#171625" />
+      <path d="M15 90h28M15 99h17M15 121h28" fill="none" stroke="#faf9f5" stroke-width="3"/>
+      {Array.from({ length: state.reads }, (_, n) =>
+        <g transform={`translate(211 ${i ? 108 : 60 + n*96})`}><circle r="23" fill={n ? "#ef522a" : "#2444e8"}/><text text-anchor="middle" fill="#fff" y="7">{n + 1}</text></g>)}
+      <text x="350" y="67">{en ? "List" : "Список"} · {state.receipts.reduce((s, row) => s + row.units, 0)}</text>
+      <text x="350" y="163">{en ? "Total" : "Сумма"} · {state.totals[0]?.units}</text>
+    </svg>
+    <div class="sr-only">{state.reads} {en ? "reads" : "чт."}</div>
+  </div>)}
+  <figcaption aria-live="polite">
+    <span data-view="0">{en ? "A receipt arrives after the first read. The list shows two units, the total says four." : "Между чтениями пришёл чек. В списке две пластинки, а в итоге четыре."}</span>
+    <span data-view="1" hidden>{en ? "One read supplies both reports. The next receipt will appear on the next run." : "Оба расчёта используют одно чтение. Новый чек попадёт в следующий запуск."}</span>
+  </figcaption>
+</figure>

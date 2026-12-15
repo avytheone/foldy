@@ -1,0 +1,56 @@
+---
+interface Props { title: string; small?: boolean }
+const { title, small = false } = Astro.props
+const n = ["Orbit", "Dunes", "Relay", "Mono"].indexOf(title) + 1
+const paper = "#fff4d8"
+---
+<svg viewBox="0 0 360 360" width="100%" height="100%" overflow="hidden" aria-hidden="true" class="sleeve">
+  {title === "Orbit" && <>
+    <rect width="360" height="360" fill="#1e40ee" />
+    <g transform="rotate(-32 184 213)">
+      {Array.from({ length: 10 }, (_, i) =>
+        <ellipse cx="176" cy="219" rx={222 - i * 13.5} ry={109 - i * 7.7} stroke={paper} stroke-width={i % 3 === 0 ? 2.8 : 1.5} fill="none" />)}
+      <circle cx="170" cy="216" r="72" fill={paper} />
+      <circle cx="179" cy="208" r="65" fill="#ff5527" />
+      {Array.from({ length: 5 }, (_, i) =>
+        <path d={`M ${41 + 13.5 * i} 219 a ${135 - 13.5 * i} ${52 - 7.7 * i} 0 0 0 ${270 - 27 * i} 0`} fill="none" stroke={paper} stroke-width="2.2" />)}
+      <circle cx="284" cy="139" r="15" fill="#fcbfee" />
+      <circle cx="40" cy="266" r="9" fill="#ffe653" />
+    </g>
+    <text fill={paper} x="15" y="82" font-size="89" letter-spacing="-7" font-weight="680">Orbit</text>
+    <path d="M306 18v41m-20.5-20.5h41M292 24l28 28m0-28-28 28" stroke={paper} stroke-width="3"/>
+  </>}
+  {title === "Dunes" && <>
+    <rect width="360" height="360" fill="#ff542d" />
+    <circle cx="244" cy="169" r="92" fill="#ffe77d" />
+    {Array.from({ length: 14 }, (_, i) =>
+      <path d={`M-20 ${95 + i * 16} Q70 ${108 + i * 8} 170 ${213 + i * 11} T395 ${117 + i * 18}V375H-20Z`} fill={i % 2 ? "#fc693a" : "#16162a"} />)}
+    <text fill="#16162a" x="14" y="81" font-size="89" letter-spacing="-7" font-weight="710">Dunes</text>
+  </>}
+  {title === "Relay" && <>
+    <rect width="360" height="360" fill="#ffcce8" />
+    <g transform="rotate(-34 180 214)">
+      {Array.from({ length: 6 }, (_, i) => <g transform={`translate(${i * 74 - 88}, ${i % 2 ? 88 : 131})`}>
+        <rect x="0" y="0" width="68" height="211" rx="34" fill={i % 2 ? "#1838db" : "#ff4f29"} />
+        <circle cx="34" cy={i % 2 ? 174 : 36} r="25" fill="#191828" />
+      </g>)}
+    </g>
+    <text fill="#181727" x="16" y="77" font-size="88" letter-spacing="-7" font-weight="710">Relay</text>
+  </>}
+  {title === "Mono" && <>
+    <rect width="360" height="360" fill="#ffdb42" />
+    <g transform="rotate(14 180 227)">
+      {Array.from({ length: 10 }, (_, i) => <rect x={i*13 + 19} y={i*11 + 73} width={310-i*23} height={300-i*22} rx={155-i*11.5} fill={i % 2 ? "#ffdb42" : "#17162a"} />)}
+      <circle cx="180" cy="214" r="34" fill="#1841ed"/>
+    </g>
+    <text fill="#191829" x="14" y="80" font-size="88" letter-spacing="-7" font-weight="740">Mono</text>
+  </>}
+  {!small && <g style="font-family: var(--mono)" font-size="8" fill={n === 1 ? paper : "#16162a"} font-weight="620">
+    <text x="20" y="19" letter-spacing=".7">SIDE B PRESSINGS</text>
+    <text x="342" y="18" text-anchor="end">SB–00{n}</text>
+    <rect x="16" y="321" width="65" height="23" fill={paper} />
+    <g fill="#191829">
+      {Array.from({ length: 22 }, (_, j) => <rect x={20 + j * 2.6} y="325" width={j % 4 === 0 ? 2.1 : j % 3 ? 1 : .6} height="15"/>)}
+    </g>
+  </g>}
+</svg>

@@ -1,0 +1,109 @@
+---
+import { tills } from "./data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const row = tills.open[0]!
+if (!("reason" in tills.closed)) throw new Error("The offline till unexpectedly returned data")
+const states = [
+  {
+    name: "check", code: "Frame.local", output: en ? "Plan accepted" : "План принят",
+    note: en ? "The executor validates the plan without calling the till." : "Исполнитель проверил план без обращения к кассе.",
+  },
+  {
+    name: "online", code: "Layer.merge(Frame.local, fixtures)", output: row.title + " × " + row.units,
+    note: en ? "The till supplies the receipt. The schema decodes the quantity before the filter runs."
+      : "Касса вернула чек. Схема преобразовала количество в число до фильтрации.",
+  },
+  {
+    name: "offline", code: "Layer.merge(Frame.local, offline)", output: tills.closed.reason,
+    note: en ? "The service is present. Reading the receipt fails with a typed error."
+      : "Сервис подключён. При попытке прочитать чек он вернул типизированную ошибку.",
+  },
+]
+---
+<figure class="lab wiring" data-wiring data-operation="check" data-online="true">
+  <div class="wiring-controls" data-needs-js>
+    <div class="choice">
+      {["check", "collect"].map(name => <button data-operation-name={name} aria-pressed={name === "check" ? "true" : "false"}>{name}</button>)}
+    </div>
+    <button class="plain power" role="switch" aria-checked="true" aria-label={en ? "Till connected" : "Касса подключена"}>
+      <span class="lit">{en ? "Online" : "Касса в сети"}</span>
+      <span class="unlit">{en ? "Offline" : "Касса отключена"}</span>
+      <span class="knob"></span>
+    </button>
+  </div>
+  <svg viewBox="0 0 500 190" aria-hidden="true">
+    <g class="axis">
+      <text x="0" y="16">Layer</text>
+      <text x="208" y="16">{en ? "Service" : "Сервис"}</text>
+      <text x="387" y="16">{en ? "Operation" : "Операция"}</text>
+    </g>
+    <g class="number" font-size="18">
+      <g transform="translate(0 70)">
+        <path d="M0 -7L23 -19L46 -7L23 5Z" fill="#2044eb"/>
+        <path d="M0 -1L23 11L46 -1V6L23 18L0 6Z" fill="#17172d"/>
+        <text x="56" y="6">Frame.local</text>
+        <text x="208" y="6">Executor</text>
+        <path d="M179 0h19 M303 0C355 0 333 35 370 35" fill="none" stroke="#223fdf" stroke-width="2.8"/>
+      </g>
+      <g class="till" transform="translate(0 148)">
+        <path d="M0 -7L23 -19L46 -7L23 5Z" fill="currentColor"/>
+        <path d="M0 -1L23 11L46 -1V6L23 18L0 6Z" fill="#17172d"/>
+        <text x="56" y="6" class="lit">fixtures</text>
+        <text x="56" y="6" class="unlit">offline</text>
+        <path d="M179 0h19 M303 0C355 0 333 -35 370 -35" fill="none" stroke="currentColor" stroke-width="2.8"/>
+        <text x="208" y="6">Till</text>
+      </g>
+      <g transform="translate(370 109)">
+        <circle r="9" fill="#19182b" />
+        <text x="17" y="6" class="only-check">check</text>
+        <text x="17" y="6" class="only-collect">collect</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {states.map(({ name, code, output, note }, i) => <div data-wired-result={name} hidden={i !== 0}>
+      <code>{code}</code>
+      <strong class:list={{ error: name === "offline" }}>{output}</strong> · {note}
+    </div>)}
+  </figcaption>
+</figure>
+<style>
+  .wiring-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between }
+  .power { gap: 11px; font-size: 15px; font-weight: 540; min-height: 39px }
+  .knob { width: 40px; height: 23px; border-radius: 20px; background: var(--blue); padding: 3px }
+  .knob::before { content: ""; display: block; width: 17px; height: 17px; background: white; border-radius: 50%; translate: 17px 0; transition: translate .2s }
+  .power[aria-checked=false] .knob { background: #64617d }
+  .power[aria-checked=false] .knob::before { translate: 0 0 }
+  [data-online=true] .unlit, [data-online=false] .lit, [data-operation=check] .only-collect, [data-operation=collect] .only-check { display: none }
+  .till { color: var(--blue); transition: opacity .25s, color .25s }
+  [data-online=false] .till { color: var(--red) }
+  [data-operation=check] .till { opacity: .43 }
+  [data-operation=check] .till path[stroke] { stroke-dasharray: 4 7 }
+  .wiring figcaption code { display: block; margin: 0 0 10px; padding: 0; background: none; color: var(--blue); font-size: .96em }
+  .wiring figcaption strong.error { color: var(--red) }
+</style>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>("[data-wiring]")) {
+    const power = lab.querySelector<HTMLButtonElement>("[role=switch]")!
+    const controls = lab.querySelectorAll<HTMLButtonElement>("[data-operation-name]")
+    const results = lab.querySelectorAll<HTMLElement>("[data-wired-result]")
+    function update() {
+      const online = lab.dataset.online === "true"
+      const status = lab.dataset.operation === "check" ? "check" : online ? "online" : "offline"
+      power.setAttribute("aria-checked", String(online))
+      controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.operationName === lab.dataset.operation)))
+      results.forEach(result => { result.hidden = result.dataset.wiredResult !== status })
+    }
+    power.addEventListener("click", () => {
+      lab.dataset.online = String(lab.dataset.online !== "true")
+      update()
+    })
+    controls.forEach(button => button.addEventListener("click", () => {
+      lab.dataset.operation = button.dataset.operationName!
+      update()
+    }))
+  }
+</script>

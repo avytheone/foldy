@@ -1,0 +1,16 @@
+---
+import { examples } from "../docs/examples.ts"
+import { url, type Language } from "../docs/routes.ts"
+import CodePanel from "./CodePanel.astro"
+interface Props { lang: Language; example: typeof examples[number] }
+const { lang, example } = Astro.props
+const en = lang === "en"
+const dependencies = examples.filter(other => other.pkg === example.pkg && example.code.includes('"./' + other.name + '.ts"'))
+---
+<h1>{example.title[lang]}</h1>
+<p>{example.result[lang]}</p>
+<p><a href={url(lang, "docs/start")}>{en ? "After setup" : "После подготовки"}</a>{en ? ", run this from the repository root." : " запустите команду из корня репозитория."}</p>
+<CodePanel lang="sh" code={"bun packages/" + example.file}/>
+{dependencies.map(other => <p>{en ? "This file imports the shelf from " : "Данные о пластинках берутся из "}<a href={url(lang, other.path)}>{other.name}.ts</a>.</p>)}
+<CodePanel title={example.file} code={example.code} />
+<p><a href={url(lang, "docs/examples")}>{en ? "All examples" : "Все примеры"}</a></p>

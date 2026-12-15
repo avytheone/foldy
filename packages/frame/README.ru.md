@@ -1,0 +1,46 @@
+# `@foldy/frame`
+
+[Руководство](https://avytheone.github.io/foldy/ru/docs/start/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+
+Соберите типизированный запрос к таблице и решите, когда его выполнить. Тип `Frame<Row, E, R>` хранит форму результата, возможные ошибки источника и необходимые сервисы.
+
+## Начните с вопроса
+
+Какой альбом заказать в первую очередь?
+
+```ts
+import { Effect } from "effect"
+import { Frame, Rows } from "@foldy/frame"
+
+const shelf = Frame.fromRows([
+  { title: "Orbit", copies: 2 },
+  { title: "Relay", copies: 1 },
+])
+
+const first = shelf.pipe(
+  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.preview({ rows: 1 }),
+)
+console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
+```
+
+Первым идёт Relay. Источником для такого запроса могут быть `Frame.fromEffect` и `Frame.fromStream`. Для данных извне передайте схему декодирования строки.
+
+## Выберите результат
+
+- `Frame.collect` возвращает все строки. Если ответ длиннее `maxRows`, вы получите ошибку. [Предпросмотр и сбор целиком](https://avytheone.github.io/foldy/ru/docs/results/).
+- `Frame.stream` выдаёт строки по мере готовности. `Frame.run` передаёт их приёмнику Effect. [Запись CSV и JSONL](https://avytheone.github.io/foldy/ru/docs/destinations/).
+- `Frame.write` поручает выгрузку движку. [Запись Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
+- `Frame.withMaterialized` позволяет выполнить несколько запросов к одним и тем же данным. [Сравнить два запуска](https://avytheone.github.io/foldy/ru/docs/execution/).
+
+[Справочник API](https://avytheone.github.io/foldy/ru/docs/api/) · [Слои](https://avytheone.github.io/foldy/ru/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/ru/docs/adapters/)
+
+## Запуск из исходников
+
+До первого релиза в npm [установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+
+```sh
+bun packages/frame/examples/shelf.ts
+```
+
+[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

@@ -1,0 +1,9 @@
+---
+import { Code } from "astro:components"
+interface Props { code: string; title?: string; lang?: "ts" | "sh" | "json" }
+const { code, title, lang = "ts" } = Astro.props
+---
+<div class="code-panel">
+  {title && <div class="code-title">{title}</div>}
+  <Code {code} {lang} theme="github-light" />
+</div>

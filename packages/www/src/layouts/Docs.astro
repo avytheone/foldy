@@ -1,0 +1,47 @@
+---
+import Site from "./Site.astro"
+import DocsNav from "../components/DocsNav.astro"
+import Icon from "../components/Icon.astro"
+import { github, url, type Language } from "../docs/routes.ts"
+import "../styles/prose.css"
+interface Link { title: string; path: string }
+interface Props {
+  lang: Language
+  path: string
+  title: string
+  description: string
+  label: string
+  source?: string
+  headings?: { slug: string; text: string; translation?: string | undefined }[]
+  previous?: Link
+  next?: Link
+}
+const { lang, path, title, description, label, source, headings = [], previous, next } = Astro.props
+const en = lang === "en"
+---
+<Site {lang} {path} {title} {description}>
+  <div class="wrap doc-grid">
+    <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false">
+      <Icon name="menu" size={17} />{en ? "Contents" : "Содержание"}<Icon name="down" size={16}/>
+    </button>
+    <aside class="doc-sidebar" id="sidebar"><DocsNav {lang} {path} /></aside>
+    <main id="main" class="guide">
+      <div class="section-label">{label}</div>
+      <article class="prose"><slot /></article>
+      {source && <a class="source" href={github + "/blob/main/packages/" + source}>
+        {en ? "View source on GitHub" : "Исходник на GitHub"} <Icon name="external" size={15}/>
+      </a>}
+      <nav class="pager" aria-label={en ? "Continue reading" : "Навигация по главам"}>
+        {previous && <a rel="prev" href={url(lang, previous.path)}><span><Icon name="back" size={16}/>{en ? "Previous" : "Назад"}</span>{previous.title}</a>}
+        {next && <a rel="next" href={url(lang, next.path)}><span>{en ? "Next" : "Дальше"}<Icon name="arrow" size={16}/></span>{next.title}</a>}
+      </nav>
+    </main>
+    <aside class="margin">
+      {headings.length > 0 && <nav aria-label={en ? "On this page" : "На странице"} data-toc>
+        <h2>{en ? "On this page" : "На странице"}</h2>
+        {headings.map(h => <a href={"#" + h.slug} data-translation={h.translation}>{h.text}</a>)}
+      </nav>}
+      <slot name="margin" />
+    </aside>
+  </div>
+</Site>

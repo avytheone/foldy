@@ -1,0 +1,46 @@
+# Pivot and unpivot
+
+The owner wants one row per album with two sales columns. The chart needs a separate row for each channel. Both views can share one calculation.
+
+## Give each cell one value
+
+Two in-store receipts mention Relay. Add them together before asking for a single `shop` cell.
+
+```ts
+import { Effect } from "effect"
+import { Agg, Frame, Rows } from "@foldy/frame"
+
+const sales = Frame.fromRows([
+  { title: "Relay", channel: "shop", units: 1 },
+  { title: "Orbit", channel: "shop", units: 2 },
+  { title: "Relay", channel: "web", units: 2 },
+  { title: "Relay", channel: "shop", units: 1 },
+])
+const sheet = sales.pipe(
+  Frame.groupBy($ => ({ title: $.title, channel: $.channel })),
+  Frame.summarize($ => ({ copies: Agg.sum($.units) })),
+  Frame.pivot({
+    index: ["title"], columns: "channel", values: "copies",
+    levels: ["shop", "web"], fill: 0,
+  }),
+  Rows.orderBy($ => [$.title.asc()]),
+)
+console.table(await Effect.runPromise(Frame.collect(sheet).pipe(Effect.provide(Frame.local))))
+```
+
+| title | shop | web |
+| --- | ---: | ---: |
+| Orbit | 2 | 0 |
+| Relay | 2 | 2 |
+
+`index` identifies a row. `columns` names the field whose values become columns. `levels` declares their names up front, so TypeScript knows the shape. `values` picks the cell content. A duplicate cell or an unexpected level fails with `DataViolation`.
+
+## Decide what a blank means
+
+No web sale for Orbit exists in this complete batch. `fill: 0` is appropriate. If the web export may be missing, use `fill: null`. An existing row with a null value stays null in either case.
+
+## Send the rows to a chart
+
+[The complete example](../examples/pivot.ts) adds `Frame.unpivot({ columns: ["shop", "web"], namesTo: "channel", valuesTo: "copies" })`. Each album now generates two rows, in the order of `columns`. The zero for Orbit survives, as would a null.
+
+The other fields stay on each row. Give `namesTo` and `valuesTo` different names that don’t collide with retained fields. You cannot recover individual receipts once you have [summed them](aggregation.md).

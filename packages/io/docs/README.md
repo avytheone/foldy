@@ -1,0 +1,51 @@
+# Read JSON Lines
+
+The online till sends one JSON object per line. The first two sales are fine. The third is missing a quantity. We need an error that tells the cashier which line to fix.
+
+## Decode a record
+
+```ts
+import { Effect, Schema, Stream } from "effect"
+import { Frame } from "@foldy/frame"
+import { Source } from "@foldy/io"
+
+const Sale = Schema.Struct({ title: Schema.String, units: Schema.Finite })
+const bytes = Stream.make(
+  '{"title":"Relay","units":2}\n',
+  '{"title":"Orbit","units":1}\n',
+  '{"title":"Relay"}\n',
+).pipe(Stream.encodeText)
+
+const check = Source.jsonl({ name: "online", bytes }, { schema: Sale }).pipe(
+  Frame.stream,
+  Stream.runDrain,
+  Effect.catchTag("RecordError", error => Effect.succeed({
+    line: error.address.record, reason: error.reason,
+  })),
+)
+console.log(await Effect.runPromise(check.pipe(Effect.provide(Frame.local))))
+```
+
+You get `{ line: 3, reason: "schema" }`. [The file example](../examples/jsonl-report.ts) fixes the third line and reruns the report. The resulting sales are Orbit × 1 and Relay × 3.
+
+Each requested object passes through the row schema **once**, before filtering or selecting columns. An omitted required field still fails even if the report drops that column. `Schema.NullOr` permits an explicit null. `Schema.optionalKey` permits an absent property. `missingField: "reject"` is the only mode. Defaults and extra keys follow the schema.
+
+## Read a local file
+
+Use `Source.jsonl("sales.jsonl", { schema: Sale })`. In Node.js or Bun, provide `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` with `NodeFiles` from `@foldy/io/node`. The root `@foldy/io` import works with application-owned bytes. The stream retains its own errors and service requirements.
+
+Each run opens a fresh handle and reads in 64 KiB chunks. The handle closes on completion, failure, early stop or interruption. A finalizer failure surfaces as a defect. Concurrent runs have independent positions. Use a [snapshot](../../frame/docs/execution.md) when two reports must see the same records.
+
+## Validate the whole feed
+
+Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `Stream.take` can stop before malformed data, even inside a chunk already read from disk. A zero limit on a simple stream can avoid opening the file altogether. See [results and failures](../../frame/docs/results.md).
+
+- Supply one JSON object per line, UTF-8 without a BOM, using LF or CRLF. The final newline is optional. Empty input gives an empty frame. Blank lines, comments, arrays, scalars and malformed UTF-8 fail.
+- `maxRecordBytes` defaults to 1 MiB per line, counting bytes before LF including CR. Set a positive safe integer. Memory also includes the decoded text and object.
+- `JSON.parse` keeps the last duplicate property and parses numbers as JavaScript numbers. Store large IDs as strings. For exact integers consider `Schema.BigIntFromString`.
+
+## Diagnose the failure
+
+`SourceError` carries `file`, `operation` and `cause` for bad options, opening or reading. `RecordError` carries `address.file` and one-based `address.record`. Its `reason` is `encoding`, `syntax`, `shape`, `schema` or `size`. The cause may contain record data. Avoid copying it into public logs. Errors stop the read.
+
+Both this reader and [CSV](csv.md) produce streams for `Frame.local`. [Polars](../../polars/docs/README.md) checks for a different source contract. To export the result, use a [destination](destinations.md).
