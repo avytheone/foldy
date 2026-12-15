@@ -1,0 +1,419 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Import Stats, Distribution and StatsError from @foldy/stats. For a first walkthrough with real outputs, see Statistics at Side B."><meta name="theme-color" content="#faf9f5"><link rel="icon" href="/foldy/mark.svg" type="image/svg+xml"><link rel="sitemap" href="/foldy/sitemap.xml" type="application/xml"><title>Statistics API · Foldy</title><link rel="canonical" href="https://avytheone.github.io/foldy/docs/stats-api/"><link rel="alternate" hreflang="en" href="https://avytheone.github.io/foldy/docs/stats-api/"><link rel="alternate" hreflang="ru" href="https://avytheone.github.io/foldy/ru/docs/stats-api/"><link rel="alternate" hreflang="x-default" href="https://avytheone.github.io/foldy/docs/stats-api/"><meta property="og:url" content="https://avytheone.github.io/foldy/docs/stats-api/"><meta property="og:type" content="website"><meta property="og:title" content="Statistics API · Foldy"><meta property="og:description" content="Import Stats, Distribution and StatsError from @foldy/stats. For a first walkthrough with real outputs, see Statistics at Side B."><meta property="og:site_name" content="Foldy"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://avytheone.github.io/foldy/foldy.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Foldy, data frames for Effect"><meta name="twitter:card" content="summary_large_image"><noscript><style>
+        [data-needs-js], [data-record] button, .mobile-toggle { display: none !important }
+        @media (max-width: 860px) {
+          .doc-grid .doc-sidebar { display: block; order: 2; margin-top: 40px }
+          .doc-grid .static-contents.text-link { display: block; padding-block: 16px; color: var(--blue) }
+        }
+        @media (max-width: 760px) {
+          body .site-header { position: static }
+          .site-header .header-row { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 4px }
+          .site-header .header-links { display: flex; position: static; order: 3; flex-basis: 100%; padding: 0 }
+        }
+      </style></noscript><link rel="stylesheet" href="/foldy/_astro/Site.L1-DVL9D.css"><link rel="stylesheet" href="/foldy/_astro/_..BMkNAtnN.css"></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="site-header"> <div class="wrap header-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" alt="" width="34" height="34">Foldy</a> <nav class="header-links" id="navigation" aria-label="Main"> <a href="/foldy/docs/">Docs</a><a href="/foldy/docs/examples/">Examples</a><a href="/foldy/docs/stats-api/" aria-current="true">API</a> </nav> <button class="search-open plain" data-search-open hidden aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Search</span><kbd aria-hidden="true">⌘ K</kbd> </button> <dialog id="search" aria-label="Search the docs" data-index="/foldy/search/en.json" data-empty="No results. Try a method name or an error tag." data-failure="Could not load the search index. Close and reopen to retry."> <form method="dialog"> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg> <input autofocus type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"> <button class="plain" aria-label="Close search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg></button> </form> <div data-results></div> <p class="search-status" role="status"></p> </dialog> <script type="module">const t=document.querySelector("#search"),p=document.querySelector("[data-search-open]"),c=t.querySelector("input"),u=t.querySelector("[data-results]"),f=t.querySelector("[role=status]");let d;const a=e=>e.toLowerCase().replaceAll("ё","е");function m(){if(!d)return;const e=a(c.value.trim()).split(/\s+/),r=d.map(o=>{const n=a(o.title),i=a(o.group),w=a(o.body??"");let s=0;for(const l of e)if(n===l)s+=18;else if(n.startsWith(l))s+=12;else if(n.includes(l))s+=9;else if(i.includes(l))s+=6;else if(w.includes(l))s+=1;else return{entry:o,score:0};return{entry:o,score:s}}).filter(({score:o})=>o>0).sort((o,n)=>n.score-o.score).slice(0,12);f.textContent=r.length?"":t.dataset.empty,u.replaceChildren(...r.map(({entry:o})=>{const n=document.createElement("a");n.href=o.href,n.addEventListener("click",()=>t.close());const i=document.createElement("small");return i.textContent=o.group,n.append(i,o.title),n})),u.scrollTop=0}async function h(){if(!t.open){if(c.value="",t.showModal(),c.focus(),!d){f.textContent="…";try{const e=await fetch(t.dataset.index);if(!e.ok)throw new Error("Missing search index");d=await e.json()}catch{f.textContent=t.dataset.failure;return}}m()}}/Mac|iPhone|iPad/.test(navigator.platform)||(p.querySelector("kbd").textContent="Ctrl K");p.hidden=!1;p.addEventListener("click",h);document.addEventListener("keydown",e=>{(e.ctrlKey||e.metaKey)&&(e.code==="KeyK"||e.key.toLowerCase()==="k")&&(e.preventDefault(),t.open?t.close():h())});c.addEventListener("input",m);t.querySelector("form").addEventListener("submit",e=>{document.activeElement===c&&(e.preventDefault(),u.querySelector("a")?.click())});t.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;e.preventDefault();const r=[c,...u.querySelectorAll("a")],o=r.findIndex(n=>n===document.activeElement);r[(o+(e.key==="ArrowDown"?1:-1)+r.length)%r.length]?.focus()});t.addEventListener("click",e=>{if(e.target!==t)return;const r=t.getBoundingClientRect();(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&t.close()});</script> <nav class="language" aria-label="Language"> <a href="/foldy/docs/stats-api/" hreflang="en" lang="en" aria-label="EN · English" aria-current="page">EN</a><a href="/foldy/ru/docs/stats-api/" hreflang="ru" lang="ru" aria-label="RU · Русский">RU</a> </nav> <a href="https://github.com/avytheone/foldy" aria-label="GitHub" class="gh-link"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C5.92 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.78 1.14 1.76 1.14 2.96 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v2.99c0 .29.2.64.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.08 1 12 1Z"></path></svg></a> <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label="Site menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg></button> </div> </header>  <div class="wrap doc-grid"> <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false"> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg>Contents<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"></path></svg> </button> <a class="static-contents text-link" href="#sidebar">Contents</a> <div class="doc-sidebar" id="sidebar"><nav id="chapters" aria-label="Guides"> <a class="overview" href="/foldy/docs/">Overview</a> <section> <h2>First steps</h2> <a href="/foldy/docs/start/">Your first query</a><a href="/foldy/docs/order/">Price the order</a>  </section><section> <h2>Working with rows</h2> <a href="/foldy/docs/queries/">Rows and expressions</a><a href="/foldy/docs/aggregation/">Groups and quantiles</a><a href="/foldy/docs/combine/">Join, concat and diff</a><a href="/foldy/docs/window/">Window functions</a><a href="/foldy/docs/reshape/">Pivot and unpivot</a><a href="/foldy/docs/arithmetic/">Arithmetic and precision</a>  </section><section> <h2>Effect &amp; execution</h2> <a href="/foldy/docs/results/">Results and failures</a><a href="/foldy/docs/execution/">Plans and snapshots</a><a href="/foldy/docs/layers/">Services and layers</a><a href="/foldy/docs/adapters/">Writing an adapter</a>  </section><section> <h2>Files &amp; streams</h2> <a href="/foldy/docs/io/">Read JSON Lines</a><a href="/foldy/docs/csv/">Read CSV</a><a href="/foldy/docs/destinations/">Write CSV and JSONL</a><a href="/foldy/docs/polars/">Polars and Parquet</a>  </section><section> <h2>Statistics</h2> <a href="/foldy/docs/stats/">Statistics at Side B</a><a href="/foldy/docs/distributions/">Demand and distributions</a><a href="/foldy/docs/mean-tests/">Is the gain large enough?</a><a href="/foldy/docs/groups-and-ranks/">Comparing playlists</a><a href="/foldy/docs/proportions/">Invitations and purchases</a><a href="/foldy/docs/correlation/">Plays and sales</a><a href="/foldy/docs/resampling/">Histograms, bootstrap and PCA</a><a href="/foldy/docs/source-parity/">One report, four sources</a>  </section><section> <h2>Statistical models</h2> <a href="/foldy/docs/regression/">Forecasting sales</a><a href="/foldy/docs/generalized-models/">Counts and probabilities</a><a href="/foldy/docs/diagnostics/">Which week moved the line?</a>  </section><section> <h2>Reference</h2> <a href="/foldy/docs/api/">API reference</a><a href="/foldy/docs/stats-api/" aria-current="page">Statistics API</a> <a href="/foldy/docs/examples/">Examples</a> </section> </nav></div> <main id="main" class="guide"> <div class="section-label">Reference</div> <article class="prose"><h1 id="statistics-api">Statistics API</h1>
+<p>Import <code>Stats</code>, <code>Distribution</code> and <code>StatsError</code> from <code>@foldy/stats</code>. For a first walkthrough with real outputs, see <a href="/foldy/docs/stats/">Statistics at Side B</a>.</p>
+<h2 id="execution-and-errors">Execution and errors</h2>
+<p>A frame analysis accepts <code>Stats.describe(frame, options)</code> or <code>frame.pipe(Stats.describe(options))</code>. The type <code>Analysis&#x3C;B, E, R></code> keeps source errors <code>E</code> and services <code>R</code>. Its full signature is <code>Effect.Effect&#x3C;B, E | FrameError | StatsError, R | Executor></code>. Supply <a href="/foldy/docs/layers/">the executor</a> at the boundary. No statistics layer is required. Use <code>Stats.Engine&#x3C;"describe" | "ols"></code> to pass a subset of methods to an analysis function.</p>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#0e1116; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Effect } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "effect"</span></span>
+<span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Frame } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/frame"</span></span>
+<span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Stats } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/stats"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> data</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> Frame.</span><span style="color:#622CBC">fromRows</span><span style="color:#0E1116">([{ sales: </span><span style="color:#023B95">3</span><span style="color:#0E1116"> }])</span></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> report</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> data.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(</span></span>
+<span class="line"><span style="color:#0E1116">  Stats.</span><span style="color:#622CBC">tTest</span><span style="color:#0E1116">({ </span><span style="color:#622CBC">value</span><span style="color:#0E1116">: </span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> $.sales }),</span></span>
+<span class="line"><span style="color:#0E1116">  Effect.</span><span style="color:#622CBC">catchTag</span><span style="color:#0E1116">(</span><span style="color:#032563">"StatsError"</span><span style="color:#0E1116">, </span><span style="color:#702C00">error</span><span style="color:#A0111F"> =></span></span>
+<span class="line"><span style="color:#0E1116">    error.reason </span><span style="color:#A0111F">===</span><span style="color:#032563"> "InsufficientData"</span><span style="color:#A0111F"> ?</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">succeed</span><span style="color:#0E1116">(</span><span style="color:#023B95">null</span><span style="color:#0E1116">) </span><span style="color:#A0111F">:</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">fail</span><span style="color:#0E1116">(error)),</span></span>
+<span class="line"><span style="color:#0E1116">)</span></span>
+<span class="line"><span style="color:#0E1116">console.</span><span style="color:#622CBC">log</span><span style="color:#0E1116">(</span><span style="color:#A0111F">await</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">runPromise</span><span style="color:#0E1116">(report.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(Effect.</span><span style="color:#622CBC">provide</span><span style="color:#0E1116">(Frame.local))))</span></span></code></pre>
+<p><code>SampleOptions</code> includes <code>maxRows</code> and <code>missing</code>. Each analysis projects the necessary columns and collects observations in memory. <code>maxRows</code> limits projected rows <strong>before</strong> dropping missing values. If omitted there is no cap. Exceeding it raises <code>OutputLimitExceeded</code>. The default <code>missing: "drop"</code> removes whole rows with a null or undefined selected value. <code>"fail"</code> rejects such observations. Read <code>n</code> and <code>dropped</code> on the result. PCA and time series require complete data.</p>
+<p>A <code>Selector&#x3C;A, V></code> maps <code>Fields&#x3C;A></code> to a row expression that may be missing. Numeric observations must be finite. A <code>Category</code> is a string, boolean, bigint or finite number. Frame errors and source failures remain separate from <code>StatsError</code>.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th><code>StatsError.reason</code></th>
+<th>Inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidArgument</code></td>
+<td>Options, probability, interval level or method</td>
+</tr>
+<tr>
+<td><code>SelectorFailed</code></td>
+<td>Original exception in <code>cause</code></td>
+</tr>
+<tr>
+<td><code>InvalidObservation</code></td>
+<td>Selected cell, support, duplicate key or time gap. When present, <code>row</code> starts at 1 and <code>column</code> names a role or feature.</td>
+</tr>
+<tr>
+<td><code>InsufficientData</code></td>
+<td>Complete cases and residual degrees of freedom</td>
+</tr>
+<tr>
+<td><code>ConstantSample</code></td>
+<td>Variation required by the method</td>
+</tr>
+<tr>
+<td><code>SingularDesign</code></td>
+<td>Dependent predictors or restrictions, or unit leverage with HC3</td>
+</tr>
+<tr>
+<td><code>NoConvergence</code></td>
+<td>Separation, iteration budget or numerical convergence</td>
+</tr>
+<tr>
+<td><code>NumericRange</code></td>
+<td>Value outside the available numerical range</td>
+</tr>
+</tbody>
+</table>
+<h2 id="distribution-constructors">Distribution constructors</h2>
+<p><code>yield* Distribution.normal()</code> returns an immutable continuous distribution. <code>yield* Distribution.poisson({ rate: 6 })</code> returns a discrete one. Each constructor is an Effect with <code>StatsError</code> and no executor requirement. Pass one object with the named parameters.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Continuous</th>
+<th>Parameters and convention</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Distribution.normal">
+<td><code>normal</code></td>
+<td><code>mean = 0</code>, <code>stdDev = 1</code></td>
+</tr>
+<tr id="Distribution.logNormal">
+<td><code>logNormal</code></td>
+<td><code>meanLog = 0</code>, <code>stdDevLog = 1</code> on the natural log scale</td>
+</tr>
+<tr id="Distribution.uniform">
+<td><code>uniform</code></td>
+<td><code>min = 0</code>, <code>max = 1</code>, strictly increasing</td>
+</tr>
+<tr id="Distribution.exponential">
+<td><code>exponential</code></td>
+<td><code>rate</code>, mean <code>1 / rate</code></td>
+</tr>
+<tr id="Distribution.gamma">
+<td><code>gamma</code></td>
+<td><code>shape</code> and <code>rate</code>, mean <code>shape / rate</code></td>
+</tr>
+<tr id="Distribution.beta">
+<td><code>beta</code></td>
+<td><code>alpha</code>, <code>beta</code> on [0, 1]</td>
+</tr>
+<tr id="Distribution.weibull">
+<td><code>weibull</code></td>
+<td><code>shape</code>, <code>scale</code></td>
+</tr>
+<tr id="Distribution.studentT">
+<td><code>studentT</code></td>
+<td><code>df</code>, centered at zero with unit scale</td>
+</tr>
+<tr id="Distribution.chiSquare">
+<td><code>chiSquare</code></td>
+<td><code>df</code></td>
+</tr>
+<tr id="Distribution.f">
+<td><code>f</code></td>
+<td><code>df1</code> numerator, <code>df2</code> denominator</td>
+</tr>
+</tbody>
+</table>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Discrete</th>
+<th>Parameters and support</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Distribution.bernoulli">
+<td><code>bernoulli</code></td>
+<td><code>probability</code>, 0 or 1</td>
+</tr>
+<tr id="Distribution.binomial">
+<td><code>binomial</code></td>
+<td>Integer <code>trials</code> in [0, 10⁸], <code>probability</code>, counts successes</td>
+</tr>
+<tr id="Distribution.poisson">
+<td><code>poisson</code></td>
+<td><code>rate</code> in [0, 10⁸], counts starting at 0</td>
+</tr>
+<tr id="Distribution.geometric">
+<td><code>geometric</code></td>
+<td><code>probability > 0</code>, trials through first success starting at 1</td>
+</tr>
+<tr id="Distribution.negativeBinomial">
+<td><code>negativeBinomial</code></td>
+<td>Integer <code>successes</code> in [1, 10⁸], <code>probability > 0</code>, failures before that many successes</td>
+</tr>
+</tbody>
+</table>
+<p>Probabilities are in [0, 1]. Scales, standard deviations and continuous rates must be positive. Shape parameters (including alpha and beta) and degrees of freedom are in [10⁻⁸, 10⁸]. Undefined theoretical moments give <code>null</code>. A defined moment outside finite Float64 fails construction.</p>
+<h2 id="distribution-queries">Distribution queries</h2>
+<p>All laws expose <code>name</code>, <code>kind</code>, <code>mean</code> and <code>variance</code>. <a href="/foldy/docs/distributions/">Try the stock example</a> for a discrete tail.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Call on a law</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cdf(x)</code>, <code>survival(x)</code></td>
+<td>Pure probabilities of X ≤ x and X > x. Prefer the latter for a small right tail.</td>
+</tr>
+<tr>
+<td><code>pdf(x)</code>, <code>logPdf(x)</code></td>
+<td>Continuous density and natural log density</td>
+</tr>
+<tr>
+<td><code>pmf(k)</code>, <code>logPmf(k)</code></td>
+<td>Discrete mass and log mass. Nonintegers have zero mass.</td>
+</tr>
+<tr>
+<td><code>yield* law.quantile(p)</code></td>
+<td>Lower inverse CDF. For counts, the smallest supported value with CDF ≥ p.</td>
+</tr>
+<tr>
+<td><code>yield* law.inverseSurvival(q)</code></td>
+<td>Inverse upper tail, avoiding subtraction from one</td>
+</tr>
+<tr>
+<td><code>yield* law.draw</code>, <code>yield* law.sample(n)</code></td>
+<td>One value or an array of n values from the current Effect random service. Use <code>Random.withSeed</code> to repeat draws.</td>
+</tr>
+</tbody>
+</table>
+<p>Log zero is <code>-Infinity</code>. Continuous densities can diverge at the support boundary. Inverse endpoints may be infinite. Random draws use inverse transforms and finite precision. Very small probabilities can underflow.</p>
+<h2 id="descriptions-and-fits">Descriptions and fits</h2>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Method</th>
+<th>Selectors and options</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Stats.describe">
+<td><code>Stats.describe</code></td>
+<td data-column="Selectors and options"><code>value</code>, <code>ddof = 1</code></td>
+<td data-column="Result"><code>mean</code>, <code>variance</code>, <code>stdDev</code>, <code>standardError</code>, <code>min</code>, <code>q1</code>, <code>median</code>, <code>q3</code>, <code>max</code>, <code>iqr</code>, <code>mad</code>, <code>skewness</code>, <code>excessKurtosis</code></td>
+</tr>
+<tr id="Stats.empirical">
+<td><code>Stats.empirical</code></td>
+<td data-column="Selectors and options"><code>value</code></td>
+<td data-column="Result">Step <code>cdf</code>, <code>survival</code> and effectful <code>quantile</code> returning an observed value</td>
+</tr>
+<tr id="Stats.fitDistribution">
+<td><code>Stats.fitDistribution</code></td>
+<td data-column="Selectors and options"><code>value</code>, <code>family</code></td>
+<td data-column="Result"><code>parameters</code>, <code>distribution</code>, <code>logLikelihood</code>, <code>aic</code>, <code>bic</code></td>
+</tr>
+<tr id="Stats.histogram">
+<td><code>Stats.histogram</code></td>
+<td data-column="Selectors and options">Group expression with <code>breaks</code>, <code>closed: "left"</code>, <code>tails: "keep"</code></td>
+<td data-column="Result">Counts including both tails. Use inside <code>Frame.summarize</code> with <code>Frame.local</code>.</td>
+</tr>
+<tr id="Stats.bootstrapMean">
+<td><code>Stats.bootstrapMean</code></td>
+<td data-column="Selectors and options"><code>value</code>, <code>clusterBy</code>, <code>resamples = 5000</code>, <code>random.seed = 1</code>, <code>interval.confidence = 0.95</code></td>
+<td data-column="Result">Per-row <code>mean</code>, percentile <code>lower</code> and <code>upper</code>, plus <code>clusters</code> and sample size for frames</td>
+</tr>
+</tbody>
+</table>
+<p><code>describe</code> uses linear interpolation at <code>(n - 1) × p</code>, raw median absolute deviation and bias-corrected shape statistics. Dispersion is null for <code>n ≤ ddof</code>. Skewness needs three rows and excess kurtosis four, both with positive spread. <code>ddof</code> must be a nonnegative safe integer.</p>
+<p><code>fitDistribution</code> uses closed-form maximum likelihood for <code>normal</code>, <code>logNormal</code> (positive), <code>exponential</code> (nonnegative), <code>poisson</code> (nonnegative safe integers) and <code>bernoulli</code> (booleans or 0/1). Log-normal and exponential locations are fixed at zero. Normal scales use divisor <code>n</code>. For <code>gamma</code> and <code>weibull</code> supply positive values. For <code>beta</code> supply continuous fractions strictly between zero and one. These three fits use <a href="/foldy/docs/distributions/">numerical maximum likelihood</a> and require variation.</p>
+<p><code>bootstrapMean</code> samples whole clusters with replacement. <code>sampling.count</code> defaults to the number of clusters. Cluster order follows first appearance. The deterministic xorshift32 generator uses a nonzero unsigned 32-bit seed independent of <code>Random.withSeed</code>. The <a href="/foldy/docs/source-parity/">array form</a> takes plain row functions and returns an executor-free Effect.</p>
+<h2 id="associations-and-matrices">Associations and matrices</h2>
+<p><code>method</code> selects <code>"pearson"</code> (default), <code>"spearman"</code> or <code>"kendall"</code>. Spearman uses average ranks. Kendall uses tau-b. For inference and limits, see <a href="/foldy/docs/correlation/">correlation</a>.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Method</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Stats.correlation">
+<td><code>Stats.correlation</code></td>
+<td data-column="Input"><code>x</code>, <code>y</code>, <code>method</code></td>
+<td data-column="Result"><code>coefficient</code>, <code>alternative</code>, <code>pValue</code>, <code>inference</code>, <code>confidenceInterval</code> (only Pearson at n > 3). Requires n ≥ 3.</td>
+</tr>
+<tr id="Stats.correlationMatrix">
+<td><code>Stats.correlationMatrix</code></td>
+<td data-column="Input"><code>columns</code>, <code>method</code></td>
+<td data-column="Result">Named <code>columns</code> and <code>values[a][b]</code>, null for a constant column. Requires n ≥ 2.</td>
+</tr>
+<tr id="Stats.covarianceMatrix">
+<td><code>Stats.covarianceMatrix</code></td>
+<td data-column="Input"><code>columns</code>, <code>ddof = 1</code></td>
+<td data-column="Result"><code>columns</code> and <code>values[a][b]</code> on one common sample. Requires n > ddof.</td>
+</tr>
+</tbody>
+</table>
+<p>For grouped measures use <a href="/foldy/docs/aggregation/">Agg.variance, Agg.stdDev, Agg.covariance and Agg.correlation</a> on the query itself.</p>
+<h2 id="tests-and-intervals">Tests and intervals</h2>
+<p>For directional tests <code>alternative</code> is <code>"two-sided"</code> (default), <code>"greater"</code> or <code>"less"</code>. Where intervals are available, <code>confidence</code> defaults to 0.95 and lies strictly between 0 and 1. <code>confidenceInterval</code> contains <code>level</code>, <code>lower</code> and <code>upper</code>. A null endpoint is unbounded. Tests below return <code>statistic</code>, <code>pValue</code>, <code>n</code> and <code>dropped</code> unless indicated.</p>
+<p><a href="/foldy/docs/mean-tests/">Mean tests</a> share <code>nullValue = 0</code> and report <code>method</code>, <code>estimate</code>, <code>standardError</code>, <code>df</code>, <code>cohensD</code> and a confidence interval. A group must be boolean for two independent samples. True comes first.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Method</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Stats.tTest">
+<td><code>Stats.tTest</code></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">One-sample t, n ≥ 2</td>
+</tr>
+<tr id="Stats.pairedTTest">
+<td><code>Stats.pairedTTest</code></td>
+<td data-column="Input"><code>x</code>, <code>y</code></td>
+<td data-column="Result">t on the differences x − y, n ≥ 2 pairs</td>
+</tr>
+<tr id="Stats.independentTTest">
+<td><code>Stats.independentTTest</code></td>
+<td data-column="Input"><code>value</code>, <code>group</code>, <code>variance</code></td>
+<td data-column="Result"><code>"welch"</code> by default, or <code>"pooled"</code>. At least two per group. Adds <code>nTrue</code>, <code>nFalse</code>, <code>meanTrue</code>, <code>meanFalse</code>.</td>
+</tr>
+<tr id="Stats.binomialTest">
+<td><code>Stats.binomialTest</code></td>
+<td data-column="Input"><code>success</code>, <code>probability</code></td>
+<td data-column="Result">Exact boolean test. <code>successes</code>, <code>proportion</code> and Clopper–Pearson interval.</td>
+</tr>
+<tr id="Stats.fisherExact">
+<td><code>Stats.fisherExact</code></td>
+<td data-column="Input"><code>group</code>, <code>success</code></td>
+<td data-column="Result">Boolean 2 × 2 <code>observed</code> in true/false order for both axes. Sample <code>oddsRatio</code> may be infinite.</td>
+</tr>
+<tr id="Stats.chiSquareTest">
+<td><code>Stats.chiSquareTest</code></td>
+<td data-column="Input"><code>row</code>, <code>column</code></td>
+<td data-column="Result">Categories, <code>maxCells = 1000000</code>, <code>correction = false</code>. <code>df</code>, <code>observed</code>, <code>expected</code>, <code>minExpected</code>, <code>cramersV</code>, <code>corrected</code>.</td>
+</tr>
+<tr id="Stats.mannWhitney">
+<td><code>Stats.mannWhitney</code></td>
+<td data-column="Input"><code>value</code>, <code>group</code></td>
+<td data-column="Result">U for the true group, <code>superiority</code> and group sizes. Exact through 40 total. Continuity correction on by default for large samples.</td>
+</tr>
+<tr id="Stats.wilcoxon">
+<td><code>Stats.wilcoxon</code></td>
+<td data-column="Input"><code>x</code>, <code>y</code></td>
+<td data-column="Result">Signed ranks. Reports <code>zeros</code>, rank sums <code>positive</code> and <code>negative</code>. Exact through 50 nonzero differences. Continuity correction off by default.</td>
+</tr>
+<tr id="Stats.anova">
+<td><code>Stats.anova</code></td>
+<td data-column="Input"><code>value</code>, <code>group</code></td>
+<td data-column="Result">One-way F. <code>groups</code> with labels, sizes and means, <code>dfBetween</code>, <code>dfWithin</code>, <code>sumSquaresBetween</code>, <code>sumSquaresWithin</code>, <code>etaSquared</code>.</td>
+</tr>
+<tr id="Stats.kruskalWallis">
+<td><code>Stats.kruskalWallis</code></td>
+<td data-column="Input"><code>value</code>, <code>group</code></td>
+<td data-column="Result">Tie-corrected H, chi-square reference, <code>df</code>. Like ANOVA, accepts category labels.</td>
+</tr>
+<tr id="Stats.adjustPValues">
+<td><code>Stats.adjustPValues</code></td>
+<td data-column="Input">Array of probabilities, <code>{ method }</code></td>
+<td data-column="Result">Adjusted values for a family of tests. Returns an Effect without a frame.</td>
+</tr>
+</tbody>
+</table>
+<p>The two-sided binomial and Fisher tests order outcomes by probability under the null. See <a href="/foldy/docs/proportions/">proportions</a>. For Mann–Whitney and Wilcoxon, <code>method: "auto"</code> uses exact conditional midrank enumeration within the limits above. <code>"exact"</code> fails above those limits. <code>"asymptotic"</code> uses a tie-adjusted normal approximation with optional <code>continuity</code>. Two-sided exact rank p-values double the smaller inclusive tail and cap at one. Wilcoxon removes zero differences before ranking.</p>
+<p><code>Stats.adjustPValues(values, { method })</code> returns an Effect of adjusted probabilities in the original order. Choose <code>"holm"</code>, <code>"bonferroni"</code>, <code>"benjamini-hochberg"</code> or <code>"benjamini-yekutieli"</code>. The <a href="/foldy/docs/groups-and-ranks/">playlist study</a> defines one comparison family.</p>
+<h2 id="regression-and-prediction">Regression and prediction</h2>
+<p>Use <code>response: $ => $.sales</code> and <code>predictors: $ => ({ traffic: $.visitors })</code>. An intercept is included unless <code>intercept: false</code>. Fits require a full rank design, at least one predictor and n greater than the number of fitted coefficients. The fit stores predictor expressions and numerical parameters. It can outlive a snapshot.</p>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Method</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Stats.ols">
+<td><code>Stats.ols</code></td>
+<td data-column="Input"><code>covariance</code></td>
+<td data-column="Result"><code>"classical"</code> by default or <code>"HC3"</code>. <code>rSquared</code>, <code>adjustedRSquared</code>, <code>residualStdError</code>, <code>residualSumSquares</code>, classical <code>fStatistic</code> and <code>fPValue</code> when defined.</td>
+</tr>
+<tr id="Stats.olsInfluence">
+<td><code>Stats.olsInfluence</code></td>
+<td data-column="Input">OLS + unique <code>key</code></td>
+<td data-column="Result"><code>fit</code> and a local <code>diagnostics</code> frame with <code>key</code>, <code>fitted</code>, <code>residual</code>, <code>leverage</code>, <code>studentized</code>, <code>pressResidual</code> and <code>cooksDistance</code>. Undefined deletion measures are null.</td>
+</tr>
+<tr id="Stats.glm">
+<td><code>Stats.glm</code></td>
+<td data-column="Input"><code>family</code>, <code>exposure?</code></td>
+<td data-column="Result"><code>"binomial"</code> logit for 0/1 or boolean, <code>"poisson"</code> log link for nonnegative safe integers. <code>hasExposure</code>, <code>iterations</code>, <code>deviance</code>, <code>nullDeviance</code>, <code>pearsonChiSquare</code>.</td>
+</tr>
+<tr id="Stats.contrast">
+<td><code>Stats.contrast</code></td>
+<td data-column="Input"><code>fit</code>, <code>{ weights, intercept?, nullValue? }</code></td>
+<td data-column="Result">Linear combination in coefficient units. Unspecified weights, intercept weight and null value default to zero. Accepts <code>confidence</code> and <code>alternative</code>.</td>
+</tr>
+<tr id="Stats.wald">
+<td><code>Stats.wald</code></td>
+<td data-column="Input"><code>fit</code>, array of constraints</td>
+<td data-column="Result">Joint <code>statistic</code>, <code>reference</code> (F or chi-square), <code>df</code>, <code>dfResidual</code> and <code>pValue</code>. Each constraint uses the same weights and null as a contrast.</td>
+</tr>
+<tr id="Stats.estimate">
+<td><code>Stats.estimate</code></td>
+<td data-column="Input"><code>fit</code>, <code>{ predictors, exposure?, confidence?, interval? }</code></td>
+<td data-column="Result">Response <code>estimate</code> and <code>confidenceInterval</code>, <code>linearPredictor</code> and <code>linkStandardError</code>. Default <code>"mean"</code>. <code>"prediction"</code> requires classical OLS.</td>
+</tr>
+<tr id="Stats.predict">
+<td><code>Stats.predict</code></td>
+<td data-column="Input"><code>fit</code>, <code>frame</code>, <code>{ as, predictors?, exposure? }</code></td>
+<td data-column="Result">Lazy frame with a fresh fitted response column. Also <code>frame.pipe(Stats.predict(fit, options))</code>. Rebinding requires all feature names.</td>
+</tr>
+</tbody>
+</table>
+<p>Fits expose <code>family</code>, <code>coefficients</code>, <code>intercept</code> (null when omitted), <code>dfResidual</code>, <code>logLikelihood</code>, <code>aic</code> and <code>bic</code>. The last three are null for zero OLS residual variance. Each coefficient contains <code>estimate</code>, <code>standardError</code>, <code>statistic</code>, <code>pValue</code> and <code>confidenceInterval</code>. A zero standard error leaves the statistic and p-value null.</p>
+<p>For <a href="/foldy/docs/generalized-models/">unequal observation times</a>, only Poisson models accept <code>exposure</code>. Fit with a positive numeric column. A single estimate or new predictor mapping defaults to one unit. Score with <code>exposure</code> in the same units to predict totals. Reusing the original mapping also reuses its exposure.</p>
+<p><a href="/foldy/docs/regression/">OLS</a> uses t inference. <a href="/foldy/docs/generalized-models/">GLMs</a> use asymptotic normal inference on the link scale and iteratively reweighted least squares with <code>maxIterations = 100</code> and <code>tolerance = 1e-10</code>. Fit, contrast and estimate use a default confidence level of 0.95. Contrast and estimate inherit the fitted level if it was changed.</p>
+<h2 id="diagnostics-and-principal-components">Diagnostics and principal components</h2>
+<table class="stat-reference">
+<thead>
+<tr>
+<th>Method</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Stats.jarqueBera">
+<td><code>Stats.jarqueBera</code></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">Unadjusted <code>skewness</code> and <code>excessKurtosis</code>. Requires four rows and positive spread. Asymptotic chi-square with two degrees of freedom.</td>
+</tr>
+<tr id="Stats.kolmogorovSmirnov">
+<td><code>Stats.kolmogorovSmirnov</code></td>
+<td data-column="Input"><code>value</code>, <code>distribution</code></td>
+<td data-column="Result">One-sample, two-sided asymptotic test against a specified continuous law. Adds <code>location</code>, <code>sign</code> and <code>ties</code>.</td>
+</tr>
+<tr id="Stats.autocorrelation">
+<td><code>Stats.autocorrelation</code></td>
+<td data-column="Input"><code>value</code>, <code>time</code>, <code>lags</code></td>
+<td data-column="Result">Consecutive numeric times with <code>step = 1</code> and <code>modelDf = 0</code> by default. Lags 1 through <code>lags &#x3C; n</code> give <code>acf</code>, <code>pacf</code>, <code>ljungBox</code>, <code>df</code> and nullable <code>pValue</code>.</td>
+</tr>
+<tr id="Stats.pca">
+<td><code>Stats.pca</code></td>
+<td data-column="Input"><code>columns</code>, <code>rowOrder</code>, <code>axes</code>, <code>maxRows?</code></td>
+<td data-column="Result">Standardized PCA, default <code>scale.ddof = 1</code>, <code>orient.tolerance = 1e-8</code>, first significant loading positive. <code>spectrum</code> and named axes with <code>eigenvalue</code> and <code>loadings</code>.</td>
+</tr>
+<tr id="Stats.project">
+<td><code>Stats.project</code></td>
+<td data-column="Input"><code>fit</code>, <code>frame</code>, <code>{ axes, columns? }</code></td>
+<td data-column="Result">Lazy PCA scores with fresh axis names. Supply all training feature names if rebinding.</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/foldy/docs/diagnostics/">residual checks</a> and <a href="/foldy/docs/resampling/">PCA conventions</a>. The numerical tests use checked-in examples generated with <a href="https://docs.scipy.org/doc/scipy/reference/stats.html">SciPy</a> and <a href="https://www.statsmodels.org/stable/regression.html">statsmodels</a>. Neither is a runtime dependency.</p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/stats/docs/stats-api.md"> View source on GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Continue reading"> <a rel="prev" href="/foldy/docs/api/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Previous</span>API reference</a> <a rel="next" href="/foldy/docs/examples/"><span>Next<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Examples</a> </nav> </main> <aside class="margin" aria-label="Page navigation"> <nav aria-label="On this page" data-toc> <h2>On this page</h2> <a href="#execution-and-errors" data-translation="выполнение-и-ошибки">Execution and errors</a><a href="#distribution-constructors" data-translation="конструкторы-распределений">Distribution constructors</a><a href="#distribution-queries" data-translation="запросы-к-распределению">Distribution queries</a><a href="#descriptions-and-fits" data-translation="сводки-и-оценка-параметров">Descriptions and fits</a><a href="#associations-and-matrices" data-translation="связи-и-матрицы">Associations and matrices</a><a href="#tests-and-intervals" data-translation="тесты-и-интервалы">Tests and intervals</a><a href="#regression-and-prediction" data-translation="регрессия-и-прогноз">Regression and prediction</a><a href="#diagnostics-and-principal-components" data-translation="диагностика-и-главные-компоненты">Diagnostics and principal components</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>Built with <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Fonts</a> <a href="https://github.com/avytheone/foldy/issues">Report an issue <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const s=document.documentElement.lang==="en",c=document.querySelector(".doc-sidebar"),i=c?.querySelector("[aria-current=page]");c&&i&&c.clientHeight&&i.offsetTop+i.offsetHeight>c.clientHeight&&(c.scrollTop=i.offsetTop-c.clientHeight/3);const l=document.querySelectorAll("[data-toggle]");function g(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t)}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>g(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(g(t,!1),t.focus())})});const m=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>m.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),r=s?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=r,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=s?"Copied":"Скопировано"}catch{n.textContent=s?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=r},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{const o=p(location.hash.slice(1)),n=u.findIndex(a=>a.id===o),r=document.querySelectorAll("[data-toc] a")[n]?.dataset.translation;e.hash=document.getElementById(o)?.matches(".prose tr")?o:r??"",d.href=e.href};t(),addEventListener("hashchange",t)}function p(e){try{return decodeURIComponent(e)}catch{return""}}const f=[...document.querySelectorAll("[data-toc] a")];if(f.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);f.forEach((n,r)=>{r===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>
