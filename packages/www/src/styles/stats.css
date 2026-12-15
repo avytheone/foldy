@@ -1,0 +1,70 @@
+.stat-lab { gap: 18px; grid-template-columns: minmax(0, 1fr); font-size: 16px; line-height: 1.4; color: var(--ink) }
+.stat-lab .plot-rule { fill: none; stroke: #cdd1e8; stroke-width: 1.15 }
+.stat-lab .choice { gap: 8px }
+.stat-lab .choice span { margin-right: 6px }
+.stat-lab .choice button { min-width: 42px }
+.stat-lab figcaption { letter-spacing: -.018em; text-wrap: pretty }
+.stat-head, .stat-answer, .forecast-output, .stat-series { display: flex; justify-content: space-between; align-items: center; gap: 16px }
+.stat-head { font-size: clamp(17px, 1.65vw, 23px); font-weight: 560; line-height: 1.12; letter-spacing: -.047em }
+.stat-head strong { font: 610 clamp(28px, 2.45vw, 40px)/1.1 var(--mono); color: var(--blue); letter-spacing: -.075em }
+.risk-lab .stat-head strong { color: var(--red) }
+.risk-lab [data-cutoff], .forecast-lab [data-probe] { transition: transform .14s ease-out }
+.forecast-lab [data-mark] { transition: cy .14s ease-out }
+.forecast-lab [data-span] { transition: d .14s ease-out }
+.stat-answer { justify-content: flex-start; min-height: 52px }
+.stat-answer strong { white-space: nowrap; font: 610 19px/1.1 var(--mono); letter-spacing: -.06em; color: var(--blue) }
+.stat-series { margin-bottom: 14px; justify-content: flex-start; gap: 0 }
+.stat-series > span { flex: 1; text-align: center }
+.stat-series strong, .forecast-output strong { display: block; font: 600 clamp(21px, 1.9vw, 30px)/1.35 var(--mono); color: var(--blue); letter-spacing: -.065em; white-space: nowrap }
+.forecast-output strong { font-size: clamp(18px, 1.75vw, 24px) }
+.forecast-output > span:last-child { text-align: right }
+.scrubber { display: flex; gap: 14px; align-items: center; line-height: 1.25; font-weight: 560 }
+.scrubber > div { flex: auto; display: flex; align-items: center; gap: 10px; min-width: 130px }
+.scrubber label { display: flex; align-items: center; gap: 9px }
+.scrubber output { font: 640 22px/1.2 var(--mono); color: var(--blue); min-width: 2ch; text-align: right }
+.scrubber button { background: white; color: var(--ink); border: 0; border-radius: 4px; font-size: 24px; width: 40px; height: 40px; flex: none; padding: 0; line-height: 1; text-align: center }
+.scrubber button:hover:not([aria-disabled=true]) { color: white; background: var(--ink) }
+.scrubber button[aria-disabled=true] { opacity: .46; cursor: default }
+.scrubber input { accent-color: var(--blue); height: 40px; min-width: 44px; margin: 0; width: 100%; cursor: pointer }
+.booth-layout { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 6%; align-items: center }
+.booth-lab .turntable [data-label-disc] { transform-origin: 84px 98px; transition: transform .4s ease }
+.booth-lab .turntable { display: block }
+.sales-strip { display: grid; gap: 18px }
+.sales-strip [data-sales] div { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-weight: 550; margin-bottom: 6px }
+.sales-strip svg { width: 100%; display: block }
+.sales-strip strong { color: var(--blue); font: 620 19px var(--mono) }
+.sales-strip [data-sales]:last-child strong { color: var(--ink) }
+.hours-tray { margin-bottom: 16px }
+.hours-tray > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-weight: 550; letter-spacing: -.03em }
+.hours-tray strong { font: 610 22px/1.3 var(--mono); color: var(--blue) }
+.hours-tray:first-child strong { color: var(--ink) }
+.hours-tray svg { display: block; width: 100%; margin-top: 5px }
+.hours-lab [data-view] p { margin: 0; color: var(--ink); font-size: inherit; line-height: inherit; text-wrap: pretty; letter-spacing: -.018em }
+.stat-lab { container-type: inline-size }
+@container (max-width: 450px) {
+  .stat-lab .axis, .stat-lab .axis text { font-size: 20px; letter-spacing: -.065em }
+  .scrubber { display: grid; gap: 2px }
+  .scrubber label { justify-content: space-between }
+  .stat-lab .choice { gap: 6px }
+  .stat-lab .choice button { font-size: 14px; min-width: 36px; padding: 8px 9px }
+  .stat-head, .stat-answer { gap: 9px }
+  .stat-answer { display: grid }
+  .stat-series > span { font-size: 13px }
+  .forecast-output { gap: 6px; font-size: 14px }
+  .forecast-output strong { font-size: 17px }
+  .sales-strip { gap: 8px }
+  .sales-strip [data-sales] div { margin-bottom: 2px; font-size: 14px }
+  .sales-strip strong { font-size: 16px }
+}
+@container (max-width: 305px) {
+  .stat-lab .axis, .stat-lab .axis text { font-size: 23px }
+  .stat-lab .axis + text, .stat-lab text.number { font-size: 23px }
+  .stat-lab .choice span { width: 100% }
+  .stat-head { flex-wrap: wrap }
+  .stat-lab .choice button { font-size: 13px }
+  .stat-head strong { font-size: 25px }
+  .forecast-output strong { font-size: 15px }
+  .sales-strip [data-sales] div { font-size: 12px }
+  .stat-series > span { font-size: 12px }
+  .stat-series strong { font-size: 18px }
+}

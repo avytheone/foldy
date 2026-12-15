@@ -1,51 +1,76 @@
-# Statistics
+# Statistics at Side B
 
-Half of the measured deliveries took ten days or more. Can we see that in the median? Try a histogram first, then use sales and listening data to explore uncertainty and relationships.
+A listening booth would take up a shelf that sells two records per shift. How many extra copies would people buy if they could listen first?
 
-## Count deliveries in a range
+## Start with one number per week
 
-[lead-times.ts](../examples/lead-times.ts) uses `[2, 4, null, 10, 20]` days. The median is seven. Here is how to recover the shape behind that number.
+Side B picked two comparable shifts each week and randomly assigned the booth to one. Each number below is **sales with the booth minus sales without it**. A negative number means the booth shift sold fewer copies. The last night was a launch with no matching shift, so its difference is missing. All the data in this story are fictional.
+
+<!-- interactive -->
 
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
-const deliveries = Frame.fromRows([2, 4, null, 10, 20].map(days => ({ days })))
-const report = deliveries.pipe(
-  Frame.summarize($ => ({
-    bins: Stats.histogram($.days, {
-      breaks: [3, 7, 10], closed: "left", tails: "keep",
-    }),
-  })),
+const gains = [-1, 3, 4, 0, 2, 5, 1, 1, 4, 3, -2, 4, null]
+const weeks = Frame.fromRows(gains.map(copies => ({ copies })))
+
+const report = weeks.pipe(Stats.describe({ value: $ => $.copies, maxRows: 13 }))
+const result = await Effect.runPromise(report.pipe(Effect.provide(Frame.local)))
+console.log(result.n, result.dropped, result.mean, result.median)
+```
+
+You get `12 1 2 2.5`. Twelve weeks have a pair, one has been dropped, the mean gain is two copies and the median is two and a half. That's enough to match the old shelf **on average in this sample**. Some weeks lost sales. Before replacing the shelf, [measure the uncertainty](mean-tests.md).
+
+If you are new to Foldy, [set up the workspace](../../frame/docs/start.md) and run the complete [pilot](../examples/pilot.ts). It starts with both sales columns, so you can change the calculation.
+
+```sh
+bun packages/stats/examples/pilot.ts
+```
+
+## Keep the question in the query
+
+`$` gives you expressions for this frame. For example, `value: $ => $.booth.sub($.plain)` computes the gain in the query. Use `Agg` for one value per group. Use `Stats` when you need an analysis of the selected sample.
+
+```ts
+import { Effect } from "effect"
+import { Agg, Frame } from "@foldy/frame"
+
+const shifts = Frame.fromRows([
+  { busy: true, gains: [3, 0, 5, 4, -2] },
+  { busy: false, gains: [-1, 4, 2, 1, 1, 3, 4] },
+].flatMap(({ busy, gains }) => gains.map(gain => ({ busy, gain }))))
+
+const report = shifts.pipe(
+  Frame.groupBy($ => ({ busy: $.busy })),
+  Frame.summarize($ => ({ mean: Agg.mean($.gain), sd: Agg.stdDev($.gain) })),
   Frame.collect,
 )
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-| Days | Count |
-| --- | ---: |
-| Below 3 | 1 |
-| [3, 7) | 1 |
-| [7, 10) | 0 |
-| 10 and above | 2 |
+Both traffic groups average two more copies. The standard deviation of the gain is about **2.92** on busy shifts and **1.83** on quieter shifts. It describes variation across weeks. The standard error of the overall mean, **0.64**, describes uncertainty about the mean under independent sampling.
 
-The left boundary belongs to its bin. A shipment of exactly ten days goes into the last bin. Nulls contribute nothing. A group with no measurements has all zero counts. Breaks must be nonempty, finite and strictly increasing. Bad breaks fail with `InvalidPlan`. Nonfinite observations fail with `DataViolation`. Use `Frame.local` for this aggregate.
+## Choose a question
 
-## Keep related days together
+| What do you want to decide? | Start here |
+| --- | --- |
+| Will eight copies last? | [Distributions, quantiles and simulation](distributions.md) |
+| Does the booth cover its cost? | [Paired and independent means](mean-tests.md) |
+| Which playlist keeps a listener longer? | [Group comparisons, ranks and multiple tests](groups-and-ranks.md) |
+| Does an invitation change the purchase rate? | [Proportions and exact tests](proportions.md) |
+| Why did one night change the correlation? | [Pearson, Spearman and Kendall](correlation.md) |
+| How much should we order for 30 visitors? | [Linear regression](regression.md) and [count models](generalized-models.md) |
+| Which week changed the fit most? | [Influence and residual checks](diagnostics.md) |
+| What if days in a week are related? | [Cluster bootstrap, histograms and PCA](resampling.md) |
 
-In [weekly-interval.ts](../examples/weekly-interval.ts), eleven weeks contributed one day each with zero bulk orders. The promotion week contributed three days where every order was large. The mean daily share is **3/14**, about 21%. Giving each week equal weight would answer a different question.
+## Know which rows were used
 
-`Stats.bootstrapMean` takes an array and returns an Effect without an executor dependency. `value` selects a finite number. `clusterBy` identifies a week. Each resample draws whole weeks with replacement, keeping every day of each drawn week. A week drawn twice supplies its days twice. Each included day gets the same weight.
+For the frame analyses above, `Stats.describe(frame, options)` and `frame.pipe(Stats.describe(options))` return the same lazy Effect. Provide the executor once at the application boundary. Source requirements and failures remain in the Effect type. Use [Frame.withMaterialized](../../frame/docs/execution.md) for a consistent local snapshot when several analyses share a changing source.
 
-The example uses a fixed seed, 5,000 resamples and a 95% percentile interval. The result runs from **0 to 0.5**. A 10% target lies inside. One promotion is weak evidence for predicting the next. Keep the row order and seed fixed to reproduce the interval, because clusters are numbered by first appearance. More resamples cannot supply more independent weeks.
+- Selectors project only the required fields. The executor runs that query. The statistical calculation then works on the collected observations in memory. Filter early and pass `maxRows` to guard that boundary. Exceeding it fails with `OutputLimitExceeded` **before** missing values are removed. Omitting it leaves the result unbounded.
+- By default a missing selected value drops the whole observation. Pairs and predictor rows stay aligned. Inspect `n` and `dropped`, or choose `missing: "fail"`. A missing value can itself carry information. Removing it cannot fix a biased sample.
+- Nonfinite measurements in complete rows give `StatsError`. Its `row`, when present, counts from one in the projected input. Its `column` names a role or predictor. An evenly spaced time series requires complete observations.
 
-## Compare several features
-
-[release-profile.ts](../examples/release-profile.ts) fits a principal component to in-store listens and web orders. A high score puts Relay near the listening end. Mono sits near the online end. The sample illustrates the calculation and cannot establish why people bought a record.
-
-1. Use `Frame.withMaterialized` to fit and score the same rows. `Stats.pca` takes a snapshot, finite numerical features and a unique `rowOrder`. The example uses z-scores with `ddof: 1` and rejects constant columns.
-2. Loadings describe the direction of an axis. The first significant loading is positive by convention. Repeated eigenvalues do not determine individual axes uniquely.
-3. `Stats.project(fit, input, { axes: ["PC1"] })` adds scores without refitting. Supply `columns` to map a different input layout onto **all original feature names** in the same units. The model captures feature expressions and can outlive the snapshot. Collect projections of that snapshot before it expires.
-
-Training and projection evaluate features as Float64. Unknown axes, feature-name mismatches and declared column collisions give `InvalidPlan`. A collision visible only when reading a row gives `DataViolation`. The library preserves thrown feature or bootstrap selector errors in `StatsError.cause`. [Use a bounded report for the array step](source-parity.md).
+See the [statistics reference](stats-api.md) for method-specific assumptions and the [four-source report](source-parity.md) for CSV, JSONL and Parquet boundaries.

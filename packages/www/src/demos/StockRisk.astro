@@ -1,0 +1,66 @@
+---
+import { stock } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+import Scrubber from "./Scrubber.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const initial = 8
+const x = (n: number) => 51 + n * 27
+const y = (p: number) => 196 - p * 980
+const states = stock.plans.map(({ stock, stockout, stockFor90Percent }) => ({
+  stock, cutoff: x(stock) + 13.5, risk: (100 * stockout).toFixed(2).replace(".", en ? "." : ",") + "%",
+  caption: en
+    ? `With ${stock} copies, order number ${stock + 1} goes unfilled. ${stock >= stockFor90Percent ? "This stock covers at least 90% of shifts." : "This stock covers fewer than 90% of shifts."}`
+    : `При запасе ${stock} первый отказ придётся на заказ № ${stock + 1}. ${stock >= stockFor90Percent ? "Запаса хватит как минимум в 90% смен." : "Запаса хватит менее чем в 90% смен."}`,
+}))
+const start = states.find(s => s.stock === initial)!
+---
+<figure class="lab stat-lab risk-lab" data-stock-risk={JSON.stringify(states)}>
+  <div class="stat-head"><span>{en ? "Risk of a shortfall" : "Риск нехватки"}</span><strong data-risk>{start.risk}</strong></div>
+  <svg viewBox="0 0 510 248" aria-hidden="true">
+    <defs>
+      <pattern id="overflow-stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <rect width="6" height="6" fill="#d53e20"/><path d="M0 0V6" stroke="#ffae7a" stroke-width="2.5"/>
+      </pattern>
+    </defs>
+    {[0, 0.05, 0.10, 0.15].map(p => <g class="axis">
+      <path d={`M36 ${y(p)}H498`} class="plot-rule"/>
+      <text x="30" y={y(p)+5} text-anchor="end">{p*100}%</text>
+    </g>)}
+    {stock.bins.map((p, i) => <g>
+      <rect data-bin={i} x={x(i)-10.5} y={y(p)}
+        width="21" height={196-y(p)} rx={Math.min(3, (196-y(p))/2)}
+        fill={i > initial ? "url(#overflow-stripes)" : "var(--blue)"} />
+      {i % 2 === 0 && <text class="axis" x={x(i)} y="218" text-anchor="middle">{i === 16 ? "16+" : i}</text>}
+    </g>)}
+    <g data-cutoff transform={`translate(${start.cutoff} 0)`}>
+      <path stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="4 5" d="M0 19V201"/>
+      <path fill="var(--ink)" d="M-6 10H6L0 19Z"/>
+    </g>
+    <text class="axis" x="260" y="245" text-anchor="middle">{en ? "Orders per shift" : "Заказов за смену"}</text>
+  </svg>
+  <Scrubber {lang} label={en ? "Copies in stock" : "В наличии"} min={3} max={15} value={initial}/>
+  <figcaption aria-live="polite" aria-atomic="true">
+    <span class="sr-only" data-result>{start.risk} </span><span data-description>{start.caption}</span>
+    {en ? " The striped bars add up to the risk." : " Сумма штрихованных столбцов даёт величину риска."}
+  </figcaption>
+</figure>
+<script>
+  for (const chart of document.querySelectorAll<HTMLElement>("[data-stock-risk]")) {
+    const states: { stock: number; cutoff: number; risk: string; caption: string }[] = JSON.parse(chart.dataset.stockRisk!)
+    const input = chart.querySelector("input")!
+    const draw = () => {
+      const current = states[input.valueAsNumber - Number(input.min)]!
+      chart.querySelector("[data-risk]")!.textContent = current.risk
+      chart.querySelector("[data-result]")!.textContent = current.risk + " "
+      chart.querySelector("[data-description]")!.textContent = current.caption
+      chart.querySelector("[data-cutoff]")!.setAttribute("transform", `translate(${current.cutoff} 0)`)
+      for (const bin of chart.querySelectorAll<SVGElement>("[data-bin]")) {
+        bin.setAttribute("fill", Number(bin.dataset.bin) > current.stock ? "url(#overflow-stripes)" : "var(--blue)")
+      }
+    }
+    input.addEventListener("input", draw)
+    draw()
+  }
+</script>

@@ -1,0 +1,55 @@
+# Histograms, bootstrap and PCA
+
+Half of the measured deliveries took ten days or more. Can we see that in the median? Try a histogram first, then use sales and listening data to explore uncertainty and relationships.
+
+## Count deliveries in a range
+
+[lead-times.ts](../examples/lead-times.ts) uses `[2, 4, null, 10, 20]` days. The median is seven. Here is how to recover the shape behind that number.
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+const deliveries = Frame.fromRows([2, 4, null, 10, 20].map(days => ({ days })))
+const report = deliveries.pipe(
+  Frame.summarize($ => ({
+    bins: Stats.histogram($.days, {
+      breaks: [3, 7, 10], closed: "left", tails: "keep",
+    }),
+  })),
+  Frame.collect,
+)
+console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
+```
+
+| Days | Count |
+| --- | ---: |
+| Below 3 | 1 |
+| [3, 7) | 1 |
+| [7, 10) | 0 |
+| 10 and above | 2 |
+
+The left boundary belongs to its bin. A shipment of exactly ten days goes into the last bin. Nulls contribute nothing. A group with no measurements has all zero counts. Breaks must be nonempty, finite and strictly increasing. Bad breaks fail with `InvalidPlan`. Nonfinite observations fail with `DataViolation`. Use `Frame.local` for this aggregate.
+
+`Stats.histogram` skips explicit `null` values and rejects `undefined`. For an optional column, use `$.days.fillNull(null)` to make missing values explicit before binning.
+
+## Keep related days together
+
+In [weekly-interval.ts](../examples/weekly-interval.ts), eleven weeks contributed one day each with zero bulk orders. The promotion week contributed three days where every order was large. The mean daily share is **3/14**, about 21%. Giving each week equal weight would answer a different question.
+
+`Stats.bootstrapMean` selects the daily value with `value` and the week with `clusterBy`. Each resample draws whole weeks with replacement, keeping every day of each drawn week. A week drawn twice supplies its days twice. Each included day gets the same weight.
+
+On a frame, pass expression selectors and a row limit. The result includes `n`, `dropped` and `clusters`. On an array, pass plain row functions. The array form returns just `mean`, `lower` and `upper` without needing an executor. [Compare the array form across four sources](source-parity.md).
+
+The example uses a fixed seed, 5,000 resamples and a 95% percentile interval. The result runs from **0 to 0.5**. A 10% target lies inside. One promotion is weak evidence for predicting the next. Keep the row order and seed fixed to reproduce the interval, because clusters are numbered by first appearance. More resamples cannot supply more independent weeks.
+
+## Compare several features
+
+[release-profile.ts](../examples/release-profile.ts) fits a principal component to in-store listens and web orders. A high score puts Relay near the listening end. Mono sits near the online end. The sample illustrates the calculation and cannot establish why people bought a record.
+
+1. `Stats.pca` takes a frame, finite numerical features, a unique `rowOrder` and names for the axes. Defaults use z-scores with `ddof: 1` and reject constant columns. Set `maxRows` to limit training. For a changing local source, use `Frame.withMaterialized` to fit and score the same rows.
+2. Loadings describe the direction of an axis. The first significant loading is positive by convention. Repeated eigenvalues do not determine individual axes uniquely.
+3. `Stats.project(fit, input, { axes: ["PC1"] })` adds scores without refitting. Supply `columns` to map a different input layout onto **all original feature names** in the same units. The model captures feature expressions and can outlive the snapshot. Collect projections of that snapshot before it expires.
+
+Training and projection evaluate features as Float64. Unknown axes, feature-name mismatches and declared column collisions give `InvalidPlan`. A collision visible only when reading a row gives `DataViolation`. The library preserves thrown feature or bootstrap selector errors in `StatsError.cause`. [Use a bounded report for the array step](source-parity.md).

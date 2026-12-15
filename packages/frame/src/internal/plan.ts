@@ -11,7 +11,7 @@ export interface ScopedColumns<V = unknown, N extends string = string> {
 }
 
 export type Float64Extension<N extends string = string> =
-  | { readonly _tag: "Extend"; readonly bindings: ScopedColumns<number>; readonly columns: ScopedColumns<number, N> }
+  | { readonly _tag: "Extend"; readonly bindings: ScopedColumns<number | null | undefined>; readonly columns: ScopedColumns<number, N> }
   | { readonly _tag: "Invalid"; readonly message: string }
 
 export type Float64Projection = Float64Extension | { readonly _tag: "Select"; readonly columns: ScopedColumns }

@@ -1,11 +1,11 @@
+import type { Frame } from "@foldy/frame"
 import { floatUnits, fromUnits, interpolateFinite } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
-import { StatsError } from "./error.ts"
+import { calculation, fail, StatsError, type StatsErrorReason } from "./error.ts"
+import { effectStatistic, type Analysis, type Category, type SampleOptions, type SampleSize, type Selector } from "./internal/sample.ts"
 
-export interface BootstrapMeanOptions<Row extends object> {
-  readonly value: (row: Row) => number
-  readonly clusterBy: (row: Row) => string | number
+interface Resampling {
   readonly sampling?: {
     readonly unit?: "cluster"
     readonly order?: "first-appearance"
@@ -26,6 +26,20 @@ export interface BootstrapMeanOptions<Row extends object> {
   }
 }
 
+export interface BootstrapMeanOptions<Row extends object> extends Resampling {
+  readonly value: (row: Row) => number
+  readonly clusterBy: (row: Row) => string | number
+}
+
+export interface FrameBootstrapMeanOptions<A extends object> extends Resampling, SampleOptions {
+  readonly value: Selector<A, number>
+  readonly clusterBy: Selector<A, Category>
+}
+
+export interface FrameBootstrapMeanResult extends BootstrapMeanResult, SampleSize {
+  readonly clusters: number
+}
+
 export interface BootstrapMeanResult {
   readonly mean: number
   readonly lower: number
@@ -34,7 +48,7 @@ export interface BootstrapMeanResult {
 
 const uint32Max = 0xffff_ffff
 const batchSize = 4096
-const issue = (message: string) => new StatsError({ message })
+const issue = (message: string, reason: StatsErrorReason = "InvalidArgument") => new StatsError({ reason, message })
 
 // Keep the exact Float64 sum for each cluster. Round only after division,
 // as Agg.mean does, even if large positive and negative values cancel.
@@ -83,75 +97,63 @@ const quantile = Effect.fnUntraced(function*(values: number[], p: number, start:
   return interpolateFinite(lower, upper, fraction)
 })
 
-/** Bootstrap a row-weighted mean by drawing whole clusters with replacement. */
-export const bootstrapMean: {
-  <Row extends object>(options: BootstrapMeanOptions<Row>): (rows: readonly Row[]) => Effect.Effect<BootstrapMeanResult, StatsError>
-  <Row extends object>(rows: readonly Row[], options: BootstrapMeanOptions<Row>): Effect.Effect<BootstrapMeanResult, StatsError>
-} = dual(2, Effect.fn("Stats.bootstrapMean")(function*<Row extends object>(
-  rows: readonly Row[], options: BootstrapMeanOptions<Row>,
-): Effect.fn.Return<BootstrapMeanResult, StatsError> {
-  if (!Array.isArray(rows) || rows.length === 0) return yield* issue("bootstrapMean requires a nonempty array of rows")
-  if (typeof options?.value !== "function" || typeof options.clusterBy !== "function") {
-    return yield* issue("bootstrapMean requires value and clusterBy selectors")
-  }
-  const { value, clusterBy, sampling = {}, resamples = 5000, random = {}, interval = {} } = options
+function settings(options: Resampling) {
+  const { sampling = {}, resamples = 5000, random = {}, interval = {} } = options
   if (
     typeof sampling !== "object" || sampling === null || Array.isArray(sampling) ||
     typeof random !== "object" || random === null || Array.isArray(random) ||
     typeof interval !== "object" || interval === null || Array.isArray(interval)
   ) {
-    return yield* issue("bootstrapMean sampling, random and interval must be option objects")
+    fail("InvalidArgument", "bootstrapMean sampling, random and interval must be option objects")
   }
   const { unit = "cluster", order = "first-appearance", count, replacement = true, weight = "per-row" } = sampling
   if (unit !== "cluster" || order !== "first-appearance" || replacement !== true || weight !== "per-row") {
-    return yield* issue("bootstrapMean supports first-appearance cluster sampling with replacement and per-row weighting")
+    fail("InvalidArgument", "bootstrapMean supports first-appearance cluster sampling with replacement and per-row weighting")
   }
   if (count !== undefined && (!Number.isSafeInteger(count) || count < 1)) {
-    return yield* issue("bootstrapMean sampling.count must be a positive safe integer")
+    fail("InvalidArgument", "bootstrapMean sampling.count must be a positive safe integer")
   }
   if (!Number.isInteger(resamples) || resamples < 1 || resamples > uint32Max) {
-    return yield* issue("bootstrapMean resamples must be an integer from 1 to 4294967295")
+    fail("InvalidArgument", "bootstrapMean resamples must be an integer from 1 to 4294967295")
   }
   const { algorithm = "xorshift32-13-17-5", seed = 1, integerSampling = "reject-then-modulo" } = random
   if (algorithm !== "xorshift32-13-17-5" || integerSampling !== "reject-then-modulo") {
-    return yield* issue("bootstrapMean supports only xorshift32-13-17-5 with reject-then-modulo integer sampling")
+    fail("InvalidArgument", "bootstrapMean supports only xorshift32-13-17-5 with reject-then-modulo integer sampling")
   }
   if (!Number.isInteger(seed) || seed < 1 || seed > uint32Max) {
-    return yield* issue("bootstrapMean random.seed must be a nonzero unsigned 32-bit integer")
+    fail("InvalidArgument", "bootstrapMean random.seed must be a nonzero unsigned 32-bit integer")
   }
   const { method = "percentile", confidence = 0.95, quantile: interpolation = "linear" } = interval
   if (method !== "percentile" || interpolation !== "linear") {
-    return yield* issue("bootstrapMean supports only percentile intervals with linear quantiles")
+    fail("InvalidArgument", "bootstrapMean supports only percentile intervals with linear quantiles")
   }
   if (typeof confidence !== "number" || !(confidence > 0 && confidence < 1)) {
-    return yield* issue("bootstrapMean interval.confidence must be a number strictly between 0 and 1")
+    fail("InvalidArgument", "bootstrapMean interval.confidence must be a number strictly between 0 and 1")
   }
+  return { count, resamples, seed, confidence }
+}
 
-  const byKey = new Map<string | number, Total>()
+const resample = Effect.fnUntraced(function*(
+  size: number, read: (i: number) => readonly [number, Category],
+  { count, resamples, seed, confidence }: ReturnType<typeof settings>,
+) {
+  const byKey = new Map<Category, Total>()
   const clusters: Total[] = []
-  for (let i = 0; i < rows.length; i++) {
+  for (let i = 0; i < size; i++) {
     if (i !== 0 && i % batchSize === 0) yield* Effect.yieldNow
-    const row = rows[i]
-    if (typeof row !== "object" || row === null || Array.isArray(row)) {
-      return yield* issue(`bootstrapMean row ${i + 1} must be a record`)
-    }
     let x: number
-    let key: string | number
+    let key: Category
     try {
-      x = value(row)
-      key = clusterBy(row)
+      [x, key] = read(i)
     } catch (cause) {
-      return yield* new StatsError({ message: `bootstrapMean selector failed at row ${i + 1}`, cause })
+      if (cause instanceof StatsError) return yield* cause
+      return yield* new StatsError({ reason: "SelectorFailed", row: i + 1, message: `bootstrapMean selector failed at row ${i + 1}`, cause })
     }
-    if (!Number.isFinite(x)) return yield* issue(`bootstrapMean value at row ${i + 1} must be a finite number`)
-    if (typeof key !== "string" && !Number.isFinite(key)) {
-      return yield* issue(`bootstrapMean cluster key at row ${i + 1} must be a string or a finite number`)
-    }
-    let cluster = byKey.get(key)
+    const cluster = byKey.get(key)
     if (cluster === undefined) {
-      cluster = { sum: floatUnits(x), count: 1 }
-      byKey.set(key, cluster)
-      clusters.push(cluster)
+      const first = { sum: floatUnits(x), count: 1 }
+      byKey.set(key, first)
+      clusters.push(first)
     } else {
       cluster.sum += floatUnits(x)
       cluster.count++
@@ -200,5 +202,57 @@ export const bootstrapMean: {
   const tail = (1 - confidence) / 2
   const lower = yield* quantile(distribution, tail, 0)
   const upper = yield* quantile(distribution, 1 - tail, Math.floor(tail * (resamples - 1)))
-  return { mean: fromUnits(observedSum, BigInt(rows.length)), lower, upper }
-}))
+  return { mean: fromUnits(observedSum, BigInt(size)), lower, upper, n: size, clusters: clusters.length }
+})
+
+const bootstrapFrame = effectStatistic("bootstrapMean", { value: "number", clusterBy: "category" }, (options: Resampling) => {
+  const config = settings(options)
+  return ({ data, n, dropped }) => {
+    if (!n) return Effect.fail(issue("bootstrapMean requires complete observations", "InsufficientData"))
+    return resample(n, i => [data.value[i]!, data.clusterBy[i]!], config).pipe(
+      Effect.map(interval => ({ ...interval, dropped })),
+    )
+  }
+})
+
+const bootstrapRows = Effect.fn("Stats.bootstrapMean")(function*<Row extends object>(
+  rows: readonly Row[], options: BootstrapMeanOptions<Row>,
+): Effect.fn.Return<BootstrapMeanResult, StatsError> {
+  if (!Array.isArray(rows) || rows.length === 0) return yield* issue("bootstrapMean requires a nonempty array of rows", "InsufficientData")
+  if (typeof options?.value !== "function" || typeof options.clusterBy !== "function") {
+    return yield* issue("bootstrapMean requires value and clusterBy selectors")
+  }
+  const config = yield* calculation(() => settings(options))
+  const { value, clusterBy } = options
+  const { mean, lower, upper } = yield* resample(rows.length, i => {
+    const row = rows[i]!
+    if (typeof row !== "object" || row === null || Array.isArray(row)) {
+      throw issue(`bootstrapMean row ${i + 1} must be a record`, "InvalidObservation")
+    }
+    const x = value(row), key = clusterBy(row)
+    if (!Number.isFinite(x)) throw issue(`bootstrapMean value at row ${i + 1} must be a finite number`, "InvalidObservation")
+    if (typeof key !== "string" && !Number.isFinite(key)) {
+      throw issue(`bootstrapMean cluster key at row ${i + 1} must be a string or a finite number`, "InvalidObservation")
+    }
+    return [x, key]
+  }, config)
+  return { mean, lower, upper }
+})
+
+type Input = Frame<object, unknown, unknown> | readonly object[]
+type Options<I extends Input> = I extends readonly (infer Row extends object)[] ? BootstrapMeanOptions<Row> : FrameBootstrapMeanOptions<Frame.Row<I>>
+type Output<I extends Input> = I extends Frame<object, infer E, infer R>
+  ? Analysis<FrameBootstrapMeanResult, E, R> : Effect.Effect<BootstrapMeanResult, StatsError>
+
+/** Bootstrap a row-weighted mean by drawing whole clusters with replacement. */
+export const bootstrapMean: {
+  <I extends Input>(options: Options<I>): (input: I) => Output<I>
+  <Row extends object>(options: BootstrapMeanOptions<Row>): (rows: readonly Row[]) => Effect.Effect<BootstrapMeanResult, StatsError>
+  <Row extends object>(rows: readonly Row[], options: BootstrapMeanOptions<Row>): Effect.Effect<BootstrapMeanResult, StatsError>
+  <A extends object, E, R>(input: Frame<A, E, R>, options: FrameBootstrapMeanOptions<NoInfer<A>>):
+    Analysis<FrameBootstrapMeanResult, E, R>
+} = dual(2, <A extends object, E, R>(
+  input: readonly A[] | Frame<A, E, R>, options: BootstrapMeanOptions<A> | FrameBootstrapMeanOptions<A>,
+) => Array.isArray(input)
+  ? bootstrapRows(input, options as BootstrapMeanOptions<A>)
+  : bootstrapFrame(input as Frame<A, E, R>, options as FrameBootstrapMeanOptions<A>))

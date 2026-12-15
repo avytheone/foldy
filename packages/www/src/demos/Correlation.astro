@@ -1,0 +1,50 @@
+---
+import { relationships, weeks } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const choices = en ? ["Regular shifts", "With launch night"] : ["Обычные смены", "С премьерой"]
+const labels = en ? ["Pearson", "Spearman", "Kendall"] : ["Пирсон", "Спирмен", "Кендалл"]
+const x = (plays: number) => 36 + plays*17.6
+const y = (sales: number) => 240 - sales*13
+const f = (v: number) => v.toFixed(3).replace(".", en ? "." : ",")
+const launch = weeks[weeks.length - 1]!
+---
+<figure class="lab stat-lab association-lab" data-switch data-stat="correlation">
+  <div class="choice" role="group" aria-label={en ? "Sample" : "Выборка"} data-needs-js>
+    {choices.map((text, i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{text}</button>)}
+  </div>
+  <svg viewBox="0 0 510 293" aria-hidden="true">
+    <text class="axis" x="6" y="16">{en ? "Sales" : "Продажи"}</text>
+    {[0, 4, 8, 12, 16].map(n => <g class="axis">
+      <path d={`M36 ${y(n)}H494`} class="plot-rule"/>
+      <text x="26" y={y(n)+6} text-anchor="end">{n}</text>
+    </g>)}
+    {[0, 4, 8, 12, 16, 20, 24].map(n => <text class="axis" x={x(n)} y="262" text-anchor="middle">{n}</text>)}
+    <text class="axis" x="260" y="290" text-anchor="middle">{en ? "Plays" : "Прослушивания"}</text>
+    {relationships.map(({ slope, intercept }, i) => {
+      const observed = weeks.slice(0, relationships[i]!.n).map(row => row.plays)
+      const first = Math.min(...observed), last = Math.max(...observed)
+      return <g data-view={i} display={i === 0 ? "inline" : "none"}>
+        <path d={`M${x(first)} ${y(slope*first+intercept)}L${x(last)} ${y(slope*last+intercept)}`}
+          stroke="var(--blue)" stroke-width="3.1" fill="none" />
+        {i === 1 && <g>
+          <path d="M380 97 Q453 89 458 166" stroke="var(--red)" fill="none" stroke-width="1.8"/>
+          <path d="M451 160L459 169L464 158" stroke="var(--red)" fill="none" stroke-width="1.8"/>
+          <text x="370" y="102" fill="var(--red)" text-anchor="end">{en ? "Sold out" : "Всё продано"}</text>
+          <circle cx={x(launch.plays)} cy={y(launch.booth)} r="11" fill="var(--red)"/>
+          <circle cx={x(launch.plays)} cy={y(launch.booth)} r="3" fill="var(--lavender)"/>
+        </g>}
+      </g>
+    })}
+    {weeks.slice(0,-1).map(week =>
+      <circle cx={x(week.plays)} cy={y(week.booth)} r="7" stroke="var(--lavender)" stroke-width="1.6" fill="var(--blue)"/>)}
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {relationships.map(({ n, r, rho, tau }, i) => <div data-view={i} hidden={i !== 0}>
+      <div class="stat-series">{[r, rho, tau].map((v, j) => <span>{labels[j]}<strong>{f(v)}</strong></span>)}</div>
+      <span>{en ? `${n} shifts. The line shows fitted sales for a given number of plays.` : `Смен в выборке — ${n}. Линия показывает прогноз продаж по числу прослушиваний.`}</span>
+    </div>)}
+  </figcaption>
+</figure>

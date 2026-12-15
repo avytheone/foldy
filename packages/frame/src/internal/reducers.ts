@@ -1,7 +1,8 @@
 import { MutableHashSet } from "effect"
 import { DataViolation, InvalidPlan } from "../errors.ts"
 import type { AggregateNode, HistogramOptions, Ordered, QuantileSpec } from "./expression.ts"
-import { floatUnits, fromUnits, interpolateFinite } from "./numeric.ts"
+import { floatUnits, fromUnits, interpolateFinite, nearestRankIndex } from "./numeric.ts"
+import { ExactMoments, Float64Moments, validateMoment } from "./moments.ts"
 import { addExact, compareExact, divExact, type Exact, floorExact, isRational, mulExact, subExact } from "./rational.ts"
 import { compareExactNumeric, compileRowNode } from "./scalar.ts"
 
@@ -43,6 +44,33 @@ export function compileAggregate(node: AggregateNode, scope: symbol, exact = fal
       const reduce = exact ? weightedMeanExact : weightedMean
       return () => reduce(read, weight)
     }
+    case "variance":
+    case "stdDev":
+    case "covariance":
+    case "correlation": {
+      validateMoment(node)
+      const other = "other" in node ? compileRowNode(node.other, scope, exact) : undefined
+      return () => {
+        const totals = exact ? new ExactMoments() : new Float64Moments()
+        return {
+          add(row) {
+            const x = read(row), y = other?.(row)
+            if (x == null || (other && y == null)) return
+            if (totals instanceof ExactMoments && (typeof x === "number" || isRational(x)) &&
+              (y === undefined || typeof y === "number" || isRational(y))) {
+              requireFiniteExact(x, node.operator)
+              if (y !== undefined) requireFiniteExact(y, node.operator)
+              totals.add(x, y)
+              return
+            }
+            if (typeof x !== "number" || !Number.isFinite(x) ||
+              (y !== undefined && (typeof y !== "number" || !Number.isFinite(y)))) throw nonFiniteInput(node.operator)
+            totals.add(x, y)
+          },
+          finish: () => totals.finish(node),
+        }
+      }
+    }
     case "quantile": return exact
       ? compileExactQuantile(node, read as ReadValue<Exact | null>)
       : compileQuantile(node, read as ReadValue<number | null>)
@@ -64,6 +92,7 @@ interface QuantileArithmetic<A extends Exact> {
   readonly extrema: Record<"min" | "max", (candidate: A, best: A) => boolean>
   readonly compare: (a: A, b: A) => number
   readonly position: (p: number, count: number) => A
+  readonly nearest: (count: number, p: number) => number
   readonly floor: (position: A) => number
   readonly interpolate: (a: A, b: A, position: A, lower: number) => A
 }
@@ -72,6 +101,7 @@ const floatQuantile: QuantileArithmetic<number> = {
   extrema: primitiveExtrema,
   compare: comparePrimitive,
   position: (p, count) => p * count,
+  nearest: nearestRankIndex,
   floor: Math.floor,
   interpolate: (a, b, position, lower) => interpolateFinite(a, b, position - lower),
 }
@@ -80,6 +110,11 @@ const rationalQuantile: QuantileArithmetic<Exact> = {
   extrema: exactExtrema,
   compare: compareExact,
   position: mulExact,
+  nearest: (count, p) => {
+    const position = mulExact(count, p)
+    const lower = Number(floorExact(position))
+    return position === lower ? lower - 1 : lower
+  },
   floor: position => Number(floorExact(position)),
   interpolate: (a, b, position, lower) => addExact(a, mulExact(subExact(b, a), subExact(position, lower))),
 }
@@ -331,11 +366,9 @@ function quantile<Input, A extends Exact>(
     finish() {
       if (values.length <= 1) return values[0] ?? null
       values.sort(arithmetic.compare)
-      const nearest = method === "nearestRank"
-      const index = arithmetic.position(p, nearest ? values.length : values.length - 1)
+      if (method === "nearestRank") return values[arithmetic.nearest(values.length, p)]!
+      const index = arithmetic.position(p, values.length - 1)
       const lower = arithmetic.floor(index)
-      // Every valid array position fits in a number, including in exact mode.
-      if (nearest) return values[index === lower ? lower - 1 : lower]!
       const a = values[lower]!
       if (index === lower) return a
       const b = values[lower + 1]!

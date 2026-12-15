@@ -1,0 +1,90 @@
+---
+import { bands, weeks } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+import Scrubber from "./Scrubber.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const initial = 30
+const options = en ? ["Average sales", "One new shift"] : ["Средние продажи", "Одна новая смена"]
+const modes = ["mean", "next"] as const
+const x = (n: number) => +(42 + (n-18)*16.4).toFixed(2)
+const y = (v: number) => +(254 - v*12.3).toFixed(2)
+const format = (v: number) => v.toFixed(2).replace(".", en ? "." : ",")
+const line = bands.map(b => x(b.visitors) + "," + y(b.estimate)).join(" ")
+const states = bands.map(b => ({
+  x: x(b.visitors), y: y(b.estimate), point: format(b.estimate), count: b.visitors,
+  bands: modes.map(mode => {
+    const [lo, hi] = b[mode]
+    return { top: y(hi), bottom: y(lo), range: format(lo) + " – " + format(hi) }
+  }),
+}))
+const start = states.find(s => s.count === initial)!
+const first = start.bands[0]!
+---
+<figure class="lab stat-lab forecast-lab" data-forecast={JSON.stringify(states)}>
+  <div class="choice" role="group" aria-label={en ? "Interval" : "Интервал"} data-needs-js>
+    {options.map((text, i) => <button data-mode={i} aria-pressed={i === 0 ? "true" : "false"}>{text}</button>)}
+  </div>
+  <svg viewBox="0 0 510 285" aria-hidden="true">
+    <text class="axis" x="9" y="15">{en ? "Sales" : "Продажи"}</text>
+    {[0, 3, 6, 9, 12, 15, 18].map(n => <g class="axis">
+      <path d={`M40 ${y(n)}H488`} class="plot-rule"/>
+      <text x="29" y={y(n)+6} text-anchor="end">{n}</text>
+    </g>)}
+    {[18, 24, 30, 36, 42, 45].map(n => <text class="axis" x={x(n)} y="279" text-anchor="middle">{n}</text>)}
+    {modes.map((mode, i) => {
+      const area = [
+        ...bands.map(b => x(b.visitors) + "," + y(b[mode][0])),
+        ...bands.toReversed().map(b => x(b.visitors) + "," + y(b[mode][1])),
+      ]
+      return <polygon points={area.join(" ")} fill="#aab9ff" opacity="0.64" data-area={i} display={i === 0 ? "inline" : "none"}/>
+    })}
+    <polyline points={line} stroke="var(--blue)" stroke-width="3.1" fill="none"/>
+    {weeks.filter(w => w.plain !== null).map(row =>
+      <circle cx={x(row.visitors)} cy={y(row.booth)} r="5.6" fill="var(--ink)" stroke="var(--lavender)" stroke-width="1.5"/>)}
+    <g data-probe transform={`translate(${start.x} 0)`}>
+      <path d="M0 27V255" stroke="var(--red)" stroke-dasharray="4 5" stroke-width="1.9" fill="none"/>
+      <path data-span d={`M-7 ${first.top}h14m-7 0V${first.bottom}m-7 0h14`} fill="none" stroke="var(--red)" stroke-width="3.2"/>
+      <circle data-mark cx="0" cy={start.y} r="7" stroke="white" stroke-width="2.4" fill="var(--red)"/>
+    </g>
+  </svg>
+  <Scrubber {lang} label={en ? "Visitors" : "Посетители"} min={18} max={45} value={initial}/>
+  <figcaption class="forecast-output" aria-live="polite" aria-atomic="true">
+    <span class="sr-only" data-n>{initial}</span>
+    <span>{en ? "Estimate" : "Прогноз"} <strong data-point>{start.point}</strong></span>
+    <span><span data-label>{en ? "95% for the mean" : "95% для среднего"}</span><strong data-bounds>{first.range}</strong></span>
+  </figcaption>
+</figure>
+<script>
+  interface BandState {
+    x: number; y: number; count: number; point: string
+    bands: Array<{ top: number; bottom: number; range: string }>
+  }
+  for (const chart of document.querySelectorAll<HTMLElement>("[data-forecast]")) {
+    const states: BandState[] = JSON.parse(chart.dataset.forecast!)
+    const input = chart.querySelector("input")!
+    const modes = chart.querySelectorAll("button[data-mode]")
+    const areas = chart.querySelectorAll("[data-area]")
+    const labels = document.documentElement.lang === "en"
+      ? ["95% for the mean", "95% for one shift"]
+      : ["95% для среднего", "95% для одной смены"]
+    let mode = 0
+    const draw = () => {
+      const state = states[input.valueAsNumber - Number(input.min)]!
+      const band = state.bands[mode]!
+      chart.querySelector("[data-probe]")!.setAttribute("transform", `translate(${state.x} 0)`)
+      chart.querySelector("[data-mark]")!.setAttribute("cy", String(state.y))
+      chart.querySelector("[data-span]")!.setAttribute("d", `M-7 ${band.top}h14m-7 0V${band.bottom}m-7 0h14`)
+      chart.querySelector("[data-point]")!.textContent = state.point
+      chart.querySelector("[data-n]")!.textContent = input.getAttribute("aria-label") + " " + state.count + ". "
+      chart.querySelector("[data-bounds]")!.textContent = band.range
+      chart.querySelector("[data-label]")!.textContent = labels[mode]!
+      modes.forEach((button, i) => button.setAttribute("aria-pressed", String(mode === i)))
+      areas.forEach((area, i) => area.setAttribute("display", mode === i ? "inline" : "none"))
+    }
+    input.addEventListener("input", draw)
+    modes.forEach((button, i) => button.addEventListener("click", () => { mode = i; draw() }))
+    draw()
+  }
+</script>

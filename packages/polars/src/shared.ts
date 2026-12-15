@@ -5,7 +5,14 @@ import type { DataType } from "nodejs-polars"
 
 export type Step<E, R> = Extract<Plan<E, R>, { readonly _tag: "Step" }>
 export type Operation = Step<never, never>["operation"]
-export type Shape = { readonly scope: symbol; readonly names: ReadonlySet<string> }
+export type Shape = {
+  readonly scope: symbol
+  readonly names: ReadonlySet<string>
+  /** Private numeric columns of a model projection. The final result is checked for finiteness. */
+  readonly bindings?: ReadonlyMap<string, string>
+  /** Rows that reach this branch of a conditional during domain validation. */
+  readonly active?: MakeExpr
+}
 export type PhysicalType = DataType["variant"]
 export type PhysicalTypes = ReadonlyMap<MakeExpr, PhysicalType>
 export type MakeExpr = (types: PhysicalTypes) => pl.Expr

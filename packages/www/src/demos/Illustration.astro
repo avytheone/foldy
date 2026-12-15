@@ -5,7 +5,14 @@ import Join from "./Join.astro"
 import Layers from "./Layers.astro"
 import Shelf from "./Shelf.astro"
 import Snapshot from "./Snapshot.astro"
+import Booth from "./Booth.astro"
+import StockRisk from "./StockRisk.astro"
+import MeanTest from "./MeanTest.astro"
+import Correlation from "./Correlation.astro"
+import Forecast from "./Forecast.astro"
+import Hours from "./Hours.astro"
 import "../styles/demos.css"
+import "../styles/stats.css"
 interface Props { slug: string; lang: Language }
 const { slug, lang } = Astro.props
 ---
@@ -14,13 +21,23 @@ const { slug, lang } = Astro.props
 {slug === "results" && <Feed {lang}/>}
 {slug === "execution" && <Snapshot {lang}/>}
 {slug === "layers" && <Layers {lang}/>}
+{slug === "stats" && <Booth {lang}/>}
+{slug === "distributions" && <StockRisk {lang}/>}
+{slug === "mean-tests" && <MeanTest {lang}/>}
+{slug === "correlation" && <Correlation {lang}/>}
+{slug === "regression" && <Forecast {lang}/>}
+{slug === "generalized-models" && <Hours {lang}/>}
 <script>
   for (const lab of document.querySelectorAll("[data-switch]")) {
     const choices = lab.querySelectorAll("button[data-choice]")
-    const views = lab.querySelectorAll<HTMLElement>("[data-view]")
+    const views = lab.querySelectorAll<HTMLElement | SVGElement>("[data-view]")
     choices.forEach((button, index) => button.addEventListener("click", () => {
       choices.forEach((choice, i) => choice.setAttribute("aria-pressed", String(i === index)))
-      views.forEach(view => { view.hidden = Number(view.dataset.view) !== index })
+      views.forEach(view => {
+        const selected = Number(view.dataset.view) === index
+        if (view instanceof SVGElement) view.setAttribute("display", selected ? "inline" : "none")
+        else view.hidden = !selected
+      })
     }))
   }
 </script>

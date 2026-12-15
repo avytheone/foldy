@@ -1,5 +1,5 @@
 import { DataViolation } from "@foldy/frame"
-import { expressionNode, floatUnits, fromUnits, validateMembership, type ScalarNode } from "@foldy/frame/adapter"
+import { expressionNode, Float64Moments, floatUnits, fromUnits, validateMembership, validateMoment, type MomentSpec, type ScalarNode } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
 import { canBeNaN, checkPhysicalTypes, invalid, numberTypes, unsupported, type Checks, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
 
@@ -18,7 +18,7 @@ function fieldName(node: Extract<ScalarNode, { _tag: "Field" }>, input: Shape): 
   }
   if (!input.names.has(field.key)) invalid(`Unknown column ${JSON.stringify(field.key)}`)
   if (node.parent !== undefined) unsupported("nested fields")
-  return field.key
+  return input.bindings?.get(field.key) ?? field.key
 }
 
 function nullPredicate(): pl.Expr {
@@ -102,6 +102,39 @@ function bigintLiteral(value: bigint, type?: WideType): pl.Expr {
   return pl.lit(String(value)).cast(wideTypes[target])
 }
 
+function branch(input: Shape, mask: (types: PhysicalTypes) => pl.Expr): Shape {
+  const outer = input.active
+  return { ...input, active: outer ? types => outer(types).and(mask(types)) : mask }
+}
+
+/** Polars evaluates both sides of a conditional. Only reject a domain
+ * error where the local row expression would actually reach this call. */
+function numericUnary(
+  operator: "sqrt" | "exp" | "log", value: Scalar, input: Shape, checks: Checks,
+): Scalar {
+  checkPhysicalTypes(checks, [value])
+  const make = (types: PhysicalTypes) => {
+    const column = value.make(types).cast(pl.Float64)
+    return operator === "sqrt" ? column.pow(0.5) : column[operator]()
+  }
+  checks.push(async (frame, types) => {
+    const kind = value.kind ?? physicalKind(types.get(value.make))
+    if (kind !== "number" && kind !== "null") unsupported(`${operator} on non-numeric input`)
+    const column = value.make(types).cast(pl.Float64)
+    let bad = column.isFinite().not()
+    if (operator === "sqrt") bad = bad.or(column.lt(0))
+    if (operator === "log") bad = bad.or(column.ltEq(0))
+    const relevant = input.active ? frame.filter(input.active(types)) : frame
+    if ((await relevant.filter(bad).limit(1).collect()).height > 0) {
+      throw new DataViolation({ rule: "numeric-domain", message: `Input outside the domain of ${operator}` })
+    }
+    if (operator === "exp" && (await relevant.filter(make(types).isFinite().not()).limit(1).collect()).height > 0) {
+      throw new DataViolation({ rule: "numeric-range", message: "Non-finite result of exp" })
+    }
+  })
+  return { row: value.row, kind: "number", make }
+}
+
 function fillNull(
   leftNode: ScalarNode, rightNode: ScalarNode, input: Shape, checks: Checks, phase: "row" | "group",
 ): Scalar {
@@ -109,7 +142,8 @@ function fillNull(
   const rightBig = rightNode._tag === "Literal" && typeof rightNode.value === "bigint" ? rightNode.value : undefined
   const left: Scalar = leftBig === undefined ? scalar(leftNode, input, checks, phase)
     : { make: () => bigintLiteral(leftBig), row: false }
-  const right: Scalar = rightBig === undefined ? scalar(rightNode, input, checks, phase)
+  const fallback = phase === "row" ? branch(input, types => left.make(types).isNull()) : input
+  const right: Scalar = rightBig === undefined ? scalar(rightNode, fallback, checks, phase)
     : { make: () => bigintLiteral(rightBig), row: false }
   const leftKind = leftBig === undefined ? left.kind : "bigint"
   const rightKind = rightBig === undefined ? right.kind : "bigint"
@@ -166,6 +200,14 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
     }
     case "Unary": {
       const { operator } = node
+      if (operator === "exp" && input.bindings) {
+        const value = scalar(node.value, input, checks, phase)
+        return { row: value.row, kind: "number", make: types => value.make(types).cast(pl.Float64).exp() }
+      }
+      if (operator === "log" || operator === "exp" || operator === "sqrt") {
+        if (phase === "group") unsupported(`${operator} on a summary. Apply it in a subsequent row projection.`)
+        return numericUnary(operator, scalar(node.value, input, checks, phase), input, checks)
+      }
       if (operator !== "isNull" && operator !== "isNotNull" && operator !== "asString") unsupported(operator)
       const value = scalar(node.value, input, checks, phase)
       if (operator === "asString") {
@@ -227,7 +269,7 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
             unsupported("non-numeric arithmetic")
           }
           // Variable denominators can be zero. Polars returns Infinity rather than Frame's DataViolation.
-          if (operator === "div" && (node.right._tag !== "Literal" || node.right.value === 0)) {
+          if (operator === "div" && !input.bindings && (node.right._tag !== "Literal" || node.right.value === 0)) {
             unsupported("div with variable or zero denominator")
           }
           if (operator === "ratio") return {
@@ -250,7 +292,9 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
     case "Window": return invalid("A window expression cannot be used in a row expression")
     case "IfElse": {
       const when = predicate(node.when, input, checks, phase)
-      const then = scalar(node.then, input, checks, phase), otherwise = scalar(node.otherwise, input, checks, phase)
+      const truth = (types: PhysicalTypes) => when.make(types).fillNull(pl.lit(false))
+      const then = scalar(node.then, phase === "row" ? branch(input, truth) : input, checks, phase)
+      const otherwise = scalar(node.otherwise, phase === "row" ? branch(input, types => truth(types).not()) : input, checks, phase)
       if (then.kind !== undefined && otherwise.kind !== undefined && then.kind !== otherwise.kind
         && then.kind !== "null" && otherwise.kind !== "null") {
         unsupported("ifElse between different scalar types")
@@ -318,7 +362,53 @@ function aggregate(node: ScalarNode, input: Shape, checks: Checks): Scalar {
     return { row: false, make: types => pl.when(pl.len().gt(0)).then(value.make(types)[direction]()).otherwise(pl.lit(null)) }
   }
   if (node.operator === "sum" || node.operator === "mean") return sumOrMean(node.operator, node.value, input, checks)
+  if (node.operator === "variance" || node.operator === "stdDev" || node.operator === "covariance" || node.operator === "correlation") {
+    return moment(node, input, checks)
+  }
   return unsupported(`agg.${node.operator}`)
+}
+
+function moment(node: MomentSpec, input: Shape, checks: Checks): Scalar {
+  validateMoment(node)
+  const x = scalar(node.value, input, checks)
+  const y = "other" in node ? scalar(node.other, input, checks) : undefined
+  const values = y ? [x, y] : [x]
+  if (!values.some(value => value.row)) unsupported(`agg.${node.operator} on row-independent expressions`)
+  checkPhysicalTypes(checks, values)
+  checks.push(async (frame, types) => {
+    let bad: pl.Expr | undefined
+    for (const value of values) {
+      const kind = value.kind ?? physicalKind(types.get(value.make))
+      if (kind !== "number" && kind !== "null") unsupported(`agg.${node.operator} on non-numeric input`)
+      if (!canBeNaN(value, types)) continue
+      const invalid = value.make(types).isFinite().not()
+      bad = bad ? bad.or(invalid) : invalid
+    }
+    if (!bad) return
+    for (const value of values) bad = bad.and(value.make(types).isNotNull())
+    if ((await frame.filter(bad).limit(1).collect()).height > 0) {
+      throw new DataViolation({ rule: "non-finite-aggregate-input", message: `${node.operator} requires finite numbers` })
+    }
+  })
+  return {
+    row: false, kind: "number", make: types => {
+      const a = x.make(types).cast(pl.Float64)
+      const column = y ? pl.struct([a.alias("x"), y.make(types).cast(pl.Float64).alias("y")]) : a
+      return column.mapBatches(series => {
+        const totals = new Float64Moments()
+        if (y) {
+          const xs = series.struct.field("x").toArray(), ys = series.struct.field("y").toArray()
+          for (let i = 0; i < xs.length; i++) {
+            const x = xs[i], y = ys[i]
+            if (typeof x === "number" && typeof y === "number") totals.add(x, y)
+          }
+        } else {
+          for (const value of series.toArray() as Array<number | null>) if (value != null) totals.add(value)
+        }
+        return totals.finish(node)
+      }, { returnType: pl.Float64, returnsScalar: true })
+    },
+  }
 }
 
 function nUnique(node: ScalarNode, includeNull: boolean, input: Shape, checks: Checks): Scalar {

@@ -2,6 +2,7 @@
 import type { MarkdownInstance } from "astro"
 import { guides, sections, url, type Language } from "./routes.ts"
 import { examples, exampleTitle } from "./examples.ts"
+import { statEntries } from "./stat-symbols.ts"
 
 const markdown = import.meta.glob<MarkdownInstance<Record<string, never>>>(
   "../../../{frame,io,polars,stats}/docs/{*.md,ru/*.md}", { eager: true },
@@ -31,10 +32,12 @@ export function searchIndex(lang: Language) {
   const chapters = book(lang)
   const pages = chapters.flatMap(guide => {
     const href = url(lang, guide.path)
-    const [intro, ...body] = guide.entry.rawContent().split(/^## /m)
+    const source = guide.entry.rawContent()
+    const [intro, ...body] = source.split(/^## /m)
     const group = sections[guide.section][lang]
     return [
       { title: guide.title, group, href, body: intro?.slice(0, 900) },
+      ...(guide.slug === "stats-api" ? statEntries(source, href, guide.title) : []),
       ...guide.headings.map((heading, i) => ({
         title: heading.text, group: guide.title, href: href + "#" + heading.slug, body: body[i] ?? "",
       })),

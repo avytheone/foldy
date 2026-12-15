@@ -1,4 +1,10 @@
 const en = document.documentElement.lang === "en"
+// Keep a deep chapter visible without scrolling the article or stealing focus.
+const sidebar = document.querySelector<HTMLElement>(".doc-sidebar")
+const current = sidebar?.querySelector<HTMLElement>("[aria-current=page]")
+if (sidebar && current && sidebar.clientHeight && current.offsetTop + current.offsetHeight > sidebar.clientHeight) {
+  sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 3
+}
 const toggles = document.querySelectorAll<HTMLButtonElement>("[data-toggle]")
 function expand(button: HTMLButtonElement, open: boolean) {
   button.setAttribute("aria-expanded", String(open))
@@ -60,9 +66,10 @@ const otherLanguage = document.querySelector<HTMLAnchorElement>(".language a:not
 if (otherLanguage) {
   const target = new URL(otherLanguage.href)
   const updateLanguage = () => {
-    const index = headings.findIndex(h => h.id === decodeURIComponentSafe(location.hash.slice(1)))
+    const id = decodeURIComponentSafe(location.hash.slice(1))
+    const index = headings.findIndex(h => h.id === id)
     const translated = document.querySelectorAll<HTMLElement>("[data-toc] a")[index]?.dataset.translation
-    target.hash = translated ?? ""
+    target.hash = document.getElementById(id)?.matches(".prose tr") ? id : translated ?? ""
     otherLanguage.href = target.href
   }
   updateLanguage()

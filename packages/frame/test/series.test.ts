@@ -6,6 +6,13 @@ const rank = { method: "nearestRank", empty: "null" } as const
 const linear = { method: "linear", empty: "null" } as const
 
 layer(Frame.local)("Single-column quantile", it => {
+  it.effect("selects the same nearest rank at every rounded CDF boundary", () => Effect.gen(function*() {
+    const values = Array.from({ length: 25 }, (_, i) => i + 1)
+    const series = Series.fromValues(values)
+    for (const x of values) expect(yield* Series.quantile(series, x / values.length, rank)).toBe(x)
+    expect(yield* Series.quantile(series, 0.28 + Number.EPSILON, rank)).toBe(8)
+  }))
+
   it.effect("rank selects a measurement while linear interpolation yields an intermediate value", () => Effect.gen(function*() {
     const intervals = Object.freeze([10, null, 20, 2, 4])
     const series = Series.fromValues(intervals)

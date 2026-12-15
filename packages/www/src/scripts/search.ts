@@ -17,7 +17,8 @@ function render() {
     const body = normalize(entry.body ?? "")
     let score = 0
     for (const word of words) {
-      if (title.startsWith(word)) score += 12
+      if (title === word) score += 18
+      else if (title.startsWith(word)) score += 12
       else if (title.includes(word)) score += 9
       else if (group.includes(word)) score += 6
       else if (body.includes(word)) score += 1

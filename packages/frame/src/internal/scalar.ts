@@ -2,7 +2,7 @@ import { DataViolation, InvalidPlan } from "../errors.ts"
 import type { Expr } from "../expr.ts"
 import { expressionNode, type AggregateNode, type BinaryOperator, type FieldNode, type Ordered, type ScalarNode, type WindowNode } from "./expression.ts"
 import { validateMembership } from "./membership.ts"
-import { addExact, compareExact, divExact, type Exact, isRational, mulExact, type Rational, subExact, toFloat64 } from "./rational.ts"
+import { addExact, compareExact, divExact, type Exact, isRational, mulExact, type Rational, sqrtExact, subExact, toFloat64 } from "./rational.ts"
 
 type Evaluate<Input> = (input: Input) => unknown
 type CompileLeaf<Input> = (node: FieldNode | AggregateNode | WindowNode) => Evaluate<Input>
@@ -75,6 +75,22 @@ function compile<Input>(node: ScalarNode, compileLeaf: CompileLeaf<Input>, exact
       switch (node.operator) {
         case "isNull": return input => value(input) == null
         case "isNotNull": return input => value(input) != null
+        case "exp":
+        case "log":
+        case "sqrt": {
+          const op = node.operator
+          return input => {
+            const x = value(input)
+            if (x == null) return null
+            if (!isExact(x) || (typeof x === "number" && !Number.isFinite(x)) ||
+              (op === "log" && compareExact(x, 0) <= 0) || (op === "sqrt" && compareExact(x, 0) < 0)) {
+              throw new DataViolation({ rule: "numeric-domain", message: `Input outside the domain of ${op}` })
+            }
+            const result = op === "sqrt" ? sqrtExact(x) : Math[op](toFloat64(x))
+            if (!Number.isFinite(result)) throw new DataViolation({ rule: "numeric-range", message: `Non-finite result of ${op}` })
+            return result
+          }
+        }
         case "asString": return input => {
           const result = value(input)
           return result == null ? null : String(isRational(result) ? toFloat64(result) : result)

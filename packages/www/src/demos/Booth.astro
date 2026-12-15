@@ -1,0 +1,88 @@
+---
+import { weeks } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+import Scrubber from "./Scrubber.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const states = weeks.map(({ week, booth, plain, gain }) => ({
+  week, sales: [booth, plain], result: gain === null ? "—" : (gain > 0 ? "+" : "") + gain,
+  text: gain === null
+    ? en ? "Launch night has no match. Leave the difference missing." : "У вечера премьеры нет пары. Оставим разность пустой."
+    : en ? `Week ${week}. With the booth the shop sold ${booth} records. Without it, ${plain}. ${booth} − ${plain} = ${gain}.`
+      : `Неделя ${week}. С кабиной продали ${booth}, без неё ${plain}. Разность продаж за смену равна ${gain}.`,
+}))
+const start = states[1]!
+const labels = en ? ["With booth", "Without booth"] : ["С кабиной", "Без кабины"]
+---
+<figure class="lab stat-lab booth-lab" data-booth={JSON.stringify(states)}>
+  <div class="stat-head"><span>{en ? "Change in sales" : "Разность продаж"}</span><strong data-gain>{start.result}</strong></div>
+  <div class="booth-layout" aria-hidden="true">
+    <svg viewBox="0 0 216 198" class="turntable">
+      <path d="M66 31C27 -6 106 -4 131 15S194 29 195 12" fill="none" stroke="#262653" stroke-width="4" stroke-linecap="round"/>
+      <rect x="14" y="167" width="36" height="21" rx="5" fill="#262635"/>
+      <rect x="164" y="167" width="36" height="21" rx="5" fill="#262635"/>
+      <rect x="3" y="33" width="208" height="147" rx="10" fill="#b8321d"/>
+      <rect x="3" y="25" width="208" height="145" rx="9" fill="#ff613b"/>
+      <circle cx="84" cy="98" r="67" fill="#ffd7b1"/>
+      <circle cx="84" cy="98" r="63" fill="#19182b"/>
+      {Array.from({ length: 10 }, (_, i) =>
+        <circle cx="84" cy="98" r={25 + 3.7*i} fill="none" stroke="#52526b" stroke-width={i % 3 ? 0.8 : 1.6}/>)}
+      <path d="M84 98L29 69A62 62 0 0 1 43 52ZM84 98L139 127A62 62 0 0 1 125 144Z" fill="#fff4d8" opacity=".17"/>
+      <g data-label-disc>
+        <circle cx="84" cy="98" r="22.5" fill="#ffda3b"/>
+        <path d="M64 108Q65 110 67 113H101Q103 110 104 108Z" fill="#ff613b"/>
+        <text x="84" y="89" text-anchor="middle" font-size="8" font-weight="830" letter-spacing="-.15">SIDE B</text>
+      </g>
+      <circle cx="84" cy="98" r="4" fill="#fff8d8" stroke="#19182b" stroke-width="2.5"/>
+      <circle cx="183" cy="51" r="16" fill="#19182b"/>
+      <circle cx="183" cy="51" r="11" fill="#ffb38b"/>
+      <path d="M183 51L169 105L128 125" fill="none" stroke="#19182b" stroke-linejoin="round" stroke-width="9"/>
+      <path d="M183 51L169 105L128 125" fill="none" stroke="#fff9ee" stroke-linejoin="round" stroke-width="5"/>
+      <g transform="rotate(-25 128 125)">
+        <rect x="113" y="118" width="23" height="14" rx="2" fill="#2646e5"/>
+        <rect x="112" y="119" width="6" height="12" rx="1" fill="#f3dafd"/>
+      </g>
+      <circle cx="185" cy="148" r="12" fill="#19182b"/>
+      <path d="M185 140v7" stroke="#fff4d8" stroke-width="2.5"/>
+      <path d="M14 155h16M14 148h11" stroke="#19182b" stroke-width="3"/>
+      <circle cx="18" cy="40" r="5" fill="#2646e5"/>
+    </svg>
+    <div class="sales-strip">
+      {labels.map((text, i) => <div data-sales>
+        <div>{text}<strong>{start.sales[i]}</strong></div>
+        <svg viewBox="0 0 312 27">
+          {Array.from({ length: 13 }, (_, j) => <g transform={`translate(${12 + j*24} 13)`}>
+            <circle r="10.8" fill="#d4d9f5"/>
+            <g data-unit display={j >= (start.sales[i] ?? 0) ? "none" : "inline"}>
+              <circle r="11" fill={i ? "#29283d" : "#2549df"}/>
+              <circle r="4" fill={i ? "#ffb5a1" : "#ffda3b"}/>
+              <circle r="1.25" fill="#161724"/>
+            </g>
+          </g>)}
+        </svg>
+      </div>)}
+    </div>
+  </div>
+  <Scrubber {lang} label={en ? "Week" : "Неделя"} min={1} max={weeks.length} value={start.week}/>
+  <figcaption aria-live="polite" aria-atomic="true">{start.text}</figcaption>
+</figure>
+<script>
+  for (const chart of document.querySelectorAll<HTMLElement>("[data-booth]")) {
+    const states: { sales: (number | null)[]; result: string; text: string }[] = JSON.parse(chart.dataset.booth!)
+    const input = chart.querySelector("input")!
+    const draw = () => {
+      const current = states[input.valueAsNumber - 1]!
+      chart.querySelector("[data-gain]")!.textContent = current.result
+      chart.querySelector("figcaption")!.textContent = current.text
+      chart.querySelector<SVGElement>("[data-label-disc]")!.style.transform = `rotate(${(input.valueAsNumber-2)*72}deg)`
+      chart.querySelectorAll("[data-sales]").forEach((strip, i) => {
+        const value = current.sales[i]
+        strip.querySelector("strong")!.textContent = String(value ?? "—")
+        strip.querySelectorAll("[data-unit]").forEach((unit, j) => unit.setAttribute("display", j >= (value ?? 0) ? "none" : "inline"))
+      })
+    }
+    input.addEventListener("input", draw)
+    draw()
+  }
+</script>

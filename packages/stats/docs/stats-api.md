@@ -1,0 +1,162 @@
+# Statistics API
+
+Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. For a first walkthrough with real outputs, see [Statistics at Side B](README.md).
+
+## Execution and errors
+
+A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. No statistics layer is required. Use `Stats.Engine<"describe" | "ols">` to pass a subset of methods to an analysis function.
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+const data = Frame.fromRows([{ sales: 3 }])
+const report = data.pipe(
+  Stats.tTest({ value: $ => $.sales }),
+  Effect.catchTag("StatsError", error =>
+    error.reason === "InsufficientData" ? Effect.succeed(null) : Effect.fail(error)),
+)
+console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
+```
+
+`SampleOptions` includes `maxRows` and `missing`. Each analysis projects the necessary columns and collects observations in memory. `maxRows` limits projected rows **before** dropping missing values. If omitted there is no cap. Exceeding it raises `OutputLimitExceeded`. The default `missing: "drop"` removes whole rows with a null or undefined selected value. `"fail"` rejects such observations. Read `n` and `dropped` on the result. PCA and time series require complete data.
+
+A `Selector<A, V>` maps `Fields<A>` to a row expression that may be missing. Numeric observations must be finite. A `Category` is a string, boolean, bigint or finite number. Frame errors and source failures remain separate from `StatsError`.
+
+| `StatsError.reason` | Inspect |
+| --- | --- |
+| `InvalidArgument` | Options, probability, interval level or method |
+| `SelectorFailed` | Original exception in `cause` |
+| `InvalidObservation` | Selected cell, support, duplicate key or time gap. When present, `row` starts at 1 and `column` names a role or feature. |
+| `InsufficientData` | Complete cases and residual degrees of freedom |
+| `ConstantSample` | Variation required by the method |
+| `SingularDesign` | Dependent predictors or restrictions, or unit leverage with HC3 |
+| `NoConvergence` | Separation, iteration budget or numerical convergence |
+| `NumericRange` | Value outside the available numerical range |
+
+## Distribution constructors
+
+`yield* Distribution.normal()` returns an immutable continuous distribution. `yield* Distribution.poisson({ rate: 6 })` returns a discrete one. Each constructor is an Effect with `StatsError` and no executor requirement. Pass one object with the named parameters.
+
+| Continuous | Parameters and convention |
+| --- | --- |
+| `normal` | `mean = 0`, `stdDev = 1` |
+| `logNormal` | `meanLog = 0`, `stdDevLog = 1` on the natural log scale |
+| `uniform` | `min = 0`, `max = 1`, strictly increasing |
+| `exponential` | `rate`, mean `1 / rate` |
+| `gamma` | `shape` and `rate`, mean `shape / rate` |
+| `beta` | `alpha`, `beta` on [0, 1] |
+| `weibull` | `shape`, `scale` |
+| `studentT` | `df`, centered at zero with unit scale |
+| `chiSquare` | `df` |
+| `f` | `df1` numerator, `df2` denominator |
+
+| Discrete | Parameters and support |
+| --- | --- |
+| `bernoulli` | `probability`, 0 or 1 |
+| `binomial` | Integer `trials` in [0, 10⁸], `probability`, counts successes |
+| `poisson` | `rate` in [0, 10⁸], counts starting at 0 |
+| `geometric` | `probability > 0`, trials through first success starting at 1 |
+| `negativeBinomial` | Integer `successes` in [1, 10⁸], `probability > 0`, failures before that many successes |
+
+Probabilities are in [0, 1]. Scales, standard deviations and continuous rates must be positive. Shape parameters (including alpha and beta) and degrees of freedom are in [10⁻⁸, 10⁸]. Undefined theoretical moments give `null`. A defined moment outside finite Float64 fails construction.
+
+## Distribution queries
+
+All laws expose `name`, `kind`, `mean` and `variance`. [Try the stock example](distributions.md) for a discrete tail.
+
+| Call on a law | Result |
+| --- | --- |
+| `cdf(x)`, `survival(x)` | Pure probabilities of X ≤ x and X > x. Prefer the latter for a small right tail. |
+| `pdf(x)`, `logPdf(x)` | Continuous density and natural log density |
+| `pmf(k)`, `logPmf(k)` | Discrete mass and log mass. Nonintegers have zero mass. |
+| `yield* law.quantile(p)` | Lower inverse CDF. For counts, the smallest supported value with CDF ≥ p. |
+| `yield* law.inverseSurvival(q)` | Inverse upper tail, avoiding subtraction from one |
+| `yield* law.draw`, `yield* law.sample(n)` | One value or an array of n values from the current Effect random service. Use `Random.withSeed` to repeat draws. |
+
+Log zero is `-Infinity`. Continuous densities can diverge at the support boundary. Inverse endpoints may be infinite. Random draws use inverse transforms and finite precision. Very small probabilities can underflow.
+
+## Descriptions and fits
+
+| Method | Selectors and options | Result |
+| --- | --- | --- |
+| `Stats.describe` | `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
+| `Stats.empirical` | `value` | Step `cdf`, `survival` and effectful `quantile` returning an observed value |
+| `Stats.fitDistribution` | `value`, `family` | `parameters`, `distribution`, `logLikelihood`, `aic`, `bic` |
+| `Stats.histogram` | Group expression with `breaks`, `closed: "left"`, `tails: "keep"` | Counts including both tails. Use inside `Frame.summarize` with `Frame.local`. |
+| `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Per-row `mean`, percentile `lower` and `upper`, plus `clusters` and sample size for frames |
+
+`describe` uses linear interpolation at `(n - 1) × p`, raw median absolute deviation and bias-corrected shape statistics. Dispersion is null for `n ≤ ddof`. Skewness needs three rows and excess kurtosis four, both with positive spread. `ddof` must be a nonnegative safe integer.
+
+`fitDistribution` uses closed-form maximum likelihood for `normal`, `logNormal` (positive), `exponential` (nonnegative), `poisson` (nonnegative safe integers) and `bernoulli` (booleans or 0/1). Log-normal and exponential locations are fixed at zero. Normal scales use divisor `n`. For `gamma` and `weibull` supply positive values. For `beta` supply continuous fractions strictly between zero and one. These three fits use [numerical maximum likelihood](distributions.md) and require variation.
+
+`bootstrapMean` samples whole clusters with replacement. `sampling.count` defaults to the number of clusters. Cluster order follows first appearance. The deterministic xorshift32 generator uses a nonzero unsigned 32-bit seed independent of `Random.withSeed`. The [array form](source-parity.md) takes plain row functions and returns an executor-free Effect.
+
+## Associations and matrices
+
+`method` selects `"pearson"` (default), `"spearman"` or `"kendall"`. Spearman uses average ranks. Kendall uses tau-b. For inference and limits, see [correlation](correlation.md).
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.correlation` | `x`, `y`, `method` | `coefficient`, `alternative`, `pValue`, `inference`, `confidenceInterval` (only Pearson at n > 3). Requires n ≥ 3. |
+| `Stats.correlationMatrix` | `columns`, `method` | Named `columns` and `values[a][b]`, null for a constant column. Requires n ≥ 2. |
+| `Stats.covarianceMatrix` | `columns`, `ddof = 1` | `columns` and `values[a][b]` on one common sample. Requires n > ddof. |
+
+For grouped measures use [Agg.variance, Agg.stdDev, Agg.covariance and Agg.correlation](../../frame/docs/aggregation.md) on the query itself.
+
+## Tests and intervals
+
+For directional tests `alternative` is `"two-sided"` (default), `"greater"` or `"less"`. Where intervals are available, `confidence` defaults to 0.95 and lies strictly between 0 and 1. `confidenceInterval` contains `level`, `lower` and `upper`. A null endpoint is unbounded. Tests below return `statistic`, `pValue`, `n` and `dropped` unless indicated.
+
+[Mean tests](mean-tests.md) share `nullValue = 0` and report `method`, `estimate`, `standardError`, `df`, `cohensD` and a confidence interval. A group must be boolean for two independent samples. True comes first.
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.tTest` | `value` | One-sample t, n ≥ 2 |
+| `Stats.pairedTTest` | `x`, `y` | t on the differences x − y, n ≥ 2 pairs |
+| `Stats.independentTTest` | `value`, `group`, `variance` | `"welch"` by default, or `"pooled"`. At least two per group. Adds `nTrue`, `nFalse`, `meanTrue`, `meanFalse`. |
+| `Stats.binomialTest` | `success`, `probability` | Exact boolean test. `successes`, `proportion` and Clopper–Pearson interval. |
+| `Stats.fisherExact` | `group`, `success` | Boolean 2 × 2 `observed` in true/false order for both axes. Sample `oddsRatio` may be infinite. |
+| `Stats.chiSquareTest` | `row`, `column` | Categories, `maxCells = 1000000`, `correction = false`. `df`, `observed`, `expected`, `minExpected`, `cramersV`, `corrected`. |
+| `Stats.mannWhitney` | `value`, `group` | U for the true group, `superiority` and group sizes. Exact through 40 total. Continuity correction on by default for large samples. |
+| `Stats.wilcoxon` | `x`, `y` | Signed ranks. Reports `zeros`, rank sums `positive` and `negative`. Exact through 50 nonzero differences. Continuity correction off by default. |
+| `Stats.anova` | `value`, `group` | One-way F. `groups` with labels, sizes and means, `dfBetween`, `dfWithin`, `sumSquaresBetween`, `sumSquaresWithin`, `etaSquared`. |
+| `Stats.kruskalWallis` | `value`, `group` | Tie-corrected H, chi-square reference, `df`. Like ANOVA, accepts category labels. |
+| `Stats.adjustPValues` | Array of probabilities, `{ method }` | Adjusted values for a family of tests. Returns an Effect without a frame. |
+
+The two-sided binomial and Fisher tests order outcomes by probability under the null. See [proportions](proportions.md). For Mann–Whitney and Wilcoxon, `method: "auto"` uses exact conditional midrank enumeration within the limits above. `"exact"` fails above those limits. `"asymptotic"` uses a tie-adjusted normal approximation with optional `continuity`. Two-sided exact rank p-values double the smaller inclusive tail and cap at one. Wilcoxon removes zero differences before ranking.
+
+`Stats.adjustPValues(values, { method })` returns an Effect of adjusted probabilities in the original order. Choose `"holm"`, `"bonferroni"`, `"benjamini-hochberg"` or `"benjamini-yekutieli"`. The [playlist study](groups-and-ranks.md) defines one comparison family.
+
+## Regression and prediction
+
+Use `response: $ => $.sales` and `predictors: $ => ({ traffic: $.visitors })`. An intercept is included unless `intercept: false`. Fits require a full rank design, at least one predictor and n greater than the number of fitted coefficients. The fit stores predictor expressions and numerical parameters. It can outlive a snapshot.
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.ols` | `covariance` | `"classical"` by default or `"HC3"`. `rSquared`, `adjustedRSquared`, `residualStdError`, `residualSumSquares`, classical `fStatistic` and `fPValue` when defined. |
+| `Stats.olsInfluence` | OLS + unique `key` | `fit` and a local `diagnostics` frame with `key`, `fitted`, `residual`, `leverage`, `studentized`, `pressResidual` and `cooksDistance`. Undefined deletion measures are null. |
+| `Stats.glm` | `family`, `exposure?` | `"binomial"` logit for 0/1 or boolean, `"poisson"` log link for nonnegative safe integers. `hasExposure`, `iterations`, `deviance`, `nullDeviance`, `pearsonChiSquare`. |
+| `Stats.contrast` | `fit`, `{ weights, intercept?, nullValue? }` | Linear combination in coefficient units. Unspecified weights, intercept weight and null value default to zero. Accepts `confidence` and `alternative`. |
+| `Stats.wald` | `fit`, array of constraints | Joint `statistic`, `reference` (F or chi-square), `df`, `dfResidual` and `pValue`. Each constraint uses the same weights and null as a contrast. |
+| `Stats.estimate` | `fit`, `{ predictors, exposure?, confidence?, interval? }` | Response `estimate` and `confidenceInterval`, `linearPredictor` and `linkStandardError`. Default `"mean"`. `"prediction"` requires classical OLS. |
+| `Stats.predict` | `fit`, `frame`, `{ as, predictors?, exposure? }` | Lazy frame with a fresh fitted response column. Also `frame.pipe(Stats.predict(fit, options))`. Rebinding requires all feature names. |
+
+Fits expose `family`, `coefficients`, `intercept` (null when omitted), `dfResidual`, `logLikelihood`, `aic` and `bic`. The last three are null for zero OLS residual variance. Each coefficient contains `estimate`, `standardError`, `statistic`, `pValue` and `confidenceInterval`. A zero standard error leaves the statistic and p-value null.
+
+For [unequal observation times](generalized-models.md), only Poisson models accept `exposure`. Fit with a positive numeric column. A single estimate or new predictor mapping defaults to one unit. Score with `exposure` in the same units to predict totals. Reusing the original mapping also reuses its exposure.
+
+[OLS](regression.md) uses t inference. [GLMs](generalized-models.md) use asymptotic normal inference on the link scale and iteratively reweighted least squares with `maxIterations = 100` and `tolerance = 1e-10`. Fit, contrast and estimate use a default confidence level of 0.95. Contrast and estimate inherit the fitted level if it was changed.
+
+## Diagnostics and principal components
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.jarqueBera` | `value` | Unadjusted `skewness` and `excessKurtosis`. Requires four rows and positive spread. Asymptotic chi-square with two degrees of freedom. |
+| `Stats.kolmogorovSmirnov` | `value`, `distribution` | One-sample, two-sided asymptotic test against a specified continuous law. Adds `location`, `sign` and `ties`. |
+| `Stats.autocorrelation` | `value`, `time`, `lags` | Consecutive numeric times with `step = 1` and `modelDf = 0` by default. Lags 1 through `lags < n` give `acf`, `pacf`, `ljungBox`, `df` and nullable `pValue`. |
+| `Stats.pca` | `columns`, `rowOrder`, `axes`, `maxRows?` | Standardized PCA, default `scale.ddof = 1`, `orient.tolerance = 1e-8`, first significant loading positive. `spectrum` and named axes with `eigenvalue` and `loadings`. |
+| `Stats.project` | `fit`, `frame`, `{ axes, columns? }` | Lazy PCA scores with fresh axis names. Supply all training feature names if rebinding. |
+
+See [residual checks](diagnostics.md) and [PCA conventions](resampling.md). The numerical tests use checked-in examples generated with [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html) and [statsmodels](https://www.statsmodels.org/stable/regression.html). Neither is a runtime dependency.

@@ -5,6 +5,13 @@ const implicitBit = 1n << fractionBits
 const fractionMask = implicitBit - 1n
 const floatBits = new DataView(new ArrayBuffer(8))
 
+// A finite value is a whole number of units of 2^(shift - 1074).
+// Use the encoded exponent to include subnormals and exact powers of two.
+export function unitShift(value: number): number {
+  floatBits.setFloat64(0, value)
+  return Math.max(0, ((floatBits.getUint16(0) >>> 4) & 0x7ff) - 1)
+}
+
 export function floatUnits(value: number): bigint {
   if (value === 0) return 0n
   floatBits.setFloat64(0, value)
@@ -33,6 +40,14 @@ export function fromUnits(numerator: bigint, denominator: bigint): number {
 }
 
 const oneInUnits = 1n << 1074n
+
+/** Index of the first empirical CDF step at or above p for a nonempty
+ * binary64 sample. Comparing on the probability scale handles a rounded
+ * boundary such as (7 / 25) * 25, which evaluates slightly above seven. */
+export function nearestRankIndex(n: number, p: number): number {
+  const rank = Math.floor(p * n)
+  return Math.max(0, rank / n >= p ? rank - 1 : rank)
+}
 
 export function interpolateFinite(lower: number, upper: number, fraction: number): number {
   const above = floatUnits(fraction)

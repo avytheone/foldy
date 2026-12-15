@@ -162,6 +162,7 @@ function requireExpressionOperators(columns: Columns<ExprPhase>, requires: Set<s
         case "Aggregate":
           requires.add(`agg.${node.operator}`)
           if (node.operator === "weightedMean") pending.push(node.weight)
+          if (node.operator === "covariance" || node.operator === "correlation") pending.push(node.other)
           if (node.operator !== "count") pending.push(node.value)
           break
         case "Window":

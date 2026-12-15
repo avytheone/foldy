@@ -58,7 +58,7 @@ The second program orders nine records for $116. You can also save the snippet a
 | [`@foldy/frame`](packages/frame/) | Query, join, aggregate and stream rows. Includes `Frame.local`. | [First query](https://avytheone.github.io/foldy/docs/start/) |
 | [`@foldy/io`](packages/io/) | Read and write CSV and JSON Lines with Effect Schema. | [From bytes to rows](https://avytheone.github.io/foldy/docs/io/) |
 | [`@foldy/polars`](packages/polars/) | Run supported queries on local Parquet files with Polars. | [Supported operations](https://avytheone.github.io/foldy/docs/polars/) |
-| [`@foldy/stats`](packages/stats/) | Histograms, cluster bootstrap intervals and principal components. | [Delivery times](https://avytheone.github.io/foldy/docs/stats/) |
+| [`@foldy/stats`](packages/stats/) | Distributions, tests, correlations, regression, bootstrap and PCA. | [The listening booth](https://avytheone.github.io/foldy/docs/stats/) |
 
 ## Already using Effect?
 

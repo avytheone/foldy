@@ -1,11 +1,11 @@
-import { type Executor, type Expr, Frame, type FrameError } from "@foldy/frame"
+import { type Executor, type Expr, type Fields, Frame, type FrameError } from "@foldy/frame"
 import { extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat64, type ScopedColumns } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
-import { StatsError } from "./error.ts"
+import { calculation, StatsError, type StatsErrorReason } from "./error.ts"
+import type { Analysis } from "./internal/sample.ts"
 
 type NonEmpty<T> = readonly [T, ...ReadonlyArray<T>]
-type Fields<A extends object> = RowExpressionScope<A>["fields"]
 type Columns<A extends object, C extends string> = (fields: Fields<A>) => Readonly<Record<C, Expr<number>>>
 type Ordered = string | number | bigint | boolean
 type OrderKey<A> = Extract<{
@@ -17,10 +17,11 @@ type Row = Readonly<Record<string, unknown>>
 export interface PcaOptions<A extends object, C extends string, K extends string> {
   readonly columns: Columns<A, C>
   readonly rowOrder: NonEmpty<OrderKey<A>>
-  readonly scale: { readonly method: "z-score"; readonly ddof: number }
+  readonly scale?: { readonly method: "z-score"; readonly ddof: number }
   readonly axes: NonEmpty<K>
-  readonly orient: { readonly rule: "first-significant-loading"; readonly tolerance: number }
-  readonly onConstant: "reject"
+  readonly orient?: { readonly rule: "first-significant-loading"; readonly tolerance: number }
+  readonly onConstant?: "reject"
+  readonly maxRows?: number
 }
 
 export interface PcaAxis<C extends string> {
@@ -49,7 +50,7 @@ export interface PcaFit<in out A extends object, C extends string, K extends str
   }
 }
 
-const issue = (message: string) => new StatsError({ message })
+const issue = (message: string, reason: StatsErrorReason = "InvalidArgument") => new StatsError({ message, reason })
 const hasUniqueNames = (names: ReadonlyArray<string>) =>
   names.length > 0 && names.every(name => typeof name === "string" && name.length > 0) && new Set(names).size === names.length
 
@@ -59,23 +60,23 @@ function captureColumns<A extends object, C extends string>(
   return { scope, entries: Object.entries(selector(fields)) as Array<[C, Expr<number>]> }
 }
 
-type FitEffect<A extends object, C extends string, K extends string> =
-  Effect.Effect<PcaFit<A, C, K>, FrameError | StatsError, Executor>
-
 export const pca: {
   <A extends object, const C extends string, const K extends string>(
     options: PcaOptions<A, C, K>,
-  ): (input: Frame.Materialized<A>) => FitEffect<A, C, K>
-  <A extends object, const C extends string, const K extends string>(
-    input: Frame.Materialized<A>, options: PcaOptions<NoInfer<A>, C, K>,
-  ): FitEffect<A, C, K>
-} = dual(2, Effect.fn("Stats.pca")(function*<A extends object, C extends string, K extends string>(
-  input: Frame.Materialized<A>, options: PcaOptions<A, C, K>,
-): Effect.fn.Return<PcaFit<A, C, K>, FrameError | StatsError, Executor> {
-  if (!Array.isArray(options?.axes) || !Array.isArray(options.rowOrder) || !options.scale || !options.orient) {
-    return yield* issue("Stats.pca requires axes, rowOrder, scale and orient options")
+  ): <E, R>(input: Frame<A, E, R>) => Analysis<PcaFit<A, C, K>, E, R>
+  <A extends object, E, R, const C extends string, const K extends string>(
+    input: Frame<A, E, R>, options: PcaOptions<NoInfer<A>, C, K>,
+  ): Analysis<PcaFit<A, C, K>, E, R>
+} = dual(2, Effect.fn("Stats.pca")(function*<A extends object, E, R, C extends string, K extends string>(
+  input: Frame<A, E, R>, options: PcaOptions<A, C, K>,
+): Effect.fn.Return<PcaFit<A, C, K>, E | FrameError | StatsError, R | Executor> {
+  if (!Array.isArray(options?.axes) || !Array.isArray(options.rowOrder) || typeof options.columns !== "function") {
+    return yield* issue("Stats.pca requires axes, rowOrder and columns")
   }
-  const { columns, scale: { method, ddof }, orient: { rule, tolerance }, onConstant } = options
+  const { columns, scale = { method: "z-score", ddof: 1 },
+    orient = { rule: "first-significant-loading", tolerance: 1e-8 }, onConstant = "reject" } = options
+  if (!scale || !orient) return yield* issue("Stats.pca requires scale and orient option objects")
+  const { method, ddof } = scale, { rule, tolerance } = orient
   const axes = [...options.axes]
   const rowOrder = [...options.rowOrder]
   if (!hasUniqueNames(axes)) return yield* issue("Stats.pca requires unique, non-empty axis names")
@@ -91,13 +92,13 @@ export const pca: {
   const scope = rowExpressionScope<A>()
   const expressions = yield* Effect.try({
     try: () => captureColumns(columns, scope),
-    catch: cause => new StatsError({ message: "Stats.pca columns selector failed", cause }),
+    catch: cause => new StatsError({ reason: "SelectorFailed", message: "Stats.pca columns selector failed", cause }),
   })
   const names = expressions.entries.map(([name]) => name)
   if (!hasUniqueNames(names)) return yield* issue("Stats.pca requires non-empty feature names")
   if (axes.length > names.length) return yield* issue("Stats.pca cannot fit more axes than features")
 
-  // Use binary64 after exposing snapshot cells, just as scoring does. Positional names separate
+  // Use binary64 after exposing input cells, just as scoring does. Positional names separate
   // feature aliases from order keys; the row order is not part of the scoring model.
   const keys = scope.fields as Readonly<Record<string, Expr<unknown>>>
   const rows = yield* Frame.collect(selectFloat64(input, {
@@ -106,14 +107,8 @@ export const pca: {
       ...expressions.entries.map(([, expression], i) => [String(i), expression] as const),
       ...rowOrder.map((key, i) => [String(names.length + i), keys[key]!] as const),
     ],
-  }))
-  return yield* Effect.try({
-    try: () => fitRows<A, C, K>(rows, { expressions, names, axes, rowOrder, ddof, tolerance }),
-    catch: cause => {
-      if (cause instanceof StatsError) return cause
-      throw cause
-    },
-  })
+  }), options)
+  return yield* calculation(() => fitRows<A, C, K>(rows, { expressions, names, axes, rowOrder, ddof, tolerance }))
 }))
 
 function orderedRows(rows: ReadonlyArray<Row>, width: number, keys: ReadonlyArray<string>): ReadonlyArray<Row> {
@@ -124,7 +119,7 @@ function orderedRows(rows: ReadonlyArray<Row>, width: number, keys: ReadonlyArra
       const type = typeof value
       if (!(type === "string" || type === "bigint" || type === "boolean" || (type === "number" && Number.isFinite(value))) ||
         (keyTypes[i] !== undefined && keyTypes[i] !== type)) {
-        throw issue(`Stats.pca rowOrder column ${JSON.stringify(keys[i])} must have comparable, non-missing values of one type`)
+        throw issue(`Stats.pca rowOrder column ${JSON.stringify(keys[i])} must have comparable, non-missing values of one type`, "InvalidObservation")
       }
       keyTypes[i] = type
     }
@@ -141,10 +136,10 @@ function orderedRows(rows: ReadonlyArray<Row>, width: number, keys: ReadonlyArra
   const duplicateKey = "Stats.pca rowOrder must uniquely identify each training row"
   for (let i = 1; i < rows.length; i++) {
     const order = compare(rows[i - 1]!, rows[i]!)
-    if (order === 0) throw issue(duplicateKey)
+    if (order === 0) throw issue(duplicateKey, "InvalidObservation")
     if (order > 0) {
       const sorted = rows.toSorted(compare)
-      for (let j = 1; j < sorted.length; j++) if (compare(sorted[j - 1]!, sorted[j]!) === 0) throw issue(duplicateKey)
+      for (let j = 1; j < sorted.length; j++) if (compare(sorted[j - 1]!, sorted[j]!) === 0) throw issue(duplicateKey, "InvalidObservation")
       return sorted
     }
   }
@@ -162,14 +157,14 @@ function fitRows<A extends object, C extends string, K extends string>(rows: Rea
   const { expressions, names, axes, ddof, rowOrder, tolerance } = options
   const count = rows.length
   const size = names.length
-  if (count < 2 || count <= ddof) throw issue("Stats.pca requires at least two rows and more rows than ddof")
+  if (count < 2 || count <= ddof) throw issue("Stats.pca requires at least two rows and more rows than ddof", "InsufficientData")
   const ordered = orderedRows(rows, size, rowOrder)
   const units = new Float64Array(size)
   for (const row of ordered) {
     for (let i = 0; i < size; i++) {
       const value = row[i]
       if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw issue(`Stats.pca feature ${JSON.stringify(names[i])} must have finite numeric values`)
+        throw issue(`Stats.pca feature ${JSON.stringify(names[i])} must have finite numeric values`, "InvalidObservation")
       }
       units[i] = Math.max(units[i]!, Math.abs(value))
     }
@@ -202,7 +197,7 @@ function fitRows<A extends object, C extends string, K extends string>(rows: Rea
   const norms = new Float64Array(size)
   const features = names.map((name, i) => {
     const squares = matrix[i * size + i]!
-    if (squares === 0) throw issue(`Stats.pca cannot scale constant feature ${JSON.stringify(name)}`)
+    if (squares === 0) throw issue(`Stats.pca cannot scale constant feature ${JSON.stringify(name)}`, "ConstantSample")
     norms[i] = Math.sqrt(squares)
     return Object.freeze({ name, unit: units[i]!, origin: origins[i]!, offset: offsets[i]!, deviation: Math.sqrt(squares / (count - ddof)) })
   })
@@ -220,7 +215,7 @@ function fitRows<A extends object, C extends string, K extends string>(rows: Rea
   const rounding = 8 * Number.EPSILON * size
   const spectrum = Object.freeze(sorted.map(index => {
     const value = eigenvalue(index)
-    if (value < -rounding) throw issue("Stats.pca correlation matrix has a negative eigenvalue outside numerical tolerance")
+    if (value < -rounding) throw issue("Stats.pca correlation matrix has a negative eigenvalue outside numerical tolerance", "NumericRange")
     return Math.max(0, value)
   }))
   const fittedAxes = Object.create(null) as Record<K, PcaAxis<C>>
@@ -282,7 +277,7 @@ function diagonalize(matrix: Float64Array, size: number): Float64Array {
     }
     if (!rotated) return vectors
   }
-  throw issue("Stats.pca eigendecomposition did not converge")
+  throw issue("Stats.pca eigendecomposition did not converge", "NoConvergence")
 }
 
 type Projected<B, K extends string> = B & Readonly<Record<K, number>>
@@ -349,7 +344,7 @@ function projectFrame<A extends object, C extends string, K extends string, B ex
     const { loadings } = fit.axes[axis]
     const terms: Array<Expr<number>> = []
     for (const { name, unit, origin, offset, deviation } of features) {
-      const loading = loadings[name]
+      const loading: number = loadings[name]
       if (loading === 0) continue
       let z = normalized.get(name)
       if (z === undefined) {

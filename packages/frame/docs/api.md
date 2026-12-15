@@ -32,6 +32,8 @@ Import from `@foldy/frame`. A `Frame<A, E, R>` describes rows of type `A` with i
 | `eq`, `lt`, `lte`, `gt`, `gte`, `isIn`, `and`, `or` | Comparisons and nullable boolean expressions. |
 | `isNull`, `isNotNull`, `fillNull` | Test or replace missing values. |
 | `add`, `sub`, `mul`, `div`, `asString`, `toFloat64` | Arithmetic and explicit conversion. |
+| `sqrt`, `log`, `exp` | Square root, natural logarithm and exponential. See [domains and precision](arithmetic.md). |
+| `Fields<A>` | Input type for a selector working with the expression fields of row A. |
 | `Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" })` | Exact rational evaluation of finite double inputs locally. |
 
 ## Groups and series
@@ -44,6 +46,8 @@ Import from `@foldy/frame`. A `Frame<A, E, R>` describes rows of type `A` with i
 | `Frame.summarize(build)` | One row per group or one global row. |
 | `Agg.count`, `Agg.countWhere`, `Agg.nUnique`, `Agg.share` | Row count, matches, distinct count, share of known answers. |
 | `Agg.sum`, `Agg.mean`, `Agg.min`, `Agg.max`, `Agg.weightedMean` | Summaries of known values. |
+| `Agg.variance`, `Agg.stdDev` | Sample dispersion by default. Change the divisor with `{ ddof: 0 }`. |
+| `Agg.covariance(x, y, options?)`, `Agg.correlation(x, y)` | Covariance or Pearson correlation on complete pairs. |
 | `Agg.quantile(expr, p, { method })` | Group quantile using `"linear"` or `"nearestRank"`. |
 | `Frame.series(plan, column)`, `Series.fromValues(values)` | A single column or array as a lazy series. |
 | `Series.quantile(series, p, { method, empty: "null" })` | Effect of a single number or null. |
@@ -78,4 +82,4 @@ Import from `@foldy/frame`. A `Frame<A, E, R>` describes rows of type `A` with i
 - `@foldy/frame/adapter` provides [executor contracts](adapters.md), including `Plan`, `Output`, `SeriesPlan`, `external` and `decodedStream`.
 - `@foldy/io` exports [Source.jsonl](../../io/docs/README.md), [Source.csv](../../io/docs/csv.md), [Destination.csv, Destination.jsonl and FileWriter](../../io/docs/destinations.md), `isLocalFilePath`, `SourceError`, `RecordError` and `WriteError`. [NodeFiles](layers.md) lives in `@foldy/io/node`.
 - `@foldy/polars` exports [Polars.scanParquet, Polars.sinkParquet](../../polars/docs/README.md) and `Polars.layerReadOnly`, `Polars.layer`, `Polars.layerWithoutDependencies`.
-- `@foldy/stats` exports [Stats.histogram, Stats.bootstrapMean, Stats.pca and Stats.project](../../stats/docs/README.md), plus `StatsError`.
+- `@foldy/stats` exports [Stats, Distribution and StatsError](../../stats/docs/stats-api.md). See [the listening booth experiment](../../stats/docs/README.md) for statistical tests and fitted models.

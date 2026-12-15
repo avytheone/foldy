@@ -29,6 +29,89 @@ async function parquet<A extends object>(
 const finiteError = { _tag: "DataViolation", rule: "non-finite-aggregate-input", message: "mean requires finite numbers" }
 type NumberRow = { n: number | null }
 const numbers = (values: (number | null)[]) => pl.DataFrame([pl.Series("n", values, pl.Float64)])
+
+test("numeric features preserve nulls and only check branches that contribute to a row", () =>
+  parquet<NumberRow>(numbers([-2, 0, 1, 4, null]), { n: true }, async (source, local) => {
+    const select = (frame: Frame<NumberRow>) => frame.pipe(Columns.select($ => ({
+      root: Expr.ifElse($.n.gte(0), $.n.sqrt(), null),
+      log: Expr.ifElse($.n.gt(0), $.n.log(), null),
+      safe: Expr.ifElse($.n.gt(0), Expr.ifElse($.n.gt(1), $.n.sub(1).log(), 0), 0),
+      fallback: $.n.fillNull($.n.fillNull(1).log()),
+      power: $.n.exp(),
+    })))
+    const expected = await run(Frame.collect(select(local)), Frame.local)
+    const actual = await run(Frame.collect(select(source)))
+    expect(actual).toHaveLength(expected.length)
+    for (let i = 0; i < actual.length; i++) {
+      for (const key of ["root", "log", "safe", "fallback", "power"] as const) {
+        const value = actual[i]![key], target = expected[i]![key]
+        if (target === null || target === 0) expect(value).toBe(target)
+        else {
+          expect(value).not.toBeNull()
+          expect(Math.abs(value! - target)).toBeLessThanOrEqual(2 * Number.EPSILON * Math.abs(target))
+        }
+      }
+    }
+    for (const op of ["log", "sqrt", "exp"] as const) {
+      const query = source.pipe(Columns.select($ => ({ value: $.n.mul(200)[op]() })))
+      await run(Frame.check(query))
+      expect(await run(Effect.flip(Frame.collect(query)))).toMatchObject({
+        _tag: "DataViolation", rule: op === "exp" ? "numeric-range" : "numeric-domain",
+      })
+    }
+  }),
+)
+
+test("paired summaries broadcast constants and validate only complete pairs", async () => {
+  type Row = { x: number | null; y: number | null }
+  const data = (y: number | null) => pl.DataFrame([
+    pl.Series("x", [1, 3, Infinity, null], pl.Float64),
+    pl.Series("y", [8, 2, y, NaN], pl.Float64),
+  ])
+  const pairs = (frame: Frame<Row>) => frame.pipe(
+    Frame.summarize($ => ({ cov: Agg.covariance($.x, $.y), r: Agg.correlation($.x, $.y) })), Frame.collect,
+  )
+  const constants = (frame: Frame<Row>) => frame.pipe(Frame.limit(2), Frame.summarize($ => ({
+    cov: Agg.covariance(Expr.literal(5), $.y), r: Agg.correlation($.x, Expr.literal(0)),
+  })), Frame.collect)
+  await parquet<Row>(data(null), { x: true, y: true }, async (source, local) => {
+    expect(await run(pairs(local), Frame.local)).toEqual([{ cov: -6, r: -1 }])
+    expect(await run(pairs(source))).toEqual([{ cov: -6, r: -1 }])
+    expect(await run(constants(local), Frame.local)).toEqual([{ cov: 0, r: null }])
+    expect(await run(constants(source))).toEqual([{ cov: 0, r: null }])
+  })
+  await parquet<Row>(data(4), { x: true, y: true }, async (source, local) => {
+    const invalid = { _tag: "DataViolation", rule: "non-finite-aggregate-input" }
+    expect(await run(Effect.flip(pairs(local)), Frame.local)).toMatchObject(invalid)
+    expect(await run(Effect.flip(pairs(source)))).toMatchObject(invalid)
+  })
+})
+
+test("second moments use the same pairs and retain small group differences in Parquet", () => {
+  type Row = { group: string; x: number | null; y: number | null }
+  const big = 2 ** 52
+  const data = pl.DataFrame([
+    pl.Series("group", ["a", "a", "b", "a", "b"], pl.String),
+    pl.Series("x", [big, big + 1, null, big + 2, 4], pl.Float64),
+    pl.Series("y", [4, null, 50, 0, 2], pl.Float64),
+  ])
+  const grouped = (frame: Frame<Row>) => frame.pipe(
+    Frame.groupBy($ => ({ group: $.group })),
+    Frame.summarize($ => ({
+      v: Agg.variance($.x), sd: Agg.stdDev($.x, { ddof: 0 }), c: Agg.covariance($.x, $.y), r: Agg.correlation($.x, $.y),
+    })),
+    Rows.orderBy($ => [$.group.asc()]),
+  )
+  return parquet<Row>(data, { group: true, x: true, y: true }, async (source, local) => {
+    const expected = await run(Frame.collect(grouped(local)), Frame.local)
+    expect(await run(Frame.collect(grouped(source)))).toEqual(expected)
+    const global = (frame: Frame<Row>) => frame.pipe(Frame.summarize($ => ({ r: Agg.correlation($.x, $.y) })), Frame.collect)
+    expect(await run(global(source))).toEqual(await run(global(local), Frame.local))
+    expect(await run(global(source.pipe(Frame.limit(0))))).toEqual([{ r: null }])
+    const overflow = (frame: Frame<Row>) => frame.pipe(Frame.summarize($ => ({ v: Agg.variance($.x.mul(1e300)) })), Frame.collect)
+    expect(await run(Effect.flip(overflow(source)))).toMatchObject({ _tag: "DataViolation" })
+  })
+})
 const mean = <E, R>(frame: Frame<NumberRow, E, R>) => frame.pipe(Frame.summarize($ => ({ avg: Agg.mean($.n) })))
 const overflowMean = <E, R>(frame: Frame<NumberRow, E, R>) => frame.pipe(
   Columns.derive($ => ({ twice: $.n.mul(2) })),

@@ -23,7 +23,8 @@ export const sections = {
   query: { en: "Working with rows", ru: "Работа со строками" },
   runtime: { en: "Effect & execution", ru: "Выполнение в Effect" },
   files: { en: "Files & streams", ru: "Файлы и потоки" },
-  analysis: { en: "Analysis", ru: "Анализ" },
+  analysis: { en: "Statistics", ru: "Статистика" },
+  models: { en: "Statistical models", ru: "Статистические модели" },
   reference: { en: "Reference", ru: "Справочник" },
 } as const
 export type Section = keyof typeof sections
@@ -53,6 +54,16 @@ export const guides = [
   guide("files", "destinations", "io"),
   guide("files", "polars", "polars"),
   guide("analysis", "stats", "stats"),
+  guide("analysis", "distributions", "stats"),
+  guide("analysis", "mean-tests", "stats"),
+  guide("analysis", "groups-and-ranks", "stats"),
+  guide("analysis", "proportions", "stats"),
+  guide("analysis", "correlation", "stats"),
+  guide("analysis", "resampling", "stats"),
   guide("analysis", "source-parity", "stats"),
+  guide("models", "regression", "stats"),
+  guide("models", "generalized-models", "stats"),
+  guide("models", "diagnostics", "stats"),
   guide("reference", "api"),
+  guide("reference", "stats-api", "stats"),
 ]

@@ -39,10 +39,23 @@
 .copy:hover, .copy:focus-visible { color: var(--blue); background: #fff }
 .prose blockquote { margin: 24px 0; padding: 3px 22px; background: #fff0d6; border-radius: 5px; font-size: 16px; color: #482e1e }
 .prose table { width: 100%; display: block; overflow: auto; border-collapse: collapse; font-size: 15px; line-height: 1.55; margin: 24px 0 30px }
+.prose tr[id] { scroll-margin-block-start: 34px }
+.prose tr:target { background: var(--lavender) }
 .prose td, .prose th { padding: 11px 22px 11px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; min-width: 103px; overflow-wrap: normal }
 .prose td:last-child, .prose th:last-child { padding-right: 0 }
 .prose th { font-weight: 600 }
 .prose td code, .prose th code { white-space: normal; overflow-wrap: break-word }
+.prose:has(.stat-reference) { container-type: inline-size }
+@container (max-width: 640px) {
+  .stat-reference thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .stat-reference tbody { display: block }
+  .stat-reference tr { display: grid; gap: 7px; padding: 15px 0; border-top: 1px solid var(--rule) }
+  .stat-reference tr:target { padding-inline: 10px }
+  .stat-reference td { display: block; min-width: 0; padding: 0; border-bottom: 0 }
+  .stat-reference td:first-child code { color: var(--blue); font-size: 15px; font-weight: 610; background: none; padding: 0 }
+  .stat-reference td[data-column]::before { content: attr(data-column) " "; font-size: 14px; font-weight: 610; margin-right: 4px }
+  .stat-reference td code { overflow-wrap: anywhere }
+}
 .guide-index > div { margin-block: 22px }
 .guide-index dt { font-weight: 600 }
 .guide-index dd { font-size: 16px; line-height: 1.55; color: var(--secondary); padding-top: 3px }

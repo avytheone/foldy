@@ -135,6 +135,24 @@ export function toFloat64(value: Exact): number {
   return value.d === 1n ? Number(value.n) : fromUnits(value.n << unitShift, value.d)
 }
 
+/** Convert a non-negative ratio to binary64 after taking its square root. */
+export function sqrtRatio(n: bigint, d: bigint): number {
+  if (n === 0n) return 0
+  // Keep the radicand near 1. Squaring a perfectly representable deviation
+  // can overflow or underflow a double before the root is taken.
+  const exponent = Math.floor((n.toString(2).length - d.toString(2).length) / 2)
+  const shift = unitShift - 2n * BigInt(exponent)
+  const normalized = shift >= 0n ? fromUnits(n << shift, d) : fromUnits(n, d << -shift)
+  if (exponent < -1075) return 0
+  if (exponent === -1075) return Math.sqrt(normalized) > 1 ? Number.MIN_VALUE : 0
+  if (exponent === 1024) return (Math.sqrt(normalized) * 2) * 2 ** 1023
+  return Math.sqrt(normalized) * 2 ** exponent
+}
+
+export function sqrtExact(value: Exact): number {
+  return typeof value === "number" ? Math.sqrt(value) : sqrtRatio(value.n, value.d)
+}
+
 export function floorExact(value: Exact): bigint {
   if (typeof value === "number") return BigInt(Math.floor(finite(value)))
   const whole = value.n / value.d

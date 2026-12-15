@@ -1,0 +1,58 @@
+# Comparing playlists
+
+Twenty-four visitors each listen to one randomly assigned mix. Staff want to know whether a new selection keeps people listening longer than the current one.
+
+## Compare three groups
+
+Record one duration per visitor. Eight visitors hear each mix. The two comparisons planned in advance are staff versus current and guests versus current.
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+const mixes = {
+  current: [4, 6, 5, 9, 6, 3, 5, 6],
+  staff: [8, 7, 9, 7, 12, 9, 10, 6],
+  guests: [6, 9, 5, 7, 9, 5, 8, 7],
+}
+const sessions = Frame.fromRows(Object.entries(mixes).flatMap(([mix, times]) =>
+  times.map(minutes => ({ mix, minutes })),
+))
+const report = sessions.pipe(Stats.anova({ value: $ => $.minutes, group: $ => $.mix }))
+console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
+```
+
+The group means are **5.5**, **8.5** and **7** minutes. The one-way ANOVA p-value is about **0.010**. It tests equality of all group means. It cannot tell you which pairs differ. `etaSquared` gives the share of the total sample variation between groups.
+
+The classical F reference assumes independent observations, a common variance and normal errors. Skew, outliers or repeated sessions from one visitor deserve attention before interpreting the result.
+
+## Keep the family of comparisons together
+
+[playlists.ts](../examples/playlists.ts) compares each new mix with the current one using Welch’s t-test. Within each pair, the new mix has `group: true`. Adjust the two planned p-values together.
+
+```ts
+import { Effect } from "effect"
+import { Stats } from "@foldy/stats"
+
+const comparisons = [0.005971330459067825, 0.0978806654978433]
+const adjusted = await Effect.runPromise(Stats.adjustPValues(comparisons, { method: "holm" }))
+console.log(adjusted) // Same order as the input
+```
+
+| New mix | Mean difference | Raw p | Holm p |
+| --- | ---: | ---: | ---: |
+| Staff | +3 min | 0.0060 | 0.0119 |
+| Guests | +1.5 min | 0.0979 | 0.0979 |
+
+With a 5% family-wise error budget, only the staff comparison clears the threshold. Uncertainty about the guest mix remains. These are adjusted p-values. Any confidence intervals from the two individual tests still have their original, per-comparison coverage.
+
+`holm` and `bonferroni` control the chance of at least one false rejection in the family. For a screening study, `benjamini-hochberg` controls the expected false discovery proportion under independence or suitable positive dependence. `benjamini-yekutieli` permits general dependence and usually rejects fewer hypotheses. [Compare adjustment methods in statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html).
+
+## When ordering matters more than minutes
+
+- **Two independent groups**. `Stats.mannWhitney` reports U for the true group. Its `superiority` is the sample fraction of all cross-group pairs where that group wins, giving half credit to ties. For staff versus current it is **0.898**.
+- **Several independent groups**. `Stats.kruskalWallis` compares mean ranks with a tie correction and a chi-square reference. Small groups make the approximation less reliable.
+- **Matched measurements**. `Stats.wilcoxon` ranks absolute nonzero differences and uses their signs. It assumes independent pairs with symmetric differences under the null. The [booth trial](../examples/paired-sales.ts) has one zero gain, leaving eleven signed differences.
+
+Rank tests address ordering or a shift under additional assumptions. If shapes differ, do not interpret a rejection as a difference in medians alone. Choose the estimand before testing. The [reference](stats-api.md) lists the exact enumeration limits and tie conventions.

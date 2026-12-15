@@ -32,6 +32,8 @@
 | `eq`, `lt`, `lte`, `gt`, `gte`, `isIn`, `and`, `or` | Сравнения и логические выражения с пропусками. |
 | `isNull`, `isNotNull`, `fillNull` | Проверка или замена пропуска. |
 | `add`, `sub`, `mul`, `div`, `asString`, `toFloat64` | Арифметика и явное преобразование. |
+| `sqrt`, `log`, `exp` | Квадратный корень, натуральный логарифм и экспонента. См. [область значений и точность](arithmetic.md). |
+| `Fields<A>` | Тип аргумента селектора с выражениями для полей строки A. |
 | `Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" })` | Точная рациональная арифметика над конечными числами локально. |
 
 ## Группы и ряды
@@ -44,6 +46,8 @@
 | `Frame.summarize(build)` | По строке на группу или одна общая строка. |
 | `Agg.count`, `Agg.countWhere`, `Agg.nUnique`, `Agg.share` | Число строк, совпадений, уникальных значений и доля среди известных ответов. |
 | `Agg.sum`, `Agg.mean`, `Agg.min`, `Agg.max`, `Agg.weightedMean` | Сводки по известным значениям. |
+| `Agg.variance`, `Agg.stdDev` | Выборочные оценки разброса. Для смены делителя задайте `{ ddof: 0 }`. |
+| `Agg.covariance(x, y, options?)`, `Agg.correlation(x, y)` | Ковариация или корреляция Пирсона по полным парам. |
 | `Agg.quantile(expr, p, { method })` | Квантиль группы методом `"linear"` или `"nearestRank"`. |
 | `Frame.series(plan, column)`, `Series.fromValues(values)` | Столбец или массив как ленивый ряд. |
 | `Series.quantile(series, p, { method, empty: "null" })` | Effect с одним числом или null. |
@@ -78,4 +82,4 @@
 - `@foldy/frame/adapter` предоставляет [контракты исполнителя](adapters.md), в том числе `Plan`, `Output`, `SeriesPlan`, `external` и `decodedStream`.
 - В `@foldy/io` есть [Source.jsonl](../../../io/docs/ru/README.md), [Source.csv](../../../io/docs/ru/csv.md), [Destination.csv, Destination.jsonl и FileWriter](../../../io/docs/ru/destinations.md), `isLocalFilePath`, `SourceError`, `RecordError` и `WriteError`. [NodeFiles](layers.md) доступен через `@foldy/io/node`.
 - В `@foldy/polars` есть [Polars.scanParquet, Polars.sinkParquet](../../../polars/docs/ru/README.md) и `Polars.layerReadOnly`, `Polars.layer`, `Polars.layerWithoutDependencies`.
-- В `@foldy/stats` есть [Stats.histogram, Stats.bootstrapMean, Stats.pca и Stats.project](../../../stats/docs/ru/README.md), а также `StatsError`.
+- В `@foldy/stats` есть [Stats, Distribution и StatsError](../../../stats/docs/ru/stats-api.md). Статистические тесты и обучение моделей показаны в [эксперименте с кабиной](../../../stats/docs/ru/README.md).

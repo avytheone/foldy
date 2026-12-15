@@ -1,38 +1,50 @@
 # `@foldy/stats`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [API](https://avytheone.github.io/foldy/ru/docs/stats-api/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
-Изучите разброс значений, оцените неопределённость кластерным бутстрепом и сравните несколько признаков методом главных компонент.
+Анализируйте типизированные таблицы Foldy с помощью Effect. Выбирайте столбцы привычными выражениями запроса. Подберите распределение, сравните группы или обучите регрессию и примените её к новой таблице.
 
-## Сколько поставок заняли десять дней или больше?
+## Стоит ли отдать место полки под кабину прослушивания?
+
+Магазин сравнивает две смены каждую неделю. Кабина занимает место полки, с которой обычно продают две пластинки. На сколько больше продают в смену с кабиной?
 
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
-const deliveries = Frame.fromRows([2, 4, null, 10, 20].map(days => ({ days })))
-const counts = deliveries.pipe(
-  Frame.summarize($ => ({
-    bins: Stats.histogram($.days, { breaks: [10], closed: "left", tails: "keep" }),
-  })),
-  Frame.collect,
-)
-console.log(await Effect.runPromise(counts.pipe(Effect.provide(Frame.local))))
+const shifts = Frame.fromRows([
+  { booth: 2, plain: 3 }, { booth: 10, plain: 7 }, { booth: 9, plain: 5 },
+  { booth: 9, plain: 9 }, { booth: 6, plain: 4 }, { booth: 13, plain: 8 },
+  { booth: 8, plain: 7 }, { booth: 7, plain: 6 }, { booth: 13, plain: 9 },
+  { booth: 7, plain: 4 }, { booth: 8, plain: 10 }, { booth: 9, plain: 5 },
+  { booth: 4, plain: null },
+])
+const report = shifts.pipe(Stats.pairedTTest({
+  x: $ => $.booth,
+  y: $ => $.plain,
+  maxRows: 13,
+}))
+const result = await Effect.runPromise(report.pipe(Effect.provide(Frame.local)))
+console.log(result.n, result.dropped, result.estimate, result.confidenceInterval)
 ```
 
-В каждом интервале по две доставки. Пропущенное значение никуда не попало. Доставка ровно за десять дней входит во второй интервал.
+Для последней смены нет пары. Остальные **12 пар** дают в среднем **две дополнительные продажи** с 95%-м доверительным интервалом от **0,59 до 3,41**. [Измените порог](https://avytheone.github.io/foldy/ru/docs/mean-tests/) и посмотрите, почему роста относительно нуля ещё недостаточно для решения.
 
-- [Перевыберите недели](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-interval/) с помощью `Stats.bootstrapMean` на массиве дневных продаж.
-- [Сравните релизы](https://avytheone.github.io/foldy/ru/docs/examples/stats/release-profile/) через `Stats.pca` на снимке и `Stats.project` на совместимой таблице.
-- [Сверьте отчёт](https://avytheone.github.io/foldy/ru/docs/source-parity/) на массиве, CSV, JSONL и Parquet.
+- [Оцените спрос](https://avytheone.github.io/foldy/ru/docs/distributions/) с помощью `Distribution.poisson` или `Stats.fitDistribution`. Для квантилей, вероятностей и воспроизводимых случайных выборок исполнитель Frame не нужен.
+- [Изучите связи](https://avytheone.github.io/foldy/ru/docs/correlation/) с помощью коэффициентов Пирсона, Спирмена, Кендалла и типизированных матриц.
+- [Выберите способ сравнения](https://avytheone.github.io/foldy/ru/docs/groups-and-ranks/) для пар, независимых групп, частот или рангов.
+- [Постройте модель и получите прогноз](https://avytheone.github.io/foldy/ru/docs/regression/) с помощью МНК, биномиальной или пуассоновской регрессии. Найдите влиятельные наблюдения и проверьте линейные ограничения.
+- [Примените бутстреп к неделям и найдите главные компоненты](https://avytheone.github.io/foldy/ru/docs/resampling/).
+
+Для оценки моделей выбранные данные собираются в памяти. Заранее отфильтруйте строки и укажите `maxRows`. Дисперсию, ковариацию и корреляцию по группам можно посчитать через `Agg` в самом запросе. На границе приложения подключите `Frame.local` или [исполнитель для Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
 
 ## Запуск из исходников
 
-До первого релиза в npm [установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+До первого релиза в npm [подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из корня репозитория.
 
 ```sh
-bun packages/stats/examples/lead-times.ts
+bun packages/stats/examples/paired-sales.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+[Foldy на GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

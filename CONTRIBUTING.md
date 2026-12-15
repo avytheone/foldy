@@ -36,6 +36,10 @@ bun run docs:build
 
 `check:examples` checks that the TypeScript snippets match across languages, type-checks them, then runs them and every example from the four libraries. The Polars tests and examples require the native binary for your platform.
 
+## Verify a statistical result
+
+The tests compare Foldy with [checked-in reference values](packages/stats/test/reference.json). To add a case, edit [reference.py](packages/stats/test/reference.py), run it with the Python, SciPy and statsmodels versions listed at the top, then review the JSON diff. Include the test's assumptions, such as the order of the groups, the covariance estimator and the choice of tails. Running the Foldy tests only requires the JSON file.
+
 ## Try a local package build
 
 `bun run pack:local` uses the npm CLI to create four ESM archives with TypeScript declarations in `dist/npm/`. The archives keep `private: true` and can be installed from disk. No registry upload is involved.

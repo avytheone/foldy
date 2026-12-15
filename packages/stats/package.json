@@ -1,7 +1,8 @@
 {
   "name": "@foldy/stats",
   "version": "0.0.0",
-  "description": "Histograms, cluster bootstrap intervals and principal components for Foldy.",
+  "description": "Probability distributions, statistical tests, correlations and regression for Effect and Foldy data frames.",
+  "keywords": ["effect", "dataframe", "statistics", "probability", "regression", "typescript"],
   "private": true,
   "license": "MIT",
   "type": "module",

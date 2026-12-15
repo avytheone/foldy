@@ -2,11 +2,17 @@ import { type Expr, makeExpr } from "./expr.ts"
 import { expressionNode, type HistogramOptions, type Literal, type Ordered, type QuantileMethod } from "./internal/expression.ts"
 
 type Numeric = number | null
-type Predicate = boolean | null
+type Measurement = Numeric | undefined
+type Predicate = boolean | null | undefined
 
 export interface QuantileOptions {
   readonly method: QuantileMethod
   readonly empty?: "null"
+}
+
+export interface VarianceOptions {
+  /** Divide by n - ddof. Defaults to 1 (sample). Use 0 for a population. */
+  readonly ddof?: number
 }
 
 export function histogram(value: Expr<Numeric>, { breaks, closed, tails }: HistogramOptions): Expr<readonly number[], "group"> {
@@ -39,27 +45,43 @@ export const Agg = {
     return makeExpr({ _tag: "Aggregate", operator: "share", value: predicate[expressionNode] })
   },
   /** Sum finite values, skipping nulls. Returns null when no values are known. */
-  sum(value: Expr<Numeric>): Expr<Numeric, "group"> {
+  sum(value: Expr<Measurement>): Expr<Numeric, "group"> {
     return makeExpr({ _tag: "Aggregate", operator: "sum", value: value[expressionNode] })
   },
   /** Average finite values, including zero and skipping nulls. An empty set gives null. */
-  mean(value: Expr<Numeric>): Expr<Numeric, "group"> {
+  mean(value: Expr<Measurement>): Expr<Numeric, "group"> {
     return makeExpr({ _tag: "Aggregate", operator: "mean", value: value[expressionNode] })
   },
+  /** Variance of the known values. Returns null when n <= ddof. */
+  variance(value: Expr<Measurement>, { ddof = 1 }: VarianceOptions = {}): Expr<Numeric, "group"> {
+    return makeExpr({ _tag: "Aggregate", operator: "variance", value: value[expressionNode], ddof })
+  },
+  /** Standard deviation in the original units. Returns null when n <= ddof. */
+  stdDev(value: Expr<Measurement>, { ddof = 1 }: VarianceOptions = {}): Expr<Numeric, "group"> {
+    return makeExpr({ _tag: "Aggregate", operator: "stdDev", value: value[expressionNode], ddof })
+  },
+  /** Covariance of complete pairs. Both means use the same pairs. */
+  covariance(x: Expr<Measurement>, y: Expr<Measurement>, { ddof = 1 }: VarianceOptions = {}): Expr<Numeric, "group"> {
+    return makeExpr({ _tag: "Aggregate", operator: "covariance", value: x[expressionNode], other: y[expressionNode], ddof })
+  },
+  /** Pearson's r over complete pairs. Returns null if either column has zero spread. */
+  correlation(x: Expr<Measurement>, y: Expr<Measurement>): Expr<Numeric, "group"> {
+    return makeExpr({ _tag: "Aggregate", operator: "correlation", value: x[expressionNode], other: y[expressionNode] })
+  },
   /** Smallest known value or null. NaN is invalid. */
-  min<A extends Ordered | null>(value: Expr<A>): Expr<A | null, "group"> {
+  min<A extends Ordered | null | undefined>(value: Expr<A>): Expr<Exclude<A, undefined> | null, "group"> {
     return makeExpr({ _tag: "Aggregate", operator: "min", value: value[expressionNode] })
   },
   /** Largest known value or null. NaN is invalid. */
-  max<A extends Ordered | null>(value: Expr<A>): Expr<A | null, "group"> {
+  max<A extends Ordered | null | undefined>(value: Expr<A>): Expr<Exclude<A, undefined> | null, "group"> {
     return makeExpr({ _tag: "Aggregate", operator: "max", value: value[expressionNode] })
   },
   /** Select the nearest rank or interpolate at probability p in [0, 1]. Return null for no observations. */
-  quantile(value: Expr<Numeric>, p: number, { method, empty = "null" }: QuantileOptions): Expr<Numeric, "group"> {
+  quantile(value: Expr<Measurement>, p: number, { method, empty = "null" }: QuantileOptions): Expr<Numeric, "group"> {
     return makeExpr({ _tag: "Aggregate", operator: "quantile", value: value[expressionNode], p, method, empty })
   },
   /** Average known pairs with nonnegative weights. Return null if no positive weight remains. */
-  weightedMean(value: Expr<Numeric>, options: { readonly weight: Expr<Numeric> }): Expr<Numeric, "group"> {
+  weightedMean(value: Expr<Measurement>, options: { readonly weight: Expr<Measurement> }): Expr<Numeric, "group"> {
     return makeExpr({
       _tag: "Aggregate",
       operator: "weightedMean",

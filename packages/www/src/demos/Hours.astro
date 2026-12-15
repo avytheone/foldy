@@ -1,0 +1,61 @@
+---
+import { schedule } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const unit = en ? "h" : "ч"
+const labels = en ? ["Self-service", "With a host"] : ["Без консультанта", "С консультантом"]
+const observed = [false, true].map(host => {
+  const totals = schedule.totals.find(t => t.host === host)!
+  return { hours: totals.hours!, sales: totals.sales! }
+})
+const hours = [...new Set(schedule.plans.map(row => row.hours))]
+const views = [observed, ...hours.map(h => schedule.plans.filter(row => row.hours === h)
+  .map(row => ({ hours: row.hours, sales: Math.round(row.expected) })))]
+const choices = [en ? "Observed" : "Факт", ...hours.map(h => h + " " + unit)]
+const colors = ["#20203a", "#2a45d8"]
+---
+<figure class="lab stat-lab hours-lab" data-switch>
+  <div class="choice" role="group" aria-label={en ? "Hours open" : "Время работы"} data-needs-js>
+    {choices.map((text, i) => <button data-choice aria-pressed={i === 0 ? "true" : "false"}>{text}</button>)}
+  </div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0">
+    <defs>
+      <g id="hours-clock">
+        <circle r="43" fill="#fffbef" stroke="#181831" stroke-width="4"/>
+        {Array.from({ length: 12 }, (_, i) =>
+          <path transform={`rotate(${i*30})`} d="M0 -37V-31" stroke="#181831" stroke-width={i%3 ? 2 : 4}/>)}
+        <path d="M0 0V-29" stroke="#181831" stroke-linecap="round" stroke-width="4"/>
+      </g>
+      <g id="hours-record">
+        <circle r="41.5" cx="47" cy="45" fill="#161626"/>
+        {[26, 30, 34, 38].map(r => <circle {r} cx="47" cy="45" fill="none" stroke="#353546" stroke-width="1"/>)}
+        <path d="M0 1H78V89H0Z" fill="currentColor" stroke="#f3f2ff" stroke-width="2"/>
+        <circle cx="40" cy="45" r="17" fill="#ffaf81"/>
+        <circle cx="40" cy="45" r="4" fill="currentColor"/>
+        <path d="M8 9h26M8 14h12M60 78h10" stroke="#fff9ed" stroke-width="2.6"/>
+      </g>
+    </defs>
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {views.map((view, i) => <div data-view={i} hidden={i !== 0}>
+      {view.map(({ sales, hours }, row) => <div class="hours-tray">
+        <div><span>{labels[row]} · {hours} {unit}</span><strong>{sales}</strong></div>
+        <svg viewBox="0 0 510 99" aria-hidden="true">
+          <g transform="translate(48 49)">
+            <use href="#hours-clock"/>
+            <path transform={`rotate(${hours*30})`} d="M0 0V-20" stroke="#d64b24" stroke-linecap="round" stroke-width="6"/>
+            <circle r="5" fill="#181831"/>
+          </g>
+          <path d="M121 95H505" stroke="#9e9fc1" stroke-width="2"/>
+          {Array.from({ length: sales }, (_, j) =>
+            <use href="#hours-record" color={colors[row]} x={128 + 15*j} y="4"/>)}
+        </svg>
+      </div>)}
+      <p>{i === 0
+        ? en ? "The host was there for fewer hours. Compare one hour of each schedule." : "Консультант работал меньше часов. Сравните оба варианта за один час."
+        : en ? "At equal hours the model expects 50% more sales with a host." : "За одинаковое время модель ожидает на 50% больше продаж с консультантом."}</p>
+    </div>)}
+  </figcaption>
+</figure>

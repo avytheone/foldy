@@ -3,6 +3,8 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
+import { statEntries } from "../src/docs/stat-symbols.ts"
+import { Distribution, Stats } from "@foldy/stats"
 import { base, examplePath, guides, languages, url } from "../src/docs/routes.ts"
 
 const packages = new URL("../../", import.meta.url)
@@ -44,6 +46,15 @@ test("guide links resolve within the selected locale on GitHub project Pages", a
       const fileURL = new URL(guide.source(lang), packages)
       const { code } = await renderer.render(await readFile(fileURL, "utf8"), { fileURL })
       pages.set(url(lang, guide.path), code)
+      if (guide.slug === "stats-api") {
+        const entries = statEntries(await readFile(fileURL, "utf8"), url(lang, guide.path), guide.slug)
+        const symbols = [
+          ...Object.keys(Stats).map(name => "Stats." + name),
+          ...Object.keys(Distribution).map(name => "Distribution." + name),
+        ]
+        assert.deepEqual(entries.map(row => row.title).sort(), symbols.sort())
+        for (const entry of entries) assert.equal(code.split('id="' + entry.title + '"').length, 2, entry.href)
+      }
     }
     const routes = new Set([url(lang, "docs"), url(lang, "docs/examples"), ...pages.keys()])
     for (const pkg of libraries) {

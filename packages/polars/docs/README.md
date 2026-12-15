@@ -53,11 +53,20 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 | Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Index.by(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
 | Columns | `select`, `derive`, compatible branches of `Expr.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
 | Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Expr.ratio` in summaries returns null for zero. |
-| Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum` and `mean` with or without `groupBy`. |
+| Transformations | `sqrt`, `log` and `exp` on numeric row expressions. To transform a summary, add a subsequent projection. |
+| Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` and `correlation` with or without `groupBy`. |
 | Multiple inputs | `concat` and `inner` or `left` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
-| Local only | Arrays, streams, `Frame.run`, snapshots, windows, pivot, unpivot, diff, quantiles, weighted means, exact fractions and histogram or PCA operations. |
+| Local only | Arrays, streams, `Frame.run`, snapshots, windows, pivot, unpivot, diff, quantiles, weighted means, exact fractions and histogram aggregation. |
 
 `preview` bounds the output. `collect({ maxRows })` fails on overflow. Neither bounds the cost of sorting or validating a join. Interrupting a wait during preparation can prevent the final query from starting. A native call already sent to the driver may finish.
+
+## Fit and score a model
+
+[Statistics](../../stats/docs/README.md) uses the same executor. `Stats.ols`, `Stats.glm`, `Stats.pca` and frame-based `Stats.bootstrapMean` select the columns needed for fitting and collect them into memory. Filter first and provide `maxRows`. For repeatable resampling, order by a stable key.
+
+`Stats.predict` and `Stats.project` compile into native row expressions with checks for missing or nonfinite bindings and results. Choose a fresh output name and use numeric columns up to 32-bit integers or Float32/64. A model fitted locally can score a compatible Parquet scan. Read the local diagnostic frame from `Stats.olsInfluence` with `Frame.local`.
+
+[Second moments](../../frame/docs/aggregation.md) use the same accumulator on value batches as the local executor. At least one expression must depend on a row. A missing member of a pair drops both values. Literal-only summaries and 64-bit integer inputs to these operations are unsupported.
 
 ## Preserve 64-bit identifiers
 

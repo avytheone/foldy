@@ -1,0 +1,88 @@
+# Forecasting sales
+
+The shop expects 30 visitors next Friday. How many records will they buy? Estimating long-run average sales and planning for one particular Friday need different intervals.
+
+## Choose a forecast
+
+Each point represents an ordinary shift. The line estimates mean sales for a given visitor count. Compare the two shaded bands.
+
+<!-- interactive -->
+
+At 30 visitors, both estimates are **8.34**. The 95% interval for the mean is about **7.35 to 9.33**. A new shift has its own random variation, so the 95% prediction interval is wider, about **4.78 to 11.90**. Both calculations assume 30 visitors are known. Forecast error in that number would add uncertainty.
+
+## Fit once and ask two questions
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+const shifts = Frame.fromRows([
+  { visitors: 18, sales: 2 }, { visitors: 32, sales: 10 }, { visitors: 28, sales: 9 },
+  { visitors: 40, sales: 9 }, { visitors: 22, sales: 6 }, { visitors: 42, sales: 13 },
+  { visitors: 29, sales: 8 }, { visitors: 25, sales: 7 }, { visitors: 45, sales: 13 },
+  { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
+])
+
+const report = Effect.gen(function*() {
+  const fit = yield* Stats.ols(shifts, {
+    response: $ => $.sales,
+    predictors: $ => ({ traffic: $.visitors }),
+  })
+  const predictors = { traffic: 30 }
+  const mean = yield* Stats.estimate(fit, { predictors })
+  const next = yield* Stats.estimate(fit, { predictors, interval: "prediction" })
+  return { slope: fit.coefficients.traffic, mean, next }
+})
+console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
+```
+
+`Stats.ols` fits ordinary least squares. The slope is about **0.30 records per visitor**. Ten more visitors are associated with roughly three more sales. That relationship is estimated from shifts with 18 to 45 visitors and sufficient stock. Think twice before extending the line beyond that range.
+
+The intercept is the fitted value at zero visitors. It can be unrealistic outside the data. Use `intercept: false` only if the model should pass through the origin. A straight line can predict a negative count. [Poisson regression](generalized-models.md) keeps the mean positive.
+
+## Score the next schedule
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+const shifts = Frame.fromRows([
+  { visitors: 18, sales: 2 }, { visitors: 32, sales: 10 }, { visitors: 28, sales: 9 },
+  { visitors: 40, sales: 9 }, { visitors: 22, sales: 6 }, { visitors: 42, sales: 13 },
+  { visitors: 29, sales: 8 }, { visitors: 25, sales: 7 }, { visitors: 45, sales: 13 },
+  { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
+])
+const schedule = Frame.fromRows([{ slot: "early", expected: 25 }, { slot: "late", expected: 40 }])
+const report = Effect.gen(function*() {
+  const fit = yield* Stats.ols(shifts, {
+    response: $ => $.sales, predictors: $ => ({ traffic: $.visitors }),
+  })
+  return yield* schedule.pipe(
+    Stats.predict(fit, { as: "sales", predictors: $ => ({ traffic: $.expected }) }),
+    Frame.collect,
+  )
+})
+console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
+```
+
+`Stats.estimate` takes numbers in the units of the fitted features. `Stats.predict` adds a column to a lazy frame. It reuses the fitted expressions on compatible rows. On a different layout, bind **every** predictor name to a new expression, as above. Pick a fresh output name. Missing or nonfinite predictor values fail during execution. Decide how to handle them before scoring.
+
+The [complete example](../examples/forecast.ts) trains on regular shifts and predicts on a new schedule. A model can outlive a snapshot. A plan that still reads that snapshot must finish inside its scope.
+
+## Test several coefficients
+
+In [traffic.ts](../examples/traffic.ts) both visitor count and plays are known after closing. The predictors move together. Each individual interval covers zero, yet the joint test gives **F(2, 9) = 8.28** and **p = 0.0091**. The data say more about the pair than about each predictor in isolation.
+
+- `Stats.contrast(fit, { weights: { visitors: 10, plays: 3 } })` estimates a change of ten visitors and three plays together. The estimate is 2.66 sales with a wide interval. Omitted weights are zero.
+- `Stats.wald(fit, [{ weights: { visitors: 1 } }, { weights: { plays: 1 } }])` asks whether both slopes are zero. Restrictions must be linearly independent. OLS uses an F reference. A generalized linear model uses chi-square.
+- A variable measured after the shift would leak future information into a forecast made before opening. Use the traffic-only model for ordering.
+
+## What the intervals assume
+
+Classical inference assumes a correctly specified linear mean, independent errors with common variance and normal errors for exact small-sample intervals. `covariance: "HC3"` changes coefficient uncertainty using [leverage-adjusted residuals](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.HC3_se.html). It keeps the same estimates and uses a t reference for individual tests. HC3 inference is approximate. It cannot correct serial dependence or recover demand after a stockout.
+
+The solver scales predictors and uses pivoted Householder QR. It rejects a rank-deficient design. Inspect [influential rows and residuals](diagnostics.md) before relying on a narrow interval.
+
+When all observations fall on the fitted line to working precision, the reported residual scale is zero. Foldy treats a residual norm no greater than `8 × Number.EPSILON × p` times the response norm as roundoff. Here `p` counts fitted coefficients and the response is centered if there is an intercept. The overall F test, coefficient p-values, log likelihood, AIC and BIC are then `null`. A perfect fit on the training rows says little about a future shift.

@@ -23,6 +23,9 @@ Open [the English site](http://localhost:4321/foldy/) or [the Russian site](http
 - **Examples.** Put the runnable program in the library’s `examples/` folder. Add a question and expected result in both languages in [examples.ts](src/docs/examples.ts). Astro includes the actual TypeScript file.
 - **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). [data.ts](src/demos/data.ts) runs the examples during the build. The browser switches between the precomputed results. Test the answers in [demo.test.ts](test/demo.test.ts).
 
+- **Statistics.** [stats-data.ts](src/demos/stats-data.ts) computes the plots from the same shift records as the command-line examples. Keep the plot, caption and numbers tied to the same observation. [Scrubber.astro](src/demos/Scrubber.astro) supplies a range input and step buttons. [stats-demo.test.ts](test/stats-demo.test.ts) checks the results at every step.
+- **API search.** The first column of the [statistics reference](../stats/docs/stats-api.md) lists methods as `Stats.ols` and constructors as `normal`. [stat-symbols.ts](src/docs/stat-symbols.ts) turns them into stable links. Search for `Distribution.normal`, follow the result, then change languages. The same row should stay highlighted.
+
 ## Check the build
 
 ```sh
@@ -35,7 +38,9 @@ bun run docs:preview
 
 Test navigation on a small screen, use Ctrl/⌘ K to find `Frame.withMaterialized` and switch languages from a section link. Use the keyboard to try the [first query](https://avytheone.github.io/foldy/docs/start/), [missing price](https://avytheone.github.io/foldy/docs/combine/), [late error](https://avytheone.github.io/foldy/docs/results/), [shared snapshot](https://avytheone.github.io/foldy/docs/execution/) and [disconnected till](https://avytheone.github.io/foldy/docs/layers/).
 
-On a narrow screen, tab to an overflowing table in the API reference and scroll with the arrow keys. Disable JavaScript and reload a guide. Its heading should remain visible below the header, and the Contents link should jump to the chapters after the article.
+Follow the [booth trial](https://avytheone.github.io/foldy/docs/stats/) to the last week with the arrow keys. Change the [stock level](https://avytheone.github.io/foldy/docs/distributions/) and the [break-even target](https://avytheone.github.io/foldy/docs/mean-tests/), include the [launch shift](https://avytheone.github.io/foldy/docs/correlation/) and compare both [forecast intervals](https://avytheone.github.io/foldy/docs/regression/). Check that the labels still fit at a width of 320 pixels.
+
+Compare [hosted and self-service hours](https://avytheone.github.io/foldy/docs/generalized-models/) over the same time. On a narrow screen, check the stacked statistics reference and tab to a wide table in the frame reference to scroll it with the arrow keys. Disable JavaScript and reload a guide. Its heading should remain visible below the header, and the Contents link should jump to the chapters after the article.
 
 ## Publish a reviewed build to GitHub Pages
 

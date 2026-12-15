@@ -12,7 +12,7 @@ export type FieldNode = {
 
 export type BinaryOperator = "eq" | "gt" | "gte" | "lt" | "lte" | "and" | "or"
   | "add" | "sub" | "mul" | "div" | "ratio" | "fillNull"
-export type UnaryOperator = "isNull" | "isNotNull" | "toFloat64" | "asString"
+export type UnaryOperator = "isNull" | "isNotNull" | "toFloat64" | "asString" | "exp" | "log" | "sqrt"
 
 export type QuantileMethod = "nearestRank" | "linear"
 export interface QuantileSpec {
@@ -27,7 +27,13 @@ export interface HistogramOptions {
   readonly tails: "keep"
 }
 
+export type MomentSpec =
+  | { readonly operator: "variance" | "stdDev"; readonly value: ScalarNode; readonly ddof: number }
+  | { readonly operator: "covariance"; readonly value: ScalarNode; readonly other: ScalarNode; readonly ddof: number }
+  | { readonly operator: "correlation"; readonly value: ScalarNode; readonly other: ScalarNode }
+
 export type AggregateNode = { readonly _tag: "Aggregate" } & (
+  | MomentSpec
   | { readonly operator: "count" }
   | { readonly operator: "countWhere" | "share" | "sum" | "mean" | "min" | "max"; readonly value: ScalarNode }
   | { readonly operator: "nUnique"; readonly value: ScalarNode; readonly includeNull: boolean }

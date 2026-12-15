@@ -5,6 +5,7 @@ import { applyAddress } from "./address.ts"
 import { concatFrames, distinctFrame, dropDuplicatesFrame, joinFrames } from "./combine.ts"
 import { addName, invalid, unsupported, type Apply, type Prepared, type Step } from "./shared.ts"
 import { prepare } from "./steps.ts"
+import { extendModel } from "./projection.ts"
 
 const exactArithmetic = "frame.exact-rational"
 
@@ -45,6 +46,19 @@ function preparePlan<E, R>(plan: Plan<E, R>): Prepared {
         names: declared,
         open: () => pl.scanParquet(location, { glob: false, hivePartitioning: false }).select(selected),
       }
+      break
+    }
+    case "Float64Projection": {
+      const projection = source.projection
+      if (projection._tag === "Invalid") invalid(projection.message)
+      const input = preparePlan(source.input)
+      if (projection._tag === "Extend") {
+        base = extendModel(input, projection.bindings, projection.columns)
+        break
+      }
+      const { entries, scope } = projection.columns
+      const select = prepare({ _tag: "Select", columns: entries }, { scope, names: input.names })
+      base = { names: select.names, open: async () => select.apply(await input.open()) }
       break
     }
     case "Concat": {

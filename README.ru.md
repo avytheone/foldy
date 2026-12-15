@@ -58,7 +58,7 @@ bun packages/frame/examples/restock.ts
 | [`@foldy/frame`](packages/frame/README.ru.md) | Выборка, соединение, агрегация и потоковая обработка. Включает `Frame.local`. | [Первый запрос](https://avytheone.github.io/foldy/ru/docs/start/) |
 | [`@foldy/io`](packages/io/README.ru.md) | Чтение и запись CSV и JSON Lines с проверкой через Effect Schema. | [Из байтов в строки](https://avytheone.github.io/foldy/ru/docs/io/) |
 | [`@foldy/polars`](packages/polars/README.ru.md) | Запросы к локальным файлам Parquet через Polars. | [Поддерживаемые операции](https://avytheone.github.io/foldy/ru/docs/polars/) |
-| [`@foldy/stats`](packages/stats/README.ru.md) | Гистограммы, кластерный бутстреп и метод главных компонент. | [Сроки доставки](https://avytheone.github.io/foldy/ru/docs/stats/) |
+| [`@foldy/stats`](packages/stats/README.ru.md) | Распределения, тесты, корреляции, регрессия, бутстреп и PCA. | [Кабина прослушивания](https://avytheone.github.io/foldy/ru/docs/stats/) |
 
 ## Уже работаете с Effect?
 

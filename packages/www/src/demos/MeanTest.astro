@@ -1,0 +1,48 @@
+---
+import { tests, weeks } from "./stats-data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const x = (n: number) => 38 + (n + 2) * 62
+const format = (v: number, precision = 2) => v.toFixed(precision).replace(".", en ? "." : ",")
+const baseline = tests[0]!
+const gains = Array.from({ length: 8 }, (_, i) => i - 2)
+const caption = ({ target, lower, upper }: typeof baseline) => target < lower
+  ? en ? "The whole interval is above the target." : "Весь интервал лежит выше порога."
+  : target > upper ? en ? "The whole interval is below the target." : "Весь интервал лежит ниже порога."
+  : en ? "The target is inside the interval. The data are compatible with this gain." : "Порог внутри интервала. Данные согласуются с таким приростом."
+---
+<figure class="lab stat-lab test-lab" data-switch data-stat="pairs">
+  <div class="choice" role="group" aria-label={en ? "Target gain" : "Целевая прибавка"} data-needs-js>
+    <span>{en ? "Target" : "Порог"}</span>
+    {tests.map(({ target }, i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{target}</button>)}
+  </div>
+  <svg viewBox="0 0 510 262" aria-hidden="true">
+    <text class="axis" x="14" y="23">{en ? "One dot per week" : "Точка — одна неделя"}</text>
+    <path d="M12 131H498" class="plot-rule"/>
+    {gains.map(gain => <g>
+      <text class="axis" x={x(gain)} y="153" text-anchor="middle">{gain > 0 ? "+" : ""}{gain}</text>
+      {weeks.filter(w => w.gain === gain).map((_, depth) =>
+        <circle cx={x(gain)} cy={111 - depth*27} r="10.5" fill="var(--blue)"/>)}
+    </g>)}
+    <rect x={x(baseline.lower)} y="186" width={x(baseline.upper) - x(baseline.lower)} height="32" fill="#c7cffd"/>
+    <path d={`M${x(baseline.lower)} 183v38m0 -19H${x(baseline.upper)}m0 -19v38`} stroke="var(--blue)" stroke-width="4" fill="none"/>
+    <circle cx={x(baseline.estimate)} cy="202" r="8" fill="var(--blue)" stroke="var(--lavender)" stroke-width="2.5"/>
+    <text class="axis" x="13" y="208">{en ? "95% CI" : "95% ДИ"}</text>
+    {[baseline.lower,baseline.upper].map(v => <text class="number" x={x(v)} y="247" text-anchor="middle" fill="var(--blue)">{format(v)}</text>)}
+    {tests.map(({ target }, i) => <g data-view={i} display={i === 0 ? "inline" : "none"}>
+      <g transform={`translate(${x(target)} 0)`}>
+        <path d="M0 39V130 M0 162V225" fill="none" stroke="#fff9ee" stroke-width="5"/>
+        <path d="M0 39V130 M0 162V225" stroke="var(--red)" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <path d="M-7 32H7L0 41Z" fill="var(--red)"/>
+      </g>
+    </g>)}
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {tests.map((test, i) => <span class="stat-answer" data-view={i} hidden={i !== 0}>
+      <span class="sr-only">{en ? "Target" : "Порог"} {test.target}. </span>
+      <strong>p = {format(test.pValue, 4)}</strong><span>{caption(test)}</span>
+    </span>)}
+  </figcaption>
+</figure>

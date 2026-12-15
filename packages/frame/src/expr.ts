@@ -5,16 +5,19 @@ declare const exprType: unique symbol
 
 export type ExprPhase = "row" | "group"
 
-type Numeric = number | null
-type Predicate = boolean | null
-type NullIf<A> = null extends A ? null : never
-type Operand<A, P extends ExprPhase> = A | Expr<A, P>
+type Missing = null | undefined
+type Numeric = number | Missing
+type Predicate = boolean | Missing
+type Cell = Literal | undefined
+type NullIf<A> = null extends A ? null : undefined extends A ? null : never
+// Missing fields can be read from rows. Literal inputs still use null.
+type Operand<A, P extends ExprPhase> = (A & Literal) | Expr<A, P>
 type ScalarFamily<A> = A extends number ? number
   : A extends bigint ? bigint
   : A extends string ? string
   : A extends boolean ? boolean
   : never
-type CompatibleScalar<A> = [A] extends [null] ? Exclude<Literal, null> : ScalarFamily<A>
+type CompatibleScalar<A> = [A] extends [Missing] ? Exclude<Literal, null> : ScalarFamily<A>
 
 export interface SortKey<out P extends ExprPhase = "row"> {
   readonly expression: Expr<Literal, P>
@@ -30,13 +33,13 @@ class Expression<out A, out P extends ExprPhase> {
   }
 
   /** Compare values without coercion. Use `isNull()` to test for a missing value. */
-  eq<L extends Literal, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+  eq<L extends Cell, R extends ScalarFamily<L> | Missing>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<boolean | NullIf<L | R>, P> {
     return binary("eq", this, right)
   }
 
   /** Test membership in a fixed list of scalar literals. A null input stays unknown. */
-  isIn<L extends Literal>(this: Expr<L, P>, values: ReadonlyArray<CompatibleScalar<NoInfer<L>>>):
+  isIn<L extends Cell>(this: Expr<L, P>, values: ReadonlyArray<CompatibleScalar<NoInfer<L>>>):
     Expr<boolean | NullIf<L>, P> {
     return makeExpr({
       _tag: "IsIn",
@@ -46,28 +49,28 @@ class Expression<out A, out P extends ExprPhase> {
   }
 
   /** Evaluate the fallback only for missing values. Keeps zero, false and empty strings. */
-  fillNull<L extends Literal, const R extends CompatibleScalar<NoInfer<L>> | null>(
+  fillNull<L extends Cell, const R extends CompatibleScalar<NoInfer<L>> | Missing>(
     this: Expr<L, P>, fallback: Operand<R, P>,
-  ): Expr<Exclude<L, null> | (null extends L ? R : never), P> {
+  ): Expr<Exclude<L, Missing> | ([Extract<L, Missing>] extends [never] ? never : R), P> {
     return binary("fillNull", this, fallback)
   }
 
-  gt<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+  gt<L extends Ordered | Missing, R extends ScalarFamily<L> | Missing>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<boolean | NullIf<L | R>, P> {
     return binary("gt", this, right)
   }
 
-  gte<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+  gte<L extends Ordered | Missing, R extends ScalarFamily<L> | Missing>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<boolean | NullIf<L | R>, P> {
     return binary("gte", this, right)
   }
 
-  lt<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+  lt<L extends Ordered | Missing, R extends ScalarFamily<L> | Missing>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<boolean | NullIf<L | R>, P> {
     return binary("lt", this, right)
   }
 
-  lte<L extends Ordered | null, R extends ScalarFamily<L> | null>(this: Expr<L, P>, right: Operand<R, P>):
+  lte<L extends Ordered | Missing, R extends ScalarFamily<L> | Missing>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<boolean | NullIf<L | R>, P> {
     return binary("lte", this, right)
   }
@@ -112,11 +115,26 @@ class Expression<out A, out P extends ExprPhase> {
   }
 
   /** Round an exact local value to binary64 at this step. */
-  toFloat64<L extends Numeric>(this: Expr<L, P>): Expr<number | NullIf<L>, P> {
+  toFloat64<L extends Numeric>(this: Expr<L, P>): Expr<number | Extract<L, Missing>, P> {
     return unary("toFloat64", this)
   }
 
-  asString<L extends Literal>(this: Expr<L, P>): Expr<string | NullIf<L>, P> {
+  /** Exponential, e raised to this value. */
+  exp<L extends Numeric>(this: Expr<L, P>): Expr<number | NullIf<L>, P> {
+    return unary("exp", this)
+  }
+
+  /** Natural logarithm. A nonpositive argument fails with DataViolation. */
+  log<L extends Numeric>(this: Expr<L, P>): Expr<number | NullIf<L>, P> {
+    return unary("log", this)
+  }
+
+  /** Nonnegative square root. A negative argument fails with DataViolation. */
+  sqrt<L extends Numeric>(this: Expr<L, P>): Expr<number | NullIf<L>, P> {
+    return unary("sqrt", this)
+  }
+
+  asString<L extends Cell>(this: Expr<L, P>): Expr<string | NullIf<L>, P> {
     return unary("asString", this)
   }
 
@@ -145,7 +163,7 @@ function unary<A, P extends ExprPhase>(operator: UnaryOperator, expression: Expr
 }
 
 function binary<A, P extends ExprPhase>(
-  operator: BinaryOperator, left: Expr<unknown, P>, right: Operand<Literal, P>,
+  operator: BinaryOperator, left: Expr<unknown, P>, right: Operand<Cell, P>,
 ): Expr<A, P> {
   return makeExpr({ _tag: "Binary", operator, left: left[expressionNode], right: toNode(right) })
 }
@@ -158,8 +176,8 @@ export const Expr = {
   /** Pick the first branch for true and the fallback for false or null. */
   ifElse<P extends ExprPhase, const T, const F>(
     when: Expr<Predicate, P>,
-    then: T & Operand<Literal, NoInfer<P>>,
-    otherwise: F & Operand<Literal, NoInfer<P>>,
+    then: T & Operand<Cell, NoInfer<P>>,
+    otherwise: F & Operand<Cell, NoInfer<P>>,
   ): Expr<ExprValue<T> | ExprValue<F>, P> {
     return makeExpr({
       _tag: "IfElse",
@@ -170,7 +188,7 @@ export const Expr = {
   },
   /** Divide with null for a missing operand or zero denominator. */
   ratio<P extends ExprPhase>(numerator: Expr<Numeric, P>, denominator: Operand<Numeric, NoInfer<P>>):
-    Expr<Numeric, P> {
+    Expr<number | null, P> {
     return binary("ratio", numerator, denominator)
   },
 }
