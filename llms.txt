@@ -15,6 +15,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [@foldy/io](https://avytheone.github.io/foldy/docs/api/#Source.csv) — CSV and JSON Lines with Effect Schema, file paths and byte streams.
 - [@foldy/polars](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) — native Parquet scans and writes.
 - [@foldy/stats](https://avytheone.github.io/foldy/docs/stats-api/) — distributions, statistical tests, correlations, bootstrap, regression, diagnostics and PCA.
+- [@foldy/forecast](https://avytheone.github.io/foldy/docs/forecast-api/) — regular time series, benchmarks, additive smoothing, ARIMA and rolling-origin backtests. Demand.fit(history) trains a declaration. Use model.predict({ horizon: 7 }) for a local frame or model.total({ horizon: 7 }) for a sum with its own interval.
 - [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/api/#Atom.runtime) — update a query or prediction when inputs change or a write succeeds.
 
 ## First steps
@@ -64,10 +65,18 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Counts and probabilities](https://avytheone.github.io/foldy/docs/generalized-models/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/docs/generalized-models.md))
 - [Which week moved the line?](https://avytheone.github.io/foldy/docs/diagnostics/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/docs/diagnostics.md))
 
+## Time series
+
+- [How many copies of Relay?](https://avytheone.github.io/foldy/docs/forecast/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/README.md))
+- [Why Saturday stands out](https://avytheone.github.io/foldy/docs/smoothing/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/smoothing.md))
+- [Learning from yesterday’s error](https://avytheone.github.io/foldy/docs/arima/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/arima.md))
+- [Replay seven Sunday orders](https://avytheone.github.io/foldy/docs/backtesting/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/backtesting.md))
+
 ## Reference
 
 - [API reference](https://avytheone.github.io/foldy/docs/api/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/api.md))
 - [Statistics API](https://avytheone.github.io/foldy/docs/stats-api/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/docs/stats-api.md))
+- [Forecast API](https://avytheone.github.io/foldy/docs/forecast-api/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/forecast-api.md))
 
 ## Runnable TypeScript examples
 
@@ -112,5 +121,10 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Revisit the order quantity](https://avytheone.github.io/foldy/docs/examples/stats/count-forecast/) ([stats/examples/count-forecast.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/count-forecast.ts))
 - [Compare equal hours](https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/) ([stats/examples/booth-hours.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/booth-hours.ts))
 - [Find the most influential shift](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) ([stats/examples/weekly-errors.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/weekly-errors.ts))
+- [Repeat the last week](https://avytheone.github.io/foldy/docs/examples/forecast/relay/) ([forecast/examples/relay.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/relay.ts))
+- [Explain the Saturday peak](https://avytheone.github.io/foldy/docs/examples/forecast/components/) ([forecast/examples/components.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/components.ts))
+- [Find a weekly pattern in forecast errors](https://avytheone.github.io/foldy/docs/examples/forecast/changes/) ([forecast/examples/changes.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/changes.ts))
+- [Replay seven Sunday orders](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) ([forecast/examples/backtest.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/backtest.ts))
+- [Order the next shipment](https://avytheone.github.io/foldy/docs/examples/forecast/next-week/) ([forecast/examples/next-week.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/next-week.ts))
 - [Measure exported rows](https://avytheone.github.io/foldy/docs/examples/frame/executors/) ([frame/examples/executors.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/executors.ts))
 - [Allow a statistic, deny an export](https://avytheone.github.io/foldy/docs/examples/frame/executor-errors/) ([frame/examples/executor-errors.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/executor-errors.ts))
