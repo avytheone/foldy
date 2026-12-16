@@ -1,12 +1,21 @@
 # Foldy — effective data science
 
 > An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.
+> Typed. Composable. Reproducible. Reactive.
 
 Use TypeScript and Effect 4. Build lazy frames, then run effects such as Frame.collect with an executor (Frame.local for in-memory rows).
 Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.
 
 - [Repository and local setup](https://github.com/avytheone/foldy)
 - [Russian guides](https://avytheone.github.io/foldy/ru/docs/)
+
+## Packages and integrations
+
+- [@foldy/frame](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) — typed queries, expressions, joins, groups, windows, streaming and snapshots.
+- [@foldy/io](https://avytheone.github.io/foldy/docs/api/#Source.csv) — CSV and JSON Lines with Effect Schema, file paths and byte streams.
+- [@foldy/polars](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) — native Parquet scans and writes.
+- [@foldy/stats](https://avytheone.github.io/foldy/docs/stats-api/) — distributions, statistical tests, correlations, bootstrap, regression, diagnostics and PCA.
+- [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/api/#Atom.runtime) — update a query or prediction when inputs change or a write succeeds.
 
 ## First steps
 
