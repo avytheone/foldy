@@ -42,7 +42,7 @@ The tests compare Foldy with [checked-in reference values](packages/stats/test/r
 
 ## Try a local package build
 
-`bun run pack:local` uses the npm CLI to create four ESM archives with TypeScript declarations in `dist/npm/`. The archives keep `private: true` and can be installed from disk. No registry upload is involved.
+`bun run pack:local` uses the npm CLI to create four ESM archives with TypeScript declarations in `dist/npm/`. Before packaging, it checks that applications can export model classes and emit their own declarations against the compiled libraries using Node resolution. The archives keep `private: true` and can be installed from disk. No registry upload is involved.
 
 In a **separate** test project, point `FOLDY` at your checkout. Install only the packages you need, including local dependencies.
 

@@ -1,10 +1,10 @@
 # Statistics API
 
-Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. For a first walkthrough with real outputs, see [Statistics at Side B](README.md).
+Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. Start with [a model you can train, save and reuse](models.md) or [a comparison of paired shifts](README.md).
 
 ## Execution and errors
 
-A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. No statistics layer is required. Use `Stats.Engine<"describe" | "ols">` to pass a subset of methods to an analysis function.
+A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. Only applications that use a current model need to supply that model. Use `Stats.Engine<"describe" | "fit">` to pass a subset of methods to an analysis function.
 
 ```ts
 import { Effect } from "effect"
@@ -128,6 +128,23 @@ For directional tests `alternative` is `"two-sided"` (default), `"greater"` or `
 The two-sided binomial and Fisher tests order outcomes by probability under the null. See [proportions](proportions.md). For Mann–Whitney and Wilcoxon, `method: "auto"` uses exact conditional midrank enumeration within the limits above. `"exact"` fails above those limits. `"asymptotic"` uses a tie-adjusted normal approximation with optional `continuity`. Two-sided exact rank p-values double the smaller inclusive tail and cap at one. Wilcoxon removes zero differences before ranking.
 
 `Stats.adjustPValues(values, { method })` returns an Effect of adjusted probabilities in the original order. Choose `"holm"`, `"bonferroni"`, `"benjamini-hochberg"` or `"benjamini-yekutieli"`. The [playlist study](groups-and-ranks.md) defines one comparison family.
+
+## Model declarations
+
+[Declare a model](models.md) with `class Sales extends Stats.Ols(id, options) {}` or `const Sales = Stats.Ols(id, options)`. Use a unique nonempty ID and a positive integer `version`. The two schema maps describe decoded input types. `requires` covers prediction and training. `trainOnly` adds fields for the response or ordering key. Declare each field once.
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Linear model with `fit`, `predict`, `Current` and `Fitted`. The fitted value is a `NamedOls`. |
+| `Stats.Glm` | Same inputs with `family` and optional Poisson `exposure` instead of `covariance` | A declaration returning `NamedGlm`. Predictors and exposure can only use `requires`. |
+| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | A declaration returning `NamedPca`. `model.project(frame)` adds all axes. `yield* Profile.project(frame)` uses `Profile.Current`. |
+| `Stats.fit` | `frame, Sales` or `Sales` in a pipeline | Same Effect as `Sales.fit(frame)`. Keeps source errors and requirements. |
+
+The declarations accept the solver and sample options of the corresponding functions below. `model.predict(frame)` adds the column named by `as` (default `prediction`). `yield* Sales.predict(frame)` obtains the fitted value from `Sales.Current`. Both plans stay lazy. Use `Stats.predict` to change the output name or bindings and `Stats.project` to select individual axes.
+
+Use `typeof Sales` for the declaration, `typeof Sales.Fitted.Type` for the trained value and `typeof Sales.Fitted.Encoded` for its snapshot. The exported class bases are `OlsModel`, `GlmModel` and `PcaModel`. A frame with rows `A` gains rows of type `Scored<A, "expectedSales">` when scoring with that column name. It must be free on every variant of `A`.
+
+`Sales.Fitted` is a versioned Effect Schema codec. `Schema.fromJsonString(Sales.Fitted)` encodes a fit to JSON and restores it without reading the source. Incompatible snapshots fail with `SchemaError`. For one-off analysis use `Stats.ols`, `Stats.glm` and `Stats.pca` directly.
 
 ## Regression and prediction
 

@@ -62,9 +62,9 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 
 ## Fit and score a model
 
-[Statistics](../../stats/docs/README.md) uses the same executor. `Stats.ols`, `Stats.glm`, `Stats.pca` and frame-based `Stats.bootstrapMean` select the columns needed for fitting and collect them into memory. Filter first and provide `maxRows`. For repeatable resampling, order by a stable key.
+[Statistics](../../stats/docs/README.md) uses the same executor. Calling `fit` on a [model declaration](../../stats/docs/models.md) collects selected columns in memory, as does frame-based `Stats.bootstrapMean`. Filter first and provide `maxRows`. For repeatable resampling, order by a stable key.
 
-`Stats.predict` and `Stats.project` compile into native row expressions with checks for missing or nonfinite bindings and results. Choose a fresh output name and use numeric columns up to 32-bit integers or Float32/64. A model fitted locally can score a compatible Parquet scan. Read the local diagnostic frame from `Stats.olsInfluence` with `Frame.local`.
+`model.predict` and `model.project` compile into native row expressions with checks for missing or nonfinite bindings and results. Choose a fresh output name and use numeric columns up to 32-bit integers or Float32/64. A model fitted locally can score a compatible Parquet scan. Read the local diagnostic frame from `Stats.olsInfluence` with `Frame.local`.
 
 [Second moments](../../frame/docs/aggregation.md) use the same accumulator on value batches as the local executor. At least one expression must depend on a row. A missing member of a pair drops both values. Literal-only summaries and 64-bit integer inputs to these operations are unsupported.
 

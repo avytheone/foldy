@@ -71,3 +71,5 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(services))))
 | Поток и приёмник байтов приложения | Только зависимости потока, приёмника и схемы |
 
 [Руководство Effect по слоям](https://effect.website/docs/v4/requirements-management/layers) описывает композицию. [Мемоизация слоёв](https://effect.website/docs/v4/requirements-management/layer-memoization) объясняет, почему два потребителя могут использовать один клиент. Для общих данных нужен [снимок](execution.md).
+
+В [реактивных запросах](reactivity.md) можно переиспользовать слой исполнителя и обученную модель при смене параметров.

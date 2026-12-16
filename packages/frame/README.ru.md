@@ -32,6 +32,7 @@ console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
 - `Frame.stream` выдаёт строки по мере готовности. `Frame.run` передаёт их приёмнику Effect. [Запись CSV и JSONL](https://avytheone.github.io/foldy/ru/docs/destinations/).
 - `Frame.write` поручает выгрузку движку. [Запись Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
 - `Frame.withMaterialized` позволяет выполнить несколько запросов к одним и тем же данным. [Сравнить два запуска](https://avytheone.github.io/foldy/ru/docs/execution/).
+- [Effect Atom и Reactivity](https://avytheone.github.io/foldy/ru/docs/reactivity/) обновляют запрос при смене параметров и успешной записи данных.
 
 [Справочник API](https://avytheone.github.io/foldy/ru/docs/api/) · [Слои](https://avytheone.github.io/foldy/ru/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/ru/docs/adapters/)
 

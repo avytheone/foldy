@@ -32,6 +32,7 @@ Relay comes first. The same query can start with `Frame.fromEffect` or `Frame.fr
 - `Frame.stream` emits rows. Use `Frame.run` to send them to an Effect sink. [Write CSV or JSONL](https://avytheone.github.io/foldy/docs/destinations/).
 - `Frame.write` asks the executor for a native export. [Write Parquet](https://avytheone.github.io/foldy/docs/polars/).
 - `Frame.withMaterialized` shares the same read between queries. [Compare two runs](https://avytheone.github.io/foldy/docs/execution/).
+- [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) refresh a query when inputs change or a write succeeds.
 
 [API reference](https://avytheone.github.io/foldy/docs/api/) · [Layers](https://avytheone.github.io/foldy/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/docs/adapters/)
 

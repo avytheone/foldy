@@ -61,6 +61,7 @@ Both traffic groups average two more copies. The standard deviation of the gain 
 | Which playlist keeps a listener longer? | [Group comparisons, ranks and multiple tests](groups-and-ranks.md) |
 | Does an invitation change the purchase rate? | [Proportions and exact tests](proportions.md) |
 | Why did one night change the correlation? | [Pearson, Spearman and Kendall](correlation.md) |
+| How can I train, save and serve a model? | [Model classes, prediction and Layer](models.md) |
 | How much should we order for 30 visitors? | [Linear regression](regression.md) and [count models](generalized-models.md) |
 | Which week changed the fit most? | [Influence and residual checks](diagnostics.md) |
 | What if days in a week are related? | [Cluster bootstrap, histograms and PCA](resampling.md) |

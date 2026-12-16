@@ -32,7 +32,7 @@ test("both translations keep the same section structure, demos and code", async 
     assert.ok(en && ru)
     assert.doesNotMatch(en, /[а-яё]/i, guide.slug)
     assert.match(ru, /[а-яё]/i, guide.slug)
-    const structure = (doc: string) => doc.match(/^#+ |<!-- interactive -->|```[^]*?```/gm)
+    const structure = (doc: string) => doc.match(/^#+ |<!-- interactive(?::[a-z-]+)? -->|```[^]*?```/gm)
     assert.deepEqual(structure(en), structure(ru), guide.slug)
     assert.equal(en.match(/^# /gm)?.length, 1, guide.slug)
   }

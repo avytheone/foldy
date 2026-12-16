@@ -71,3 +71,5 @@ For local queries, merge `Frame.local` with the appropriate service from `@foldy
 | App-owned byte streams and sinks | Only the services of the stream, sink and schema |
 
 [Effect’s guide to layers](https://effect.website/docs/v4/requirements-management/layers) covers composition. [Layer memoization](https://effect.website/docs/v4/requirements-management/layer-memoization) explains why two consumers can share one client. Use a [snapshot](execution.md) when they also need the same data.
+
+In [reactive queries](reactivity.md), reuse an executor layer and a fitted model across parameter changes.

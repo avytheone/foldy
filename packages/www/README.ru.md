@@ -17,14 +17,16 @@ bun run docs:dev
 
 ## Что редактировать
 
+- **Главная страница.** [Home.astro](src/components/Home.astro) знакомит с экосистемой, показывает четыре коротких примера, разделяет доступные пакеты и планы и заканчивается практикумом Side B. [Principles.astro](src/components/Principles.astro) берёт код из [проверяемых запросов](src/demos/home-examples.ts) и [реактивного примера](../stats/examples/what-if.ts). График времени ответа использует [функцию выживания](src/demos/latency.ts). Числа проверяются в [home.test.ts](test/home.test.ts). При изменении первого экрана обновите превью для соцсетей `public/foldy.png` размером 1200 × 630.
+- **Модели и реактивность.** Главы про [объявление моделей](../stats/docs/ru/models.md) и [Effect Atom](../frame/docs/ru/reactivity.md) используют один [класс Sales](../stats/examples/sales.ts). [Scenario.astro](src/demos/Scenario.astro) рассчитывает начальный прогноз при сборке. Когда график приближается к видимой части страницы, [клиент](src/demos/scenario-client.ts) загружается, один раз обучает модель и подписывается на прогноз. Обучение, обновления и инвалидацию проверяет [reactivity.test.ts](test/reactivity.test.ts).
+- **Индекс для агентов.** [llms.txt.ts](src/pages/llms.txt.ts) собирает `/foldy/llms.txt` из каталогов руководств и примеров. После переименования файлов или основной ветки проверьте ссылки на страницы и исходники.
 - **Руководства** лежат в `docs/` каждой библиотеки. Переводы находятся в `docs/ru/`. Сохраняйте порядок заголовков и одинаковые блоки кода. Относительные ссылки между файлами работают на GitHub. При сборке [плагин Markdown](src/docs/remark-workspace-links.ts) переводит их в адреса сайта.
 - **Установка.** В [первом уроке](../frame/docs/ru/start.md) и [корневом README](../../README.ru.md) описан локальный запуск примеров. Когда выйдет первый релиз [`@foldy` в npm](https://www.npmjs.com/org/foldy), обновите обе инструкции на двух языках.
 - **Новые страницы** добавляйте в [routes.ts](src/docs/routes.ts). Первый абзац задаёт описание. Заголовки нужны для навигации, смены языка и поиска. Английская версия открывается по адресу `/foldy/`, русская — `/foldy/ru/`.
 - **Примеры** пишите в каталоге `examples/` библиотеки. В [examples.ts](src/docs/examples.ts) добавьте вопрос и ожидаемый результат на обоих языках. Astro покажет исходный файл TypeScript.
-- **Иллюстрации** вставляйте между абзацами маркером `<!-- interactive -->` в обеих версиях. Укажите компонент в [Illustration.astro](src/demos/Illustration.astro). Модуль [data.ts](src/demos/data.ts) выполняет примеры при сборке, браузер переключает готовые результаты. Проверьте ответы в [demo.test.ts](test/demo.test.ts).
-
+- **Иллюстрации** вставляйте между абзацами маркером `<!-- interactive -->` в обеих версиях. Укажите компонент в [Illustration.astro](src/demos/Illustration.astro). Для второго примера на странице добавьте имя, как в `<!-- interactive:live-stock -->`. В [LiveStock.astro](src/demos/LiveStock.astro) запись в память запускает пересчёт запроса. Для схем запросов Frame модуль [data.ts](src/demos/data.ts) рассчитывает шаги при сборке. Проверьте ответы в [demo.test.ts](test/demo.test.ts).
 - **Статистика.** [stats-data.ts](src/demos/stats-data.ts) рассчитывает графики по тем же сменам, что и консольные примеры. Следите, чтобы график, подпись и числа относились к одному наблюдению. В [Scrubber.astro](src/demos/Scrubber.astro) лежат ползунок и кнопки переключения, а [stats-demo.test.ts](test/stats-demo.test.ts) проверяет результаты на каждом шаге.
-- **Поиск по API.** В первом столбце [справочника по статистике](../stats/docs/ru/stats-api.md) укажите метод в виде `Stats.ols`, конструктор в виде `normal`. Модуль [stat-symbols.ts](src/docs/stat-symbols.ts) сформирует постоянную ссылку. Найдите `Distribution.normal`, перейдите к результату и смените язык. Выделение должно сохраниться на той же строке.
+- **Поиск по API.** В первом столбце [справочника по статистике](../stats/docs/ru/stats-api.md) укажите объявление модели в виде `Stats.Ols`, функцию в виде `Stats.ols`, распределение в виде `normal`. Модуль [stat-symbols.ts](src/docs/stat-symbols.ts) сформирует постоянную ссылку. Проверьте поиск по разным написаниям, перейдите к результату и смените язык. Выделение должно сохраниться на той же строке.
 
 ## Проверка сборки
 
@@ -35,6 +37,8 @@ bun run docs:check
 bun run docs:build
 bun run docs:preview
 ```
+
+На обеих версиях главной страницы установите порог 200 мс и проверьте, что вероятность равна 50 %. При 35 посетителях и цене 22 прогноз продаж должен измениться с 6,04 до 6,79. Отключите JavaScript и убедитесь, что после перезагрузки видны исходные значения.
 
 Проверьте навигацию на узком экране, найдите `Frame.withMaterialized` через Ctrl/⌘ K и смените язык по ссылке на конкретный раздел. Проверьте с клавиатуры [первый запрос](https://avytheone.github.io/foldy/ru/docs/start/), [пропущенную цену](https://avytheone.github.io/foldy/ru/docs/combine/), [ошибку в потоке](https://avytheone.github.io/foldy/ru/docs/results/), [общий снимок](https://avytheone.github.io/foldy/ru/docs/execution/) и [отключённую кассу](https://avytheone.github.io/foldy/ru/docs/layers/).
 

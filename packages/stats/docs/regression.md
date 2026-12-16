@@ -13,7 +13,7 @@ At 30 visitors, both estimates are **8.34**. The 95% interval for the mean is ab
 ## Fit once and ask two questions
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -24,11 +24,15 @@ const shifts = Frame.fromRows([
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
 
+class Sales extends Stats.Ols("side-b/Friday", {
+  version: 1, as: "expectedSales",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.ols(shifts, {
-    response: $ => $.sales,
-    predictors: $ => ({ traffic: $.visitors }),
-  })
+  const fit = yield* Sales.fit(shifts)
   const predictors = { traffic: 30 }
   const mean = yield* Stats.estimate(fit, { predictors })
   const next = yield* Stats.estimate(fit, { predictors, interval: "prediction" })
@@ -37,14 +41,14 @@ const report = Effect.gen(function*() {
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.ols` fits ordinary least squares. The slope is about **0.30 records per visitor**. Ten more visitors are associated with roughly three more sales. That relationship is estimated from shifts with 18 to 45 visitors and sufficient stock. Think twice before extending the line beyond that range.
+`Sales.fit` fits [the declared model](models.md) by ordinary least squares. The slope is about **0.30 records per visitor**. Ten more visitors are associated with roughly three more sales. That relationship is estimated from shifts with 18 to 45 visitors and sufficient stock. Think twice before extending the line beyond that range.
 
 The intercept is the fitted value at zero visitors. It can be unrealistic outside the data. Use `intercept: false` only if the model should pass through the origin. A straight line can predict a negative count. [Poisson regression](generalized-models.md) keeps the mean positive.
 
 ## Score the next schedule
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -54,20 +58,22 @@ const shifts = Frame.fromRows([
   { visitors: 29, sales: 8 }, { visitors: 25, sales: 7 }, { visitors: 45, sales: 13 },
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
-const schedule = Frame.fromRows([{ slot: "early", expected: 25 }, { slot: "late", expected: 40 }])
+const schedule = Frame.fromRows([{ slot: "early", visitors: 25 }, { slot: "late", visitors: 40 }])
+class Sales extends Stats.Ols("side-b/Friday", {
+  version: 1, as: "expectedSales",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.ols(shifts, {
-    response: $ => $.sales, predictors: $ => ({ traffic: $.visitors }),
-  })
-  return yield* schedule.pipe(
-    Stats.predict(fit, { as: "sales", predictors: $ => ({ traffic: $.expected }) }),
-    Frame.collect,
-  )
+  const fit = yield* Sales.fit(shifts)
+  return yield* Frame.collect(fit.predict(schedule))
 })
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.estimate` takes numbers in the units of the fitted features. `Stats.predict` adds a column to a lazy frame. It reuses the fitted expressions on compatible rows. On a different layout, bind **every** predictor name to a new expression, as above. Pick a fresh output name. Missing or nonfinite predictor values fail during execution. Decide how to handle them before scoring.
+`Stats.estimate` takes numbers in the units of the fitted features. `fit.predict(schedule)` adds `expectedSales` to the lazy frame using just `visitors`. If that column is called `expected` instead, use `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ traffic: $.expected }) })`. Rebind every predictor and choose a fresh output name. Handle missing or nonfinite predictor values before scoring.
 
 The [complete example](../examples/forecast.ts) trains on regular shifts and predicts on a new schedule. A model can outlive a snapshot. A plan that still reads that snapshot must finish inside its scope.
 

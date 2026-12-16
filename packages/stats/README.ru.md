@@ -4,6 +4,37 @@
 
 Анализируйте типизированные таблицы Foldy с помощью Effect. Выбирайте столбцы привычными выражениями запроса. Подберите распределение, сравните группы или обучите регрессию и примените её к новой таблице.
 
+## Одна модель для приложения
+
+Объявите модель классом, обучите её при создании слоя и получите прогноз на новых данных. У следующей смены пока нет поля `sold`.
+
+```ts
+import { Effect, Layer, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+class Sales extends Stats.Ols("example/Sales", {
+  version: 1, as: "expected",
+  requires: { visitors: Schema.Number },
+  trainOnly: { sold: Schema.Number },
+  predictors: $ => ({ traffic: $.visitors }),
+  response: $ => $.sold,
+}) {}
+
+const history = Frame.fromRows([
+  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
+])
+const next = Frame.fromRows([{ visitors: 30 }])
+
+const active = Layer.effect(Sales.Current, Sales.fit(history))
+const forecast = Sales.predict(next).pipe(Effect.flatMap(Frame.collect))
+console.table(await Effect.runPromise(forecast.pipe(
+  Effect.provide(active), Effect.provide(Frame.local),
+)))
+```
+
+При 30 посетителях прогноз равен **8 продажам**. Для разового запуска достаточно `const model = yield* Sales.fit(history)` и `model.predict(next)`. [Сохраните модель через Sales.Fitted](https://avytheone.github.io/foldy/ru/docs/models/) или [свяжите прогноз с Effect Atom](https://avytheone.github.io/foldy/ru/docs/reactivity/).
+
 ## Стоит ли отдать место полки под кабину прослушивания?
 
 Магазин сравнивает две смены каждую неделю. Кабина занимает место полки, с которой обычно продают две пластинки. На сколько больше продают в смену с кабиной?
@@ -44,6 +75,7 @@ console.log(result.n, result.dropped, result.estimate, result.confidenceInterval
 До первого релиза в npm [подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из корня репозитория.
 
 ```sh
+bun packages/stats/examples/sales.ts
 bun packages/stats/examples/paired-sales.ts
 ```
 

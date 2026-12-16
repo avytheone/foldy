@@ -22,6 +22,13 @@ export interface SampleSize {
 }
 export type Analysis<B, E, R> = Effect.Effect<B, E | FrameError | StatsError, R | Executor>
 
+// Distribute over the row union before NoInfer. Wrapping the row would only
+// check the keys shared by all variants, allowing a partial overwrite.
+type RowKeys<A> = A extends unknown ? keyof A : never
+export type Fresh<A, N extends string> = Extract<N, NoInfer<RowKeys<A>>> extends never ? unknown : never
+/** Original row with the numeric fields added by prediction or projection. */
+export type Scored<A, N extends string> = A & Readonly<Record<N, number>>
+
 interface Values {
   number: number; boolean: boolean; category: Category; binary: number | boolean
   count: number; positive: number; nonnegative: number; fraction: number

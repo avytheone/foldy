@@ -41,11 +41,14 @@ export interface Coefficient {
 
 export const model = Symbol("Stats.RegressionFit")
 declare const modelInput: unique symbol
-interface Parameters<K extends string> extends Pick<Design<K>, "features" | "expressions" | "exposureExpression" | "intercept" | "confidence"> {
+type Layout<K extends string> = Pick<Design<K>, "features" | "expressions" | "exposureExpression" | "intercept" | "confidence">
+type Summary<K extends string> = Layout<K> & SampleSize
+interface Parameters<K extends string> extends Layout<K> {
   readonly beta: readonly number[]
   readonly covariance: Columns
   readonly unit: number
   readonly residualVariance: number | null
+  readonly squares: { readonly residual: number; readonly total: number } | null
 }
 
 export interface RegressionFit<in out A extends object, K extends string> extends SampleSize {
@@ -114,14 +117,15 @@ function coefficient<K extends string>(
 }
 
 function report<K extends string>(
-  design: Design<K>, beta: number[], covariance: number[][], unit: number, residualVariance: number | null, logLikelihood: number | null,
+  design: Summary<K>, beta: readonly number[], covariance: Columns, unit: number, squares: Parameters<K>["squares"],
 ) {
   const { n, dropped, confidence, features, expressions, intercept } = design
   const p = beta.length, dfResidual = n - p
-  const df = residualVariance === null ? null : dfResidual
+  const df = squares === null ? null : dfResidual
   const critical = criticalValue(df, (1 - confidence) / 2)
   const params = Object.freeze({
-    features, expressions, exposureExpression: design.exposureExpression, intercept, confidence, unit, residualVariance,
+    features, expressions, exposureExpression: design.exposureExpression, intercept, confidence, unit, squares,
+    residualVariance: squares === null ? null : squares.residual / dfResidual,
     beta: Object.freeze(beta),
     covariance: Object.freeze(covariance.map(row => Object.freeze(row))),
   })
@@ -131,11 +135,16 @@ function report<K extends string>(
     coefficients[name] = coefficient(params, coordinate(params, basis, 0), df, confidence, critical)
   }
   return {
-    n, dropped, coefficients: Object.freeze(coefficients), dfResidual, logLikelihood,
+    n, dropped, coefficients: Object.freeze(coefficients), dfResidual,
     intercept: intercept ? coefficient(params, coordinate(params, undefined, 1), df, confidence, critical) : null,
-    aic: logLikelihood === null ? null : 2 * p - 2 * logLikelihood,
-    bic: logLikelihood === null ? null : Math.log(n) * p - 2 * logLikelihood,
     [model]: params,
+  }
+}
+
+function criteria(n: number, p: number, logLikelihood: number) {
+  return {
+    aic: result(2 * p - 2 * logLikelihood, "AIC"),
+    bic: result(Math.log(n) * p - 2 * logLikelihood, "BIC"),
   }
 }
 
@@ -146,7 +155,6 @@ export function linear<K extends string>(design: Design<K>, covariance: "classic
   const prediction = fitted(x, beta)
   const residuals = centered.map((y, i) => y - prediction[i]!)
   const dfResidual = n - x.length
-  const dfModel = design.features.length
   const ssTotal = dot(centered, centered)
   let ssResidual = dot(residuals, residuals)
   // A line through exact observations can still leave a few ulps after QR.
@@ -158,21 +166,35 @@ export function linear<K extends string>(design: Design<K>, covariance: "classic
   }
   const residualVariance = ssResidual / dfResidual
   const cov = covariance === "HC3" ? hc3(x, bread, residuals) : bread.map(row => row.map(b => b * residualVariance))
+  if (intercept) beta[0] = beta[0]! + origin + offset
+  const fit = olsReport(design, covariance, beta, cov, unit, ssResidual, ssTotal)
+  return { fit, bread, residuals, residualVariance, unit }
+}
+
+// Fitting and restoring a snapshot derive the entire report from the same
+// normalized parameters. No training rows or rounded coefficients are needed.
+export function olsReport<K extends string>(
+  design: Summary<K>, covariance: "classical" | "HC3", beta: readonly number[], cov: Columns,
+  unit: number, ssResidual: number, ssTotal: number,
+) {
+  const { n, intercept } = design
+  const dfResidual = n - beta.length, dfModel = design.features.length
+  const residualVariance = ssResidual / dfResidual
+  const squares = Object.freeze({ residual: ssResidual, total: ssTotal })
   const rSquared = ssTotal === 0 ? null : 1 - ssResidual / ssTotal
   const adjustedRSquared = rSquared === null ? null : 1 - (1 - rSquared) * (n - Number(intercept)) / dfResidual
   const fStatistic = covariance === "HC3" || residualVariance === 0 ? null
     : Math.max(0, ssTotal - ssResidual) / dfModel / residualVariance
   const logLikelihood = ssResidual === 0 ? null
-    : -n / 2 * (Math.log(2 * Math.PI) + 1 + Math.log(ssResidual / n) + 2 * Math.log(unit))
-  if (intercept) beta[0] = beta[0]! + origin + offset
-  const fit = Object.freeze({
-    ...report(design, beta, cov, unit, residualVariance, logLikelihood),
+    : result(-n / 2 * (Math.log(2 * Math.PI) + 1 + Math.log(ssResidual / n) + 2 * Math.log(unit)), "Log likelihood")
+  return Object.freeze({
+    ...report(design, beta, cov, unit, squares), logLikelihood,
+    ...(logLikelihood === null ? { aic: null, bic: null } : criteria(n, beta.length, logLikelihood)),
     family: "gaussian" as const, covariance, rSquared, adjustedRSquared, fStatistic,
     fPValue: fStatistic === null ? null : fRatio(dfModel, dfResidual, fStatistic, true),
     residualStdError: result(Math.sqrt(residualVariance) * unit, "Residual standard error"),
     residualSumSquares: result(ssResidual * unit * unit, "Residual sum of squares"),
   })
-  return { fit, bread, residuals, residualVariance, unit }
 }
 
 export function covarianceOf(value: OlsOptions<object, string>["covariance"] = "classical") {
@@ -201,20 +223,38 @@ export const glm: {
 } = dual(2, Effect.fn("Stats.glm")(function*<A extends object, E, R, K extends string>(
   input: Frame<A, E, R>, options: GlmOptions<A, K>,
 ): Effect.fn.Return<GlmFit<A, K>, E | FrameError | StatsError, R | Executor> {
-  const { family, maxIterations, tolerance } = yield* calculation(() => {
-    const { family, maxIterations = 100, tolerance = 1e-10 } = options ?? {}
-    if (family !== "binomial" && family !== "poisson") fail("InvalidArgument", 'family must be "binomial" or "poisson"')
-    if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) fail("InvalidArgument", "maxIterations must be a positive safe integer")
-    probability(tolerance, "tolerance", true)
-    return { family, maxIterations, tolerance }
-  })
-  const design = yield* training(input, family, options)
-  const { beta, covariance, logLikelihood, ...metrics } = yield* irls(design, family, maxIterations, tolerance)
-  return yield* calculation(() => Object.freeze({
-    ...report(design, beta, covariance, 1, null, logLikelihood), ...metrics, family, hasExposure: !!design.exposure, logLikelihood,
-    aic: 2 * beta.length - 2 * logLikelihood, bic: Math.log(design.n) * beta.length - 2 * logLikelihood,
-  }))
+  const settings = yield* calculation(() => glmSettings(options))
+  const design = yield* training(input, settings.family, options)
+  return yield* generalized(design, settings)
 }))
+
+export function glmSettings<F extends GlmFamily>(options: {
+  readonly family: F; readonly maxIterations?: number; readonly tolerance?: number
+}) {
+  const { family, maxIterations = 100, tolerance = 1e-10 } = options ?? {}
+  if (family !== "binomial" && family !== "poisson") fail("InvalidArgument", 'family must be "binomial" or "poisson"')
+  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) fail("InvalidArgument", "maxIterations must be a positive safe integer")
+  probability(tolerance, "tolerance", true)
+  return { family, maxIterations, tolerance }
+}
+
+export const generalized = Effect.fnUntraced(function*<K extends string, F extends GlmFamily>(
+  design: Design<K>, { family, maxIterations, tolerance }: ReturnType<typeof glmSettings<F>>,
+) {
+  const { beta, covariance, ...metrics } = yield* irls(design, family, maxIterations, tolerance)
+  return yield* calculation(() => glmReport(design, family, beta, covariance, metrics))
+})
+
+export function glmReport<K extends string, F extends GlmFamily>(
+  design: Summary<K>, family: F, beta: readonly number[], covariance: Columns,
+  metrics: Pick<GlmFit<object, K, F>, "logLikelihood" | "iterations" | "deviance" | "nullDeviance" | "pearsonChiSquare">,
+) {
+  const { logLikelihood, iterations, deviance, nullDeviance, pearsonChiSquare } = metrics
+  return Object.freeze({
+    ...report(design, beta, covariance, 1, null), logLikelihood, ...criteria(design.n, beta.length, logLikelihood),
+    family, hasExposure: !!design.exposureExpression, iterations, deviance, nullDeviance, pearsonChiSquare,
+  })
+}
 
 export interface Constraint<K extends string> {
   readonly weights: Readonly<Partial<Record<K, number>>>

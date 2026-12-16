@@ -1,10 +1,10 @@
 # Справочник по статистике
 
-Импортируйте `Stats`, `Distribution` и `StatsError` из `@foldy/stats`. Первые расчёты и их интерпретация разобраны в главе [Статистика в Side B](README.md).
+Импортируйте `Stats`, `Distribution` и `StatsError` из `@foldy/stats`. Начните с [обучения, сохранения и применения модели](models.md) или [сравнения парных смен](README.md).
 
 ## Выполнение и ошибки
 
-Методы анализа фреймов принимают `Stats.describe(frame, options)` и `frame.pipe(Stats.describe(options))`. Тип `Analysis<B, E, R>` сохраняет ошибки источника `E` и сервисы `R`. Полная сигнатура — `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Подключайте [исполнителя](../../../frame/docs/ru/layers.md) на границе приложения. Отдельный слой статистики не нужен. Тип `Stats.Engine<"describe" | "ols">` позволяет передать функции анализа только нужные методы.
+Методы анализа фреймов принимают `Stats.describe(frame, options)` и `frame.pipe(Stats.describe(options))`. Тип `Analysis<B, E, R>` сохраняет ошибки источника `E` и сервисы `R`. Полная сигнатура — `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Подключайте [исполнителя](../../../frame/docs/ru/layers.md) на границе приложения. Сервис с обученной моделью нужен только для вызовов через `Current`. Тип `Stats.Engine<"describe" | "fit">` позволяет передать функции анализа только нужные методы.
 
 ```ts
 import { Effect } from "effect"
@@ -128,6 +128,23 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 В двусторонних тестах Фишера и биномиальном тесте исходы упорядочены по вероятности при нулевой гипотезе. См. [сравнение долей](proportions.md). В тестах Манна — Уитни и Уилкоксона `method: "auto"` в указанных пределах выполняет точный условный расчёт по средним рангам. При превышении лимита `"exact"` вернёт ошибку. `"asymptotic"` использует нормальное приближение с учётом совпадений и опциональной поправкой `continuity`. Для двустороннего точного расчёта удваивается меньший хвост с включённой границей, результат ограничен единицей. В тесте Уилкоксона нулевые разности исключаются до ранжирования.
 
 `Stats.adjustPValues(values, { method })` возвращает Effect со скорректированными вероятностями в исходном порядке. Доступны `"holm"`, `"bonferroni"`, `"benjamini-hochberg"` и `"benjamini-yekutieli"`. В [эксперименте с плейлистами](groups-and-ranks.md) показан выбор семейства сравнений.
+
+## Объявления моделей
+
+[Объявите модель](models.md) через `class Sales extends Stats.Ols(id, options) {}` или `const Sales = Stats.Ols(id, options)`. Задайте уникальный непустой идентификатор и целую положительную `version`. Два набора схем описывают типы уже декодированных полей. `requires` нужен при обучении и прогнозе. `trainOnly` добавляет поля для отклика или ключа сортировки. Указывайте каждое поле один раз.
+
+| Метод | Вход | Результат |
+| --- | --- | --- |
+| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Линейная модель с `fit`, `predict`, `Current` и `Fitted`. Тип результата обучения — `NamedOls`. |
+| `Stats.Glm` | Те же поля с `family` и необязательной экспозицией Пуассона `exposure` вместо `covariance` | Объявление с результатом `NamedGlm`. Для признаков и экспозиции доступны только поля `requires`. |
+| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | Объявление с результатом `NamedPca`. Вызов `model.project(frame)` добавляет все оси. `yield* Profile.project(frame)` берёт модель из `Profile.Current`. |
+| `Stats.fit` | `frame, Sales` или `Sales` в цепочке | Тот же Effect, что и у `Sales.fit(frame)`. Сохраняет ошибки и зависимости источника. |
+
+Объявления принимают параметры обучения и выборки соответствующих функций ниже. Вызов `model.predict(frame)` добавляет столбец с именем из `as` (по умолчанию `prediction`). Вызов `yield* Sales.predict(frame)` получает обученную модель из `Sales.Current`. Оба плана ленивые. Используйте `Stats.predict`, чтобы сменить имя результата или привязку, и `Stats.project`, чтобы выбрать отдельные оси.
+
+Тип объявления — `typeof Sales`, обученного значения — `typeof Sales.Fitted.Type`, снимка — `typeof Sales.Fitted.Encoded`. Пакет экспортирует типы базовых классов `OlsModel`, `GlmModel` и `PcaModel`. Если столбец прогноза назван `expectedSales`, тип строки меняется с `A` на `Scored<A, "expectedSales">`. Имя должно быть свободно во всех вариантах `A`.
+
+`Sales.Fitted` — кодек Effect Schema с версией. `Schema.fromJsonString(Sales.Fitted)` сохраняет результат обучения в JSON и восстанавливает его без чтения источника. Несовместимый снимок даёт `SchemaError`. Для разового анализа можно вызвать напрямую `Stats.ols`, `Stats.glm` и `Stats.pca`.
 
 ## Регрессия и прогноз
 

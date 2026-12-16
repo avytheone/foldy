@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Agg, Expr, Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -10,27 +10,28 @@ const shifts = Frame.fromRows([
   { host: true, hours: 1, sales: 4 }, { host: true, hours: 2, sales: 6 },
 ])
 
+export class HourlySales extends Stats.Glm("side-b/HourlySales", {
+  version: 1,
+  requires: { host: Schema.Boolean, hours: Schema.Number },
+  trainOnly: { sales: Schema.Number },
+  as: "expected",
+  family: "poisson",
+  response: $ => $.sales,
+  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  exposure: $ => $.hours,
+}) {}
+
 export const coverage = Effect.gen(function*() {
   const totals = yield* shifts.pipe(
     Frame.groupBy($ => ({ host: $.host })),
     Frame.summarize($ => ({ hours: Agg.sum($.hours), sales: Agg.sum($.sales) })),
     Frame.collect,
   )
-  const fit = yield* Stats.glm(shifts, {
-    family: "poisson",
-    response: $ => $.sales,
-    predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
-    exposure: $ => $.hours,
-  })
+  const fit = yield* HourlySales.fit(shifts)
   const schedule = Frame.fromRows([1, 3, 6].flatMap(hours => [
-    { staffed: 0, hours }, { staffed: 1, hours },
+    { host: false, hours }, { host: true, hours },
   ]))
-  const plans = yield* schedule.pipe(
-    Stats.predict(fit, {
-      as: "expected", predictors: $ => ({ staffed: $.staffed }), exposure: $ => $.hours,
-    }),
-    Frame.collect,
-  )
+  const plans = yield* Frame.collect(fit.predict(schedule))
   const host = fit.coefficients.staffed
   return {
     totals, plans, ratio: Math.exp(host.estimate),

@@ -13,7 +13,7 @@
 ## Постройте одну модель для двух вопросов
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -24,11 +24,15 @@ const shifts = Frame.fromRows([
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
 
+class Sales extends Stats.Ols("side-b/Friday", {
+  version: 1, as: "expectedSales",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.ols(shifts, {
-    response: $ => $.sales,
-    predictors: $ => ({ traffic: $.visitors }),
-  })
+  const fit = yield* Sales.fit(shifts)
   const predictors = { traffic: 30 }
   const mean = yield* Stats.estimate(fit, { predictors })
   const next = yield* Stats.estimate(fit, { predictors, interval: "prediction" })
@@ -37,14 +41,14 @@ const report = Effect.gen(function*() {
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.ols` оценивает линейную регрессию методом наименьших квадратов. Наклон равен примерно **0,30 пластинки на посетителя**. Дополнительные десять посетителей связаны с ростом продаж примерно на три пластинки. Модель построена по сменам с достаточным запасом и посещаемостью от 18 до 45 человек. За пределами этого диапазона продолжение прямой требует обоснования.
+`Sales.fit` оценивает [объявленную модель](models.md) методом наименьших квадратов. Наклон равен примерно **0,30 пластинки на посетителя**. Дополнительные десять посетителей связаны с ростом продаж примерно на три пластинки. Модель построена по сменам с достаточным запасом и посещаемостью от 18 до 45 человек. За пределами этого диапазона продолжение прямой требует обоснования.
 
 Свободный член — прогноз при нулевой посещаемости. За пределами данных он может оказаться неправдоподобным. Задавайте `intercept: false`, только если прямая должна проходить через начало координат. Линейная модель может предсказать отрицательное количество. [Регрессия Пуассона](generalized-models.md) даёт положительное среднее.
 
 ## Примените модель к расписанию
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -54,20 +58,22 @@ const shifts = Frame.fromRows([
   { visitors: 29, sales: 8 }, { visitors: 25, sales: 7 }, { visitors: 45, sales: 13 },
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
-const schedule = Frame.fromRows([{ slot: "early", expected: 25 }, { slot: "late", expected: 40 }])
+const schedule = Frame.fromRows([{ slot: "early", visitors: 25 }, { slot: "late", visitors: 40 }])
+class Sales extends Stats.Ols("side-b/Friday", {
+  version: 1, as: "expectedSales",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.ols(shifts, {
-    response: $ => $.sales, predictors: $ => ({ traffic: $.visitors }),
-  })
-  return yield* schedule.pipe(
-    Stats.predict(fit, { as: "sales", predictors: $ => ({ traffic: $.expected }) }),
-    Frame.collect,
-  )
+  const fit = yield* Sales.fit(shifts)
+  return yield* Frame.collect(fit.predict(schedule))
 })
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.estimate` принимает числа в единицах признаков модели. `Stats.predict` добавляет столбец в ленивый фрейм. Для совместимых строк он повторно использует выражения, заданные при обучении. Для новой структуры привяжите **все** признаки по имени к новым выражениям, как в примере. Выберите свободное имя столбца. Пропуски, NaN и бесконечности в признаках приводят к ошибке выполнения. Обработайте их заранее.
+В `Stats.estimate` передайте числа в единицах признаков модели. Вызов `fit.predict(schedule)` добавит в ленивый фрейм столбец `expectedSales`. Для этого достаточно поля `visitors`. Если в расписании оно называется `expected`, задайте привязку явно через `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ traffic: $.expected }) })`. Укажите все признаки и выберите свободное имя результата. Обработайте пропуски и неконечные значения до расчёта.
 
 [Полный пример](../../examples/forecast.ts) обучается на обычных сменах и даёт прогноз по новому расписанию. Модель можно использовать и после закрытия снимка. План, который всё ещё читает снимок, нужно выполнить в пределах его области действия.
 

@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Columns, Frame } from "@foldy/frame"
 import { Distribution, Stats } from "@foldy/stats"
 import { audience } from "../../../stats/examples/audience.ts"
@@ -33,11 +33,14 @@ const pairs = Effect.forEach(steps(0, 4), target => pairedSales(target).pipe(
   })),
 ))
 
+class Plays extends Stats.Ols("side-b/Plays", {
+  version: 1, requires: { plays: Schema.Number }, trainOnly: { booth: Schema.Number },
+  response: $ => $.booth, predictors: $ => ({ plays: $.plays }),
+}) {}
+
 const scatter = Effect.forEach([false, true], includeLaunch => Effect.gen(function*() {
   const { n, r, rho, tau } = yield* audience(includeLaunch)
-  const fit = yield* Stats.ols(includeLaunch ? pilot : regular, {
-    response: $ => $.booth, predictors: $ => ({ plays: $.plays }),
-  })
+  const fit = yield* Plays.fit(includeLaunch ? pilot : regular)
   return { n, r, rho, tau, intercept: fit.intercept!.estimate, slope: fit.coefficients.plays.estimate }
 }))
 

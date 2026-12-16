@@ -4,10 +4,30 @@ import { join } from "node:path"
 import { Agg, Frame, Rows } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 import { Stats } from "@foldy/stats"
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import pl from "nodejs-polars"
 import { expect, test } from "vitest"
+import { forecast, load, Sales, train, upcoming } from "../examples/sales.ts"
 import { close, reference, rows } from "./fixtures.ts"
+
+test("a locally trained Sales layer scores an unlabeled Parquet schedule", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "foldy-schedule-"))
+  try {
+    const file = join(dir, "upcoming.parquet")
+    const [json, schedule, expected] = await Effect.runPromise(
+      Effect.all([train, Frame.collect(upcoming), forecast]).pipe(Effect.provide(Frame.local)),
+    )
+    pl.DataFrame([...schedule]).withColumns(pl.col("visitors").cast(pl.Float64), pl.col("price").cast(pl.Float64)).writeParquet(file)
+    const scan = Polars.scanParquet<typeof schedule[number]>(file, { visitors: true, price: true, slot: true })
+    const scored = await Effect.runPromise(Sales.predict(scan).pipe(
+      Effect.flatMap(Frame.collect), Effect.provide(load(json)), Effect.provide(Polars.layerReadOnly),
+    ))
+    expect(scored.map(({ expectedSales, ...rest }) => rest)).toEqual(schedule)
+    close(scored.map(row => row.expectedSales), expected.map(row => row.expectedSales), 12)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
 
 test("fit, score and summarize on Parquet without changing executors", async () => {
   const dir = await mkdtemp(join(tmpdir(), "foldy-models-"))
@@ -26,10 +46,12 @@ test("fit, score and summarize on Parquet without changing executors", async () 
       const interval = yield* source.pipe(Stats.bootstrapMean({ value: $ => $.x, clusterBy: $ => $.q }))
       const expected = yield* Stats.bootstrapMean(data, { value: row => row.x, clusterBy: row => row.q })
       expect(interval).toMatchObject({ ...expected, clusters: 5, n: 12 })
-      const pca = yield* Stats.pca(source, {
+      class Profile extends Stats.Pca("test/parquet/Profile", {
+        version: 1, requires: { x: Schema.Number, y: Schema.Number }, trainOnly: { id: Schema.String },
         rowOrder: ["id"], columns: $ => ({ a: $.x, b: $.y }), axes: ["first"], maxRows: 12,
-      })
-      const scores = yield* Frame.collect(source.pipe(Stats.project(pca, { axes: ["first"] })))
+      }) {}
+      const pca = yield* Profile.fit(source)
+      const scores = yield* Frame.collect(source.pipe(pca.project))
       expect(scores).toHaveLength(data.length)
       expect(scores.reduce((sum, row) => sum + row.first ** 2, 0) / 11).toBeCloseTo(pca.axes.first.eigenvalue, 9)
       expect(yield* Effect.flip(source.pipe(Stats.pca({
@@ -40,10 +62,15 @@ test("fit, score and summarize on Parquet without changing executors", async () 
       })
       const diagnosticRows = yield* Frame.collect(diagnostics).pipe(Effect.provide(Frame.local))
       close(diagnosticRows.map(r => r.cooksDistance), reference.influence.cooks)
-      const rates = yield* source.pipe(Stats.glm({
+      class Rates extends Stats.Glm("test/parquet/Rates", {
+        version: 1, as: "score", requires: { x: Schema.Number, q: Schema.Number, hours: Schema.Number },
+        trainOnly: { y: Schema.Number },
         family: "poisson", response: $ => $.y, predictors: $ => ({ hours: $.x, q: $.q }), exposure: $ => $.hours,
-      }))
-      const counts = yield* source.pipe(Stats.predict(rates, { as: "score" }), Frame.collect)
+      }) {}
+      const rates = yield* Rates.fit(source)
+      const restored = Schema.decodeSync(Rates.Fitted)(Schema.encodeSync(Rates.Fitted)(rates))
+      const forecast = yield* Rates.predict(source).pipe(Effect.provideService(Rates.Current, restored))
+      const counts = yield* Frame.collect(forecast)
       close(counts.map(row => row.score), reference.regression.rates.fitted, 8)
       const invalid = Stats.predict(rates, source, {
         as: "bad", predictors: $ => ({ hours: $.x, q: $.q }), exposure: $ => $.q,

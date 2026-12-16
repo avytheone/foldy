@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Columns, Frame, Rows } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -10,17 +10,22 @@ const releases = Frame.fromRows([
   { title: "Mono", listens: 7, orders: 8 },
 ])
 
+export class Profile extends Stats.Pca("side-b/Profile", {
+  version: 1,
+  requires: { listens: Schema.Number, orders: Schema.Number },
+  trainOnly: { title: Schema.String },
+  columns: $ => ({ listens: $.listens, orders: $.orders }),
+  rowOrder: ["title"],
+  scale: { method: "z-score", ddof: 1 },
+  axes: ["PC1"],
+  orient: { rule: "first-significant-loading", tolerance: 1e-8 },
+  onConstant: "reject",
+}) {}
+
 const report = Frame.withMaterialized(releases, snapshot => Effect.gen(function*() {
-  const fit = yield* snapshot.pipe(Stats.pca({
-    columns: $ => ({ listens: $.listens, orders: $.orders }),
-    rowOrder: ["title"],
-    scale: { method: "z-score", ddof: 1 },
-    axes: ["PC1"],
-    orient: { rule: "first-significant-loading", tolerance: 1e-8 },
-    onConstant: "reject",
-  }))
+  const fit = yield* Profile.fit(snapshot)
   const scores = yield* snapshot.pipe(
-    Stats.project(fit, { axes: ["PC1"] }),
+    fit.project,
     Columns.select($ => ({ title: $.title, score: $.PC1 })),
     Rows.orderBy($ => [$.score.desc()]),
     Frame.collect,

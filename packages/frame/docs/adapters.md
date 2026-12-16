@@ -14,6 +14,8 @@ A till SDK returns an array. A shipping client consumes rows. A database can run
 
 Use `Effect.tryPromise` to suspend a promise-producing read and map failures into your application’s error type. Construct a client in a layer. Open a cursor per subscription and close it on completion, failure and interruption. [The byte example](../../io/examples/bytes.ts) works entirely without a path.
 
+For named operations, `@foldy/frame/adapter` exports `ColumnSchemas` for the map of required fields and `RequiredColumns<C>` for their decoded row type. These are the types behind `Filter` and [model declarations](../../stats/docs/models.md). Decode raw data at the source.
+
 ## Decorate an executor
 
 Here is a layer that records how many rows `collect` and `preview` hand to the application. It needs an existing `Executor` during construction.

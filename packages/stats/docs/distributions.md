@@ -37,6 +37,23 @@ Use `survival` directly for rare events. Subtracting a rounded CDF from one can 
 
 A count quantile stays on the lower step at an exact boundary. Suppose four visitors each buy one copy independently with probability 0.5. With `Distribution.binomial({ trials: 4, probability: 0.5 })`, two copies cover 11 of the 16 equally likely outcomes. At `11 / 16` the quantile is **two**. At 0.69 it is **three**.
 
+## Response time
+
+What fraction of requests take longer than 225 ms? The homepage uses a normal distribution with mean 200 ms and standard deviation 30 ms. The shading on the front curve marks the upper tail. The calculation includes times beyond the right edge of the chart.
+
+```ts
+import { Effect } from "effect"
+import { Distribution } from "@foldy/stats"
+
+const risk = Effect.gen(function*() {
+  const latency = yield* Distribution.normal({ mean: 200, stdDev: 30 })
+  return latency.survival(225)
+})
+console.log((100 * await Effect.runPromise(risk)).toFixed(2) + "%")
+```
+
+The answer is **20.23%**. Move the threshold to 200 ms and the probability rises to **50%** by symmetry. This is an illustration. For measured latencies, check the shape of the upper tail against the observations with `Stats.empirical`.
+
 ## Check the assumption against the shop
 
 ```ts

@@ -2,8 +2,8 @@
 import { filters, stock } from "./data.ts"
 import type { Language } from "../docs/routes.ts"
 import Cover from "../components/Cover.astro"
-interface Props { lang: Language; home?: boolean }
-const { lang, home = false } = Astro.props
+interface Props { lang: Language }
+const { lang } = Astro.props
 const en = lang === "en"
 const top = 38
 const y = (index: number) => top + index * 64
@@ -18,9 +18,8 @@ const end = `)),
   ]),
 )`
 ---
-<div class:list={["shelf-lab", { "home-lab": home }]} data-stock={JSON.stringify(outputs)}>
+<div class="shelf-lab" data-stock={JSON.stringify(outputs)}>
   <div class="experiment">
-    <slot />
     <div class="stepper" data-needs-js>
       <span>{label}</span>
       <button class="plain" data-dec aria-label={en ? "Lower the threshold" : "Уменьшить порог"}>−</button>

@@ -1,6 +1,6 @@
 # API reference
 
-Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for `pipe`.
+Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for `pipe`. For `Stats.Ols`, `Stats.Glm` and `Stats.Pca`, see [model declarations](../../stats/docs/models.md) and the [statistics API](../../stats/docs/stats-api.md).
 
 ## Frame inputs
 

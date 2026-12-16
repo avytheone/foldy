@@ -10,7 +10,7 @@ interface Props { lang: Language; path: string; title: string; description: stri
 const { lang, path, title, description, missing = false } = Astro.props
 const en = lang === "en"
 const canonical = project.origin + url(lang, path)
-const pageTitle = title + " · " + project.name
+const pageTitle = !path && !missing ? project.name + " — effective data science" : title + " · " + project.name
 const inStats = path.startsWith("docs/examples/stats/") || guides.some(guide => guide.path === path && guide.pkg === "stats")
 const reference = inStats ? "docs/stats-api" : "docs/api"
 const nav = [
@@ -43,7 +43,7 @@ const current = path.startsWith("docs/examples") ? "docs/examples" : path === re
       <meta property="og:image" content={project.origin + base + "foldy.png"} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={en ? "Foldy, data frames for Effect" : "Foldy, таблицы для Effect"} />
+      <meta property="og:image:alt" content="Foldy — effective data science" />
       <meta name="twitter:card" content="summary_large_image" />
     </>}
     <noscript>
@@ -85,6 +85,7 @@ const current = path.startsWith("docs/examples") ? "docs/examples" : path === re
         <span>{en ? "Built with" : "На базе"} <a href="https://effect.website/">Effect 4</a></span>
         <a href={github + "/blob/main/LICENSE"}>MIT</a>
         <a href={base + "fonts.txt"}>{en ? "Fonts" : "Шрифты"}</a>
+        <a href={base + "llms.txt"}>llms.txt</a>
         <a href={github + "/issues"}>{en ? "Report an issue" : "Сообщить об ошибке"} <Icon name="external" size={14}/></a>
         <a href={github}>GitHub <Icon name="external" size={14}/></a>
       </div>

@@ -7,7 +7,7 @@ Two questions need different predictions. How many records will the shop sell? W
 Use `family: "poisson"` for nonnegative integer counts. The model fits the natural log of the conditional mean. Each shift here has the same duration. We assume no stock limit on these twelve shifts.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Distribution, Stats } from "@foldy/stats"
 
@@ -18,11 +18,15 @@ const shifts = Frame.fromRows([
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
 
+class Orders extends Stats.Glm("side-b/ShiftOrders", {
+  version: 1, family: "poisson",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* shifts.pipe(Stats.glm({
-    family: "poisson", response: $ => $.sales,
-    predictors: $ => ({ traffic: $.visitors }),
-  }))
+  const fit = yield* Orders.fit(shifts)
   const mean = yield* Stats.estimate(fit, { predictors: { traffic: 30 } })
   const orders = yield* Distribution.poisson({ rate: mean.estimate })
   return { mean, risk: orders.survival(8), stock: yield* orders.quantile(0.9) }
@@ -51,7 +55,7 @@ A month later, Side B sometimes assigns a host to help listeners. The booth sold
 Use `exposure` for the time each count covers. A Poisson model adds `log(hours)` to the linear predictor with a fixed coefficient of one. If the hourly rate stays the same, twice the hours give twice the expected sales. Pass a positive duration in its original units. Foldy takes the logarithm.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Expr, Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -62,13 +66,16 @@ const shifts = Frame.fromRows([
   { host: true, hours: 1, sales: 4 }, { host: true, hours: 2, sales: 6 },
 ])
 
+class HourlySales extends Stats.Glm("side-b/HourlySales", {
+  version: 1, family: "poisson", as: "expected",
+  requires: { host: Schema.Boolean, hours: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  exposure: $ => $.hours,
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.glm(shifts, {
-    family: "poisson",
-    response: $ => $.sales,
-    predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
-    exposure: $ => $.hours,
-  })
+  const fit = yield* HourlySales.fit(shifts)
   const hour = yield* Stats.estimate(fit, { predictors: { staffed: 1 } })
   const shift = yield* Stats.estimate(fit, { predictors: { staffed: 1 }, exposure: 3 })
   return [hour.estimate, shift.estimate, Math.exp(fit.coefficients.staffed.estimate)]
@@ -78,14 +85,14 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 With a host the fitted rate is **3 per hour**, or **9 in three hours**. Without a host it is **2 per hour**. The rate ratio is **1.5**, with an approximate 95% confidence interval from **0.79 to 2.84**. Equal rates remain plausible. Staff coverage also depends on the schedule, so this comparison alone cannot establish cause and effect.
 
-[Score both schedules](../examples/booth-hours.ts). `Stats.predict(fit, { as: "expected" })` reuses the fitted exposure expression. When you [supply new predictors](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html), exposure defaults to one. Supply `exposure: $ => $.hours` alongside `predictors` for the expected count over each new shift. Use the same time units as in training.
+[Score both schedules](../examples/booth-hours.ts). `fit.predict(schedule)` reuses the fitted exposure expression. When you [supply new predictors](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html), exposure defaults to one. Supply `exposure: $ => $.hours` alongside `predictors` for the expected count over each new shift. Use the same time units as in training.
 
 ## A probability for one visitor
 
 Use `family: "binomial"` with a boolean or 0/1 response per trial. The logit link models log odds. Code a yes/no predictor explicitly with `Expr.ifElse`.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Expr, Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -93,11 +100,15 @@ const visits = Frame.fromRows(Array.from({ length: 13 }, (_, i) => ({
   invited: i < 8,
   bought: i < 6 || i === 8,
 })))
+class Purchase extends Stats.Glm("side-b/Purchase", {
+  version: 1, family: "binomial", as: "probability",
+  requires: { invited: Schema.Boolean }, trainOnly: { bought: Schema.Boolean },
+  response: $ => $.bought,
+  predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.glm(visits, {
-    family: "binomial", response: $ => $.bought,
-    predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
-  })
+  const fit = yield* Purchase.fit(visits)
   const invited = yield* Stats.estimate(fit, { predictors: { invitation: 1 } })
   const others = yield* Stats.estimate(fit, { predictors: { invitation: 0 } })
   const oddsRatio = Math.exp(fit.coefficients.invitation.estimate)
@@ -111,7 +122,7 @@ With just an intercept and an invitation indicator, fitted probabilities reprodu
 ## Read the model output
 
 - `fit.coefficients`, `Stats.contrast` and `Stats.wald` operate on the **link scale**. Exponentiating a Poisson slope gives a multiplier of the expected count per unit change in the predictor, holding other predictors fixed.
-- `Stats.estimate` transforms fitted values and interval endpoints back to the **response scale**. `Stats.predict` adds fitted means or probabilities to rows. Individual prediction intervals are available only for classical OLS.
+- `Stats.estimate` transforms fitted values and interval endpoints back to the **response scale**. `fit.predict` adds fitted means or probabilities to rows. Individual prediction intervals are available only for classical OLS.
 - Coefficient intervals and p-values use asymptotic normal theory. Likelihood, AIC and BIC are useful for comparing models of the same observations and response with comparable likelihoods. Check `n` and the actual included rows first.
 
 ## When fitting stops

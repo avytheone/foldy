@@ -1,5 +1,6 @@
 import { bootstrapMean } from "./bootstrap.ts"
 import { histogram } from "@foldy/frame/adapter"
+import { fit, Glm, Ols, Pca } from "./models.ts"
 import { pca, project } from "./pca.ts"
 import { describe, empirical } from "./descriptive.ts"
 import { fitDistribution } from "./fitting.ts"
@@ -19,6 +20,8 @@ export { StatsError, type StatsErrorReason } from "./error.ts"
 export { Distribution, type ProbabilityDistribution, type ContinuousDistribution, type DiscreteDistribution } from "./distribution.ts"
 export type { BootstrapMeanOptions, BootstrapMeanResult, FrameBootstrapMeanOptions, FrameBootstrapMeanResult } from "./bootstrap.ts"
 export type { HistogramOptions } from "@foldy/frame/adapter"
+export type { GlmModel, NamedGlm, NamedOls, NamedPca, OlsModel, PcaModel } from "./models.ts"
+export type { Current, ModelDefinition } from "./internal/declaration.ts"
 export type { PcaAxis, PcaFit, PcaOptions } from "./pca.ts"
 export type { DescribeOptions, Description, EmpiricalDistribution } from "./descriptive.ts"
 export type { DistributionFit, FitDistributionOptions, FitFamily } from "./fitting.ts"
@@ -34,7 +37,7 @@ export type { WaldResult } from "./wald.ts"
 export type { Estimate, EstimateOptions } from "./prediction.ts"
 export type { Autocorrelation, AutocorrelationOptions, LagDiagnostic, KolmogorovSmirnovOptions, KolmogorovSmirnovResult } from "./diagnostics.ts"
 export type { Alternative, ConfidenceInterval, ConfidenceOptions, TestOptions, TestResult } from "./internal/inference.ts"
-export type { Analysis, Category, NumericColumns, SampleOptions, SampleSize, Selector, Statistic } from "./internal/sample.ts"
+export type { Analysis, Category, NumericColumns, SampleOptions, SampleSize, Scored, Selector, Statistic } from "./internal/sample.ts"
 
 export const Stats = {
   /** Summarize a measurement with linear quartiles, dispersion and adjusted shape statistics. */
@@ -77,6 +80,14 @@ export const Stats = {
   autocorrelation,
   /** Adjust a family of p-values, preserving its original order. */
   adjustPValues,
+  /** Declare a versioned linear model with separate training and prediction inputs. */
+  Ols,
+  /** Declare a binomial or Poisson model with optional exposure for counts. */
+  Glm,
+  /** Declare principal components with training-only ordering keys. */
+  Pca,
+  /** Fit a declaration directly or in a frame pipeline. */
+  fit,
   /** Fit ordinary least squares with classical or HC3 standard errors. */
   ols,
   /** Fit least squares once and get a local frame of keyed influence diagnostics. */

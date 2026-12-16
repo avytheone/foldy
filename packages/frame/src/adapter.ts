@@ -1,5 +1,5 @@
 export { decodedStream, external } from "./source.ts"
-export { extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat64 } from "./frame.ts"
+export { type ColumnSchemas, type RequiredColumns, extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat64 } from "./frame.ts"
 export { histogram } from "./agg.ts"
 export { expressionNode, type HistogramOptions, type MomentSpec, type QuantileSpec, type ScalarNode } from "./internal/expression.ts"
 export type { Address, ExternalSource, IndexAtom, MaterializedPlan, Operation, Output, Plan, ScopedColumns, SeriesPlan, StoredTable } from "./internal/plan.ts"

@@ -1,0 +1,57 @@
+---
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+import { url, type Language } from "../docs/routes.ts"
+import { examples } from "../demos/home-examples.ts"
+import source from "../demos/home-examples.ts?raw"
+import scenario from "../../../stats/examples/what-if.ts?raw"
+import CodePanel from "./CodePanel.astro"
+import Icon from "./Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const results = await Effect.runPromise(examples.pipe(Effect.provide(Frame.local)))
+// Use the checked TypeScript source for each displayed snippet.
+function snippet(file: string, name: string) {
+  const start = file.indexOf("  const " + name + " =")
+  const end = file.indexOf("\n\n", start)
+  if (start < 0 || end < 0) throw new Error("Missing example " + name)
+  return file.slice(start, end).replace(/^  /gm, "")
+}
+const items = [
+  {
+    title: en ? "Typed" : "Типы", slug: "queries",
+    text: en ? "Turn milliseconds into seconds. TypeScript knows the new column name, its type and which services the query needs."
+      : "Переведите миллисекунды в секунды. TypeScript знает имя и тип нового столбца, а также нужные запросу сервисы.",
+    code: snippet(source, "times"), output: "Frame<{ readonly seconds: number }>",
+  },
+  {
+    title: en ? "Composable" : "Композиция", slug: "aggregation",
+    text: en ? "Filter three requests of 240, 175 and 320 ms. Pass the slow ones straight into an aggregate. Collect once at the end."
+      : "Выберите из трёх запросов те, что заняли больше 200 мс, и посчитайте среднее. Для 240, 175 и 320 мс в расчёт попадут два значения.",
+    code: snippet(source, "slow"), output: `[ { mean: ${results.slow[0]!.mean} } ]`,
+  },
+  {
+    title: en ? "Reproducible" : "Воспроизводимость", slug: "models",
+    text: en ? "Save a fitted model and restore it in another process. Keep the coefficients, their uncertainty and the same predictions."
+      : "Сохраните обученную модель и загрузите её в другом процессе. Коэффициенты, интервалы и прогнозы сохранятся.",
+    code: snippet(source, "model"), output: `expectedSales  [${results.forecast.map(row => row.expectedSales.toFixed(2)).join(", ")}]`,
+  },
+  {
+    title: en ? "Reactive" : "Реактивность", slug: "reactivity",
+    text: en ? "Store the next shift in an Effect Atom. Change the visitor count or price to update the forecast without retraining."
+      : "Сохраните параметры смены в Effect Atom. При смене цены или посещаемости прогноз обновится без переобучения.",
+    code: snippet(scenario, "shift"), output: "",
+  },
+]
+---
+<section class="wrap principles" id="examples" aria-label={en ? "Foldy in TypeScript" : "Foldy в TypeScript"}>
+  {items.map(({ title, slug, text, code, output }) =>
+    <article>
+      <h2><a href={url(lang, "docs/" + slug)}><span>{title}<b>.</b></span><Icon name="arrow" size={27}/></a></h2>
+      <p>{text}</p>
+      <CodePanel {code} />
+      {output && <div class="type-result"><code>{output}</code></div>}
+    </article>
+  )}
+</section>

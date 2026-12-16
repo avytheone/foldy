@@ -33,8 +33,8 @@ test("the shorter schedule sells fewer records overall and more per hour", () =>
   const self = schedule.totals.find(t => !t.host)!
   assert.ok(hosted.sales! < self.sales! && schedule.ratio > 1)
   assert.ok(schedule.lower < 1 && schedule.upper > 1)
-  for (const { staffed, hours, expected } of schedule.plans) {
-    const observed = staffed ? hosted : self
+  for (const { host, hours, expected } of schedule.plans) {
+    const observed = host ? hosted : self
     assert.ok(Math.abs(expected - hours * observed.sales! / observed.hours!) < 1e-10)
   }
 })

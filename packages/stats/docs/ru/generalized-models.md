@@ -7,7 +7,7 @@
 Для неотрицательных целых значений используйте `family: "poisson"`. Модель описывает натуральный логарифм условного среднего. В нашем примере все смены длятся одинаково. Предполагаем, что в эти двенадцать смен запас не ограничивал продажи.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Distribution, Stats } from "@foldy/stats"
 
@@ -18,11 +18,15 @@ const shifts = Frame.fromRows([
   { visitors: 21, sales: 7 }, { visitors: 34, sales: 8 }, { visitors: 27, sales: 9 },
 ])
 
+class Orders extends Stats.Glm("side-b/ShiftOrders", {
+  version: 1, family: "poisson",
+  requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ traffic: $.visitors }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* shifts.pipe(Stats.glm({
-    family: "poisson", response: $ => $.sales,
-    predictors: $ => ({ traffic: $.visitors }),
-  }))
+  const fit = yield* Orders.fit(shifts)
   const mean = yield* Stats.estimate(fit, { predictors: { traffic: 30 } })
   const orders = yield* Distribution.poisson({ rate: mean.estimate })
   return { mean, risk: orders.survival(8), stock: yield* orders.quantile(0.9) }
@@ -51,7 +55,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 В `exposure` укажите время, за которое наблюдали продажи. Пуассоновская модель прибавляет к линейному предиктору `log(hours)` с фиксированным коэффициентом 1. При постоянном темпе продаж за вдвое большую смену ожидается вдвое больше продаж. Передавайте положительную длительность в исходных единицах. Foldy сам возьмёт логарифм.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Expr, Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -62,13 +66,16 @@ const shifts = Frame.fromRows([
   { host: true, hours: 1, sales: 4 }, { host: true, hours: 2, sales: 6 },
 ])
 
+class HourlySales extends Stats.Glm("side-b/HourlySales", {
+  version: 1, family: "poisson", as: "expected",
+  requires: { host: Schema.Boolean, hours: Schema.Number }, trainOnly: { sales: Schema.Number },
+  response: $ => $.sales,
+  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  exposure: $ => $.hours,
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.glm(shifts, {
-    family: "poisson",
-    response: $ => $.sales,
-    predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
-    exposure: $ => $.hours,
-  })
+  const fit = yield* HourlySales.fit(shifts)
   const hour = yield* Stats.estimate(fit, { predictors: { staffed: 1 } })
   const shift = yield* Stats.estimate(fit, { predictors: { staffed: 1 }, exposure: 3 })
   return [hour.estimate, shift.estimate, Math.exp(fit.coefficients.staffed.estimate)]
@@ -78,14 +85,14 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 С консультантом ожидается **3 продажи в час** и **9 за три часа**. Без него — **2 продажи в час**. Отношение интенсивностей равно **1,5**, но приближённый 95%-й интервал от **0,79 до 2,84** включает единицу. Данные допускают одинаковый темп продаж. Выбор смен с консультантом зависит и от расписания, поэтому из сравнения нельзя заключить, что разницу вызвал именно он.
 
-[Рассчитайте оба расписания](../../examples/booth-hours.ts). `Stats.predict(fit, { as: "expected" })` повторно использует выражение длительности, заданное при обучении. При [новой привязке признаков](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html) экспозиция по умолчанию равна единице. Чтобы получить ожидаемое количество за каждую новую смену, вместе с `predictors` укажите `exposure: $ => $.hours`. Сохраняйте те же единицы времени, что и при обучении.
+[Рассчитайте оба расписания](../../examples/booth-hours.ts). `fit.predict(schedule)` повторно использует выражение длительности, заданное при обучении. При [новой привязке признаков](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html) экспозиция по умолчанию равна единице. Чтобы получить ожидаемое количество за каждую новую смену, вместе с `predictors` укажите `exposure: $ => $.hours`. Сохраняйте те же единицы времени, что и при обучении.
 
 ## Вероятность для одного посетителя
 
 Используйте `family: "binomial"`, если для каждого испытания известен логический результат или число 0/1. Логит-связь позволяет моделировать логарифм шансов. Логический признак явно закодируйте через `Expr.ifElse`.
 
 ```ts
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Expr, Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
@@ -93,11 +100,15 @@ const visits = Frame.fromRows(Array.from({ length: 13 }, (_, i) => ({
   invited: i < 8,
   bought: i < 6 || i === 8,
 })))
+class Purchase extends Stats.Glm("side-b/Purchase", {
+  version: 1, family: "binomial", as: "probability",
+  requires: { invited: Schema.Boolean }, trainOnly: { bought: Schema.Boolean },
+  response: $ => $.bought,
+  predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
+}) {}
+
 const report = Effect.gen(function*() {
-  const fit = yield* Stats.glm(visits, {
-    family: "binomial", response: $ => $.bought,
-    predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
-  })
+  const fit = yield* Purchase.fit(visits)
   const invited = yield* Stats.estimate(fit, { predictors: { invitation: 1 } })
   const others = yield* Stats.estimate(fit, { predictors: { invitation: 0 } })
   const oddsRatio = Math.exp(fit.coefficients.invitation.estimate)
@@ -111,7 +122,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ## Прочитайте результат
 
 - `fit.coefficients`, `Stats.contrast` и `Stats.wald` работают **в шкале функции связи**. Экспонента коэффициента пуассоновской регрессии показывает, во сколько раз изменится ожидаемое количество при увеличении признака на единицу и неизменных остальных признаках.
-- `Stats.estimate` переводит прогноз и границы интервала **в шкалу отклика**. `Stats.predict` добавляет к строкам условные средние или вероятности. Прогнозные интервалы для отдельных наблюдений доступны только в классическом МНК.
+- `Stats.estimate` переводит прогноз и границы интервала **в шкалу отклика**. `fit.predict` добавляет к строкам условные средние или вероятности. Прогнозные интервалы для отдельных наблюдений доступны только в классическом МНК.
 - Интервалы и p-значения для коэффициентов опираются на асимптотическую нормальность. Правдоподобие, AIC и BIC помогают сравнивать модели с сопоставимыми функциями правдоподобия, построенные на одних наблюдениях для одного отклика. Сначала сверьте `n` и состав строк.
 
 ## Если модель не сходится

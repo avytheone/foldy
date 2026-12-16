@@ -130,8 +130,9 @@ function by<const K extends NonEmpty<string>>(...fields: K) {
 }
 
 type Predicate<A extends object> = (fields: Fields<A>) => Expr<boolean | null>
-type ColumnSchemas = Readonly<Record<string, Schema.Constraint>>
-type RequiredColumns<C extends ColumnSchemas> = { readonly [K in keyof C]: C[K]["Type"] }
+/** Schemas describe the already decoded columns required by a named operation. */
+export type ColumnSchemas = Readonly<Record<string, Schema.Constraint>>
+export type RequiredColumns<C extends ColumnSchemas> = { readonly [K in keyof C]: C[K]["Type"] }
 type NamedFilter<A extends object> = {
   readonly [filterKey]: { readonly name: string; readonly predicate: Predicate<A> }
 }

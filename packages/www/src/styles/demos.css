@@ -1,8 +1,7 @@
 .shelf-lab, .lab { display: grid; min-width: 0; gap: 20px; text-align: left; letter-spacing: -.025em }
 .shelf-lab { gap: 28px }
 .shelf-lab figure { margin: 0 }
-.shelf-lab:not(.home-lab), .lab { background: var(--lavender); padding: clamp(17px, 3vw, 36px); margin-block: 28px; border-radius: 6px }
-.home-lab { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); align-items: center; gap: 9% }
+.shelf-lab, .lab { background: var(--lavender); padding: clamp(17px, 3vw, 36px); margin-block: 28px; border-radius: 6px }
 .shelf-lab figure > svg, .lab > svg, .lab > div > svg { width: 100%; max-width: 548px; margin-inline: auto; height: auto; overflow: visible; font-size: 19px; font-weight: 570; letter-spacing: -.035em }
 .shelf-lab .axis, .lab .axis { font: 520 15px var(--mono); letter-spacing: -.045em; fill: #504e69 }
 .shelf-lab .number, .lab .number { font-family: var(--mono); font-weight: 530; letter-spacing: -.04em }
@@ -13,7 +12,6 @@
 .experiment { min-width: 0 }
 .stepper, .choice, .player { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: 16px; font-weight: 520; line-height: 1.3 }
 .stepper { gap: 10px }
-.home-lab .stepper { margin-top: 24px }
 .stepper .plain, .choice button, .player .plain { background: white; border: 0; border-radius: 4px; min-height: 39px; color: var(--ink); padding: 8px 13px; font-size: 15px; font-weight: 560; letter-spacing: -.025em; transition: color .12s, background-color .12s }
 .stepper .plain { width: 38px; padding: 0; font-size: 23px; font-weight: 440 }
 .stepper output { min-width: 1.5em; text-align: center; font: 680 21px/1 var(--mono); color: var(--blue) }
@@ -31,13 +29,8 @@
 .player .plain { gap: 6px }
 [data-receipt] { opacity: .25; transform-box: fill-box; transition: opacity .25s, translate .25s; translate: 0 7px }
 [data-receipt].read { opacity: 1; translate: 0 }
-@media (max-width: 880px) {
-  .home-lab { gap: 5%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) }
-}
 @media (max-width: 760px) {
-  .home-lab { grid-template-columns: minmax(0, 1fr); gap: 32px }
-  .shelf-lab .sample { font-size: clamp(11px, 3.55vw, 16px) }
-  .shelf-lab:not(.home-lab) .sample { font-size: clamp(10px, 3.35vw, 16px) }
+  .shelf-lab .sample { font-size: clamp(10px, 3.35vw, 16px) }
   .stepper, .choice, .player { gap: 7px; font-size: 14px }
   .choice button, .player .plain { font-size: 14px; padding: 7px 10px }
   .lab figcaption, .lab .paired div { font-size: 14px }

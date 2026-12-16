@@ -1,13 +1,20 @@
-import { Effect } from "effect"
+import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 import { regular } from "./pilot.ts"
 import { risk } from "./stock-risk.ts"
 
 // All shifts have equal duration. The fitted rate is an expected count per shift.
-export const orders = regular.pipe(Stats.glm({
-  family: "poisson", response: $ => $.booth, predictors: $ => ({ visitors: $.visitors }),
-}))
+class Orders extends Stats.Glm("side-b/Orders", {
+  version: 1,
+  requires: { visitors: Schema.Number },
+  trainOnly: { booth: Schema.Number },
+  family: "poisson",
+  response: $ => $.booth,
+  predictors: $ => ({ visitors: $.visitors }),
+}) {}
+
+export const orders = Orders.fit(regular)
 
 if (import.meta.main) {
   const report = Effect.gen(function*() {

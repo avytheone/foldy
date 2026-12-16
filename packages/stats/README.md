@@ -4,6 +4,37 @@
 
 Analyze a typed Foldy frame with Effect. Select columns using the same expressions as the rest of your query. Fit a distribution, compare groups or train a regression and apply it to a new frame.
 
+## One model for an application
+
+Declare a class, train it when building the layer and score new rows. The next shift has no `sold` column yet.
+
+```ts
+import { Effect, Layer, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
+
+class Sales extends Stats.Ols("example/Sales", {
+  version: 1, as: "expected",
+  requires: { visitors: Schema.Number },
+  trainOnly: { sold: Schema.Number },
+  predictors: $ => ({ traffic: $.visitors }),
+  response: $ => $.sold,
+}) {}
+
+const history = Frame.fromRows([
+  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
+])
+const next = Frame.fromRows([{ visitors: 30 }])
+
+const active = Layer.effect(Sales.Current, Sales.fit(history))
+const forecast = Sales.predict(next).pipe(Effect.flatMap(Frame.collect))
+console.table(await Effect.runPromise(forecast.pipe(
+  Effect.provide(active), Effect.provide(Frame.local),
+)))
+```
+
+At 30 visitors the forecast is **8 sales**. For a local fit, use `const model = yield* Sales.fit(history)` and `model.predict(next)`. [Save the model through Sales.Fitted](https://avytheone.github.io/foldy/docs/models/) or [connect the forecast to Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/).
+
 ## Is a listening booth worth the shelf space?
 
 A shop compares two shifts each week. The booth replaces a shelf that normally sells two records. How many more records does the booth shift sell?
@@ -44,6 +75,7 @@ Statistical fits collect the selected data in memory. Filter first and set `maxR
 Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
 
 ```sh
+bun packages/stats/examples/sales.ts
 bun packages/stats/examples/paired-sales.ts
 ```
 

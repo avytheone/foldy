@@ -10,12 +10,14 @@ let entries: Result[] | undefined
 const normalize = (s: string) => s.toLowerCase().replaceAll("ё", "е")
 function render() {
   if (!entries) return
-  const words = normalize(input.value.trim()).split(/\s+/)
+  const query = input.value.trim()
+  const words = normalize(query).split(/\s+/)
   const results = entries.map(entry => {
     const title = normalize(entry.title)
     const group = normalize(entry.group)
     const body = normalize(entry.body ?? "")
-    let score = 0
+    // Stats.Ols declares a model and Stats.ols fits one directly.
+    let score = entry.title === query ? 3 : 0
     for (const word of words) {
       if (title === word) score += 18
       else if (title.startsWith(word)) score += 12

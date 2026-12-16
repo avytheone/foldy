@@ -6,6 +6,7 @@ const packages = ["frame", "io", "polars", "stats"]
 const output = resolve("dist/npm")
 await mkdir(output, { recursive: true })
 const staging = await mkdtemp("dist/pack-")
+const modules = join(staging, "node_modules/@foldy")
 
 interface Manifest {
   name: string
@@ -27,12 +28,12 @@ const js = (file: string) => file.replace(/\.ts$/, ".js")
 const types = (file: string) => file.replace(/\.ts$/, ".d.ts")
 
 try {
-  execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", staging], { stdio: "inherit" })
+  execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", modules], { stdio: "inherit" })
   const inputs = await Promise.all(packages.map(manifest))
   const versions = new Map(inputs.map(input => [input.name, input.version]))
   for (const [i, input] of inputs.entries()) {
     const pkg = packages[i]!
-    const dir = join(staging, pkg)
+    const dir = join(modules, pkg)
     const entries = typeof input.exports === "string" ? { ".": input.exports } : input.exports
     const { devDependencies, scripts, ...metadata } = input
     for (const dependencies of [metadata.dependencies, metadata.peerDependencies]) {
@@ -57,8 +58,26 @@ try {
     for (const file of ["README.md", "README.ru.md"]) {
       await copyFile(join("packages", pkg, file), join(dir, file))
     }
+  }
+
+  // An exported subclass must produce portable declarations. Exercise the
+  // compiled package exports with Node resolution before writing any tarballs.
+  for (const file of ["sales", "booth-hours", "invitations", "release-profile", "what-if", "holdout"]) {
+    await copyFile(`packages/stats/examples/${file}.ts`, join(staging, file + ".ts"))
+  }
+  const config = join(staging, "tsconfig.json")
+  await writeFile(config, JSON.stringify({
+    extends: "../../tsconfig.json",
+    include: ["*.ts"],
+    compilerOptions: {
+      module: "NodeNext", moduleResolution: "NodeNext",
+      noEmit: false, declaration: true, emitDeclarationOnly: true, outDir: "types",
+    },
+  }))
+  execFileSync("tsc", ["--project", config], { stdio: "inherit" })
+  for (const pkg of packages) {
     execFileSync("npm", ["pack", "--ignore-scripts", "--loglevel=error", "--pack-destination", output], {
-      cwd: dir, stdio: "inherit",
+      cwd: join(modules, pkg), stdio: "inherit",
     })
   }
 } finally {

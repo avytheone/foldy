@@ -17,14 +17,16 @@ Open [the English site](http://localhost:4321/foldy/) or [the Russian site](http
 
 ## Where to edit
 
+- **Homepage.** [Home.astro](src/components/Home.astro) introduces the ecosystem, shows four short examples, separates available packages from plans and ends with the Side B tutorial. [Principles.astro](src/components/Principles.astro) quotes [the checked queries](src/demos/home-examples.ts) and [the reactive example](../stats/examples/what-if.ts). The response-time plot uses [the survival function](src/demos/latency.ts). Check the numbers with [home.test.ts](test/home.test.ts). Keep the 1200 × 630 social preview in `public/foldy.png` in sync with the first screen.
+- **Models and reactivity.** [Model declarations](../stats/docs/models.md) and [Effect Atom](../frame/docs/reactivity.md) share the [Sales class](../stats/examples/sales.ts). [Scenario.astro](src/demos/Scenario.astro) renders the initial prediction at build time. Near the viewport it loads [the client](src/demos/scenario-client.ts), which fits the model once and subscribes to the forecast. [reactivity.test.ts](test/reactivity.test.ts) checks training, updates and invalidation.
+- **Agent index.** [llms.txt.ts](src/pages/llms.txt.ts) builds `/foldy/llms.txt` from the guide and example catalogs. Check the documentation and source links when changing a file or the default branch.
 - **Guides.** Edit the Markdown files in each library’s `docs/` directory and the translations under `docs/ru/`. Keep the same heading order and code blocks. Use relative links between source files so they work on GitHub. [The Markdown plugin](src/docs/remark-workspace-links.ts) maps them to site routes at build time.
 - **Installation.** The [first guide](../frame/docs/start.md) and [root README](../../README.md) explain how to run examples locally. When the first release appears under [`@foldy` on npm](https://www.npmjs.com/org/foldy), update both sets of instructions and their translations together.
 - **New pages.** Add a guide in [routes.ts](src/docs/routes.ts). The first paragraph supplies the page description. Section titles feed navigation, language switching and search. English is the default at `/foldy/`. Russian pages start at `/foldy/ru/`.
 - **Examples.** Put the runnable program in the library’s `examples/` folder. Add a question and expected result in both languages in [examples.ts](src/docs/examples.ts). Astro includes the actual TypeScript file.
-- **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). [data.ts](src/demos/data.ts) runs the examples during the build. The browser switches between the precomputed results. Test the answers in [demo.test.ts](test/demo.test.ts).
-
+- **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). Add a name for another demo on the same page, as in `<!-- interactive:live-stock -->`. [LiveStock.astro](src/demos/LiveStock.astro) runs a real write and invalidates a query. For the frame diagrams, [data.ts](src/demos/data.ts) computes the steps at build time. Test the answers in [demo.test.ts](test/demo.test.ts).
 - **Statistics.** [stats-data.ts](src/demos/stats-data.ts) computes the plots from the same shift records as the command-line examples. Keep the plot, caption and numbers tied to the same observation. [Scrubber.astro](src/demos/Scrubber.astro) supplies a range input and step buttons. [stats-demo.test.ts](test/stats-demo.test.ts) checks the results at every step.
-- **API search.** The first column of the [statistics reference](../stats/docs/stats-api.md) lists methods as `Stats.ols` and constructors as `normal`. [stat-symbols.ts](src/docs/stat-symbols.ts) turns them into stable links. Search for `Distribution.normal`, follow the result, then change languages. The same row should stay highlighted.
+- **API search.** The first column of the [statistics reference](../stats/docs/stats-api.md) lists declarations as `Stats.Ols`, functions as `Stats.ols` and distributions as `normal`. [stat-symbols.ts](src/docs/stat-symbols.ts) turns them into stable links. Search for each spelling, follow the result and change languages. The same row should stay highlighted.
 
 ## Check the build
 
@@ -35,6 +37,8 @@ bun run docs:check
 bun run docs:build
 bun run docs:preview
 ```
+
+On both homepages, move the threshold to 200 ms and check for 50%. Set visitors to 35 and price to 22. Expected sales should move from 6.04 to 6.79. Reload without JavaScript and check that the initial values are still visible.
 
 Test navigation on a small screen, use Ctrl/⌘ K to find `Frame.withMaterialized` and switch languages from a section link. Use the keyboard to try the [first query](https://avytheone.github.io/foldy/docs/start/), [missing price](https://avytheone.github.io/foldy/docs/combine/), [late error](https://avytheone.github.io/foldy/docs/results/), [shared snapshot](https://avytheone.github.io/foldy/docs/execution/) and [disconnected till](https://avytheone.github.io/foldy/docs/layers/).
 

@@ -1,39 +1,41 @@
 # <img src="packages/www/public/mark.svg" width="32" height="32" alt="" /> Foldy
 
-[Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API](https://avytheone.github.io/foldy/docs/api/) · [На русском](README.ru.md)
+[Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API](https://avytheone.github.io/foldy/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
 
-**Typed data frames for [Effect](https://effect.website/) and TypeScript.** Build a query over arrays, streams or files. Track its row type, errors and required services as you go. Choose an executor with a Layer when you run it.
+**Foldy — effective data science.** An open ecosystem for data engineering, scientific computing, and decision making. Built on [Effect](https://effect.website/), designed for humans and AI agents.
 
-## Try it at a record shop
+**Typed. Composable. Reproducible. Reactive.**
 
-Side B closes in five minutes. Which albums have fewer than three copies left?
+## What should we expect from 30 visitors?
+
+History includes both traffic and sales. The next shift needs only traffic. TypeScript checks the fields available at each step and tracks the source’s errors and required services.
 
 ```ts
-import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Stats } from "@foldy/stats"
 
-const shelf = Frame.fromRows([
-  { title: "Orbit", copies: 2 },
-  { title: "Dunes", copies: 6 },
-  { title: "Relay", copies: 1 },
-  { title: "Mono", copies: 3 },
+class Sales extends Stats.Ols("example/Sales", {
+  version: 1, as: "expected",
+  requires: { visitors: Schema.Number },
+  trainOnly: { sold: Schema.Number },
+  predictors: $ => ({ traffic: $.visitors }),
+  response: $ => $.sold,
+}) {}
+
+const history = Frame.fromRows([
+  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
 ])
+const next = Frame.fromRows([{ visitors: 30 }])
 
-const query = shelf.pipe(
-  Rows.where($ => $.copies.lt(3)),
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
-)
-
-const program = Frame.collect(query).pipe(Effect.provide(Frame.local))
-console.table(await Effect.runPromise(program))
+const forecast = Effect.gen(function*() {
+  const model = yield* Sales.fit(history)
+  return yield* Frame.collect(model.predict(next))
+})
+console.table(await Effect.runPromise(forecast.pipe(Effect.provide(Frame.local))))
 ```
 
-| title | copies |
-| --- | ---: |
-| Relay | 1 |
-| Orbit | 2 |
-
-[Try changing the cutoff](https://avytheone.github.io/foldy/docs/start/) in the browser. Then [price the order](https://avytheone.github.io/foldy/docs/order/), [catch a duplicate quote](https://avytheone.github.io/foldy/docs/combine/) and [check the delivery](https://avytheone.github.io/foldy/docs/examples/frame/delivery/).
+You get one row, `{ visitors: 30, expected: 8 }`. The plan stays lazy until `Frame.collect`. For an application, supply a model through `Sales.Current` and call `yield* Sales.predict(next)`. [Save a fit](https://avytheone.github.io/foldy/docs/models/) or [change its inputs with Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/).
 
 ## Run locally
 
@@ -45,11 +47,11 @@ Until the first release, run the examples from this repository. Install Git and 
 git clone https://github.com/avytheone/foldy.git
 cd foldy
 bun install --frozen-lockfile
-bun packages/frame/examples/shelf.ts
-bun packages/frame/examples/restock.ts
+bun packages/stats/examples/sales.ts
+bun packages/stats/examples/what-if.ts
 ```
 
-The second program orders nine records for $116. You can also save the snippet above as `shop.ts` in the repository root and run `bun shop.ts`.
+Save the snippet above as `forecast.ts` at the repository root and run `bun forecast.ts`.
 
 ## Pick a package
 
@@ -58,7 +60,7 @@ The second program orders nine records for $116. You can also save the snippet a
 | [`@foldy/frame`](packages/frame/) | Query, join, aggregate and stream rows. Includes `Frame.local`. | [First query](https://avytheone.github.io/foldy/docs/start/) |
 | [`@foldy/io`](packages/io/) | Read and write CSV and JSON Lines with Effect Schema. | [From bytes to rows](https://avytheone.github.io/foldy/docs/io/) |
 | [`@foldy/polars`](packages/polars/) | Run supported queries on local Parquet files with Polars. | [Supported operations](https://avytheone.github.io/foldy/docs/polars/) |
-| [`@foldy/stats`](packages/stats/) | Distributions, tests, correlations, regression, bootstrap and PCA. | [The listening booth](https://avytheone.github.io/foldy/docs/stats/) |
+| [`@foldy/stats`](packages/stats/) | Distributions, tests, correlations, regression, bootstrap and PCA. | [Fit a model](https://avytheone.github.io/foldy/docs/models/) |
 
 ## Already using Effect?
 
@@ -66,5 +68,9 @@ The second program orders nine records for $116. You can also save the snippet a
 - [Choose how to consume results](https://avytheone.github.io/foldy/docs/results/). See what happens when a stream fails after two valid rows.
 - [Share a snapshot](https://avytheone.github.io/foldy/docs/execution/) when a list and its total must agree.
 - [Write an adapter](https://avytheone.github.io/foldy/docs/adapters/) for a data source, sink or execution engine.
+
+## Learn at a record shop
+
+Follow Side B as you [check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/) and [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/).
 
 [Contributing](CONTRIBUTING.md) · [Building the docs](packages/www/) · [MIT License](LICENSE)

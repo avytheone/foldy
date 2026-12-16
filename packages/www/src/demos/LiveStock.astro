@@ -1,0 +1,57 @@
+---
+import { opening } from "../../../frame/examples/live-stock.ts"
+import Cover from "../components/Cover.astro"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<figure class="live-stock" data-live-stock>
+  <div class="stock-controls">
+    <label>
+      <span>{en ? "Reorder below" : "Заказать, если меньше"} <b data-below>3</b> {en ? "copies" : "шт."}</span>
+      <input type="range" min="1" max="7" step="1" value="3" disabled data-needs-js/>
+    </label>
+    <button class="button" type="button" disabled data-needs-js>
+      <span data-receive>{en ? "Receive 5 × Relay" : "Принять 5 × Relay"}</span>
+      <span data-reset hidden>{en ? "Start over" : "Сначала"}</span>
+    </button>
+  </div>
+  {opening.map(row =>
+    <div class="stock-row">
+      <div class="cover"><Cover title={row.title} small/></div>
+      <strong>{row.title}</strong>
+      <span><b data-copies>{row.copies}</b> {en ? "on hand" : "шт."}</span>
+    </div>
+  )}
+  <figcaption>
+    <span>{en ? "Reorder" : "К заказу"}</span>
+    <output aria-live="polite" data-empty={en ? "Nothing needed" : "Ничего"}>{opening.map(row => row.title).join(", ")}</output>
+  </figcaption>
+  <span role="status" hidden>{en ? "Could not update stock." : "Не удалось обновить остатки."}</span>
+</figure>
+<script>
+  import { onVisible } from "./on-visible.ts"
+  onVisible("[data-live-stock]", () => import("./stock-client.ts"))
+</script>
+<style>
+  .live-stock { background: var(--lavender); padding: clamp(18px, 3vw, 32px); margin-block: 25px; border-radius: 6px; font-size: 16px; letter-spacing: -.025em }
+  .stock-controls, .stock-row, figcaption { display: flex; align-items: center; gap: 14px; justify-content: space-between }
+  .stock-controls { flex-wrap: wrap; margin-bottom: 20px; gap: 8px 26px }
+  label { display: grid; flex: 1 1 210px; font-weight: 550; line-height: 1.3 }
+  input { accent-color: var(--blue); cursor: pointer; margin: 0; width: 100%; height: 40px }
+  button { font-size: 15px; border: 0; padding: 12px 16px; justify-content: center; min-width: 175px }
+  .stock-row { padding-block: 12px; border-top: 1px solid #ced0ea }
+  .cover { width: 46px; height: 46px }
+  .stock-row strong { margin-right: auto; font-size: 19px; font-weight: 580 }
+  b, output { color: var(--blue); font: 590 18px/1.4 var(--mono); letter-spacing: -.045em }
+  figcaption { border-top: 1px solid var(--ink); margin-top: 4px; padding-top: 16px; font-weight: 570; flex-wrap: wrap; gap: 4px 14px }
+  [role=status] { color: var(--red); font-size: 14px }
+  @media (max-width: 530px) {
+    .live-stock { font-size: 15px }
+    .stock-controls { display: grid; grid-template-columns: minmax(0, 1fr) }
+    .stock-row { gap: 10px }
+    .cover { width: 38px; height: 38px }
+    .stock-row strong, output { font-size: 16px }
+  }
+</style>

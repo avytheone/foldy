@@ -5,7 +5,7 @@ import { type Family, linkInverse } from "./internal/design.ts"
 import type { ConfidenceInterval } from "./internal/inference.ts"
 import { dot } from "./internal/numbers.ts"
 import { quadratic } from "./internal/qr.ts"
-import { checkExpression, entries, type NumericColumns, type Selector } from "./internal/sample.ts"
+import { checkExpression, entries, type Fresh, type NumericColumns, type Scored, type Selector } from "./internal/sample.ts"
 import { criticalValue, model, type RegressionFit } from "./regression.ts"
 
 export interface EstimateOptions<K extends string, F extends Family = Family> {
@@ -58,9 +58,6 @@ export function estimate<A extends object, K extends string, F extends Family>(
   })
 }
 
-type RowKeys<A> = A extends unknown ? keyof A : never
-type Fresh<A, N extends string> = Extract<N, RowKeys<A>> extends never ? unknown : never
-type Scored<B, N extends string> = B & Readonly<Record<N, number>>
 type Rebind<B extends object, K extends string, N extends string, F extends Family = Family> = {
   readonly as: N
   readonly predictors: NumericColumns<B, K>
@@ -70,18 +67,18 @@ type Rebind<B extends object, K extends string, N extends string, F extends Fami
 type Reuse<N extends string> = { readonly as: N; readonly predictors?: never; readonly exposure?: never }
 
 export function predict<A extends object, K extends string, B extends A, E, R, const N extends string>(
-  fit: RegressionFit<A, K>, input: Frame<B, E, R>, options: Reuse<N> & Fresh<NoInfer<B>, N>,
+  fit: RegressionFit<A, K>, input: Frame<B, E, R>, options: Reuse<N> & Fresh<B, N>,
 ): Frame<Scored<B, N>, E, R>
 export function predict<A extends object, K extends string, B extends object, E, R, const N extends string, F extends Family>(
   fit: RegressionFit<A, K> & { readonly family: F }, input: Frame<B, E, R>,
-  options: Rebind<NoInfer<B>, NoInfer<K>, N, NoInfer<F>> & Fresh<NoInfer<B>, N>,
+  options: Rebind<NoInfer<B>, NoInfer<K>, N, NoInfer<F>> & Fresh<B, N>,
 ): Frame<Scored<B, N>, E, R>
 export function predict<A extends object, K extends string, const N extends string>(
   fit: RegressionFit<A, K>, options: Reuse<N>,
-): <B extends A, E, R>(input: Frame<B, E, R> & Fresh<NoInfer<B>, N>) => Frame<Scored<B, N>, E, R>
+): <B extends A, E, R>(input: Frame<B, E, R> & Fresh<B, N>) => Frame<Scored<B, N>, E, R>
 export function predict<A extends object, K extends string, B extends object, const N extends string, F extends Family>(
   fit: RegressionFit<A, K> & { readonly family: F }, options: Rebind<B, NoInfer<K>, N, NoInfer<F>>,
-): <E, R>(input: Frame<B, E, R> & Fresh<NoInfer<B>, N>) => Frame<Scored<B, N>, E, R>
+): <E, R>(input: Frame<B, E, R> & Fresh<B, N>) => Frame<Scored<B, N>, E, R>
 export function predict<A extends object, K extends string, B extends object, E, R, const N extends string>(
   fit: RegressionFit<A, K>, inputOrOptions: Frame<B, E, R> | Reuse<N> | Rebind<B, K, N>,
   options?: Reuse<N> | Rebind<B, K, N>,
