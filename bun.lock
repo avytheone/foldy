@@ -92,6 +92,8 @@
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
         "@astrojs/markdown-remark": "^7.2.0",
+        "@foldy/io": "workspace:*",
+        "@foldy/polars": "workspace:*",
         "@types/mdast": "^4.0.4",
         "typescript": "^6.0.3",
         "unist-util-visit": "^5.0.0",

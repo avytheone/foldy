@@ -1,5 +1,6 @@
 ---
 import type { Language } from "../docs/routes.ts"
+import Icon from "../components/Icon.astro"
 import Feed from "./Feed.astro"
 import Join from "./Join.astro"
 import Layers from "./Layers.astro"
@@ -18,6 +19,12 @@ import "../styles/stats.css"
 interface Props { slug: string; lang: Language }
 const { slug, lang } = Astro.props
 ---
+{slug === "api-search" && <button class="api-search plain" data-search-api hidden aria-haspopup="dialog">
+  <Icon name="search" size={19}/>
+  <span>{lang === "en" ? "Search the API" : "Поиск по API"}</span>
+  <code>Sales.fit</code>
+  <code>Frame.collect</code>
+</button>}
 {slug === "start" && <Shelf {lang}/>}
 {slug === "reactivity" && <Scenario {lang}/>}
 {slug === "live-stock" && <LiveStock {lang}/>}

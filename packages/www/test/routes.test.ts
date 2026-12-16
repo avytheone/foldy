@@ -3,9 +3,13 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
-import { statEntries } from "../src/docs/stat-symbols.ts"
-import { Distribution, Stats } from "@foldy/stats"
-import { base, examplePath, guides, languages, url } from "../src/docs/routes.ts"
+import * as frame from "@foldy/frame"
+import * as io from "@foldy/io"
+import { NodeFiles } from "@foldy/io/node"
+import { Polars } from "@foldy/polars"
+import * as stats from "@foldy/stats"
+import { apiEntries } from "../src/docs/api-symbols.ts"
+import { base, examplePath, guides, languages, project, url } from "../src/docs/routes.ts"
 
 const packages = new URL("../../", import.meta.url)
 const libraries = ["frame", "io", "polars", "stats"]
@@ -38,7 +42,38 @@ test("both translations keep the same section structure, demos and code", async 
   }
 })
 
-test("guide links resolve within the selected locale on GitHub project Pages", async () => {
+test("the two references index public package members once in both languages", async () => {
+  const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
+  const members = Object.entries({ ...frame, ...io, NodeFiles, Polars, ...stats }).flatMap(([name, value]) =>
+    typeof value === "function" ? [name] : Object.keys(value).map(key => name + "." + key),
+  )
+  const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(frame.Expr.literal(1)))
+    .filter(key => key !== "constructor").map(key => "expr." + key)
+  const required = [...members, ...methods, "FileWriter.layer", "FileWriter.sink", "Executor.make", "Executor.of",
+    "Sales.fit", "Sales.predict", "Sales.Current", "Sales.Fitted", "model.predict", "Profile.project", "model.project",
+    "Atom.runtime", "Atom.withReactivity", "Reactivity.mutation", "Reactivity.query"]
+  const translations: string[][] = []
+  for (const lang of languages) {
+    const index = new Map<string, string>()
+    for (const guide of guides.filter(guide => guide.section === "reference")) {
+      const fileURL = new URL(guide.source(lang), packages)
+      const source = await readFile(fileURL, "utf8")
+      const { code } = await renderer.render(source, { fileURL })
+      const entries = apiEntries(source, url(lang, guide.path), guide.slug)
+      for (const { title, href } of entries) {
+        assert.ok(!index.has(title), "Duplicate symbol " + title)
+        assert.equal(code.split('id="' + title + '"').length, 2, href)
+        assert.ok(code.includes('href="#' + title + '"'), href)
+        index.set(title, guide.slug)
+      }
+    }
+    assert.deepEqual(required.filter(name => !index.has(name)), [], lang)
+    translations.push([...index].map(([title, slug]) => slug + "#" + title))
+  }
+  assert.deepEqual(translations[0], translations[1])
+})
+
+test("guide and README links resolve in the selected locale and cover every example", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
   for (const lang of languages) {
     const pages = new Map<string, string>()
@@ -46,31 +81,48 @@ test("guide links resolve within the selected locale on GitHub project Pages", a
       const fileURL = new URL(guide.source(lang), packages)
       const { code } = await renderer.render(await readFile(fileURL, "utf8"), { fileURL })
       pages.set(url(lang, guide.path), code)
-      if (guide.slug === "stats-api") {
-        const entries = statEntries(await readFile(fileURL, "utf8"), url(lang, guide.path), guide.slug)
-        const symbols = [
-          ...Object.keys(Stats).map(name => "Stats." + name),
-          ...Object.keys(Distribution).map(name => "Distribution." + name),
-        ]
-        assert.deepEqual(entries.map(row => row.title).sort(), symbols.sort())
-        for (const entry of entries) assert.equal(code.split('id="' + entry.title + '"').length, 2, entry.href)
-      }
     }
-    const routes = new Set([url(lang, "docs"), url(lang, "docs/examples"), ...pages.keys()])
+    const examples = new Set<string>()
     for (const pkg of libraries) {
       for (const file of await readdir(new URL(pkg + "/examples/", packages))) {
-        if (file.endsWith(".ts")) routes.add(url(lang, examplePath(pkg, file.slice(0, -3))))
+        if (file.endsWith(".ts")) examples.add(url(lang, examplePath(pkg, file.slice(0, -3))))
+      }
+    }
+    const routes = new Set([url(lang), url(lang, "docs"), url(lang, "docs/examples"), ...pages.keys(), ...examples])
+    const check = (link: URL, from: string) => {
+      assert.ok(routes.has(link.pathname), from + " → " + link.href)
+      if (link.hash) {
+        const id = decodeURIComponent(link.hash.slice(1))
+        assert.ok(pages.get(link.pathname)?.includes('id="' + id + '"'), from + " → " + link.href)
       }
     }
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
-        const link = new URL(href!, "https://docs.invalid" + path)
-        if (link.origin !== "https://docs.invalid") continue
-        assert.ok(routes.has(link.pathname), path + " → " + href)
-        if (link.hash) {
-          const id = decodeURIComponent(link.hash.slice(1))
-          assert.ok(pages.get(link.pathname)?.includes('id="' + id + '"'), path + " → " + href)
+        const link = new URL(href!, project.origin + path)
+        if (link.origin === project.origin) check(link, path)
+      }
+    }
+    const readme = lang === "en" ? "README.md" : "README.ru.md"
+    for (const dir of ["..", ...libraries]) {
+      const fileURL = new URL(dir + "/" + readme, packages)
+      const source = await readFile(fileURL, "utf8")
+      const { code } = await renderer.render(source, { fileURL })
+      const referenced = new Set<string>()
+      for (const [, href] of code.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+        if (href!.startsWith("#")) {
+          assert.ok(code.includes('id="' + decodeURIComponent(href!.slice(1)) + '"'), fileURL + " → " + href)
+          continue
         }
+        if (!href!.startsWith(project.origin + base)) continue
+        const link = new URL(href!)
+        if (link.pathname === base + "llms.txt") continue
+        check(link, fileURL.href)
+        if (examples.has(link.pathname)) referenced.add(link.pathname)
+      }
+      if (dir === "..") {
+        assert.deepEqual(referenced, examples, readme)
+        assert.ok(source.split("\n")[0]?.includes(project.tagline), readme)
+        assert.ok(source.replace("[Effect](https://effect.website/)", "Effect").includes(project.description[lang]), readme)
       }
     }
   }

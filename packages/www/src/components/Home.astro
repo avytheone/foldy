@@ -14,9 +14,7 @@ interface Props { lang: Language }
 const { lang } = Astro.props
 const en = lang === "en"
 const declaration = sales.slice(sales.indexOf("class Sales"), sales.indexOf("export const forecast")).trimEnd()
-const description = en
-  ? "An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents."
-  : "Открытая экосистема для инженерии данных, научных вычислений и принятия решений. На базе Effect, для людей и ИИ-агентов."
+const description = project.description[lang]
 const packages = [
   ["frame", "queries", "Build typed queries over rows and streams.", "Типизированные запросы к строкам и потокам."],
   ["io", "io", "Read and write CSV and JSON Lines with Effect Schema.", "Чтение и запись CSV и JSON Lines с Effect Schema."],

@@ -1,8 +1,24 @@
 # `@foldy/stats`
 
-[Guide](https://avytheone.github.io/foldy/docs/stats/) · [API](https://avytheone.github.io/foldy/docs/stats-api/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/stats/) · [Models](https://avytheone.github.io/foldy/docs/models/) · [API](https://avytheone.github.io/foldy/docs/stats-api/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Analyze a typed Foldy frame with Effect. Select columns using the same expressions as the rest of your query. Fit a distribution, compare groups or train a regression and apply it to a new frame.
+
+| Guide | API | Example |
+| --- | --- | --- |
+| [Declare and save a model](https://avytheone.github.io/foldy/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/sales/) |
+| [Describe a sample](https://avytheone.github.io/foldy/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/docs/examples/stats/pilot/) |
+| [Estimate tail risk](https://avytheone.github.io/foldy/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
+| [Fit a distribution](https://avytheone.github.io/foldy/docs/distributions/) | [`Stats.fitDistribution`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.fitDistribution) | [listening-time.ts](https://avytheone.github.io/foldy/docs/examples/stats/listening-time/) |
+| [Compare paired observations](https://avytheone.github.io/foldy/docs/mean-tests/) | [`Stats.pairedTTest`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.pairedTTest) | [paired-sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/paired-sales/) |
+| [Compare groups and adjust p-values](https://avytheone.github.io/foldy/docs/groups-and-ranks/) | [`Stats.anova`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.anova) | [playlists.ts](https://avytheone.github.io/foldy/docs/examples/stats/playlists/) |
+| [Test proportions](https://avytheone.github.io/foldy/docs/proportions/) | [`Stats.fisherExact`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.fisherExact) | [invitations.ts](https://avytheone.github.io/foldy/docs/examples/stats/invitations/) |
+| [Compare correlations](https://avytheone.github.io/foldy/docs/correlation/) | [`Stats.correlationMatrix`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.correlationMatrix) | [audience.ts](https://avytheone.github.io/foldy/docs/examples/stats/audience/) |
+| [Resample clusters](https://avytheone.github.io/foldy/docs/resampling/) | [`Stats.bootstrapMean`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.bootstrapMean) | [weekly-interval.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/) |
+| [Compute prediction intervals](https://avytheone.github.io/foldy/docs/regression/) | [`Stats.estimate`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.estimate) | [forecast.ts](https://avytheone.github.io/foldy/docs/examples/stats/forecast/) |
+| [Model event rates](https://avytheone.github.io/foldy/docs/generalized-models/) | [`Stats.Glm`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Glm) | [booth-hours.ts](https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/) |
+| [Project principal components](https://avytheone.github.io/foldy/docs/resampling/) | [`Stats.Pca`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Pca) | [release-profile.ts](https://avytheone.github.io/foldy/docs/examples/stats/release-profile/) |
+| [Check residuals](https://avytheone.github.io/foldy/docs/diagnostics/) | [`Stats.autocorrelation`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.autocorrelation) | [weekly-errors.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) |
 
 ## One model for an application
 
@@ -62,17 +78,11 @@ console.log(result.n, result.dropped, result.estimate, result.confidenceInterval
 
 The last shift has no match. The other **12 pairs** average **two extra sales**, with a 95% confidence interval from **0.59 to 3.41**. [Move the target](https://avytheone.github.io/foldy/docs/mean-tests/) to see why a gain over zero still leaves the decision open.
 
-- [Estimate demand](https://avytheone.github.io/foldy/docs/distributions/) with `Distribution.poisson` or `Stats.fitDistribution`. Quantiles, probabilities and seeded draws work without a frame executor.
-- [Explore relationships](https://avytheone.github.io/foldy/docs/correlation/) with Pearson, Spearman, Kendall and typed matrices.
-- [Choose a comparison](https://avytheone.github.io/foldy/docs/groups-and-ranks/) for paired data, independent groups, counts or ranks.
-- [Train and score](https://avytheone.github.io/foldy/docs/regression/) with OLS, binomial or Poisson models. Inspect influential observations and test linear constraints.
-- [Resample weeks and project principal components](https://avytheone.github.io/foldy/docs/resampling/).
-
 Statistical fits collect the selected data in memory. Filter first and set `maxRows`. For grouped variances, covariances and correlations use `Agg` directly in the frame query. Supply `Frame.local` or the [Parquet executor](https://avytheone.github.io/foldy/docs/polars/) at the boundary.
 
 ## Run from source
 
-Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run these commands from its root.
 
 ```sh
 bun packages/stats/examples/sales.ts

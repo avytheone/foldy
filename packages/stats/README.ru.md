@@ -1,8 +1,24 @@
 # `@foldy/stats`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [API](https://avytheone.github.io/foldy/ru/docs/stats-api/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [Модели](https://avytheone.github.io/foldy/ru/docs/models/) · [API](https://avytheone.github.io/foldy/ru/docs/stats-api/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Анализируйте типизированные таблицы Foldy с помощью Effect. Выбирайте столбцы привычными выражениями запроса. Подберите распределение, сравните группы или обучите регрессию и примените её к новой таблице.
+
+| Задача | API | Пример |
+| --- | --- | --- |
+| [Обучение и сохранение модели](https://avytheone.github.io/foldy/ru/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/sales/) |
+| [Описание выборки](https://avytheone.github.io/foldy/ru/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/pilot/) |
+| [Вероятность превышения порога](https://avytheone.github.io/foldy/ru/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
+| [Подбор распределения](https://avytheone.github.io/foldy/ru/docs/distributions/) | [`Stats.fitDistribution`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.fitDistribution) | [listening-time.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/listening-time/) |
+| [Парные сравнения](https://avytheone.github.io/foldy/ru/docs/mean-tests/) | [`Stats.pairedTTest`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.pairedTTest) | [paired-sales.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/paired-sales/) |
+| [Сравнение групп и поправки на множественность](https://avytheone.github.io/foldy/ru/docs/groups-and-ranks/) | [`Stats.anova`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.anova) | [playlists.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/playlists/) |
+| [Сравнение долей](https://avytheone.github.io/foldy/ru/docs/proportions/) | [`Stats.fisherExact`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.fisherExact) | [invitations.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/invitations/) |
+| [Матрицы корреляций](https://avytheone.github.io/foldy/ru/docs/correlation/) | [`Stats.correlationMatrix`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.correlationMatrix) | [audience.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/audience/) |
+| [Кластерный бутстреп](https://avytheone.github.io/foldy/ru/docs/resampling/) | [`Stats.bootstrapMean`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.bootstrapMean) | [weekly-interval.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-interval/) |
+| [Прогнозные интервалы](https://avytheone.github.io/foldy/ru/docs/regression/) | [`Stats.estimate`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.estimate) | [forecast.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/forecast/) |
+| [Модели интенсивности событий](https://avytheone.github.io/foldy/ru/docs/generalized-models/) | [`Stats.Glm`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Glm) | [booth-hours.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/booth-hours/) |
+| [Проекция на главные компоненты](https://avytheone.github.io/foldy/ru/docs/resampling/) | [`Stats.Pca`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Pca) | [release-profile.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/release-profile/) |
+| [Проверка остатков](https://avytheone.github.io/foldy/ru/docs/diagnostics/) | [`Stats.autocorrelation`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.autocorrelation) | [weekly-errors.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-errors/) |
 
 ## Одна модель для приложения
 
@@ -62,17 +78,11 @@ console.log(result.n, result.dropped, result.estimate, result.confidenceInterval
 
 Для последней смены нет пары. Остальные **12 пар** дают в среднем **две дополнительные продажи** с 95%-м доверительным интервалом от **0,59 до 3,41**. [Измените порог](https://avytheone.github.io/foldy/ru/docs/mean-tests/) и посмотрите, почему роста относительно нуля ещё недостаточно для решения.
 
-- [Оцените спрос](https://avytheone.github.io/foldy/ru/docs/distributions/) с помощью `Distribution.poisson` или `Stats.fitDistribution`. Для квантилей, вероятностей и воспроизводимых случайных выборок исполнитель Frame не нужен.
-- [Изучите связи](https://avytheone.github.io/foldy/ru/docs/correlation/) с помощью коэффициентов Пирсона, Спирмена, Кендалла и типизированных матриц.
-- [Выберите способ сравнения](https://avytheone.github.io/foldy/ru/docs/groups-and-ranks/) для пар, независимых групп, частот или рангов.
-- [Постройте модель и получите прогноз](https://avytheone.github.io/foldy/ru/docs/regression/) с помощью МНК, биномиальной или пуассоновской регрессии. Найдите влиятельные наблюдения и проверьте линейные ограничения.
-- [Примените бутстреп к неделям и найдите главные компоненты](https://avytheone.github.io/foldy/ru/docs/resampling/).
-
 Для оценки моделей выбранные данные собираются в памяти. Заранее отфильтруйте строки и укажите `maxRows`. Дисперсию, ковариацию и корреляцию по группам можно посчитать через `Agg` в самом запросе. На границе приложения подключите `Frame.local` или [исполнитель для Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
 
 ## Запуск из исходников
 
-До первого релиза в npm [подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из корня репозитория.
+До первого релиза в npm [подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команды из корня репозитория.
 
 ```sh
 bun packages/stats/examples/sales.ts

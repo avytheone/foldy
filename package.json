@@ -1,7 +1,7 @@
 {
   "name": "@foldy/root",
   "version": "0.0.0",
-  "description": "Foldy — effective data science. An open ecosystem for data engineering, scientific computing, and decision making built on Effect.",
+  "description": "Foldy — effective data science. An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents. Typed. Composable. Reproducible. Reactive.",
   "type": "module",
   "private": true,
   "license": "MIT",

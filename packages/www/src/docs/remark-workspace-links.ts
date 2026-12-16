@@ -3,12 +3,12 @@ import { dirname, relative, resolve, sep } from "node:path"
 import type { Root } from "mdast"
 import { visit } from "unist-util-visit"
 import { examplePath, guides, languages, url } from "./routes.ts"
-import { statSymbol } from "./stat-symbols.ts"
+import { apiSymbol } from "./api-symbols.ts"
 
 const packages = fileURLToPath(new URL("../../../", import.meta.url))
 const workspacePath = (path: string) => relative(packages, path).split(sep).join("/")
 const pages = new Map(languages.flatMap(lang =>
-  guides.map(guide => [guide.source(lang), { lang, path: guide.path }] as const),
+  guides.map(guide => [guide.source(lang), { lang, path: guide.path, section: guide.section }] as const),
 ))
 
 // Keep relative links usable on GitHub. Map only known guides and runnable examples into the site.
@@ -19,13 +19,19 @@ export function remarkWorkspaceLinks() {
     const page = pages.get(workspacePath(source))
     if (!page) return
 
-    if (page.path === "docs/stats-api") visit(tree, "table", table => {
-      table.data = { ...table.data, hProperties: { className: ["stat-reference"] } }
+    if (page.section === "reference") visit(tree, "table", table => {
+      table.data = { ...table.data, hProperties: { className: ["api-reference"] } }
       const [header, ...rows] = table.children
       for (const row of rows) {
-        const code = row.children[0]?.children[0]
-        const id = code?.type === "inlineCode" && statSymbol(code.value)
-        if (id) row.data = { ...row.data, hProperties: { id } }
+        const cell = row.children[0]
+        const code = cell?.children[0]
+        if (cell?.children.length === 1 && code?.type === "inlineCode") {
+          const id = apiSymbol(code.value)
+          if (id) {
+            row.data = { ...row.data, hProperties: { id } }
+            cell.children = [{ type: "link", url: "#" + id, children: [code] }]
+          }
+        }
         // Phones stack the input and result under the method. Source the
         // translated labels from the same headings as the desktop table.
         if (row.children.length < 3) continue

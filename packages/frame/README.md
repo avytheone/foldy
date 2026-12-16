@@ -1,6 +1,6 @@
 # `@foldy/frame`
 
-[Guide](https://avytheone.github.io/foldy/docs/start/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/start/) · [API](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Build a typed table query and decide when to run it. A `Frame<Row, E, R>` keeps the result row, possible source errors and required services in its type.
 
@@ -34,7 +34,7 @@ Relay comes first. The same query can start with `Frame.fromEffect` or `Frame.fr
 - `Frame.withMaterialized` shares the same read between queries. [Compare two runs](https://avytheone.github.io/foldy/docs/execution/).
 - [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) refresh a query when inputs change or a write succeeds.
 
-[API reference](https://avytheone.github.io/foldy/docs/api/) · [Layers](https://avytheone.github.io/foldy/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/docs/adapters/)
+[live-stock.ts](https://avytheone.github.io/foldy/docs/examples/frame/live-stock/) · [Layers](https://avytheone.github.io/foldy/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/docs/adapters/)
 
 ## Run from source
 

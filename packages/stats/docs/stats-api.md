@@ -1,6 +1,29 @@
 # Statistics API
 
-Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. Start with [a model you can train, save and reuse](models.md) or [a comparison of paired shifts](README.md).
+Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. The [full API reference](../../frame/docs/api.md) covers frames, file access, model methods and Effect Atom.
+
+<!-- interactive:api-search -->
+
+[Models](#model-declarations) · [Distributions](#distribution-constructors) · [Summaries](#descriptions-and-fits) · [Matrices](#associations-and-matrices) · [Tests](#tests-and-intervals) · [Regression](#regression-and-prediction) · [Diagnostics and PCA](#diagnostics-and-principal-components)
+
+## Model declarations
+
+[Declare a model](models.md) with `class Sales extends Stats.Ols(id, options) {}`. Use a unique nonempty ID and a positive integer `version`. The two schema maps describe decoded input types. `requires` covers prediction and training. `trainOnly` adds fields for the response or ordering key. Declare each field once.
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Linear model with `fit`, `predict`, `Current` and `Fitted`. The fitted value is a `NamedOls`. |
+| `Stats.Glm` | Same inputs with `family` and optional Poisson `exposure` instead of `covariance` | A declaration returning `NamedGlm`. Predictors and exposure can only use `requires`. |
+| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | A declaration returning `NamedPca`. `model.project(frame)` adds all axes. `yield* Profile.project(frame)` uses `Profile.Current`. |
+| `Stats.fit` | `frame, Sales` or `Sales` in a pipeline | Same Effect as `Sales.fit(frame)`. Keeps source errors and requirements. |
+
+The declarations accept the solver and sample options of the corresponding functions below. `model.predict(frame)` adds the column named by `as` (default `prediction`). `yield* Sales.predict(frame)` obtains the fitted value from `Sales.Current`. Both plans stay lazy. Use `Stats.predict` to change the output name or bindings and `Stats.project` to select individual axes.
+
+Use `typeof Sales` for the declaration, `typeof Sales.Fitted.Type` for the trained value and `typeof Sales.Fitted.Encoded` for its snapshot. The exported class bases are `OlsModel`, `GlmModel` and `PcaModel`. A frame with rows `A` gains rows of type `Scored<A, "expectedSales">` when scoring with that column name. It must be free on every variant of `A`.
+
+`Sales.Fitted` is a versioned Effect Schema codec. `Schema.fromJsonString(Sales.Fitted)` encodes a fit to JSON and restores it without reading the source. Incompatible snapshots fail with `SchemaError`. For one-off analysis use `Stats.ols`, `Stats.glm` and `Stats.pca` directly.
+
+[Class and fitted model methods](../../frame/docs/api.md#model-classes) · [Train and save](../examples/sales.ts) · [Evaluate a fit](../examples/holdout.ts) · [Reactive forecast](../examples/what-if.ts)
 
 ## Execution and errors
 
@@ -24,8 +47,9 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 A `Selector<A, V>` maps `Fields<A>` to a row expression that may be missing. Numeric observations must be finite. A `Category` is a string, boolean, bigint or finite number. Frame errors and source failures remain separate from `StatsError`.
 
-| `StatsError.reason` | Inspect |
+| Error or reason | Inspect |
 | --- | --- |
+| `StatsError` | Typed analysis error. Inspect `reason` and, when available, `cause`, `row` and `column`. |
 | `InvalidArgument` | Options, probability, interval level or method |
 | `SelectorFailed` | Original exception in `cause` |
 | `InvalidObservation` | Selected cell, support, duplicate key or time gap. When present, `row` starts at 1 and `column` names a role or feature. |
@@ -41,39 +65,43 @@ A `Selector<A, V>` maps `Fields<A>` to a row expression that may be missing. Num
 
 | Continuous | Parameters and convention |
 | --- | --- |
-| `normal` | `mean = 0`, `stdDev = 1` |
-| `logNormal` | `meanLog = 0`, `stdDevLog = 1` on the natural log scale |
-| `uniform` | `min = 0`, `max = 1`, strictly increasing |
-| `exponential` | `rate`, mean `1 / rate` |
-| `gamma` | `shape` and `rate`, mean `shape / rate` |
-| `beta` | `alpha`, `beta` on [0, 1] |
-| `weibull` | `shape`, `scale` |
-| `studentT` | `df`, centered at zero with unit scale |
-| `chiSquare` | `df` |
-| `f` | `df1` numerator, `df2` denominator |
+| `Distribution.normal` | `mean = 0`, `stdDev = 1` |
+| `Distribution.logNormal` | `meanLog = 0`, `stdDevLog = 1` on the natural log scale |
+| `Distribution.uniform` | `min = 0`, `max = 1`, strictly increasing |
+| `Distribution.exponential` | `rate`, mean `1 / rate` |
+| `Distribution.gamma` | `shape` and `rate`, mean `shape / rate` |
+| `Distribution.beta` | `alpha`, `beta` on [0, 1] |
+| `Distribution.weibull` | `shape`, `scale` |
+| `Distribution.studentT` | `df`, centered at zero with unit scale |
+| `Distribution.chiSquare` | `df` |
+| `Distribution.f` | `df1` numerator, `df2` denominator |
 
 | Discrete | Parameters and support |
 | --- | --- |
-| `bernoulli` | `probability`, 0 or 1 |
-| `binomial` | Integer `trials` in [0, 10⁸], `probability`, counts successes |
-| `poisson` | `rate` in [0, 10⁸], counts starting at 0 |
-| `geometric` | `probability > 0`, trials through first success starting at 1 |
-| `negativeBinomial` | Integer `successes` in [1, 10⁸], `probability > 0`, failures before that many successes |
+| `Distribution.bernoulli` | `probability`, 0 or 1 |
+| `Distribution.binomial` | Integer `trials` in [0, 10⁸], `probability`, counts successes |
+| `Distribution.poisson` | `rate` in [0, 10⁸], counts starting at 0 |
+| `Distribution.geometric` | `probability > 0`, trials through first success starting at 1 |
+| `Distribution.negativeBinomial` | Integer `successes` in [1, 10⁸], `probability > 0`, failures before that many successes |
 
 Probabilities are in [0, 1]. Scales, standard deviations and continuous rates must be positive. Shape parameters (including alpha and beta) and degrees of freedom are in [10⁻⁸, 10⁸]. Undefined theoretical moments give `null`. A defined moment outside finite Float64 fails construction.
 
 ## Distribution queries
 
-All laws expose `name`, `kind`, `mean` and `variance`. [Try the stock example](distributions.md) for a discrete tail.
+Here `law` is the result of a constructor such as `yield* Distribution.normal()`. All laws expose `name`, `kind`, `mean` and `variance`. [Try the stock example](distributions.md) for a discrete tail.
 
-| Call on a law | Result |
-| --- | --- |
-| `cdf(x)`, `survival(x)` | Pure probabilities of X ≤ x and X > x. Prefer the latter for a small right tail. |
-| `pdf(x)`, `logPdf(x)` | Continuous density and natural log density |
-| `pmf(k)`, `logPmf(k)` | Discrete mass and log mass. Nonintegers have zero mass. |
-| `yield* law.quantile(p)` | Lower inverse CDF. For counts, the smallest supported value with CDF ≥ p. |
-| `yield* law.inverseSurvival(q)` | Inverse upper tail, avoiding subtraction from one |
-| `yield* law.draw`, `yield* law.sample(n)` | One value or an array of n values from the current Effect random service. Use `Random.withSeed` to repeat draws. |
+| Method | Input | Result |
+| --- | --- | --- |
+| `law.cdf` | `x` | Probability of X ≤ x. |
+| `law.survival` | `x` | Probability of X > x. Prefer this for small right tails. |
+| `law.pdf` | `x` | Continuous density. |
+| `law.logPdf` | `x` | Natural log of the density. |
+| `law.pmf` | `k` | Discrete mass. Nonintegers have zero mass. |
+| `law.logPmf` | `k` | Natural log of the mass. |
+| `law.quantile` | `p` | Effect yielding the lower quantile. For counts, the smallest supported value with CDF ≥ p. |
+| `law.inverseSurvival` | `q` | Effect yielding the inverse upper tail without subtracting from one. |
+| `law.draw` | — | `yield* law.draw` gets one value from the Effect random service. |
+| `law.sample` | `n` | Effect yielding an array of `n` draws. Use `Random.withSeed` to repeat draws. |
 
 Log zero is `-Infinity`. Continuous densities can diverge at the support boundary. Inverse endpoints may be infinite. Random draws use inverse transforms and finite precision. Very small probabilities can underflow.
 
@@ -128,23 +156,6 @@ For directional tests `alternative` is `"two-sided"` (default), `"greater"` or `
 The two-sided binomial and Fisher tests order outcomes by probability under the null. See [proportions](proportions.md). For Mann–Whitney and Wilcoxon, `method: "auto"` uses exact conditional midrank enumeration within the limits above. `"exact"` fails above those limits. `"asymptotic"` uses a tie-adjusted normal approximation with optional `continuity`. Two-sided exact rank p-values double the smaller inclusive tail and cap at one. Wilcoxon removes zero differences before ranking.
 
 `Stats.adjustPValues(values, { method })` returns an Effect of adjusted probabilities in the original order. Choose `"holm"`, `"bonferroni"`, `"benjamini-hochberg"` or `"benjamini-yekutieli"`. The [playlist study](groups-and-ranks.md) defines one comparison family.
-
-## Model declarations
-
-[Declare a model](models.md) with `class Sales extends Stats.Ols(id, options) {}` or `const Sales = Stats.Ols(id, options)`. Use a unique nonempty ID and a positive integer `version`. The two schema maps describe decoded input types. `requires` covers prediction and training. `trainOnly` adds fields for the response or ordering key. Declare each field once.
-
-| Method | Input | Result |
-| --- | --- | --- |
-| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Linear model with `fit`, `predict`, `Current` and `Fitted`. The fitted value is a `NamedOls`. |
-| `Stats.Glm` | Same inputs with `family` and optional Poisson `exposure` instead of `covariance` | A declaration returning `NamedGlm`. Predictors and exposure can only use `requires`. |
-| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | A declaration returning `NamedPca`. `model.project(frame)` adds all axes. `yield* Profile.project(frame)` uses `Profile.Current`. |
-| `Stats.fit` | `frame, Sales` or `Sales` in a pipeline | Same Effect as `Sales.fit(frame)`. Keeps source errors and requirements. |
-
-The declarations accept the solver and sample options of the corresponding functions below. `model.predict(frame)` adds the column named by `as` (default `prediction`). `yield* Sales.predict(frame)` obtains the fitted value from `Sales.Current`. Both plans stay lazy. Use `Stats.predict` to change the output name or bindings and `Stats.project` to select individual axes.
-
-Use `typeof Sales` for the declaration, `typeof Sales.Fitted.Type` for the trained value and `typeof Sales.Fitted.Encoded` for its snapshot. The exported class bases are `OlsModel`, `GlmModel` and `PcaModel`. A frame with rows `A` gains rows of type `Scored<A, "expectedSales">` when scoring with that column name. It must be free on every variant of `A`.
-
-`Sales.Fitted` is a versioned Effect Schema codec. `Schema.fromJsonString(Sales.Fitted)` encodes a fit to JSON and restores it without reading the source. Incompatible snapshots fail with `SchemaError`. For one-off analysis use `Stats.ols`, `Stats.glm` and `Stats.pca` directly.
 
 ## Regression and prediction
 

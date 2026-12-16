@@ -45,16 +45,33 @@
 .prose td:last-child, .prose th:last-child { padding-right: 0 }
 .prose th { font-weight: 600 }
 .prose td code, .prose th code { white-space: normal; overflow-wrap: break-word }
-.prose:has(.stat-reference) { container-type: inline-size }
+.prose .api-reference { display: table }
+.prose .api-reference tr[id] td:first-child a { text-decoration: none }
+.prose .api-reference tr[id] td:first-child a:hover { text-decoration: underline }
+.prose .api-reference tr[id] td:first-child code { color: var(--blue); background: none; padding: 0; font-weight: 560 }
+.prose .api-reference td { overflow-wrap: anywhere }
+.api-search.plain {
+  width: 100%; gap: 12px; justify-content: flex-start; font-size: 16px; font-weight: 530;
+  background: #fff; padding: 14px 18px; border-radius: 6px; border: 1px solid var(--rule)
+}
+.api-search.plain:hover { border-color: var(--blue) }
+.api-search svg { color: var(--blue) }
+.api-search span { margin-right: auto }
+.api-search.plain code { font-size: 13px; color: var(--secondary); background: #f4f4fb; padding: 2px 6px }
+.prose:has(.api-reference) { container-type: inline-size }
+@container (max-width: 460px) {
+  .api-search.plain code:last-child { display: none }
+}
 @container (max-width: 640px) {
-  .stat-reference thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
-  .stat-reference tbody { display: block }
-  .stat-reference tr { display: grid; gap: 7px; padding: 15px 0; border-top: 1px solid var(--rule) }
-  .stat-reference tr:target { padding-inline: 10px }
-  .stat-reference td { display: block; min-width: 0; padding: 0; border-bottom: 0 }
-  .stat-reference td:first-child code { color: var(--blue); font-size: 15px; font-weight: 610; background: none; padding: 0 }
-  .stat-reference td[data-column]::before { content: attr(data-column) " "; font-size: 14px; font-weight: 610; margin-right: 4px }
-  .stat-reference td code { overflow-wrap: anywhere }
+  .prose .api-reference { display: block }
+  .api-reference thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .api-reference tbody { display: block }
+  .api-reference tr { display: grid; gap: 7px; padding: 15px 0; border-top: 1px solid var(--rule) }
+  .api-reference tr:target { padding-inline: 10px }
+  .api-reference td { display: block; min-width: 0; padding: 0; border-bottom: 0 }
+  .api-reference td:first-child code { color: var(--blue); font-size: 15px; font-weight: 610; background: none; padding: 0 }
+  .api-reference td[data-column]::before { content: attr(data-column) " "; font-size: 14px; font-weight: 610; margin-right: 4px }
+  .api-reference td code { overflow-wrap: anywhere }
 }
 .guide-index > div { margin-block: 22px }
 .guide-index dt { font-weight: 600 }

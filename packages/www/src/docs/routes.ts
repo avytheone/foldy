@@ -1,5 +1,10 @@
 export const project = {
   name: "Foldy",
+  tagline: "Foldy — effective data science",
+  description: {
+    en: "An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.",
+    ru: "Открытая экосистема для инженерии данных, научных вычислений и принятия решений. На базе Effect, для людей и ИИ-агентов.",
+  },
   scope: "@foldy",
   repo: "avytheone/foldy",
   origin: "https://avytheone.github.io",

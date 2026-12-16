@@ -1,41 +1,83 @@
-# <img src="packages/www/public/mark.svg" width="32" height="32" alt="" /> Foldy
+# <img src="packages/www/public/mark.svg" width="32" height="32" alt="" /> Foldy — effective data science.
 
-[Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API](https://avytheone.github.io/foldy/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
-
-**Foldy — effective data science.** An open ecosystem for data engineering, scientific computing, and decision making. Built on [Effect](https://effect.website/), designed for humans and AI agents.
+An open ecosystem for data engineering, scientific computing, and decision making. Built on [Effect](https://effect.website/), designed for humans and AI agents.
 
 **Typed. Composable. Reproducible. Reactive.**
 
-## What should we expect from 30 visitors?
+[Website](https://avytheone.github.io/foldy/) · [Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API reference](https://avytheone.github.io/foldy/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
 
-History includes both traffic and sales. The next shift needs only traffic. TypeScript checks the fields available at each step and tracks the source’s errors and required services.
+| Explore | Guide | Runnable example |
+| --- | --- | --- |
+| [`@foldy/frame`](#foldyframe) | [Typed queries and streams](https://avytheone.github.io/foldy/docs/queries/) | [Summarize groups](https://avytheone.github.io/foldy/docs/examples/frame/groups/) |
+| [`@foldy/io`](#foldyio) | [CSV and JSON Lines with Schema](https://avytheone.github.io/foldy/docs/io/) | [Convert JSONL to CSV](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
+| [`@foldy/polars`](#foldypolars) | [Native Parquet queries](https://avytheone.github.io/foldy/docs/polars/) | [Write a Parquet report](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |
+| [`@foldy/stats`](#foldystats) | [Distributions, tests and intervals](https://avytheone.github.io/foldy/docs/stats-api/) | [Estimate stockout risk](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
+| [Models](#models) | [Training, persistence and prediction](https://avytheone.github.io/foldy/docs/models/) | [Measure prediction error](https://avytheone.github.io/foldy/docs/examples/stats/holdout/) |
+| [Effect](#effect) | [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) | [Update a forecast without refitting](https://avytheone.github.io/foldy/docs/examples/stats/what-if/) |
 
-```ts
-import { Effect, Schema } from "effect"
-import { Frame } from "@foldy/frame"
-import { Stats } from "@foldy/stats"
+## [`@foldy/frame`](packages/frame/)
 
-class Sales extends Stats.Ols("example/Sales", {
-  version: 1, as: "expected",
-  requires: { visitors: Schema.Number },
-  trainOnly: { sold: Schema.Number },
-  predictors: $ => ({ traffic: $.visitors }),
-  response: $ => $.sold,
-}) {}
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) | Examples |
+| --- | --- | --- |
+| [First query](https://avytheone.github.io/foldy/docs/start/) | Typed rows, filters and sorting | [shelf.ts](https://avytheone.github.io/foldy/docs/examples/frame/shelf/) |
+| [Selection](https://avytheone.github.io/foldy/docs/queries/) | Projections, nulls, positions and labels | [catalog.ts](https://avytheone.github.io/foldy/docs/examples/frame/catalog/) · [indexing.ts](https://avytheone.github.io/foldy/docs/examples/frame/indexing/) |
+| [Summaries](https://avytheone.github.io/foldy/docs/aggregation/) | Groups, weighted means, variance and quantiles | [groups.ts](https://avytheone.github.io/foldy/docs/examples/frame/groups/) · [quantile.ts](https://avytheone.github.io/foldy/docs/examples/frame/quantile/) |
+| [Joins and changes](https://avytheone.github.io/foldy/docs/combine/) | Cardinality checks, concatenation, deduplication and diffs | [join.ts](https://avytheone.github.io/foldy/docs/examples/frame/join/) · [concat.ts](https://avytheone.github.io/foldy/docs/examples/frame/concat/) · [delivery.ts](https://avytheone.github.io/foldy/docs/examples/frame/delivery/) |
+| [Windows](https://avytheone.github.io/foldy/docs/window/) | Ordered lag and partition maximum | [window.ts](https://avytheone.github.io/foldy/docs/examples/frame/window/) |
+| [Reshaping](https://avytheone.github.io/foldy/docs/reshape/) | Pivot and unpivot with typed column names | [pivot.ts](https://avytheone.github.io/foldy/docs/examples/frame/pivot/) |
+| [Precision](https://avytheone.github.io/foldy/docs/arithmetic/) | Float64 and exact rational arithmetic | [royalties.ts](https://avytheone.github.io/foldy/docs/examples/frame/royalties/) |
+| [Snapshots](https://avytheone.github.io/foldy/docs/execution/) | Share one read across several queries | [snapshot.ts](https://avytheone.github.io/foldy/docs/examples/frame/snapshot/) |
+| [Streaming](https://avytheone.github.io/foldy/docs/results/) | Preview, bounded collection and typed failures | [stream.ts](https://avytheone.github.io/foldy/docs/examples/frame/stream/) |
+| [Adapters](https://avytheone.github.io/foldy/docs/adapters/) | Custom executors, capability checks and export controls | [executors.ts](https://avytheone.github.io/foldy/docs/examples/frame/executors/) · [executor-errors.ts](https://avytheone.github.io/foldy/docs/examples/frame/executor-errors/) |
 
-const history = Frame.fromRows([
-  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
-])
-const next = Frame.fromRows([{ visitors: 30 }])
+## [`@foldy/io`](packages/io/)
 
-const forecast = Effect.gen(function*() {
-  const model = yield* Sales.fit(history)
-  return yield* Frame.collect(model.predict(next))
-})
-console.table(await Effect.runPromise(forecast.pipe(Effect.provide(Frame.local))))
-```
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Source.csv) | Examples |
+| --- | --- | --- |
+| [CSV](https://avytheone.github.io/foldy/docs/csv/) | Headers, quoted fields and Schema decoding | [csv-report.ts](https://avytheone.github.io/foldy/docs/examples/io/csv-report/) |
+| [JSON Lines](https://avytheone.github.io/foldy/docs/io/) | Streaming validation with record and line numbers | [jsonl-report.ts](https://avytheone.github.io/foldy/docs/examples/io/jsonl-report/) |
+| [Output](https://avytheone.github.io/foldy/docs/destinations/) | Encode CSV or JSONL to files and byte sinks | [bytes.ts](https://avytheone.github.io/foldy/docs/examples/io/bytes/) · [convert.ts](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
 
-You get one row, `{ visitors: 30, expected: 8 }`. The plan stays lazy until `Frame.collect`. For an application, supply a model through `Sales.Current` and call `yield* Sales.predict(next)`. [Save a fit](https://avytheone.github.io/foldy/docs/models/) or [change its inputs with Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/).
+## [`@foldy/polars`](packages/polars/)
+
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) | Examples |
+| --- | --- | --- |
+| [Parquet scans](https://avytheone.github.io/foldy/docs/polars/) | Native filters, projections and grouped queries | [parquet-report.ts](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) |
+| [Native export](https://avytheone.github.io/foldy/docs/polars/#select-the-executor) | Write results inside Polars with create or replace mode | [write-parquet.ts](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |
+| [Source parity](https://avytheone.github.io/foldy/docs/source-parity/) | Compare rows, CSV, JSONL and Parquet on one query | [source-parity.ts](https://avytheone.github.io/foldy/docs/examples/stats/source-parity/) |
+
+## [`@foldy/stats`](packages/stats/)
+
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/stats-api/) | Examples |
+| --- | --- | --- |
+| [Descriptive statistics](https://avytheone.github.io/foldy/docs/stats/) | Quartiles, spread, skewness and kurtosis | [pilot.ts](https://avytheone.github.io/foldy/docs/examples/stats/pilot/) |
+| [Distributions](https://avytheone.github.io/foldy/docs/distributions/) | 15 distributions, empirical CDFs, tail risk and sampling | [stock-risk.ts](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
+| [Fitting](https://avytheone.github.io/foldy/docs/distributions/#how-long-will-a-listener-stay) | Maximum likelihood, AIC and BIC | [listening-time.ts](https://avytheone.github.io/foldy/docs/examples/stats/listening-time/) |
+| [Histograms](https://avytheone.github.io/foldy/docs/resampling/#count-deliveries-in-a-range) | Choose bin boundaries and keep both tails | [lead-times.ts](https://avytheone.github.io/foldy/docs/examples/stats/lead-times/) |
+| [Mean differences](https://avytheone.github.io/foldy/docs/mean-tests/) | One-sample, paired and Welch’s t-tests with intervals | [paired-sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/paired-sales/) |
+| [Group comparisons](https://avytheone.github.io/foldy/docs/groups-and-ranks/) | ANOVA, Mann–Whitney, Wilcoxon, Kruskal–Wallis and p-value adjustment | [playlists.ts](https://avytheone.github.io/foldy/docs/examples/stats/playlists/) |
+| [Proportions](https://avytheone.github.io/foldy/docs/proportions/) | Binomial test, Fisher’s exact test and χ² | [invitations.ts](https://avytheone.github.io/foldy/docs/examples/stats/invitations/) |
+| [Associations](https://avytheone.github.io/foldy/docs/correlation/) | Pearson, Spearman, Kendall and covariance matrices | [audience.ts](https://avytheone.github.io/foldy/docs/examples/stats/audience/) |
+| [Bootstrap](https://avytheone.github.io/foldy/docs/resampling/#keep-related-days-together) | Seeded cluster resampling and percentile intervals | [weekly-interval.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/) |
+
+## Models
+
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Sales.fit) | Examples |
+| --- | --- | --- |
+| [Model classes](https://avytheone.github.io/foldy/docs/models/) | `Sales.fit()`, `Sales.predict()`, versioned `Sales.Fitted` and holdout RMSE | [sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/sales/) · [holdout.ts](https://avytheone.github.io/foldy/docs/examples/stats/holdout/) |
+| [Linear regression](https://avytheone.github.io/foldy/docs/regression/) | `Stats.Ols`, HC3, contrasts, Wald tests and prediction intervals | [forecast.ts](https://avytheone.github.io/foldy/docs/examples/stats/forecast/) · [traffic.ts](https://avytheone.github.io/foldy/docs/examples/stats/traffic/) |
+| [Generalized models](https://avytheone.github.io/foldy/docs/generalized-models/) | `Stats.Glm` for logistic and Poisson regression with exposure for counts | [count-forecast.ts](https://avytheone.github.io/foldy/docs/examples/stats/count-forecast/) · [booth-hours.ts](https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/) |
+| [PCA](https://avytheone.github.io/foldy/docs/resampling/#compare-several-features) | `Stats.Pca`, loadings and projection onto fitted axes | [release-profile.ts](https://avytheone.github.io/foldy/docs/examples/stats/release-profile/) |
+| [Diagnostics](https://avytheone.github.io/foldy/docs/diagnostics/) | Cook’s distance, ACF, PACF and Ljung–Box | [weekly-errors.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) |
+
+## Effect
+
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Atom.runtime) | Examples |
+| --- | --- | --- |
+| [Layers](https://avytheone.github.io/foldy/docs/layers/) | Plug in sources and executors, handle typed errors | [layers.ts](https://avytheone.github.io/foldy/docs/examples/frame/layers/) |
+| [Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/) | Update predictions without refitting via `Sales.Current` | [what-if.ts](https://avytheone.github.io/foldy/docs/examples/stats/what-if/) |
+| [Reactivity](https://avytheone.github.io/foldy/docs/reactivity/#refresh-after-a-successful-write) | Refresh queries by key after a mutation | [live-stock.ts](https://avytheone.github.io/foldy/docs/examples/frame/live-stock/) |
+| [Composition](https://avytheone.github.io/foldy/docs/order/) | Join, derive and summarize in one workflow | [restock.ts](https://avytheone.github.io/foldy/docs/examples/frame/restock/) |
 
 ## Run locally
 
@@ -47,27 +89,16 @@ Until the first release, run the examples from this repository. Install Git and 
 git clone https://github.com/avytheone/foldy.git
 cd foldy
 bun install --frozen-lockfile
+bun packages/frame/examples/groups.ts
+bun packages/stats/examples/stock-risk.ts
 bun packages/stats/examples/sales.ts
 bun packages/stats/examples/what-if.ts
+bun packages/frame/examples/live-stock.ts
 ```
 
-Save the snippet above as `forecast.ts` at the repository root and run `bun forecast.ts`.
+## Coming soon
 
-## Pick a package
-
-| Package | What it does | Start here |
-| --- | --- | --- |
-| [`@foldy/frame`](packages/frame/) | Query, join, aggregate and stream rows. Includes `Frame.local`. | [First query](https://avytheone.github.io/foldy/docs/start/) |
-| [`@foldy/io`](packages/io/) | Read and write CSV and JSON Lines with Effect Schema. | [From bytes to rows](https://avytheone.github.io/foldy/docs/io/) |
-| [`@foldy/polars`](packages/polars/) | Run supported queries on local Parquet files with Polars. | [Supported operations](https://avytheone.github.io/foldy/docs/polars/) |
-| [`@foldy/stats`](packages/stats/) | Distributions, tests, correlations, regression, bootstrap and PCA. | [Fit a model](https://avytheone.github.io/foldy/docs/models/) |
-
-## Already using Effect?
-
-- [Wire the layers](https://avytheone.github.io/foldy/docs/layers/). A plan carries its source requirements. `Frame.check` needs only an executor.
-- [Choose how to consume results](https://avytheone.github.io/foldy/docs/results/). See what happens when a stream fails after two valid rows.
-- [Share a snapshot](https://avytheone.github.io/foldy/docs/execution/) when a list and its total must agree.
-- [Write an adapter](https://avytheone.github.io/foldy/docs/adapters/) for a data source, sink or execution engine.
+Planned packages include `@foldy/features` for feature engineering, `@foldy/ml` for machine learning, `@foldy/bayes` for Bayesian inference, `@foldy/causal` for causal inference and `@foldy/forecast` for time series forecasting.
 
 ## Learn at a record shop
 

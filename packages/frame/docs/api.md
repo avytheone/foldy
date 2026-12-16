@@ -1,85 +1,240 @@
 # API reference
 
-Look up a symbol by package, then follow its guide for an executable example. Most transformations accept the frame first or return a function for `pipe`. For `Stats.Ols`, `Stats.Glm` and `Stats.Pca`, see [model declarations](../../stats/docs/models.md) and the [statistics API](../../stats/docs/stats-api.md).
+Find a Foldy type, method or error by name. Each section links to a guide and a runnable TypeScript example.
+
+<!-- interactive:api-search -->
+
+| Import | Explore |
+| --- | --- |
+| [`@foldy/frame`](#frame-inputs) | [Queries](#rows-columns-and-expressions), [aggregates](#groups-and-series), [joins](#combine-and-reshape) and [execution](#execute-and-inspect) |
+| [`@foldy/io`](#csv-and-json-lines) | CSV, JSON Lines, byte streams and [file services](#file-services) |
+| [`@foldy/polars`](#polars-and-parquet) | Parquet scans, native writes and executor layers |
+| [`@foldy/stats`](../../stats/docs/stats-api.md) | [Model classes](#model-classes), [distributions](../../stats/docs/stats-api.md#distribution-constructors), [tests](../../stats/docs/stats-api.md#tests-and-intervals) and [diagnostics](../../stats/docs/stats-api.md#diagnostics-and-principal-components) |
+| [`effect/reactivity`](#reactive-queries) | Connect queries and predictions to Effect Atom |
+
+## Model classes
+
+Declare `class Sales extends Stats.Ols(id, options) {}` for linear regression. Use `Stats.Glm` for probabilities and counts or `Stats.Pca` for principal components. `Sales` and `Profile` are names you choose. [Constructor options](../../stats/docs/stats-api.md#model-declarations) · [Model guide](../../stats/docs/models.md) · [sales.ts](../../stats/examples/sales.ts)
+
+| Member | Input | Result |
+| --- | --- | --- |
+| `Sales.fit` | `history` | Effect yielding an independent fit. Requires `requires` and `trainOnly` columns. Also `history.pipe(Sales.fit)` or `Stats.fit(history, Sales)`. |
+| `Sales.predict` | `next` | Effect reading `Sales.Current` and returning a lazy frame. Only `requires` columns are needed. |
+| `model.predict` | `next` | Lazy frame from an explicit fit. Adds `as`, default `prediction`. Run with `Frame.collect`. |
+| `Sales.Current` | — | Service for the active fit. Provide `Layer.effect(Sales.Current, Sales.fit(history))` or `Layer.succeed(Sales.Current, model)`. |
+| `Sales.Fitted` | — | Versioned Effect Schema codec. `Schema.fromJsonString(Sales.Fitted)` saves and restores a fit with the same declaration. |
+| `Profile.fit` | `history` | Effect yielding a PCA fit. Training requires complete features and a unique `rowOrder` key. |
+| `Profile.Current` | — | Service supplying a PCA fit to `Profile.project`. |
+| `Profile.Fitted` | — | Effect Schema codec for persisting and restoring a PCA fit. |
+| `Profile.project` | `next` | Effect reading `Profile.Current` to add all declared PCA axes to a lazy frame. |
+| `model.project` | `next` | Lazy projection from an explicit PCA fit. [release-profile.ts](../../stats/examples/release-profile.ts) |
+
+## Reactive queries
+
+Import `Atom`, `AtomRegistry` and `Reactivity` from `effect/reactivity`. Share the runtime between reads and writes. Keep the model layer alive while changing inputs. [Effect Atom](reactivity.md) · [what-if.ts](../../stats/examples/what-if.ts) · [live-stock.ts](../examples/live-stock.ts)
+
+| Member | Input | Role in a query |
+| --- | --- | --- |
+| `Atom.runtime` | `layer` | Build a runtime with an executor and, if needed, a fitted model. |
+| `Atom.make` | `initial` | Store an input such as a threshold or price. |
+| `app.atom` | `get => effect` | Read inputs with `get` and recompute the result when they change. |
+| `app.fn` | `<Input>()(run)` | Wrap a write in an action sharing the query’s services. |
+| `Atom.mount` | `atom` | Keep a subscription alive in the current `Scope`. |
+| `Atom.set` | `atom, value` | Change an input or trigger an action. |
+| `Atom.getResult` | `atom, { suspendOnWaiting? }` | Read the result in Effect. Set `suspendOnWaiting: true` to await a refresh. |
+| `Atom.withReactivity` | `keys` | Refresh a mounted query when any matching key is invalidated. |
+| `Reactivity.mutation` | `keys` | Wrap a write to invalidate the corresponding keys after it succeeds. |
+| `Reactivity.invalidate` | `keys` | Signal an external change explicitly. |
+| `Reactivity.query` | `effect, keys` | Scoped queue of results, starting with the initial read. |
+| `AtomRegistry.layer` | — | Provide the registry for `Atom.mount`, `Atom.set` and `Atom.getResult` in an Effect program. |
+| `Reactivity.layer` | — | Supply the shared service for standalone queries and mutations. |
+
+## CSV and JSON Lines
+
+Import from `@foldy/io`. Use a local path, `{ name, bytes }` for input or `{ name, sink }` for output. Both formats use UTF-8. `maxRecordBytes` defaults to 1 MiB per input record. [CSV](../../io/docs/csv.md) · [JSON Lines](../../io/docs/README.md) · [Writing](../../io/docs/destinations.md) · [bytes.ts](../../io/examples/bytes.ts)
+
+| Symbol | Input | Result |
+| --- | --- | --- |
+| `Source.csv` | `input, { schema, delimiter?, maxRecordBytes? }` | Lazy frame. A header names the fields. Decode cells from strings. |
+| `Source.jsonl` | `input, { schema, maxRecordBytes? }` | Lazy frame. Decode one object per line. |
+| `Destination.csv` | `output, { schema, columns, delimiter?, mode? }` | Row sink for `Frame.run`. Write a header and string cells in the specified encoded column order. |
+| `Destination.jsonl` | `output, { schema, mode? }` | Row sink for `Frame.run`. Encode one object per line. |
+| `isLocalFilePath` | `value` | Check local path syntax without opening a file. |
+
+## File services
+
+`NodeFiles` comes from `@foldy/io/node`. Pair the appropriate layer with `Frame.local`. `FileWriter` and the error types come from `@foldy/io`. [Layers](layers.md) · [convert.ts](../../io/examples/convert.ts)
+
+| Member | Contract |
+| --- | --- |
+| `NodeFiles.layerFileSystem` | Provides `FileSystem` for path-based reads on Node.js and Bun. |
+| `NodeFiles.layerWriter` | Provides `FileWriter` for file destinations. |
+| `NodeFiles.layer` | Provides both services over the same file system. |
+| `FileWriter` | Service exposing `publish` for staging a file and committing it to its destination. |
+| `FileWriter.layer` | Build the staging and publication service from `FileSystem` and `Path`. |
+| `FileWriter.sink` | `{ path, mode }` → byte sink. `"create"` fails on collision. `"replace"` replaces the destination at publication. |
+| `SourceError` | Inspect `file`, `operation` and `cause` for option or file access failures. |
+| `RecordError` | Inspect `address` and `reason` for encoding, syntax, shape, schema or size failures. |
+| `WriteError` | Inspect `file` and `operation` for staging, writing, publication or cleanup failures. |
+
+## Polars and Parquet
+
+Import `Polars` from `@foldy/polars`. Use `Frame.check` to verify supported operations before reading. [Supported queries](../../polars/docs/README.md) · [parquet-report.ts](../../polars/examples/parquet-report.ts) · [write-parquet.ts](../../polars/examples/write-parquet.ts)
+
+| Member | Contract |
+| --- | --- |
+| `Polars.scanParquet` | `Polars.scanParquet<Row>(path, { id: true, … })` declares a trusted local file. The physical types must match `Row`. |
+| `Polars.sinkParquet` | `(path, { mode }?)` → native target for `Frame.write`. Defaults to `"create"`. |
+| `Polars.layerReadOnly` | Executor for reads. Native writes fail with `ExportDenied`. |
+| `Polars.layer` | Executor with native writes through `NodeFiles.layerWriter`. |
+| `Polars.layerWithoutDependencies` | Supply your own `FileWriter` for staging and publication. |
 
 ## Frame inputs
 
-Import from `@foldy/frame`. A `Frame<A, E, R>` describes rows of type `A` with input failures `E` and services `R`. [Types and layers](layers.md).
+Import from `@foldy/frame`. A lazy `Frame<A, E, R>` carries row type `A`, source errors `E` and services `R`. Most transformations accept the frame first or return a function for `pipe`. [First query](start.md) · [Types and layers](layers.md) · [shelf.ts](../examples/shelf.ts)
 
-| Call | Contract |
-| --- | --- |
-| `Frame.fromRows(rows)` | Typed array. Add `{ schema }` to decode the entire array at execution. |
-| `Frame.fromEffect(read)` | Run a read on every execution. For unknown input supply `{ schema }` for one row. |
-| `Frame.fromStream(stream)` | Subscribe at run time. `{ schema }` decodes requested records one by one. |
-| `Frame.Row<T>`, `Frame.Error<T>`, `Frame.Services<T>` | Extract a plan’s row, error and service types. |
-| `Frame.Transform<A, B>` | Reusable plan transformation that preserves `E` and `R`. |
+| Symbol | Input | Result |
+| --- | --- | --- |
+| `Frame.fromRows` | `rows, { schema }?` | Typed array. A row schema decodes the whole array at execution. |
+| `Frame.fromEffect` | `read, { schema }?` | Repeat the read on each run. Provide a row schema for unknown input. |
+| `Frame.fromStream` | `stream, { schema }?` | Subscribe at execution. Decode requested records individually. |
+| `Frame.Row` | `T` | Row type of frame `T`. |
+| `Frame.Error` | `T` | Source failures before execution. |
+| `Frame.Services` | `T` | Services required by the source. |
+| `Frame.Transform` | `A, B` | Reusable transformation from rows `A` to `B` preserving `E` and `R`. |
 
 ## Rows, columns and expressions
 
-[Write a predicate or select positions](queries.md). [Control rounding](arithmetic.md).
+[Write queries](queries.md) · [catalog.ts](../examples/catalog.ts) · [indexing.ts](../examples/indexing.ts)
 
-| Operation | Result |
+| Symbol | Input | Result |
+| --- | --- | --- |
+| `Rows.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter. |
+| `Filter` | `name, { requires, where }` | Class for a reusable rule on already decoded columns. |
+| `Frame.requireValues` | `...keys` | Drop rows with any missing key value and narrow the types. |
+| `Rows.orderBy` | `$ => [$.id.asc()]` | Sort by one or more `SortKey` values. |
+| `Rows.slice` | `start, end?` | Half-open range. Negative offsets count from the end. |
+| `Rows.takeAt` | `positions` | Zero-based positions in request order. Repeats and negative positions are allowed. |
+| `Index.by` | `...keys` | Call `.loc(labels)` for all matches in label order. An absent label fails the query. |
+| `Rows.dropDuplicates` | `{ by, keep? }` | Keep full rows. Choose `"first"` (default), `"last"` or `"none"`. |
+| `Frame.distinct` | `...keys` | Project unique keys. Omit keys for unique whole rows. |
+| `Frame.limit` | `n` | Restrict the plan to its first `n` rows. |
+| `Columns.select` | `build` | Project the named expressions only. |
+| `Columns.derive` | `build` | Add or replace columns, keeping the others. |
+| `Fields` | `A` | Type of the selector argument `$` for a row of type `A`. |
+| `Expr.literal` | `value` | Lift a constant into a row or group expression. |
+| `Expr.ifElse` | `when, then, otherwise` | Select `then` for true and `otherwise` for false or missing. |
+| `Expr.ratio` | `numerator, denominator` | Divide, returning `null` on zero denominator or missing input. |
+| `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Use exact rational arithmetic on finite binary64 inputs locally. |
+
+### Expression methods
+
+Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic and domains](arithmetic.md) · [royalties.ts](../examples/royalties.ts)
+
+| Member | Contract |
 | --- | --- |
-| `Rows.where(predicate)`, `Filter(name, { requires, where })` | Keep true results. Reuse a named rule across compatible frames. |
-| `Frame.requireValues(...keys)` | Remove missing fields’ rows and narrow the type. |
-| `Rows.orderBy($ => [$.id.asc()])` | Ordered by one or more `SortKey` values. Use `desc()` for descending. |
-| `Rows.slice(start, end?)`, `Rows.takeAt(positions)` | Half-open range or exact positions. Negative offsets count from the end. |
-| `Index.by(...keys).loc(labels)` | Strict ordered label lookup. |
-| `Rows.dropDuplicates({ by, keep })` | Keep full rows using `"first"`, `"last"` or `"none"`. |
-| `Frame.distinct(...keys)` | Unique projected keys, or unique whole rows without keys. |
-| `Columns.select(build)`, `Columns.derive(build)` | Project fields, or add and replace fields. |
-| `Expr.literal`, `Expr.ifElse`, `Expr.ratio` | Constant, conditional, division with null on zero. |
-| `eq`, `lt`, `lte`, `gt`, `gte`, `isIn`, `and`, `or` | Comparisons and nullable boolean expressions. |
-| `isNull`, `isNotNull`, `fillNull` | Test or replace missing values. |
-| `add`, `sub`, `mul`, `div`, `asString`, `toFloat64` | Arithmetic and explicit conversion. |
-| `sqrt`, `log`, `exp` | Square root, natural logarithm and exponential. See [domains and precision](arithmetic.md). |
-| `Fields<A>` | Input type for a selector working with the expression fields of row A. |
-| `Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" })` | Exact rational evaluation of finite double inputs locally. |
+| `expr.eq` | `(value)` compares without coercion. Use `isNull()` for missing values. |
+| `expr.isIn` | `(values)` tests membership in a fixed list. Missing input stays unknown. |
+| `expr.lt` | `(value)` less than. |
+| `expr.lte` | `(value)` less than or equal. |
+| `expr.gt` | `(value)` greater than. |
+| `expr.gte` | `(value)` greater than or equal. |
+| `expr.and` | `(other)` nullable logical AND. |
+| `expr.or` | `(other)` nullable logical OR. |
+| `expr.isNull` | `()` tests for `null` or `undefined`. |
+| `expr.isNotNull` | `()` tests for a present value. |
+| `expr.fillNull` | `(fallback)` replaces only missing values. |
+| `expr.add` | `(value)` addition. |
+| `expr.sub` | `(value)` subtraction. |
+| `expr.mul` | `(value)` multiplication. |
+| `expr.div` | `(value)` division. For a nullable result on zero use `Expr.ratio`. |
+| `expr.asString` | `()` converts a scalar to text. |
+| `expr.toFloat64` | `()` rounds an exact value to binary64 at this step. |
+| `expr.sqrt` | `()` square root of a nonnegative number. |
+| `expr.log` | `()` natural logarithm of a positive number. |
+| `expr.exp` | `()` exponential with base e. |
+| `expr.asc` | `()` ascending sort key. |
+| `expr.desc` | `()` descending sort key. |
 
 ## Groups and series
 
-[Group and summarize](aggregation.md) or [compute a value for each row in a window](window.md).
+[Aggregate rows](aggregation.md) · [Window functions](window.md) · [groups.ts](../examples/groups.ts) · [quantile.ts](../examples/quantile.ts)
 
-| Operation | Result |
-| --- | --- |
-| `Frame.groupBy(keys)` | A `Grouped` query awaiting a summary. |
-| `Frame.summarize(build)` | One row per group or one global row. |
-| `Agg.count`, `Agg.countWhere`, `Agg.nUnique`, `Agg.share` | Row count, matches, distinct count, share of known answers. |
-| `Agg.sum`, `Agg.mean`, `Agg.min`, `Agg.max`, `Agg.weightedMean` | Summaries of known values. |
-| `Agg.variance`, `Agg.stdDev` | Sample dispersion by default. Change the divisor with `{ ddof: 0 }`. |
-| `Agg.covariance(x, y, options?)`, `Agg.correlation(x, y)` | Covariance or Pearson correlation on complete pairs. |
-| `Agg.quantile(expr, p, { method })` | Group quantile using `"linear"` or `"nearestRank"`. |
-| `Frame.series(plan, column)`, `Series.fromValues(values)` | A single column or array as a lazy series. |
-| `Series.quantile(series, p, { method, empty: "null" })` | Effect of a single number or null. |
-| `Frame.window(options)` | Ordered `lag` or whole-partition `max`. |
+| Symbol | Input | Result |
+| --- | --- | --- |
+| `Frame.groupBy` | `$ => ({ key: $.id })` | A `Grouped` query awaiting a summary. |
+| `Frame.summarize` | `build` | One row per group or one global row. Build the result with `Agg` expressions. |
+| `Frame.window` | `{ partitionBy, derive, … }` | Use `lag` with `orderBy` or `max` with `frame: "whole-partition"`. [window.ts](../examples/window.ts) |
+| `Agg.count` | `()` | All rows, including missing values. |
+| `Agg.countWhere` | `predicate` | Number of true results. |
+| `Agg.nUnique` | `value, { includeNull? }?` | Distinct scalars. Optionally count missing values as one category. |
+| `Agg.share` | `predicate` | Fraction true among known answers. No known answers gives `null`. |
+| `Agg.sum` | `value` | Sum of known values, or `null` for none. |
+| `Agg.mean` | `value` | Mean of known values, including zero. |
+| `Agg.min` | `value` | Smallest known value or `null`. |
+| `Agg.max` | `value` | Largest known value or `null`. |
+| `Agg.weightedMean` | `value, { weight }` | Mean of complete pairs with nonnegative weights. Zero total weight gives `null`. |
+| `Agg.variance` | `value, { ddof? }?` | Variance with divisor `n - ddof`. Default `ddof = 1`. Returns `null` for `n ≤ ddof`. |
+| `Agg.stdDev` | `value, { ddof? }?` | Standard deviation with the same divisor as `Agg.variance`. |
+| `Agg.covariance` | `x, y, { ddof? }?` | Covariance on complete pairs. Default `ddof = 1`. |
+| `Agg.correlation` | `x, y` | Pearson correlation on complete pairs. Zero spread gives `null`. |
+| `Agg.quantile` | `value, p, { method }` | Quantile for `p` from 0 to 1 with `"linear"` or `"nearestRank"`. |
+| `Frame.series` | `frame, column` | Turn one column expression into a lazy series. |
+| `Series.fromValues` | `values` | Lazy series from an array. |
+| `Series.quantile` | `series, p, { method, empty: "null" }` | Effect returning one number or `null`. |
 
 ## Combine and reshape
 
-- [`Frame.join(right, { on, how, cardinality })`](combine.md) supports `"inner"` and `"left"` with explicit `JoinCardinality`.
-- [`Frame.concat(first, ...others)`](combine.md) appends compatible frames in order. Pass all arguments directly.
-- [`Frame.diff(after, { key, compare })`](combine.md) returns `DiffRow` values for changes, additions and removals.
-- [`Frame.pivot({ index, columns, values, levels, fill })`](reshape.md) turns named levels into columns.
-- [`Frame.unpivot({ columns, namesTo, valuesTo })`](reshape.md) emits one row per selected column.
+[Combine tables](combine.md) · [Change shape](reshape.md) · [join.ts](../examples/join.ts) · [pivot.ts](../examples/pivot.ts)
+
+| Method | Input | Result |
+| --- | --- | --- |
+| `Frame.join` | `right, { on, how, cardinality }` | `"inner"` or `"left"` join with explicit `JoinCardinality`. |
+| `Frame.concat` | `first, ...others` | Append frames in argument order. Pass all frames directly. |
+| `Frame.diff` | `after, { key, compare }` | `DiffRow` values for added, removed and changed records. |
+| `Frame.pivot` | `{ index, columns, values, levels, fill }` | Turn the declared levels into columns. |
+| `Frame.unpivot` | `{ columns, namesTo, valuesTo }` | One row for each selected column, in the specified order. |
 
 ## Execute and inspect
 
-[Plans and snapshots](execution.md) · [Failure tags and recovery](results.md) · [Implement an executor](adapters.md)
+[Plans and snapshots](execution.md) · [Result types](results.md) · [snapshot.ts](../examples/snapshot.ts) · [stream.ts](../examples/stream.ts)
 
-| Operation | Result |
+| Symbol | Input | Result |
+| --- | --- | --- |
+| `Frame.explain` | `plan` | Synchronous `PlanView` containing `PlanNodeView` entries. |
+| `Frame.check` | `plan` | Effect checking plan support using only `Executor`. Leaves sources unopened. |
+| `Frame.collect` | `plan, { maxRows? }?` | Effect returning the full array or failing with `OutputLimitExceeded` above the limit. |
+| `Frame.preview` | `plan, { rows }` | Effect returning at most the requested prefix. |
+| `Frame.stream` | `plan` | Effect stream. Acquires resources on subscription. |
+| `Frame.run` | `plan, sink` | Run an Effect sink on the row stream and preserve its result, errors and services. |
+| `Frame.write` | `plan, target` | Native export through the executor. Returns an Effect of `void`. |
+| `Target.file` | `format, path, { mode? }?` | Native target. Default `"create"` fails if the path exists. |
+| `Sink.file` | `format, path, options?` | Deprecated alias for `Target.file`. |
+| `Frame.materialize` | `plan` | Effect yielding a `Frame.Materialized<A>` valid in the caller’s `Scope`. |
+| `Frame.withMaterialized` | `plan, use` | Read once and release the snapshot when `use` finishes, including failure or interruption. |
+| `Frame.local` | — | Layer providing the local executor for arrays, effects and streams. |
+
+## Errors and adapters
+
+`FrameError` is the union of the following error tags. Source errors remain distinct. [Handle failures](results.md) · [Build an adapter](adapters.md) · [executor-errors.ts](../examples/executor-errors.ts)
+
+| Tag | What to inspect |
 | --- | --- |
-| `Frame.explain(plan)` | A synchronous `PlanView` containing `PlanNodeView` entries. |
-| `Frame.check(plan)` | Validate through `Executor` without reading. |
-| `Frame.limit(n)` | A new frame with a row limit. |
-| `Frame.collect`, `Frame.collect({ maxRows })` | Effect returning a full array or failing with `OutputLimitExceeded`. |
-| `Frame.preview({ rows })` | Effect returning a prefix. |
-| `Frame.stream(plan)`, `Frame.run(sink)` | Effect stream or sink result. |
-| `Frame.write(target)`, `Target.file(format, path, options?)` | Native export. `Sink.file` is a deprecated alias. |
-| `Frame.materialize(plan)`, `Frame.withMaterialized(plan, use)` | A scoped `Frame.Materialized<A>` or the result of using one. |
-| `Frame.local`, `Executor.make`, `Executor.of` | Local layer, partial or full `ExecutorService` constructor. |
+| `InvalidPlan` | `message` describes a malformed query or option. |
+| `DataViolation` | `rule` and `message` identify a data constraint that failed. |
+| `UnsupportedOperation` | The executor cannot perform `operation`. |
+| `ExportDenied` | `message` explains an export restriction. |
+| `OutputLimitExceeded` | The full result exceeded `maxRows`. |
+| `ExecutionFailed` | `cause` contains the underlying executor failure. |
+| `ExpiredMaterialization` | The snapshot’s scope has closed. |
+| `TargetExists` | The chosen output `path` already exists. |
 
-## Other packages
+`Executor` comes from `@foldy/frame`. Import low-level plan contracts (`Plan`, `Output`, `SeriesPlan`) and source helpers from `@foldy/frame/adapter`. [executors.ts](../examples/executors.ts)
 
-- `@foldy/frame/adapter` provides [executor contracts](adapters.md), including `Plan`, `Output`, `SeriesPlan`, `external` and `decodedStream`.
-- `@foldy/io` exports [Source.jsonl](../../io/docs/README.md), [Source.csv](../../io/docs/csv.md), [Destination.csv, Destination.jsonl and FileWriter](../../io/docs/destinations.md), `isLocalFilePath`, `SourceError`, `RecordError` and `WriteError`. [NodeFiles](layers.md) lives in `@foldy/io/node`.
-- `@foldy/polars` exports [Polars.scanParquet, Polars.sinkParquet](../../polars/docs/README.md) and `Polars.layerReadOnly`, `Polars.layer`, `Polars.layerWithoutDependencies`.
-- `@foldy/stats` exports [Stats, Distribution and StatsError](../../stats/docs/stats-api.md). See [the listening booth experiment](../../stats/docs/README.md) for statistical tests and fitted models.
+| Symbol | Contract |
+| --- | --- |
+| `Executor` | Plan execution service. Supply `Frame.local`, a Polars layer or your own `ExecutorService`. |
+| `Executor.make` | Provide `check` and `execute`. Omitted operations fail with `UnsupportedOperation`. |
+| `Executor.of` | Check the full `ExecutorService` implementation against the service type. |
+| `external` | `{ kind, location, columns }` describes a trusted source that a specific executor understands. |
+| `decodedStream` | `(rows, schema?)` accepts a stream of already decoded rows. The optional schema AST supplies column metadata. |

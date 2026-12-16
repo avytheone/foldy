@@ -26,7 +26,7 @@ Open [the English site](http://localhost:4321/foldy/) or [the Russian site](http
 - **Examples.** Put the runnable program in the library’s `examples/` folder. Add a question and expected result in both languages in [examples.ts](src/docs/examples.ts). Astro includes the actual TypeScript file.
 - **Illustrations.** Place `<!-- interactive -->` between Markdown paragraphs in both languages. Register the component in [Illustration.astro](src/demos/Illustration.astro). Add a name for another demo on the same page, as in `<!-- interactive:live-stock -->`. [LiveStock.astro](src/demos/LiveStock.astro) runs a real write and invalidates a query. For the frame diagrams, [data.ts](src/demos/data.ts) computes the steps at build time. Test the answers in [demo.test.ts](test/demo.test.ts).
 - **Statistics.** [stats-data.ts](src/demos/stats-data.ts) computes the plots from the same shift records as the command-line examples. Keep the plot, caption and numbers tied to the same observation. [Scrubber.astro](src/demos/Scrubber.astro) supplies a range input and step buttons. [stats-demo.test.ts](test/stats-demo.test.ts) checks the results at every step.
-- **API search.** The first column of the [statistics reference](../stats/docs/stats-api.md) lists declarations as `Stats.Ols`, functions as `Stats.ols` and distributions as `normal`. [stat-symbols.ts](src/docs/stat-symbols.ts) turns them into stable links. Search for each spelling, follow the result and change languages. The same row should stay highlighted.
+- **API search.** In the [main reference](../frame/docs/api.md) and [statistics reference](../stats/docs/stats-api.md), give each symbol its own row. Write the full name in backticks in the first column, such as `Stats.Ols`, `Stats.ols` or `Distribution.normal`. [api-symbols.ts](src/docs/api-symbols.ts) builds a search entry with the same ID in both languages. [Tests](test/routes.test.ts) check the exported names and README links. Search for a symbol and switch languages. The same row should stay highlighted.
 
 ## Check the build
 
@@ -44,7 +44,7 @@ Test navigation on a small screen, use Ctrl/⌘ K to find `Frame.withMaterialize
 
 Follow the [booth trial](https://avytheone.github.io/foldy/docs/stats/) to the last week with the arrow keys. Change the [stock level](https://avytheone.github.io/foldy/docs/distributions/) and the [break-even target](https://avytheone.github.io/foldy/docs/mean-tests/), include the [launch shift](https://avytheone.github.io/foldy/docs/correlation/) and compare both [forecast intervals](https://avytheone.github.io/foldy/docs/regression/). Check that the labels still fit at a width of 320 pixels.
 
-Compare [hosted and self-service hours](https://avytheone.github.io/foldy/docs/generalized-models/) over the same time. On a narrow screen, check the stacked statistics reference and tab to a wide table in the frame reference to scroll it with the arrow keys. Disable JavaScript and reload a guide. Its heading should remain visible below the header, and the Contents link should jump to the chapters after the article.
+Compare [hosted and self-service hours](https://avytheone.github.io/foldy/docs/generalized-models/) over the same time. On a narrow screen, check that both references stack inputs and results without horizontal scrolling. Tab to a method and press Enter. Its name should appear in the URL. Disable JavaScript and reload a guide. Its heading should remain visible below the header, and the Contents link should jump to the chapters after the article.
 
 ## Publish a reviewed build to GitHub Pages
 

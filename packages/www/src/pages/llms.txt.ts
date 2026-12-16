@@ -8,15 +8,24 @@ export const GET: APIRoute = () => {
   const docs = (path: string) => project.origin + url("en", path)
   const raw = "https://raw.githubusercontent.com/" + project.repo + "/main/packages/"
   const lines = [
-    "# Foldy — effective data science",
+    "# " + project.tagline,
     "",
-    "> An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.",
+    "> " + project.description.en,
+    "> Typed. Composable. Reproducible. Reactive.",
     "",
     "Use TypeScript and Effect 4. Build lazy frames, then run effects such as Frame.collect with an executor (Frame.local for in-memory rows).",
     "Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.",
     "",
     `- [Repository and local setup](${github})`,
     `- [Russian guides](${project.origin + url("ru", "docs")})`,
+    "",
+    "## Packages and integrations",
+    "",
+    `- [@foldy/frame](${docs("docs/api")}#Frame.fromRows) — typed queries, expressions, joins, groups, windows, streaming and snapshots.`,
+    `- [@foldy/io](${docs("docs/api")}#Source.csv) — CSV and JSON Lines with Effect Schema, file paths and byte streams.`,
+    `- [@foldy/polars](${docs("docs/api")}#Polars.scanParquet) — native Parquet scans and writes.`,
+    `- [@foldy/stats](${docs("docs/stats-api")}) — distributions, statistical tests, correlations, bootstrap, regression, diagnostics and PCA.`,
+    `- [Effect Atom and Reactivity](${docs("docs/api")}#Atom.runtime) — update a query or prediction when inputs change or a write succeeds.`,
   ]
   for (const [section, title] of Object.entries(sections)) {
     lines.push("", "## " + title.en, "")

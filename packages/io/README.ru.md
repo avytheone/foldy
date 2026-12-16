@@ -1,6 +1,6 @@
 # `@foldy/io`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Source.csv) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Читайте и записывайте CSV и JSON Lines с проверкой через Effect Schema. Передайте путь к файлу или подключите поток байтов и приёмник приложения.
 

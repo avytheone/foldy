@@ -2,7 +2,7 @@
 import type { MarkdownInstance } from "astro"
 import { guides, sections, url, type Language } from "./routes.ts"
 import { examples, exampleTitle } from "./examples.ts"
-import { statEntries } from "./stat-symbols.ts"
+import { apiEntries } from "./api-symbols.ts"
 
 const markdown = import.meta.glob<MarkdownInstance<Record<string, never>>>(
   "../../../{frame,io,polars,stats}/docs/{*.md,ru/*.md}", { eager: true },
@@ -37,13 +37,11 @@ export function searchIndex(lang: Language) {
     const group = sections[guide.section][lang]
     return [
       { title: guide.title, group, href, body: intro?.slice(0, 900) },
-      ...(guide.slug === "stats-api" ? statEntries(source, href, guide.title) : []),
       ...guide.headings.flatMap((heading, i) => {
         const section = { title: heading.text, group: guide.title, href: href + "#" + heading.slug, body: body[i] ?? "" }
-        if (guide.slug !== "models") return [section]
-        // Index the expressions in the model guide's table at the section that explains them.
-        const methods = section.body.matchAll(/^\| `(?:yield\* )?((?:Sales|model)\.\w+)[^`]*` \| (.+)$/gm)
-        return [section, ...Array.from(methods, ([, title, body]) => ({ ...section, title: title!, body: body! }))]
+        return guide.section === "reference"
+          ? [section, ...apiEntries(section.body, href, heading.text)]
+          : [section]
       }),
     ]
   })

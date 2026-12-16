@@ -1,6 +1,6 @@
 # `@foldy/io`
 
-[Guide](https://avytheone.github.io/foldy/docs/io/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/io/) · [API](https://avytheone.github.io/foldy/docs/api/#Source.csv) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Read and write CSV and JSON Lines with Effect Schema. Use a file path or connect a byte stream and a sink from your application.
 

@@ -3,16 +3,20 @@ import type { searchIndex } from "../docs/content.ts"
 type Result = ReturnType<typeof searchIndex>[number]
 const dialog = document.querySelector<HTMLDialogElement>("#search")!
 const open = document.querySelector<HTMLButtonElement>("[data-search-open]")!
+const api = document.querySelector<HTMLButtonElement>("[data-search-api]")
 const input = dialog.querySelector("input")!
+const docsLabel = input.placeholder
 const list = dialog.querySelector<HTMLElement>("[data-results]")!
 const status = dialog.querySelector<HTMLElement>("[role=status]")!
 let entries: Result[] | undefined
+let apiOnly = false
 const normalize = (s: string) => s.toLowerCase().replaceAll("ё", "е")
 function render() {
   if (!entries) return
-  const query = input.value.trim()
+  const query = input.value.trim().replace(/\(\s*\)$/, "")
   const words = normalize(query).split(/\s+/)
-  const results = entries.map(entry => {
+  const candidates = apiOnly ? entries.filter(entry => "symbol" in entry) : entries
+  const results = candidates.map(entry => {
     const title = normalize(entry.title)
     const group = normalize(entry.group)
     const body = normalize(entry.body ?? "")
@@ -41,8 +45,13 @@ function render() {
   list.scrollTop = 0
 }
 
-async function show() {
+async function show(trigger?: HTMLButtonElement) {
   if (dialog.open) return
+  apiOnly = !!trigger
+  const label = trigger?.querySelector("span")?.textContent ?? docsLabel
+  input.placeholder = label
+  input.setAttribute("aria-label", label)
+  dialog.setAttribute("aria-label", label)
   input.value = ""
   dialog.showModal()
   input.focus()
@@ -62,7 +71,11 @@ async function show() {
 
 if (!/Mac|iPhone|iPad/.test(navigator.platform)) open.querySelector("kbd")!.textContent = "Ctrl K"
 open.hidden = false
-open.addEventListener("click", show)
+open.addEventListener("click", () => show())
+if (api) {
+  api.hidden = false
+  api.addEventListener("click", () => show(api))
+}
 document.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && (event.code === "KeyK" || event.key.toLowerCase() === "k")) {
     event.preventDefault()

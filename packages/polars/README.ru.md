@@ -1,6 +1,6 @@
 # `@foldy/polars`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/polars/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/polars/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Polars.scanParquet) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Выполняйте запросы Foldy к локальным файлам Parquet с нативным драйвером Polars. Начните со слоя только для чтения и верните в TypeScript небольшой результат.
 

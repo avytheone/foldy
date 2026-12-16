@@ -1,6 +1,6 @@
 # `@foldy/polars`
 
-[Guide](https://avytheone.github.io/foldy/docs/polars/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/polars/) · [API](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Run Foldy queries against local Parquet files with the native Polars driver. Start with a read-only executor to return a small result to TypeScript.
 
