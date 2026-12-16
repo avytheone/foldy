@@ -5,7 +5,7 @@ import { examples, exampleTitle } from "./examples.ts"
 import { apiEntries } from "./api-symbols.ts"
 
 const markdown = import.meta.glob<MarkdownInstance<Record<string, never>>>(
-  "../../../{frame,io,polars,stats}/docs/{*.md,ru/*.md}", { eager: true },
+  "../../../{frame,io,polars,stats,forecast}/docs/{*.md,ru/*.md}", { eager: true },
 )
 
 export function book(lang: Language) {

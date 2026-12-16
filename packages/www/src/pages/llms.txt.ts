@@ -25,6 +25,7 @@ export const GET: APIRoute = () => {
     `- [@foldy/io](${docs("docs/api")}#Source.csv) — CSV and JSON Lines with Effect Schema, file paths and byte streams.`,
     `- [@foldy/polars](${docs("docs/api")}#Polars.scanParquet) — native Parquet scans and writes.`,
     `- [@foldy/stats](${docs("docs/stats-api")}) — distributions, statistical tests, correlations, bootstrap, regression, diagnostics and PCA.`,
+    `- [@foldy/forecast](${docs("docs/forecast-api")}) — regular time series, benchmarks, additive smoothing, ARIMA and rolling-origin backtests. Demand.fit(history) trains a declaration. Use model.predict({ horizon: 7 }) for a local frame or model.total({ horizon: 7 }) for a sum with its own interval.`,
     `- [Effect Atom and Reactivity](${docs("docs/api")}#Atom.runtime) — update a query or prediction when inputs change or a write succeeds.`,
   ]
   for (const [section, title] of Object.entries(sections)) {

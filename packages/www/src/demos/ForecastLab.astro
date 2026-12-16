@@ -1,0 +1,174 @@
+---
+import { chart, first, methodName, start, x, y } from "./forecast-chart.ts"
+import { models, weeks } from "./forecast-data.ts"
+import type { Language } from "../docs/routes.ts"
+import Scrubber from "./Scrubber.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const initial = models.findIndex(m => m.name === "seasonalNaive")
+const data = { weeks, models }
+const state = chart(data, initial, start, true, lang)
+const lines = ["past", "future", "observed"] as const
+const hints: Record<string, string> = en ? {
+  mean: "Use the average of all days since the shop started keeping records.",
+  naive: "Repeat Sunday’s sales every day, including next Saturday.",
+  drift: "Start at Sunday’s sales and add the average daily change at each step.",
+  movingAverage: "Give every day one seventh of last week’s sales.",
+  seasonalNaive: "Use last Monday for Monday, last Tuesday for Tuesday, and so on.",
+  ses: "Smooth the level, giving more weight to recent sales.",
+  holt: "Continue the smoothed trend, damping it by 5% each day.",
+  holtWinters: "Add the trend and a separate adjustment for each weekday.",
+  arima: "Predict changes from the previous change and the last unexpected movement.",
+} : {
+  mean: "Возьмём среднее за все дни с начала наблюдений.",
+  naive: "На каждый день, даже на субботу, поставим продажи воскресенья.",
+  drift: "Начнём с воскресенья и на каждом шаге прибавим средний дневной прирост.",
+  movingAverage: "Поделим продажи прошлой недели поровну между семью днями.",
+  seasonalNaive: "В понедельник повторим прошлый понедельник, во вторник — прошлый вторник.",
+  ses: "Сгладим уровень продаж, придав свежим наблюдениям больший вес.",
+  holt: "Продолжим сглаженный тренд, ослабляя его на 5% каждый день.",
+  holtWinters: "К уровню прибавим тренд и поправку для каждого дня недели.",
+  arima: "Оценим прирост по вчерашнему изменению продаж и ошибке модели за вчера.",
+}
+---
+<figure class="lab stat-lab replay" data-replay={JSON.stringify(data)} lang={lang}>
+  <div class="replay-model">
+    <select aria-label={en ? "Forecast method" : "Метод прогноза"} data-needs-js>
+      {models.map(({ name }, i) => <option value={i} selected={i === initial} data-hint={hints[name]}>{methodName(name, lang)}</option>)}
+    </select>
+    <noscript><strong>{state.title}</strong></noscript>
+    <span data-hint>{hints[models[initial]!.name]}</span>
+  </div>
+  <div class="replay-plot">
+    <div class="replay-legend">
+      <span>{en ? "History" : "История"}</span>
+      <span>{en ? "Forecast" : "Прогноз"}</span>
+      <span data-truth>{en ? "Actual" : "Факт"}</span>
+    </div>
+    <svg viewBox="0 0 544 268" aria-hidden="true">
+      <rect x="362" y="12" width="168" height="222" fill="white" rx="4"/>
+      {[0, 3, 6, 9, 12].map(n => <g class="axis">
+        <path d={`M26 ${y(n)}H530`} class="plot-rule"/>
+        <text x="18" y={y(n) + 6} text-anchor="end">{n}</text>
+      </g>)}
+      <path d="M194 24V224M362 24V224" stroke="#9698b6" stroke-dasharray="4 4"/>
+      {state.dates.map((date, i) => <text data-week class="axis" x={x(i * 7 + 3)} y="257" text-anchor="middle">{date}</text>)}
+      <g fill="none" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+        <polyline data-past stroke="var(--ink)" points={state.past.path}/>
+        <polyline data-future stroke="var(--blue)" points={state.future.path}/>
+        <polyline data-observed stroke="var(--red)" stroke-dasharray="5 6" points={state.observed.path}/>
+      </g>
+      {lines.map((kind, i) => <g data-markers={kind} fill={["var(--ink)", "var(--blue)", "white"][i]}
+        stroke={i === 2 ? "var(--red)" : "none"} stroke-width="2.6">
+        {state[kind].points.map(point =>
+          <circle cx={point.x} cy={point.y} r={i === 0 ? 3.6 : i === 1 ? 5.4 : 3.5}/>)}
+      </g>)}
+    </svg>
+  </div>
+  <Scrubber {lang} label={en ? "Forecast week" : "Прогноз на неделю"} min={first} max={weeks.length + 1} value={start}/>
+  <div class="replay-check" data-needs-js>
+    <label><input type="checkbox" checked/> {en ? "Reveal sales" : "Показать продажи"}</label>
+    <span data-note hidden>{en ? "No sales yet" : "Продаж ещё нет"}</span>
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    <span class="sr-only" data-description>{state.description}</span>
+    <div class="replay-numbers">
+      <span>{en ? "Weekly forecast" : "Прогноз за неделю"}<strong data-point>{state.prediction}</strong></span>
+      <span>{en ? "Sold" : "Продано"}<strong data-sales>{state.sales}</strong></span>
+      <span>{en ? "Daily MAE" : "MAE за день"}<strong data-mae>{state.mae}</strong></span>
+    </div>
+    <div class="replay-range">{en ? "80% interval for the week" : "80%-й интервал на неделю"} <b data-bounds>{state.range}</b></div>
+    <details>
+      <summary>{en ? "Daily breakdown" : "Расчёт по дням"}</summary>
+      <table>
+        <thead><tr>{(en ? ["Day", "Forecast", "Sold", "Error"] : ["День", "Прогноз", "Факт", "Ошибка"]).map(label =>
+          <th scope="col">{label}</th>)}</tr></thead>
+        <tbody>{state.days.map(([day, point, sold, error]) =>
+          <tr><th scope="row">{day}</th><td>{point}</td><td>{sold}</td><td>{error}</td></tr>)}</tbody>
+      </table>
+      <small>{en ? "Error = actual sales − forecast" : "Ошибка = факт − прогноз"}</small>
+    </details>
+  </figcaption>
+</figure>
+<script>
+  import { chart, type Replay } from "./forecast-chart.ts"
+
+  for (const lab of document.querySelectorAll<HTMLElement>("[data-replay]")) {
+    const data: Replay = JSON.parse(lab.dataset.replay!)
+    const select = lab.querySelector("select")!
+    const range = lab.querySelector<HTMLInputElement>("input[type=range]")!
+    const toggle = lab.querySelector<HTMLInputElement>("input[type=checkbox]")!
+    const text = (selector: string, value: string) => { lab.querySelector(selector)!.textContent = value }
+    const plot = (kind: string, { path, points }: ReturnType<typeof chart>["future"]) => {
+      lab.querySelector(`[data-${kind}]`)!.setAttribute("points", path)
+      const group = lab.querySelector(`[data-markers=${kind}]`)!
+      group.setAttribute("display", points.length ? "inline" : "none")
+      if (points.length) group.querySelectorAll("circle").forEach((circle, i) => circle.setAttribute("cy", String(points[i]!.y)))
+    }
+    const draw = () => {
+      const current = chart(data, select.selectedIndex, range.valueAsNumber, toggle.checked, lab.lang === "en" ? "en" : "ru")
+      text("span[data-hint]", select.selectedOptions[0]!.dataset.hint!)
+      lab.querySelectorAll("[data-week]").forEach((label, i) => label.textContent = current.dates[i]!)
+      plot("past", current.past)
+      plot("future", current.future)
+      plot("observed", current.observed)
+      toggle.disabled = !current.available
+      lab.querySelector<HTMLElement>("[data-note]")!.hidden = current.available
+      lab.querySelector<HTMLElement>("[data-truth]")!.hidden = !current.visible
+      text("[data-point]", current.prediction)
+      text("[data-sales]", current.sales)
+      text("[data-mae]", current.mae)
+      text("[data-bounds]", current.range)
+      text("[data-description]", current.description)
+      lab.querySelectorAll<HTMLTableRowElement>("tbody tr").forEach((row, i) => {
+        current.days[i]!.forEach((value, j) => row.cells[j]!.textContent = value)
+      })
+    }
+    lab.addEventListener("input", draw)
+    draw()
+  }
+</script>
+<style>
+  .replay-model { display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) 1.1fr; gap: 18px }
+  .replay-model select { font: inherit; color: var(--blue); background: white; font-weight: 610; border: 1px solid #c9cef5; border-radius: 5px; width: 100%; padding: 10px 8px; cursor: pointer }
+  .replay-model span { font-size: 15px; min-height: 4.2em; display: flex; align-items: center }
+  .replay-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; font-weight: 540 }
+  .replay-legend span { display: inline-flex; gap: 6px; align-items: center }
+  .replay-legend span::before { content: ""; width: 20px; border-top: 3px solid currentColor }
+  .replay-legend span:nth-child(2) { color: var(--blue) }
+  .replay-legend span:last-child { color: var(--red) }
+  .replay-legend span:last-child::before { border-top-style: dashed }
+  .replay-check { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; font-size: 15px; margin-top: -6px }
+  .replay-check label { display: flex; gap: 8px; align-items: center; cursor: pointer }
+  .replay-check input { accent-color: var(--blue); width: 18px; height: 18px; margin: 0 }
+  .replay-check span { color: var(--secondary) }
+  .replay-numbers { display: flex; align-items: end; gap: 10px; justify-content: space-between; padding-top: 14px; border-top: 1px solid #cdd1e8 }
+  .replay-numbers strong { display: block; font: 610 clamp(22px, 2.2vw, 33px)/1.4 var(--mono); letter-spacing: -.06em; color: var(--blue) }
+  .replay-numbers [data-sales] { color: var(--red) }
+  .replay-numbers [data-mae] { color: var(--ink) }
+  .replay-range { margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; font-size: 15px }
+  .replay-range b { color: var(--blue); font: 560 16px/1.45 var(--mono); letter-spacing: -.05em }
+  .replay details { margin-top: 12px; font-size: 15px }
+  .replay summary { color: var(--blue); cursor: pointer; font-weight: 580; width: fit-content }
+  .replay details table { margin: 8px 0; display: table }
+  .replay details th, .replay details td { padding: 6px 0; min-width: 0; text-align: right; border-color: #cdd1e8 }
+  .replay details th:first-child { text-align: left }
+  .replay details td { font: 520 14px/1.5 var(--mono); letter-spacing: -.05em }
+  .replay details td:first-of-type { color: var(--blue) }
+  .replay details td:nth-of-type(2) { color: var(--red) }
+  @container (max-width: 485px) {
+    .replay details table, .replay details td { font-size: 13px }
+    .replay-model { grid-template-columns: 1fr; gap: 8px }
+    .replay-model span { font-size: 14px; min-height: 3em }
+    .replay-legend { gap: 5px 12px; font-size: 13px }
+    .replay-legend span::before { width: 12px }
+    .replay-numbers { font-size: 13px; line-height: 1.25; gap: 6px }
+    .replay-numbers strong { margin-top: 4px }
+  }
+  @container (max-width: 300px) {
+    .replay-numbers span:first-child { width: 33% }
+    .replay-numbers strong { font-size: 20px }
+    .replay-range, .replay-check { font-size: 14px }
+  }
+</style>

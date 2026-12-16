@@ -5,6 +5,7 @@
     "": {
       "name": "@foldy/root",
       "devDependencies": {
+        "@foldy/forecast": "workspace:*",
         "@foldy/frame": "workspace:*",
         "@foldy/io": "workspace:*",
         "@foldy/polars": "workspace:*",
@@ -12,6 +13,24 @@
         "@types/node": "^24.19.4",
         "effect": "4.2.1",
         "typescript": "^7",
+      },
+    },
+    "packages/forecast": {
+      "name": "@foldy/forecast",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@effect/vitest": "4.2.1",
+        "@foldy/frame": "workspace:*",
+        "@foldy/polars": "workspace:*",
+        "@foldy/stats": "workspace:*",
+        "effect": "4.2.1",
+        "nodejs-polars": "0.26.2",
+        "vitest": "5.1.2",
+      },
+      "peerDependencies": {
+        "@foldy/frame": "workspace:*",
+        "@foldy/stats": "workspace:*",
+        "effect": "^4.2.1",
       },
     },
     "packages/frame": {
@@ -81,6 +100,7 @@
       "name": "@foldy/www",
       "version": "0.0.0",
       "dependencies": {
+        "@foldy/forecast": "workspace:*",
         "@foldy/frame": "workspace:*",
         "@foldy/stats": "workspace:*",
         "@fontsource-variable/inter": "^5.3.1",
@@ -206,6 +226,8 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.27.7", "", { "os": "win32", "cpu": "ia32" }, "sha512-SmwKXe6VHIyZYbBLJrhOoCJRB/Z1tckzmgTLfFYOfpMAx63BJEaL9ExI8x7v0oAO3Zh6D/Oi1gVxEYr5oUCFhw=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.27.7", "", { "os": "win32", "cpu": "x64" }, "sha512-56hiAJPhwQ1R4i+21FVF7V8kSD5zZTdHcVuRFMW0hn753vVfQN8xlx4uOPT4xoGH0Z/oVATuR82AiqSTDIpaHg=="],
+
+    "@foldy/forecast": ["@foldy/forecast@workspace:packages/forecast"],
 
     "@foldy/frame": ["@foldy/frame@workspace:packages/frame"],
 

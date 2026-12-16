@@ -1,0 +1,75 @@
+# How many copies of Relay?
+
+It’s Sunday evening at Side B. A single copy of Relay is left on the shelf. The supplier delivers on Monday and won’t be back for a week. How many records should the shop order?
+
+## Try the order before seeing the sales
+
+The [first order](../../frame/docs/order.md) filled the shelf to six. Now the shop has twelve weeks of daily sales. Each row in [the fictional log](../examples/relay.ts) starts on Monday. Relay stayed in stock, so a zero means nobody bought a copy that day.
+
+Go back to the end of week 10. The register reads **2, 4, 3, 4, 7, 8, 5**. Hide the actual sales for week 11. Pick a method, make a prediction for Saturday, then reveal the sales. Move the slider to repeat the exercise. The plot shows only the final two weeks of history. Training uses every day before the selected Monday.
+
+<!-- interactive -->
+
+The table below the chart shows errors as actual sales minus forecasts. A positive error means we underestimated demand. Average the seven absolute errors to get **daily MAE**. For the “Last week” method the absolute errors add up to six copies, or about 0.86 copies per day.
+
+Week 11 sold **4, 3, 3, 4, 6, 10, 5** copies. A naive forecast repeats Sunday’s five copies every day. It gets the weekly total of **35** exactly right and misses half the Saturday sales. Repeating the previous Saturday gives eight, only two short.
+
+## Start with a benchmark
+
+A **horizon** counts steps into the future. A **period** counts steps in one seasonal cycle. Here both are seven. To forecast the next fortnight keep the period at seven and change the horizon to fourteen.
+
+| Method | What carries forward | Week 11, Saturday |
+| --- | --- | ---: |
+| `Forecast.Mean` | Average of all 70 days | 3.16 |
+| `Forecast.Naive` | Sunday’s sales | 5 |
+| `Forecast.Drift` | Sunday plus six days of average growth | 5.35 |
+| `Forecast.MovingAverage` | Average of the last seven days | 4.71 |
+| `Forecast.SeasonalNaive` | Sales on the previous Saturday | 8 |
+
+Drift uses the first and last observations. The daily change here is `(5 - 1) / 69`. The two seven-day methods both predict **33** for the week. Only one puts more records on Saturday. For the weekly delivery the sum matters. For staffing on Saturday the distribution across days matters too.
+
+## Make the first forecast
+
+After [setting up Foldy](../../frame/docs/start.md), run this example with just week 10. A single cycle suffices to repeat last week. The class only needs the time key and sales count during training. At prediction time it generates the future keys itself.
+
+```ts
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Forecast } from "@foldy/forecast"
+
+const copies = [2, 4, 3, 4, 7, 8, 5]
+const week10 = Frame.fromRows(copies.map((copies, i) => ({ day: 64 + i, copies })))
+
+class LastWeek extends Forecast.SeasonalNaive("lesson/LastWeek", {
+  version: 1,
+  requires: { day: Schema.Number, copies: Schema.Number },
+  time: $ => $.day,
+  value: $ => $.copies,
+  period: 7,
+}) {}
+
+const program = Effect.gen(function*() {
+  const model = yield* LastWeek.fit(week10)
+  const days = yield* model.predict({ horizon: 7 })
+  return { days: yield* Frame.collect(days), week: yield* model.total({ horizon: 7 }) }
+})
+console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+```
+
+The result starts with day **71** and ends with day **77**. The forecast for each day matches the corresponding entry in `copies`. The interval bounds are `null` because one cycle gives no pairs a week apart for estimating the errors.
+
+Now run the [complete example](../examples/relay.ts) using all 84 days. Week 13 is still in the future. The benchmark predicts 38 copies, with nine on Saturday.
+
+```sh
+bun packages/forecast/examples/relay.ts
+```
+
+## Keep the calendar intact
+
+- `time` and `value` select numeric expressions. Foldy sorts the rows and checks that every key is unique and evenly spaced. With consecutive day numbers, `step` defaults to 1. Use 7 for observations seven days apart, or encode calendar months as consecutive month numbers.
+- Decide what happened on missing days. A broken register is different from a genuine zero. If stock ran out, sales can understate demand. Silently skipping a row shifts every subsequent weekday. Duplicates, gaps and missing values fail the fit.
+- Train one regular series at a time. Filter to the album and aggregate receipts by day before training. Set `maxRows` to bound the projected history held in memory.
+
+If you expect 30 visitors tomorrow, you could [use regression](../../stats/docs/regression.md). For Relay we only have sales history. Weekly totals have been rising. [Can we keep the Saturday peak and follow the growth?](smoothing.md)
+
+[Benchmark methods and prediction intervals in Forecasting: Principles and Practice](https://otexts.com/fpp3/toolbox.html) · [Forecast API](forecast-api.md)

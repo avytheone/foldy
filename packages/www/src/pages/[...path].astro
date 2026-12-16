@@ -35,8 +35,8 @@ const html = chapter ? await chapter.entry.compiledContent() : ""
 const parts = html.split(/<!-- interactive(?::([a-z-]+))? -->/)
 const seeAlso = example && pages.find(g => g.slug === example.guide)
 const intro = en
-  ? "Build typed queries, fit a model and connect the results to Effect Atom. Run the examples locally with Bun."
-  : "Соберите типизированный запрос, обучите модель и свяжите результат с Effect Atom. Примеры запускаются локально через Bun."
+  ? "Build typed queries, fit models and test sales forecasts on past weeks. Run the examples locally with Bun."
+  : "Соберите типизированный запрос, обучите модели и проверьте прогнозы продаж на прошлых неделях. Примеры запускаются локально через Bun."
 ---
 {!path ? <Home {lang} /> :
   chapter ? <Docs {lang} {path} title={chapter.title} label={sections[chapter.section][lang]}
@@ -61,6 +61,7 @@ const intro = en
     <div class="actions">
       <a class="button" href={url(lang, "docs/start")}>{en ? "Your first query" : "Первый запрос"} <Icon name="arrow" size={17}/></a>
       <a class="text-link" href={url(lang, "docs/models")}>{en ? "Fit a model" : "Обучить модель"}</a>
+      <a class="text-link" href={url(lang, "docs/forecast")}>{en ? "Forecast sales" : "Прогноз продаж"}</a>
       <a class="text-link" href={url(lang, "docs/reactivity")}>Effect Atom</a>
     </div>
     {Object.entries(sections).map(([id, label]) => <section>

@@ -1,7 +1,7 @@
 /// <reference types="astro/client" />
 import { examplePath, type Language, type Library } from "./routes.ts"
 
-const sources = import.meta.glob<string>("../../../{frame,io,polars,stats}/examples/*.ts", {
+const sources = import.meta.glob<string>("../../../{frame,io,polars,stats,forecast}/examples/*.ts", {
   eager: true, query: "?raw", import: "default",
 })
 
@@ -167,6 +167,26 @@ export const chapters = [
       example("stats", "weekly-errors", "diagnostics", "Find the most influential shift", "Найти смену, которая сильнее всего влияет на модель",
         "Launch night has the largest Cook’s distance. Look at the twelve ordinary weeks separately to check whether forecast errors persist.",
         "Расстояние Кука максимально в вечер премьеры. Посмотрите на 12 обычных недель отдельно и проверьте, связаны ли ошибки соседних недель."),
+    ],
+  },
+  {
+    en: "Forecasting sales of Relay", ru: "Прогноз продаж Relay",
+    examples: [
+      example("forecast", "relay", "forecast", "Repeat the last week", "Повторить прошлую неделю",
+        "Use twelve weeks of daily sales. The seasonal naive forecast repeats the last seven numbers, including nine copies on Saturday and 38 for the week.",
+        "Возьмите ежедневные продажи за 12 недель. Сезонный наивный прогноз повторяет последние семь чисел. Получится девять копий в субботу и 38 за неделю."),
+      example("forecast", "components", "smoothing", "Explain the Saturday peak", "Объяснить субботний пик",
+        "Holt–Winters adds a 3.58-copy Saturday effect to the level and six days of growth. Saturday’s forecast comes to 9.55 copies.",
+        "Модель Хольта — Уинтерса прибавляет к уровню и росту за шесть дней субботнюю поправку 3,58. Прогноз на субботу составляет 9,55 копии."),
+      example("forecast", "changes", "arima", "Find a weekly pattern in forecast errors", "Найти недельный ритм в ошибках прогноза",
+        "Check 49 one-day forecasts. For ARIMA(1,1,1), the correlation between errors seven days apart is about 0.59. Compare the seasonal model on the same days.",
+        "Проверьте 49 прогнозов на день вперёд. У ARIMA(1,1,1) корреляция ошибок с разницей в семь дней около 0,59. Сравните с сезонной моделью на тех же днях."),
+      example("forecast", "backtest", "backtesting", "Replay seven Sunday orders", "Повторить семь воскресных заказов",
+        "Compare nine models on weeks 5–11. On week 12 ARIMA forecast 35.80 copies and the shop sold 38. The daily MAE for Holt–Winters was 0.31.",
+        "Сравните девять моделей на неделях с 5-й по 11-ю. На 12-ю неделю ARIMA предсказала 35,80 копии, магазин продал 38. Дневная MAE Хольта — Уинтерса равна 0,31."),
+      example("forecast", "next-week", "backtesting", "Order the next shipment", "Заказать следующую партию",
+        "Restore two fits from JSON. Use Holt–Winters for the roster and ARIMA for the weekly order. Round 39.05 up and subtract the copy on the shelf. Order 39 for $468.",
+        "Восстановите две модели из JSON. Хольт — Уинтерс нужен для расписания, ARIMA для поставки. Округлите 39,05 вверх и вычтите одну копию на полке. Получится 39 пластинок на 468 долларов."),
     ],
   },
   {

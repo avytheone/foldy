@@ -1,0 +1,47 @@
+---
+import { ranking } from "./forecast-data.ts"
+import { methodName, number } from "./forecast-chart.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const labels = en ? ["Weekly totals", "Daily sales"] : ["Сумма за неделю", "Продажи по дням"]
+const metrics = ["weeklyMae", "mae"] as const
+---
+<figure class="lab stat-lab scores" data-switch>
+  <div class="choice" role="group" aria-label={en ? "Compare errors" : "Сравнить ошибки"} data-needs-js>
+    {labels.map((label, i) => <button type="button" data-choice aria-pressed={i ? "false" : "true"}>{label}</button>)}
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {metrics.map((metric, i) => {
+      const sorted = ranking.toSorted((a, b) => a[metric] - b[metric])
+      const limit = Math.ceil(sorted[sorted.length - 1]![metric])
+      return <div data-view={i} hidden={i !== 0}>
+        <div class="score-title"><span>{labels[i]}</span><span>{en ? "MAE in copies" : "MAE в копиях"}</span></div>
+        {sorted.map(row => <div class="score-row">
+          <span>{methodName(row.name, lang)}</span>
+          <div aria-hidden="true"><i style={{ width: row[metric] / limit * 100 + "%" }} /></div>
+          <strong>{number(row[metric], lang)}</strong>
+        </div>)}
+        <div class="score-caption">{i === 0
+          ? en ? "Seven weekly orders. A high Monday and a low Tuesday forecast can cancel out." : "Семь заказов. Завышенный прогноз на понедельник может компенсировать заниженный на вторник."
+          : en ? "49 trading days. Each miss counts, even if the weekly total was right." : "49 торговых дней. Здесь учитывается каждый промах, даже когда недельный итог сошёлся."}</div>
+      </div>
+    })}
+  </figcaption>
+</figure>
+<style>
+  .score-title, .score-row { display: grid; align-items: center; grid-template-columns: 42% 1fr 3.25em; column-gap: 12px; font-size: 15px; line-height: 1.3 }
+  .score-title { display: flex; justify-content: space-between; font-weight: 620; margin: 4px 0 11px }
+  .score-row { min-height: 36px }
+  .score-row div { background: #dfe3fa }
+  .score-row i { display: block; height: 13px; background: #828ce2 }
+  .score-title + .score-row i { background: var(--blue) }
+  .score-row strong { text-align: right; font: 540 16px var(--mono); letter-spacing: -.05em }
+  .score-title + .score-row, .score-title + .score-row strong { color: var(--blue); font-weight: 670 }
+  .score-caption { margin-top: 12px; border-top: 1px solid #cdd1e8; padding-top: 14px; font-size: 15px; line-height: 1.4 }
+  @container (max-width: 430px) {
+    .score-row { font-size: 13px; gap: 7px; grid-template-columns: 45% 1fr 2.8em }
+    .score-title, .score-caption, .score-row strong { font-size: 14px }
+  }
+</style>

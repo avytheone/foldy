@@ -4,6 +4,7 @@ import { calculation, fail, result, StatsError } from "./error.ts"
 import type { TestResult } from "./internal/inference.ts"
 import { center, dot, sum } from "./internal/numbers.ts"
 import { atLeast, effectStatistic, type SampleSize, single, statistic } from "./internal/sample.ts"
+import { orderedSeries } from "./internal/time.ts"
 import { gammaRatio } from "./internal/special.ts"
 
 export interface KolmogorovSmirnovOptions {
@@ -82,18 +83,7 @@ export const autocorrelation = effectStatistic("autocorrelation", { time: "numbe
       const values = yield* calculation(() => {
         if (dropped) fail("InvalidObservation", "Autocorrelation requires complete time and value columns")
         atLeast(n, lags + 1, "Autocorrelation")
-        const indices = time.map((_, i) => i).sort((a, b) => time[a]! - time[b]!)
-        const sorted = indices.map((index, i) => {
-          if (i > 0) {
-            const previous = time[indices[i - 1]!]!, current = time[index]!
-            const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(current), Math.abs(previous), step)
-            if (previous === current || Math.abs(current - previous - step) > Math.min(tolerance, step / 4)) {
-              fail("InvalidObservation", `Expected unique time keys spaced by ${step}. Found ${previous} then ${current}.`)
-            }
-          }
-          return value[index]!
-        })
-        return center(sorted).centered
+        return center(orderedSeries(time, value, step).value).centered
       })
       const squares = dot(values, values)
       if (squares === 0) return yield* new StatsError({ reason: "ConstantSample", message: "Autocorrelation requires variation" })

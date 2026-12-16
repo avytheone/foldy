@@ -1,0 +1,100 @@
+# Replay seven Sunday orders
+
+The supplier needs an order for the **whole week**. The shift manager needs to know how busy the shop will be **each day**. Here we use sales of one album as a stand-in for workload. A real roster would also need foot traffic and service times. Pick an error measure for each decision in advance. Keep the final week aside until you’ve chosen the models.
+
+## Stand at the counter on Sunday
+
+Start with 28 days of sales. Forecast the next seven days in one go. Now move forward by a week and refit with the newly available observations. This is a **rolling-origin backtest**. The forecast origin is the last day the shop has seen.
+
+| Order | Training days | Test days |
+| --- | --- | --- |
+| First | 1–28 | 29–35 |
+| Second | 1–35 | 36–42 |
+| Seventh | 1–70 | 71–77 |
+| Final check | 1–77 | 78–84 |
+
+[backtest.ts](../examples/backtest.ts) compares all nine methods on the same seven weeks. Every fit, including estimation of smoothing weights, uses only its training window. Switch between weekly and daily errors. A shorter bar means a smaller mean absolute error (MAE).
+
+<!-- interactive -->
+
+For weekly totals **ARIMA** comes first with a mean absolute error of **0.87 copies**. Simple smoothing follows at 1.07 and Holt–Winters at 1.10. Switch the chart to daily sales. Now **Holt–Winters** leads with a daily MAE of **0.65 copies**. ARIMA’s daily MAE is 1.57. A forecast that is high on Monday and low on Saturday can get the total right when the errors cancel out.
+
+The seven-day average and the previous-week forecast tie on weekly totals because each repeats the same total. Their daily errors are 1.54 and 0.88 copies respectively.
+
+## Check the arithmetic
+
+Take only weeks 9 through 11. The totals are 32, 33 and 35. Repeating the previous week misses by one copy, then two. Weekly MAE is `(1 + 2) / 2 = 1.5`.
+
+```ts
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Forecast } from "@foldy/forecast"
+
+const copies = [
+  3, 2, 4, 3, 6, 9, 5,
+  2, 4, 3, 4, 7, 8, 5,
+  4, 3, 3, 4, 6, 10, 5,
+]
+const sales = Frame.fromRows(copies.map((copies, i) => ({ day: i + 57, copies })))
+class LastWeek extends Forecast.SeasonalNaive("lesson/LastWeek", {
+  version: 1, period: 7,
+  requires: { day: Schema.Number, copies: Schema.Number },
+  time: $ => $.day, value: $ => $.copies,
+}) {}
+
+const program = Effect.gen(function*() {
+  const report = yield* sales.pipe(Forecast.backtest(LastWeek, {
+    initial: 7, horizon: 7, stride: 7, scalePeriod: 7,
+  }))
+  return {
+    daily: report.metrics.mae,
+    weekly: report.totalMetrics.mae,
+    orders: yield* Frame.collect(report.totals),
+  }
+})
+console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+```
+
+The absolute daily errors add up to 13 across 14 days. The daily MAE is about 0.93. One value cannot be computed here. With just seven training days there is no pair seven days apart to scale the first error, so the overall `mase` is `null`.
+
+## Read the report
+
+- `metrics` scores the individual predictions. `byHorizon` separates the first day ahead from the second and so on. With Sunday orders the sixth step always lands on Saturday. The Saturday MAE is 0.91 copies for Holt–Winters and 3.95 for ARIMA.
+- `totalMetrics` scores one sum per order. An error is actual minus forecast, so positive `bias` means the shop tends to order too little. RMSE gives more weight to large misses. MASE divides absolute errors by the average absolute change a chosen lag apart in each training window.
+- `predictions` and `totals` are local frames. Inspect individual misses, or group them by origin. If `stride` is shorter than `horizon`, the same day can be evaluated from several origins.
+- `coverage` measures how often the observed value fell inside an available interval. Count hits for the 80% intervals in weeks 5–11.
+
+## Find the missing weekday
+
+ARIMA covered 40 out of 49 observations with its 80% intervals. That’s about 82%. Can the shop rely on the Saturday forecast? Read down the Saturday column, then switch models.
+
+<!-- interactive:forecast-coverage -->
+
+All seven Saturdays sold **more than ARIMA’s upper bound**. Holt–Winters had fewer hits overall, 35 out of 49, yet it covered three of the seven Saturdays. Overall coverage can hide a systematic error on the busiest day. Use a longer independent history to assess calibration.
+
+The [rolling-origin procedure](https://otexts.com/fpp3/toolbox.html) assumes all inputs at each cutoff were available then. Check your own preprocessing for future information, especially interpolation and centered windows.
+
+## Check the choice on the holdout week
+
+Pick ARIMA for the order and Holt–Winters for the roster. Return to the [first chart](README.md), select week 12 and compare both forecasts with the receipts.
+
+ARIMA predicted **35.80** copies for the week. The shop sold **38**. The daily MAE for Holt–Winters was **0.31** copies and its total forecast was **37.81**. This week the seasonal model came closer on the total too. Changing the choice now would make this week part of model selection. An independent check would then require fresh sales.
+
+## Place the order
+
+Fit both models on all 84 days. [next-week.ts](../examples/next-week.ts) saves them in one JSON document via `Changes.Fitted` and `Demand.Fitted`. Two services in one `Layer` let us call `Changes.total` for the order and `Demand.predict` for the roster.
+
+| Week 13 decision | Method | Forecast to use |
+| --- | --- | --- |
+| How many copies should arrive on Monday? | ARIMA | Expect **39.05** sales for the week. |
+| When should we add staff? | Holt–Winters | Expect **9.55** sales on Saturday and **3.89** on Monday. |
+
+The seven daily Holt–Winters predictions add up to 40.30. This differs from the ARIMA forecast because we chose different models for the two decisions. If inventory and staffing must use a consistent total, use one model for both.
+
+For a simple purchasing rule, round 39.05 up once to 40 and subtract the one copy left. Order **39 copies** at $12 each, or **$468**. This assumes a new budget for the week, delivery before opening and no other incoming stock.
+
+The central 80% ARIMA prediction interval for the sum is about **26.62 to 51.49**. A surprise on Monday can carry into Tuesday. The sum accounts for these shared errors. Adding seven daily upper limits would answer a different question.
+
+That rule carries no service-level guarantee. If turning away a customer is more expensive than keeping a record on the shelf, compare the cost of shortages and leftovers on past orders. The normal intervals here are approximations for continuous values and can include negative counts.
+
+[All settings and error types](forecast-api.md) · [Stockout risk with a count distribution](../../stats/docs/distributions.md)

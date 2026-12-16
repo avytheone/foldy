@@ -30,10 +30,12 @@ export const sections = {
   files: { en: "Files & streams", ru: "Файлы и потоки" },
   analysis: { en: "Statistics", ru: "Статистика" },
   models: { en: "Statistical models", ru: "Статистические модели" },
+  forecasting: { en: "Time series", ru: "Временные ряды" },
   reference: { en: "Reference", ru: "Справочник" },
 } as const
 export type Section = keyof typeof sections
-export type Library = "frame" | "io" | "polars" | "stats"
+export const libraries = ["frame", "io", "polars", "stats", "forecast"] as const
+export type Library = typeof libraries[number]
 
 function guide(section: Section, slug: string, pkg: Library = "frame") {
   const filename = slug === pkg ? "README" : slug
@@ -71,6 +73,11 @@ export const guides = [
   guide("models", "regression", "stats"),
   guide("models", "generalized-models", "stats"),
   guide("models", "diagnostics", "stats"),
+  guide("forecasting", "forecast", "forecast"),
+  guide("forecasting", "smoothing", "forecast"),
+  guide("forecasting", "arima", "forecast"),
+  guide("forecasting", "backtesting", "forecast"),
   guide("reference", "api"),
   guide("reference", "stats-api", "stats"),
+  guide("reference", "forecast-api", "forecast"),
 ]

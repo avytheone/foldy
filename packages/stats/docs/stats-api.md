@@ -6,6 +6,8 @@ Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. The [full A
 
 [Models](#model-declarations) · [Distributions](#distribution-constructors) · [Summaries](#descriptions-and-fits) · [Matrices](#associations-and-matrices) · [Tests](#tests-and-intervals) · [Regression](#regression-and-prediction) · [Diagnostics and PCA](#diagnostics-and-principal-components)
 
+Use [`@foldy/forecast`](../../forecast/docs/forecast-api.md) to predict future observations from a regular time series. The `@foldy/stats/adapter` entry point lets Foldy packages share sample validation, model declarations, codecs and numerical routines.
+
 ## Model declarations
 
 [Declare a model](models.md) with `class Sales extends Stats.Ols(id, options) {}`. Use a unique nonempty ID and a positive integer `version`. The two schema maps describe decoded input types. `requires` covers prediction and training. `trainOnly` adds fields for the response or ordering key. Declare each field once.

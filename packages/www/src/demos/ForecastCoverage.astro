@@ -1,0 +1,110 @@
+---
+import { calendars } from "./forecast-data.ts"
+import { first, methodName, number } from "./forecast-chart.ts"
+import type { Language } from "../docs/routes.ts"
+
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const weekdays = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+const status = en ? ["Inside", "Above", "Below"] : ["Внутри", "Выше", "Ниже"]
+const symbols = { inside: "●", above: "↑", below: "↓" }
+const weeks = calendars.map(({ days }) => days.map(({ time, actual, lower, upper, position }, index) => {
+  const week = Math.ceil(time / 7)
+  const day = weekdays[index % 7]
+  const range = number(lower, lang) + " – " + number(upper, lang)
+  const label = en
+    ? `Week ${week}, ${day}. Sold ${actual}. Interval ${range}.`
+    : `Неделя ${week}, ${day}. Продано ${actual}. Интервал ${range}.`
+  return { label, index, position, symbol: symbols[position] }
+}))
+const selected = weeks[0]!.length - 2
+---
+<figure class="lab stat-lab coverage" data-switch>
+  <div class="choice" role="group" aria-label={en ? "Model" : "Модель"} data-needs-js>
+    {calendars.map(({ name }, i) => <button type="button" data-choice aria-pressed={i ? "false" : "true"}>{methodName(name, lang)}</button>)}
+  </div>
+  {calendars.map(({ name, hits, days }, i) => <div data-view={i} hidden={i !== 0} data-calendar>
+    <noscript><strong>{methodName(name, lang)}</strong></noscript>
+    <div class="stat-head">
+      <span>{en ? "Inside the 80% interval" : "Внутри 80%-го интервала"}</span>
+      <strong>{hits} / {days.length}</strong>
+    </div>
+    <table aria-label={methodName(name, lang)}>
+      <thead><tr>
+        <th scope="col">{en ? "Wk" : "Нед."}</th>
+        {weekdays.map(day => <th scope="col">{day}</th>)}
+      </tr></thead>
+      <tbody>{Array.from({ length: days.length / 7 }, (_, j) => <tr>
+        <th scope="row">{first + j}</th>
+        {weeks[i]!.slice(j * 7, (j + 1) * 7).map(({ label, symbol, position, index }) => <td>
+          <button type="button" disabled class={position} aria-label={label}
+            aria-pressed={index === selected ? "true" : "false"} tabindex={index === selected ? 0 : -1}>{symbol}</button>
+        </td>)}
+      </tr>)}</tbody>
+    </table>
+    <div class="calendar-key">
+      {Object.values(symbols).map((mark, j) => <span><b>{mark}</b>{status[j]}</span>)}
+    </div>
+    <output>{weeks[i]![selected]!.label}</output>
+  </div>)}
+  <figcaption data-needs-js>{en ? "Choose a day, then switch models to compare intervals." : "Выберите день и переключите модель, чтобы сравнить интервалы."}</figcaption>
+</figure>
+<script>
+  for (const lab of document.querySelectorAll(".coverage")) {
+    const calendars = Array.from(lab.querySelectorAll("[data-calendar]"), board => ({
+      cells: Array.from(board.querySelectorAll("button")), output: board.querySelector("output")!,
+    }))
+    let current = calendars[0]!.cells.findIndex(b => b.tabIndex === 0)
+    const choose = (index: number) => {
+      for (const { cells, output } of calendars) {
+        cells[current]!.tabIndex = -1
+        cells[current]!.setAttribute("aria-pressed", "false")
+        const button = cells[index]!
+        button.tabIndex = 0
+        button.setAttribute("aria-pressed", "true")
+        output.value = button.getAttribute("aria-label")!
+      }
+      current = index
+    }
+    const moves: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }
+    for (const { cells } of calendars) cells.forEach((cell, index) => {
+      cell.disabled = false
+      cell.addEventListener("click", () => choose(index))
+      cell.addEventListener("keydown", event => {
+        const offset = moves[event.key]
+        if (!offset) return
+        event.preventDefault()
+        const next = index + offset
+        if (!cells[next]) return
+        choose(next)
+        cells[next]!.focus()
+      })
+    })
+  }
+</script>
+<style>
+  .coverage table { display: table; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 5px; margin: 15px 0 8px }
+  .coverage td, .coverage th { border: 0; min-width: 0; padding: 0; text-align: center; vertical-align: middle }
+  .coverage th { font-size: 14px; font-weight: 540 }
+  .coverage td button { font: 650 19px/1 var(--mono); display: block; width: 100%; height: 38px; border: 0; padding: 0; border-radius: 4px; background: #ffddd6; color: #b52e16 }
+  .coverage td button.inside { background: #dce1ff; color: var(--blue); font-size: 14px }
+  .coverage td button:disabled { opacity: 1 }
+  .coverage td button:hover:enabled { filter: brightness(.96) }
+  .coverage td button[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor }
+  .coverage td button:focus-visible { outline-offset: 1px; outline-width: 2px }
+  .calendar-key, .calendar-key span { display: flex; align-items: center; gap: 7px }
+  .calendar-key { justify-content: center; gap: 16px; font-size: 14px }
+  .calendar-key b { font: 650 18px var(--mono); color: #b52e16 }
+  .calendar-key span:first-child b { font-size: 14px; color: var(--blue) }
+  .coverage output { display: block; font-size: 16px; font-weight: 550; margin-top: 16px; padding-top: 14px; border-top: 1px solid #cdd1e8 }
+  .coverage figcaption { margin-top: -12px; font-size: 14px; color: var(--secondary) }
+  .coverage .stat-head { flex-wrap: wrap }
+  @container (max-width: 410px) {
+    .coverage table { border-spacing: 3px }
+    .coverage th { font-size: 12px }
+    .coverage td button { height: 32px }
+    .calendar-key { font-size: 13px; gap: 11px }
+    .coverage output { font-size: 15px }
+  }
+</style>

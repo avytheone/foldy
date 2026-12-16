@@ -1,9 +1,8 @@
 import { execFileSync } from "node:child_process"
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { guides } from "../packages/www/src/docs/routes.ts"
+import { guides, libraries } from "../packages/www/src/docs/routes.ts"
 
-const libraries = [...new Set(guides.map(guide => guide.pkg))]
 const documents = [
   "README.md",
   ...libraries.map(pkg => `packages/${pkg}/README.md`),

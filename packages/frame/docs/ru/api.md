@@ -10,6 +10,7 @@
 | [`@foldy/io`](#csv-и-json-lines) | CSV, JSON Lines, потоки байтов и [файловые сервисы](#файловые-сервисы) |
 | [`@foldy/polars`](#polars-и-parquet) | Чтение Parquet, нативная запись и слои исполнителя |
 | [`@foldy/stats`](../../../stats/docs/ru/stats-api.md) | [Классы моделей](#классы-моделей), [распределения](../../../stats/docs/ru/stats-api.md#конструкторы-распределений), [тесты](../../../stats/docs/ru/stats-api.md#тесты-и-интервалы) и [диагностика](../../../stats/docs/ru/stats-api.md#диагностика-и-главные-компоненты) |
+| [`@foldy/forecast`](../../../forecast/docs/ru/forecast-api.md) | [Временные ряды](../../../forecast/docs/ru/README.md), [сглаживание](../../../forecast/docs/ru/smoothing.md), [ARIMA](../../../forecast/docs/ru/arima.md) и [проверка прогнозов](../../../forecast/docs/ru/backtesting.md) |
 | [`effect/reactivity`](#реактивные-запросы) | Подключение запросов и прогнозов к Effect Atom |
 
 ## Классы моделей
@@ -20,7 +21,7 @@
 | --- | --- | --- |
 | `Sales.fit` | `history` | Effect с независимо обученной моделью. Нужны столбцы `requires` и `trainOnly`. Есть формы `history.pipe(Sales.fit)` и `Stats.fit(history, Sales)`. |
 | `Sales.predict` | `next` | Effect получает модель из `Sales.Current` и возвращает ленивый фрейм. Достаточно столбцов `requires`. |
-| `model.predict` | `next` | Ленивый фрейм от конкретной модели. Добавляет столбец `as`, по умолчанию `prediction`. Запустите через `Frame.collect`. |
+| `model.predict` | `next` | Ленивый фрейм от конкретной модели. Добавляет столбец `as`, по умолчанию `prediction`. Запустите через `Frame.collect`. [Для временных рядов](../../../forecast/docs/ru/forecast-api.md#Demand.predict) вызов принимает горизонт и возвращает Effect. |
 | `Sales.Current` | — | Сервис текущей модели. Передайте `Layer.effect(Sales.Current, Sales.fit(history))` или `Layer.succeed(Sales.Current, model)`. |
 | `Sales.Fitted` | — | Версионированный кодек Effect Schema. `Schema.fromJsonString(Sales.Fitted)` сохраняет модель и восстанавливает её с тем же объявлением. |
 | `Profile.fit` | `history` | Effect с моделью PCA. Для обучения нужны полные признаки и уникальный ключ `rowOrder`. |

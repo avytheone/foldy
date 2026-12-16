@@ -1,4 +1,4 @@
-// Both references use a single code span in the first cell as the public
+// All references use a single code span in the first cell as the public
 // identifier. Keep spelling and case identical in links, search and translations.
 export function apiSymbol(cell: string) {
   return /^[A-Za-z]\w*(?:\.\w+)*$/.test(cell) ? cell : undefined

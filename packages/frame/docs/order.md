@@ -50,3 +50,5 @@ bun packages/frame/examples/restock.ts
 The answer is **nine records for $116**, leaving $4. Change the target in `Expr.literal(6)` to seven. The two extra copies add $26, bringing the order over budget.
 
 When the boxes arrive, compare the shelf before and after the delivery. In [delivery.ts](../examples/delivery.ts), one unexpected title appears and another goes missing. Can you spot them in the diff?
+
+Once you have enough receipts, return to Relay and [plan the next order from a sales forecast](../../forecast/docs/README.md).

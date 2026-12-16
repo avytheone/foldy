@@ -1,0 +1,95 @@
+---
+import type { Language } from "../docs/routes.ts"
+import { weeks, weights } from "./forecast-data.ts"
+import { number } from "./forecast-chart.ts"
+
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const sales = weeks[9]!
+const days = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"] : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс", "Пн"]
+const x = (i: number) => 57 + 62 * i
+const y = (v: number) => +(204 - 22 * v).toFixed(2)
+const steps = weights.map(({ alpha, levels }) => {
+  const values = levels.map(v => v.toFixed(4).replace(/\.?0+$/, "").replace(".", en ? "." : ","))
+  const last = levels.at(-1)!
+  return {
+    weight: number(alpha, lang),
+    points: levels.map((v, i) => x(i) + "," + y(v)).join(" "),
+    heights: [...levels, last].map(y),
+    forecast: values.at(-1)!,
+    description: (en ? "Level at close" : "Уровень к закрытию") + " " + values.join(" · "),
+  }
+})
+const selected = weights.findIndex(({ alpha }) => alpha === 0.5)
+const initial = steps[selected]!
+---
+<figure class="lab stat-lab level-lab" data-level-lab={JSON.stringify(steps)}>
+  <label class="weight">
+    <span>{en ? "Weight of the latest sale count" : "Вес последних продаж"} <b>α = <output>{initial.weight}</output></b></span>
+    <input type="range" min="0" max={steps.length - 1} value={selected} aria-valuetext={initial.weight}
+      aria-label={en ? "Smoothing weight" : "Вес сглаживания"} data-needs-js/>
+  </label>
+  <div>
+    <div class="level-legend">
+      <span>{en ? "Copies sold" : "Продано"}</span>
+      <span>{en ? "Level at close" : "Уровень к закрытию"}</span>
+    </div>
+    <svg viewBox="0 0 530 245" aria-hidden="true">
+      <rect x="460" y="12" width="62" height="202" fill="white" rx="4"/>
+      {[0, 2, 4, 6, 8].map(n => <g class="axis">
+        <path d={`M26 ${y(n)}H522`} class="plot-rule"/>
+        <text x="17" y={y(n) + 6} text-anchor="end">{n}</text>
+      </g>)}
+      {sales.map((v, i) => <rect x={x(i) - 18} y={y(v)} width="36" height={204 - y(v)} fill="#b9c0eb" rx="2"/>)}
+      {days.map((day, i) => <text class="axis" x={x(i)} y="235" text-anchor="middle">{day}</text>)}
+      <polyline stroke="var(--blue)" stroke-width="3.5" points={initial.points} fill="none" stroke-linejoin="round"/>
+      <line stroke="var(--blue)" stroke-width="3.5" stroke-dasharray="6 6"
+        x1={x(6)} x2={x(7)} y1={initial.heights[6]} y2={initial.heights[7]}/>
+      {initial.heights.map((height, i) => <circle cx={x(i)} cy={height} r="5.5"
+        stroke="var(--blue)" stroke-width="3" fill={i === 7 ? "white" : "var(--blue)"}/>)}
+    </svg>
+  </div>
+  <figcaption class="stat-head" aria-live="polite" aria-atomic="true">
+    <span class="sr-only" data-levels>{initial.description}. </span>
+    <span>{en ? "Next Monday’s forecast" : "Прогноз на понедельник"}</span>
+    <strong>{initial.forecast}</strong>
+  </figcaption>
+</figure>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>("[data-level-lab]")) {
+    const steps: { weight: string; forecast: string; points: string; heights: number[]; description: string }[] =
+      JSON.parse(lab.dataset.levelLab!)
+    const input = lab.querySelector("input")!
+    const extension = lab.querySelector("line")!
+    const draw = () => {
+      const current = steps[input.valueAsNumber]!
+      lab.querySelector("output")!.value = current.weight
+      input.setAttribute("aria-valuetext", current.weight)
+      lab.querySelector("polyline")!.setAttribute("points", current.points)
+      lab.querySelectorAll("circle").forEach((circle, i) => circle.setAttribute("cy", String(current.heights[i])))
+      for (const key of ["y1", "y2"]) extension.setAttribute(key, String(current.heights.at(-1)))
+      lab.querySelector("strong")!.textContent = current.forecast
+      lab.querySelector("[data-levels]")!.textContent = current.description + ". "
+    }
+    input.addEventListener("input", draw)
+    draw()
+  }
+</script>
+<style>
+  .weight span, .level-legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px }
+  .weight span { justify-content: space-between; font-weight: 550 }
+  .weight b { color: var(--blue); font: 610 21px/1.2 var(--mono); letter-spacing: -.05em }
+  .weight input { width: 100%; margin: 4px 0 0; height: 32px; cursor: pointer; accent-color: var(--blue) }
+  .level-legend { font-size: 14px; font-weight: 540 }
+  .level-legend span { display: inline-flex; gap: 6px; align-items: center }
+  .level-legend span::before { content: ""; width: 16px; height: 11px; background: #b9c0eb }
+  .level-legend span:last-child { color: var(--blue) }
+  .level-legend span:last-child::before { height: 3px; background: var(--blue) }
+  .level-lab .stat-head { padding-top: 16px; border-top: 1px solid #cdd1e8 }
+  @container (max-width: 395px) {
+    .weight b { font-size: 18px }
+    .level-legend { font-size: 13px; column-gap: 12px }
+    .level-lab .stat-head { flex-wrap: wrap; font-size: 17px }
+  }
+</style>

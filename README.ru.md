@@ -12,6 +12,7 @@
 | [`@foldy/io`](#foldyio) | [CSV и JSON Lines с проверкой схемы](https://avytheone.github.io/foldy/ru/docs/io/) | [Преобразовать JSONL в CSV](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Нативные запросы к Parquet](https://avytheone.github.io/foldy/ru/docs/polars/) | [Записать итоги в Parquet](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Распределения, тесты и интервалы](https://avytheone.github.io/foldy/ru/docs/stats-api/) | [Оценить риск дефицита](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
+| [`@foldy/forecast`](#foldyforecast) | [Временные ряды и сезонность](https://avytheone.github.io/foldy/ru/docs/forecast/) | [Сравнить девять моделей](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |
 | [Модели](#модели) | [Обучение, сохранение и прогноз](https://avytheone.github.io/foldy/ru/docs/models/) | [Измерить ошибку прогноза](https://avytheone.github.io/foldy/ru/docs/examples/stats/holdout/) |
 | [Effect](#effect) | [Effect Atom и Reactivity](https://avytheone.github.io/foldy/ru/docs/reactivity/) | [Обновить прогноз без переобучения](https://avytheone.github.io/foldy/ru/docs/examples/stats/what-if/) |
 
@@ -70,6 +71,16 @@
 | [Главные компоненты](https://avytheone.github.io/foldy/ru/docs/resampling/#сопоставьте-несколько-признаков) | `Stats.Pca`, нагрузки и проекция на главные оси | [release-profile.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/release-profile/) |
 | [Диагностика](https://avytheone.github.io/foldy/ru/docs/diagnostics/) | Расстояние Кука, ACF, PACF и тест Льюнга–Бокса | [weekly-errors.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-errors/) |
 
+## [`@foldy/forecast`](packages/forecast/README.ru.md)
+
+| Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/forecast-api/) | Примеры |
+| --- | --- | --- |
+| [Заказ на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/) | Среднее, наивный прогноз, дрейф, скользящее среднее и повтор цикла | [relay.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/relay/) |
+| [Сглаживание](https://avytheone.github.io/foldy/ru/docs/smoothing/) | Уровень, тренд, затухание и сезонность | [components.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/components/) |
+| [Изменения и ошибки](https://avytheone.github.io/foldy/ru/docs/arima/) | Несезонная ARIMA и автокорреляция ошибок | [changes.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/changes/) |
+| [Проверка прогноза](https://avytheone.github.io/foldy/ru/docs/backtesting/) | Ошибки по горизонтам и итогам, MAE, RMSE, MASE и покрытие | [backtest.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |
+| [План закупки](https://avytheone.github.io/foldy/ru/docs/backtesting/) | Интервал для суммы, сохранение модели и подключение через Layer | [next-week.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/next-week/) |
+
 ## Effect
 
 | Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/api/#Atom.runtime) | Примеры |
@@ -93,15 +104,16 @@ bun packages/frame/examples/groups.ts
 bun packages/stats/examples/stock-risk.ts
 bun packages/stats/examples/sales.ts
 bun packages/stats/examples/what-if.ts
+bun packages/forecast/examples/backtest.ts
 bun packages/frame/examples/live-stock.ts
 ```
 
 ## В планах
 
-`@foldy/features` для подготовки признаков, `@foldy/ml` для машинного обучения, `@foldy/bayes` для байесовского вывода, `@foldy/causal` для причинного анализа и `@foldy/forecast` для прогнозирования временных рядов.
+`@foldy/features` для подготовки признаков, `@foldy/ml` для машинного обучения, `@foldy/bayes` для байесовского вывода и `@foldy/causal` для причинного анализа.
 
 ## Практикум в магазине пластинок
 
-Вместе с магазином Side B [проверьте остатки](https://avytheone.github.io/foldy/ru/docs/start/), [рассчитайте стоимость заказа](https://avytheone.github.io/foldy/ru/docs/order/) и [оцените результаты эксперимента](https://avytheone.github.io/foldy/ru/docs/stats/).
+Вместе с магазином Side B [проверьте остатки](https://avytheone.github.io/foldy/ru/docs/start/), [рассчитайте стоимость заказа](https://avytheone.github.io/foldy/ru/docs/order/), [оцените результаты эксперимента](https://avytheone.github.io/foldy/ru/docs/stats/) и [спрогнозируйте продажи на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/).
 
 [Как участвовать в разработке](CONTRIBUTING.ru.md) · [Сборка сайта](packages/www/README.ru.md) · [Лицензия MIT](LICENSE)

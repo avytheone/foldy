@@ -1,0 +1,64 @@
+---
+import { errors } from "./forecast-data.ts"
+import { methodName, number } from "./forecast-chart.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const labels = [methodName("arima", lang), methodName("holtWinters", lang)]
+const y = (v: number) => 144 - v * 118
+---
+<figure class="lab stat-lab lag-check" data-switch>
+  <div class="choice" role="group" aria-label={en ? "Model" : "Модель"} data-needs-js>
+    {labels.map((label, i) => <button type="button" data-choice aria-pressed={i ? "false" : "true"}>{label}</button>)}
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {[errors.changes, errors.seasonal].map((lags, index) => <div data-view={index} hidden={index === 1}>
+      <div class="stat-head">
+        <span><span class="sr-only">{labels[index]}. </span>{en ? "Seven days apart" : "С разницей в семь дней"}</span>
+        <strong>{number(lags[6]!.acf, lang)}</strong>
+      </div>
+      <svg viewBox="0 0 510 306" aria-hidden="true">
+        {[-1, -0.5, 0, 0.5, 1].map(n => <g class="axis">
+          <path d={`M60 ${y(n)}H500`} class="plot-rule"/>
+          <text x="50" y={y(n)+6} text-anchor="end">{String(n).replace(".", en ? "." : ",")}</text>
+        </g>)}
+        {lags.map(({ lag, acf }, i) => <g>
+          <rect x={76 + i * 62} y={Math.min(y(acf), 144)} width="35" height={118 * Math.abs(acf)} rx="2" fill={i === 6 ? "var(--blue)" : "#818adb"}/>
+          <text x={94 + i * 62} y={y(acf) + (acf < 0 ? 23 : -9)} class="axis" text-anchor="middle">{number(acf, lang)}</text>
+          <text x={94 + i * 62} y="291" class="axis" text-anchor="middle">{lag}</text>
+        </g>)}
+      </svg>
+      <div class="lag-list" aria-hidden="true">
+        {lags.map(({ lag, acf }) => <div>
+          <span>{lag}</span>
+          <div><i style={{ left: (50 + Math.min(acf, 0) * 50) + "%", width: Math.abs(acf) * 50 + "%" }} /></div>
+          <span>{number(acf, lang)}</span>
+        </div>)}
+      </div>
+      <span>{en ? "Days between one-step errors" : "Дней между ошибками прогноза на один шаг"}</span>
+      <span class="sr-only">{lags.map(({ lag, acf }) => lag + " → " + number(acf, lang)).join(", ")}</span>
+    </div>)}
+  </figcaption>
+</figure>
+<style>
+  .lag-check figcaption { text-align: center }
+  .stat-head { text-align: left; gap: 10px }
+  .lag-check svg { margin-block: 10px; width: 100%; overflow: visible }
+  .stat-head strong { white-space: nowrap }
+  .lag-list { display: none; margin-block: 12px; font: 520 14px/2.1 var(--mono); letter-spacing: -.05em }
+  .lag-list > div { display: grid; align-items: center; grid-template-columns: 1em 1fr 3.2em; gap: 12px; text-align: right }
+  .lag-list > div > div { position: relative; height: 14px; background: #dfe3fa }
+  .lag-list > div > div::before { content: ""; position: absolute; left: 50%; top: -4px; height: 22px; border-left: 1px solid #73789a }
+  .lag-list i { position: absolute; height: 100%; background: #818adb }
+  .lag-list > div:last-child { color: var(--blue); font-weight: 670 }
+  .lag-list > div:last-child i { background: var(--blue) }
+  @container (max-width: 380px) {
+    .lag-check svg { display: none }
+    .lag-list { display: block }
+    .lag-check figcaption { font-size: 14px }
+  }
+  @container (max-width: 305px) {
+    .lag-check .choice button { font-size: 12px }
+  }
+</style>

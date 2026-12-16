@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 
-const packages = ["frame", "io", "polars", "stats"]
+const packages = ["frame", "io", "polars", "stats", "forecast"]
 const output = resolve("dist/npm")
 await mkdir(output, { recursive: true })
 const staging = await mkdtemp("dist/pack-")
@@ -64,6 +64,9 @@ try {
   // compiled package exports with Node resolution before writing any tarballs.
   for (const file of ["sales", "booth-hours", "invitations", "release-profile", "what-if", "holdout"]) {
     await copyFile(`packages/stats/examples/${file}.ts`, join(staging, file + ".ts"))
+  }
+  for (const file of ["relay", "next-week", "backtest", "changes", "components"]) {
+    await copyFile(`packages/forecast/examples/${file}.ts`, join(staging, file + ".ts"))
   }
   const config = join(staging, "tsconfig.json")
   await writeFile(config, JSON.stringify({

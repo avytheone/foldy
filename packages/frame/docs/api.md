@@ -10,6 +10,7 @@ Find a Foldy type, method or error by name. Each section links to a guide and a 
 | [`@foldy/io`](#csv-and-json-lines) | CSV, JSON Lines, byte streams and [file services](#file-services) |
 | [`@foldy/polars`](#polars-and-parquet) | Parquet scans, native writes and executor layers |
 | [`@foldy/stats`](../../stats/docs/stats-api.md) | [Model classes](#model-classes), [distributions](../../stats/docs/stats-api.md#distribution-constructors), [tests](../../stats/docs/stats-api.md#tests-and-intervals) and [diagnostics](../../stats/docs/stats-api.md#diagnostics-and-principal-components) |
+| [`@foldy/forecast`](../../forecast/docs/forecast-api.md) | [Time series](../../forecast/docs/README.md), [smoothing](../../forecast/docs/smoothing.md), [ARIMA](../../forecast/docs/arima.md) and [backtesting](../../forecast/docs/backtesting.md) |
 | [`effect/reactivity`](#reactive-queries) | Connect queries and predictions to Effect Atom |
 
 ## Model classes
@@ -20,7 +21,7 @@ Declare `class Sales extends Stats.Ols(id, options) {}` for linear regression. U
 | --- | --- | --- |
 | `Sales.fit` | `history` | Effect yielding an independent fit. Requires `requires` and `trainOnly` columns. Also `history.pipe(Sales.fit)` or `Stats.fit(history, Sales)`. |
 | `Sales.predict` | `next` | Effect reading `Sales.Current` and returning a lazy frame. Only `requires` columns are needed. |
-| `model.predict` | `next` | Lazy frame from an explicit fit. Adds `as`, default `prediction`. Run with `Frame.collect`. |
+| `model.predict` | `next` | Lazy frame from an explicit fit. Adds `as`, default `prediction`. Run with `Frame.collect`. For [time series](../../forecast/docs/forecast-api.md#Demand.predict) the call takes a horizon and returns an Effect. |
 | `Sales.Current` | — | Service for the active fit. Provide `Layer.effect(Sales.Current, Sales.fit(history))` or `Layer.succeed(Sales.Current, model)`. |
 | `Sales.Fitted` | — | Versioned Effect Schema codec. `Schema.fromJsonString(Sales.Fitted)` saves and restores a fit with the same declaration. |
 | `Profile.fit` | `history` | Effect yielding a PCA fit. Training requires complete features and a unique `rowOrder` key. |

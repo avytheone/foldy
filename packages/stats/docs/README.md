@@ -63,6 +63,7 @@ Both traffic groups average two more copies. The standard deviation of the gain 
 | Why did one night change the correlation? | [Pearson, Spearman and Kendall](correlation.md) |
 | How can I train, save and serve a model? | [Model classes, prediction and Layer](models.md) |
 | How much should we order for 30 visitors? | [Linear regression](regression.md) and [count models](generalized-models.md) |
+| How much should we order using only past sales? | [Time series with @foldy/forecast](../../forecast/docs/README.md) |
 | Which week changed the fit most? | [Influence and residual checks](diagnostics.md) |
 | What if days in a week are related? | [Cluster bootstrap, histograms and PCA](resampling.md) |
 

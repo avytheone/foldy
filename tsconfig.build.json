@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "packages/forecast/src/**/*.ts",
     "packages/frame/src/**/*.ts",
     "packages/io/src/**/*.ts",
     "packages/polars/src/**/*.ts",

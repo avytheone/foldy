@@ -13,6 +13,12 @@ import StockRisk from "./StockRisk.astro"
 import MeanTest from "./MeanTest.astro"
 import Correlation from "./Correlation.astro"
 import Forecast from "./Forecast.astro"
+import ForecastLab from "./ForecastLab.astro"
+import ForecastParts from "./ForecastParts.astro"
+import ForecastLevel from "./ForecastLevel.astro"
+import ForecastErrors from "./ForecastErrors.astro"
+import ForecastScores from "./ForecastScores.astro"
+import ForecastCoverage from "./ForecastCoverage.astro"
 import Hours from "./Hours.astro"
 import "../styles/demos.css"
 import "../styles/stats.css"
@@ -36,6 +42,12 @@ const { slug, lang } = Astro.props
 {slug === "distributions" && <StockRisk {lang}/>}
 {slug === "mean-tests" && <MeanTest {lang}/>}
 {slug === "correlation" && <Correlation {lang}/>}
+{slug === "forecast" && <ForecastLab {lang}/>}
+{slug === "smoothing" && <ForecastParts {lang}/>}
+{slug === "forecast-level" && <ForecastLevel {lang}/>}
+{slug === "arima" && <ForecastErrors {lang}/>}
+{slug === "backtesting" && <ForecastScores {lang}/>}
+{slug === "forecast-coverage" && <ForecastCoverage {lang}/>}
 {slug === "regression" && <Forecast {lang}/>}
 {slug === "generalized-models" && <Hours {lang}/>}
 <script>

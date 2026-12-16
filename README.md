@@ -12,6 +12,7 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 | [`@foldy/io`](#foldyio) | [CSV and JSON Lines with Schema](https://avytheone.github.io/foldy/docs/io/) | [Convert JSONL to CSV](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Native Parquet queries](https://avytheone.github.io/foldy/docs/polars/) | [Write a Parquet report](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Distributions, tests and intervals](https://avytheone.github.io/foldy/docs/stats-api/) | [Estimate stockout risk](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
+| [`@foldy/forecast`](#foldyforecast) | [Time series and seasonality](https://avytheone.github.io/foldy/docs/forecast/) | [Compare nine models](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |
 | [Models](#models) | [Training, persistence and prediction](https://avytheone.github.io/foldy/docs/models/) | [Measure prediction error](https://avytheone.github.io/foldy/docs/examples/stats/holdout/) |
 | [Effect](#effect) | [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) | [Update a forecast without refitting](https://avytheone.github.io/foldy/docs/examples/stats/what-if/) |
 
@@ -70,6 +71,16 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 | [PCA](https://avytheone.github.io/foldy/docs/resampling/#compare-several-features) | `Stats.Pca`, loadings and projection onto fitted axes | [release-profile.ts](https://avytheone.github.io/foldy/docs/examples/stats/release-profile/) |
 | [Diagnostics](https://avytheone.github.io/foldy/docs/diagnostics/) | Cook’s distance, ACF, PACF and Ljung–Box | [weekly-errors.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) |
 
+## [`@foldy/forecast`](packages/forecast/)
+
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/forecast-api/) | Examples |
+| --- | --- | --- |
+| [Order for a week](https://avytheone.github.io/foldy/docs/forecast/) | Mean, naive, drift, moving average and seasonal naive forecasts | [relay.ts](https://avytheone.github.io/foldy/docs/examples/forecast/relay/) |
+| [Smoothing](https://avytheone.github.io/foldy/docs/smoothing/) | Level, trend, damping and seasonality | [components.ts](https://avytheone.github.io/foldy/docs/examples/forecast/components/) |
+| [Changes and errors](https://avytheone.github.io/foldy/docs/arima/) | Nonseasonal ARIMA and forecast error autocorrelation | [changes.ts](https://avytheone.github.io/foldy/docs/examples/forecast/changes/) |
+| [Backtesting](https://avytheone.github.io/foldy/docs/backtesting/) | Point and total errors, MAE, RMSE, MASE and interval coverage | [backtest.ts](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |
+| [Purchase plan](https://avytheone.github.io/foldy/docs/backtesting/) | Interval for a sum, model persistence and Layer | [next-week.ts](https://avytheone.github.io/foldy/docs/examples/forecast/next-week/) |
+
 ## Effect
 
 | Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Atom.runtime) | Examples |
@@ -93,15 +104,16 @@ bun packages/frame/examples/groups.ts
 bun packages/stats/examples/stock-risk.ts
 bun packages/stats/examples/sales.ts
 bun packages/stats/examples/what-if.ts
+bun packages/forecast/examples/backtest.ts
 bun packages/frame/examples/live-stock.ts
 ```
 
 ## Coming soon
 
-Planned packages include `@foldy/features` for feature engineering, `@foldy/ml` for machine learning, `@foldy/bayes` for Bayesian inference, `@foldy/causal` for causal inference and `@foldy/forecast` for time series forecasting.
+Planned packages include `@foldy/features` for feature engineering, `@foldy/ml` for machine learning, `@foldy/bayes` for Bayesian inference and `@foldy/causal` for causal inference.
 
 ## Learn at a record shop
 
-Follow Side B as you [check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/) and [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/).
+Follow Side B as you [check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/), [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/) and [forecast next week’s sales](https://avytheone.github.io/foldy/docs/forecast/).
 
 [Contributing](CONTRIBUTING.md) · [Building the docs](packages/www/) · [MIT License](LICENSE)

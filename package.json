@@ -20,6 +20,7 @@
     "docs:check": "bun run --cwd packages/www check"
   },
   "devDependencies": {
+    "@foldy/forecast": "workspace:*",
     "@foldy/frame": "workspace:*",
     "@foldy/io": "workspace:*",
     "@foldy/polars": "workspace:*",

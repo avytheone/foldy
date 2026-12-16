@@ -49,7 +49,7 @@ export function remarkWorkspaceLinks() {
       if (/^(?:[\w+.-]+:|\/|#)/.test(node.url)) return
       const [path = "", fragment] = node.url.split("#", 2)
       const target = workspacePath(resolve(dirname(source), path))
-      const example = /^(frame|polars|io|stats)\/examples\/([\w-]+)\.ts$/.exec(target)
+      const example = /^(frame|polars|io|stats|forecast)\/examples\/([\w-]+)\.ts$/.exec(target)
       const next = pages.get(target)
       const href = example ? url(page.lang, examplePath(example[1]!, example[2]!))
         : next && url(next.lang, next.path)

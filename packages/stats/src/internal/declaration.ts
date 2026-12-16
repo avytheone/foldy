@@ -70,7 +70,13 @@ export function codec<I extends string, V extends number, M, W>(
 // fingerprint crosses the wire. Scope tokens, callbacks and literals stay local.
 export function fingerprint(
   { scope, entries }: ScopedColumns, requires: ColumnSchemas, trainOnly: ColumnSchemas,
-  extra: { readonly response?: Expr<unknown>; readonly exposure?: Expr<unknown> | undefined; readonly rowOrder?: readonly string[] },
+  extra: {
+    readonly response?: Expr<unknown>
+    readonly exposure?: Expr<unknown> | undefined
+    readonly rowOrder?: readonly string[]
+    /** Additional canonical settings used by a model adapter. Omit for existing v1 models. */
+    readonly configuration?: object
+  },
 ) {
   for (const fields of [requires, trainOnly]) {
     if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
@@ -104,6 +110,7 @@ export function fingerprint(
     [...inputs].sort(), [...training].sort(), entries.map(([name, expr]) => [name, visit(expr?.[expressionNode], inputs)]),
     extra.response && visit(extra.response[expressionNode], training),
     extra.exposure && visit(extra.exposure[expressionNode], inputs), extra.rowOrder,
+    ...(extra.configuration === undefined ? [] : [extra.configuration]),
   ]
   const canonical = JSON.stringify(description, (_, value) => {
     if (typeof value === "bigint") return { bigint: String(value) }

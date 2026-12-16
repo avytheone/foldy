@@ -12,6 +12,7 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@foldy/forecast": "workspace:*",
     "@foldy/frame": "workspace:*",
     "@foldy/stats": "workspace:*",
     "@fontsource-variable/inter": "^5.3.1",

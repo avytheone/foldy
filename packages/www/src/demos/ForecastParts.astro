@@ -1,0 +1,62 @@
+---
+import { parts } from "./forecast-data.ts"
+import { number } from "./forecast-chart.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const labels = en ? ["Level", "Trend", "Weekday", "Forecast"] : ["Уровень", "Тренд", "День недели", "Прогноз"]
+const days = en ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+const names = en ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+  : ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
+const selected = 5
+const percent = (v: number) => v * 10 + "%"
+---
+<figure class="lab stat-lab parts" data-switch>
+  <div class="choice" role="group" aria-label={en ? "Day of week" : "День недели"} data-needs-js>
+    {days.map((day, i) => <button type="button" data-choice aria-label={names[i]} aria-pressed={i === selected ? "true" : "false"}>{day}</button>)}
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {parts.map(({ level, trend, weekday, prediction, time }, index) => {
+      const starts = [0, level, level + trend, 0]
+      return <div data-view={index} hidden={index !== selected}>
+        <div class="stat-head">{names[index]}<span>{en ? "Day" : "День"} {time}</span></div>
+        {[level, trend, weekday, prediction].map((v, j) => {
+          const start = starts[j]!
+          const sign = j === 0 || j === 3 ? "" : v < 0 ? "−" : "+"
+          return <div class:list={["part", { negative: v < 0 }]}>
+            <span>{labels[j]}</span>
+            <div class="part-track" aria-hidden="true">
+              {j < 3 && <i style={{ left: percent(start + v) }}></i>}
+              <b style={{ left: percent(start + Math.min(v, 0)), width: percent(Math.abs(v)) }}></b>
+            </div>
+            <strong>{sign}{number(Math.abs(v), lang)}</strong>
+          </div>
+        })}
+      </div>
+    })}
+  </figcaption>
+</figure>
+<style>
+  .parts .choice { justify-content: space-between; gap: 5px }
+  .parts .choice button { padding: 8px 0; min-width: 0; flex: 1 }
+  .stat-head { margin: 4px 0 20px; font-size: 19px }
+  .stat-head span { font-size: 14px; color: var(--secondary); letter-spacing: -.025em }
+  .part { display: grid; grid-template-columns: 7em 1fr 4.4em; gap: 10px; align-items: center; min-height: 47px }
+  .part-track { height: 22px; background: #dfe3fa; position: relative; border-radius: 2px }
+  .part-track i { position: absolute; top: 0; height: 53px; border-left: 1px dashed #73789a }
+  .part:nth-last-child(2) i { height: 61px }
+  .part-track b { position: absolute; height: 100%; background: #757fdc; min-width: 2px; border-radius: 2px }
+  .part strong { font: 560 18px/1.35 var(--mono); letter-spacing: -.06em; text-align: right }
+  .part.negative b { background: var(--red) }
+  .part.negative strong { color: var(--red) }
+  .part:last-child { padding-top: 9px; border-top: 1px solid #cdd1e8; font-weight: 630 }
+  .part:last-child b { background: var(--blue) }
+  .part:last-child strong { font-weight: 700; color: var(--blue) }
+  @container (max-width: 405px) {
+    .part { grid-template-columns: 6.4em 1fr 3.8em; gap: 7px; font-size: 14px }
+    .part strong { font-size: 15px }
+    .parts .choice { gap: 3px }
+    .parts .choice button { font-size: 12px }
+  }
+</style>

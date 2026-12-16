@@ -8,11 +8,11 @@ import * as io from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import * as stats from "@foldy/stats"
+import * as forecast from "@foldy/forecast"
 import { apiEntries } from "../src/docs/api-symbols.ts"
-import { base, examplePath, guides, languages, project, url } from "../src/docs/routes.ts"
+import { base, examplePath, guides, languages, libraries, project, url } from "../src/docs/routes.ts"
 
 const packages = new URL("../../", import.meta.url)
-const libraries = ["frame", "io", "polars", "stats"]
 const sources = guides.flatMap(guide => languages.map(lang => ({ ...guide, lang, file: guide.source(lang) })))
 
 test("every Markdown guide has a unique route and a translation", async () => {
@@ -42,15 +42,16 @@ test("both translations keep the same section structure, demos and code", async 
   }
 })
 
-test("the two references index public package members once in both languages", async () => {
+test("the references index public package members once in both languages", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
-  const members = Object.entries({ ...frame, ...io, NodeFiles, Polars, ...stats }).flatMap(([name, value]) =>
+  const members = Object.entries({ ...frame, ...io, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
     typeof value === "function" ? [name] : Object.keys(value).map(key => name + "." + key),
   )
   const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(frame.Expr.literal(1)))
     .filter(key => key !== "constructor").map(key => "expr." + key)
   const required = [...members, ...methods, "FileWriter.layer", "FileWriter.sink", "Executor.make", "Executor.of",
     "Sales.fit", "Sales.predict", "Sales.Current", "Sales.Fitted", "model.predict", "Profile.project", "model.project",
+    "Demand.fit", "Demand.predict", "Demand.total", "Demand.backtest", "Demand.Current", "Demand.Fitted", "model.total",
     "Atom.runtime", "Atom.withReactivity", "Reactivity.mutation", "Reactivity.query"]
   const translations: string[][] = []
   for (const lang of languages) {
