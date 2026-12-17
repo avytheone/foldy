@@ -306,7 +306,7 @@
 </tbody>
 </table>
 <h2 id="frame-inputs">Frame inputs</h2>
-<p>Import from <code>@foldy/frame</code>. A lazy <code>Frame&#x3C;A, E, R></code> carries row type <code>A</code>, source errors <code>E</code> and services <code>R</code>. Most transformations accept the frame first or return a function for <code>pipe</code>. <a href="/foldy/docs/start/">First query</a> · <a href="/foldy/docs/layers/">Types and layers</a> · <a href="/foldy/docs/examples/frame/shelf/">shelf.ts</a></p>
+<p>Use <code>import { Frame } from "@foldy/frame"</code> for queries, expressions, aggregates and types. A lazy <code>Frame&#x3C;A, E, R></code> carries row type <code>A</code>, source errors <code>E</code> and services <code>R</code>. Most transformations accept the frame first or return a function for <code>pipe</code>. <a href="/foldy/docs/start/">First query</a> · <a href="/foldy/docs/layers/">Types and layers</a> · <a href="/foldy/docs/examples/frame/shelf/">shelf.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -364,13 +364,13 @@
 </tr>
 </thead>
 <tbody>
-<tr id="Rows.where">
-<td><a href="#Rows.where"><code>Rows.where</code></a></td>
+<tr id="Frame.where">
+<td><a href="#Frame.where"><code>Frame.where</code></a></td>
 <td data-column="Input"><code>predicate</code></td>
 <td data-column="Result">Keep rows whose predicate is true. Accepts a named filter.</td>
 </tr>
-<tr id="Filter">
-<td><a href="#Filter"><code>Filter</code></a></td>
+<tr id="Frame.Filter">
+<td><a href="#Frame.Filter"><code>Frame.Filter</code></a></td>
 <td data-column="Input"><code>name, { requires, where }</code></td>
 <td data-column="Result">Class for a reusable rule on already decoded columns.</td>
 </tr>
@@ -379,28 +379,28 @@
 <td data-column="Input"><code>...keys</code></td>
 <td data-column="Result">Drop rows with any missing key value and narrow the types.</td>
 </tr>
-<tr id="Rows.orderBy">
-<td><a href="#Rows.orderBy"><code>Rows.orderBy</code></a></td>
+<tr id="Frame.orderBy">
+<td><a href="#Frame.orderBy"><code>Frame.orderBy</code></a></td>
 <td data-column="Input"><code>$ => [$.id.asc()]</code></td>
-<td data-column="Result">Sort by one or more <code>SortKey</code> values.</td>
+<td data-column="Result">Sort by one or more <code>Frame.SortKey</code> values.</td>
 </tr>
-<tr id="Rows.slice">
-<td><a href="#Rows.slice"><code>Rows.slice</code></a></td>
+<tr id="Frame.slice">
+<td><a href="#Frame.slice"><code>Frame.slice</code></a></td>
 <td data-column="Input"><code>start, end?</code></td>
 <td data-column="Result">Half-open range. Negative offsets count from the end.</td>
 </tr>
-<tr id="Rows.takeAt">
-<td><a href="#Rows.takeAt"><code>Rows.takeAt</code></a></td>
+<tr id="Frame.takeAt">
+<td><a href="#Frame.takeAt"><code>Frame.takeAt</code></a></td>
 <td data-column="Input"><code>positions</code></td>
 <td data-column="Result">Zero-based positions in request order. Repeats and negative positions are allowed.</td>
 </tr>
-<tr id="Index.by">
-<td><a href="#Index.by"><code>Index.by</code></a></td>
+<tr id="Frame.indexBy">
+<td><a href="#Frame.indexBy"><code>Frame.indexBy</code></a></td>
 <td data-column="Input"><code>...keys</code></td>
 <td data-column="Result">Call <code>.loc(labels)</code> for all matches in label order. An absent label fails the query.</td>
 </tr>
-<tr id="Rows.dropDuplicates">
-<td><a href="#Rows.dropDuplicates"><code>Rows.dropDuplicates</code></a></td>
+<tr id="Frame.dropDuplicates">
+<td><a href="#Frame.dropDuplicates"><code>Frame.dropDuplicates</code></a></td>
 <td data-column="Input"><code>{ by, keep? }</code></td>
 <td data-column="Result">Keep full rows. Choose <code>"first"</code> (default), <code>"last"</code> or <code>"none"</code>.</td>
 </tr>
@@ -414,33 +414,48 @@
 <td data-column="Input"><code>n</code></td>
 <td data-column="Result">Restrict the plan to its first <code>n</code> rows.</td>
 </tr>
-<tr id="Columns.select">
-<td><a href="#Columns.select"><code>Columns.select</code></a></td>
+<tr id="Frame.select">
+<td><a href="#Frame.select"><code>Frame.select</code></a></td>
 <td data-column="Input"><code>build</code></td>
 <td data-column="Result">Project the named expressions only.</td>
 </tr>
-<tr id="Columns.derive">
-<td><a href="#Columns.derive"><code>Columns.derive</code></a></td>
+<tr id="Frame.derive">
+<td><a href="#Frame.derive"><code>Frame.derive</code></a></td>
 <td data-column="Input"><code>build</code></td>
 <td data-column="Result">Add or replace columns, keeping the others.</td>
 </tr>
-<tr id="Fields">
-<td><a href="#Fields"><code>Fields</code></a></td>
+<tr id="Frame.Fields">
+<td><a href="#Frame.Fields"><code>Frame.Fields</code></a></td>
 <td data-column="Input"><code>A</code></td>
 <td data-column="Result">Type of the selector argument <code>$</code> for a row of type <code>A</code>.</td>
 </tr>
-<tr id="Expr.literal">
-<td><a href="#Expr.literal"><code>Expr.literal</code></a></td>
+<tr id="Frame.Expr">
+<td><a href="#Frame.Expr"><code>Frame.Expr</code></a></td>
+<td data-column="Input"><code>A, P</code></td>
+<td data-column="Result">An expression of type <code>A</code> in phase <code>P</code>. Defaults to a row expression.</td>
+</tr>
+<tr id="Frame.ExprPhase">
+<td><a href="#Frame.ExprPhase"><code>Frame.ExprPhase</code></a></td>
+<td data-column="Input">—</td>
+<td data-column="Result">Either <code>"row"</code> for one input row or <code>"group"</code> for an aggregate.</td>
+</tr>
+<tr id="Frame.SortKey">
+<td><a href="#Frame.SortKey"><code>Frame.SortKey</code></a></td>
+<td data-column="Input"><code>P</code></td>
+<td data-column="Result">An expression and its direction from <code>.asc()</code> or <code>.desc()</code>.</td>
+</tr>
+<tr id="Frame.literal">
+<td><a href="#Frame.literal"><code>Frame.literal</code></a></td>
 <td data-column="Input"><code>value</code></td>
 <td data-column="Result">Lift a constant into a row or group expression.</td>
 </tr>
-<tr id="Expr.ifElse">
-<td><a href="#Expr.ifElse"><code>Expr.ifElse</code></a></td>
+<tr id="Frame.ifElse">
+<td><a href="#Frame.ifElse"><code>Frame.ifElse</code></a></td>
 <td data-column="Input"><code>when, then, otherwise</code></td>
 <td data-column="Result">Select <code>then</code> for true and <code>otherwise</code> for false or missing.</td>
 </tr>
-<tr id="Expr.ratio">
-<td><a href="#Expr.ratio"><code>Expr.ratio</code></a></td>
+<tr id="Frame.ratio">
+<td><a href="#Frame.ratio"><code>Frame.ratio</code></a></td>
 <td data-column="Input"><code>numerator, denominator</code></td>
 <td data-column="Result">Divide, returning <code>null</code> on zero denominator or missing input.</td>
 </tr>
@@ -519,7 +534,7 @@
 </tr>
 <tr id="expr.div">
 <td><a href="#expr.div"><code>expr.div</code></a></td>
-<td><code>(value)</code> division. For a nullable result on zero use <code>Expr.ratio</code>.</td>
+<td><code>(value)</code> division. For a nullable result on zero use <code>Frame.ratio</code>.</td>
 </tr>
 <tr id="expr.asString">
 <td><a href="#expr.asString"><code>expr.asString</code></a></td>
@@ -565,102 +580,117 @@
 <tr id="Frame.groupBy">
 <td><a href="#Frame.groupBy"><code>Frame.groupBy</code></a></td>
 <td data-column="Input"><code>$ => ({ key: $.id })</code></td>
-<td data-column="Result">A <code>Grouped</code> query awaiting a summary.</td>
+<td data-column="Result">A <code>Frame.Grouped</code> query awaiting a summary.</td>
+</tr>
+<tr id="Frame.Grouped">
+<td><a href="#Frame.Grouped"><code>Frame.Grouped</code></a></td>
+<td data-column="Input"><code>A, K, E, R</code></td>
+<td data-column="Result">The row type <code>A</code> and grouping keys <code>K</code>. Call <code>Frame.summarize</code> before reading the result.</td>
 </tr>
 <tr id="Frame.summarize">
 <td><a href="#Frame.summarize"><code>Frame.summarize</code></a></td>
 <td data-column="Input"><code>build</code></td>
-<td data-column="Result">One row per group or one global row. Build the result with <code>Agg</code> expressions.</td>
+<td data-column="Result">One row per group or one global row. Use aggregates such as <code>Frame.sum</code> and <code>Frame.count</code>.</td>
 </tr>
 <tr id="Frame.window">
 <td><a href="#Frame.window"><code>Frame.window</code></a></td>
 <td data-column="Input"><code>{ partitionBy, derive, … }</code></td>
 <td data-column="Result">Use <code>lag</code> with <code>orderBy</code> or <code>max</code> with <code>frame: "whole-partition"</code>. <a href="/foldy/docs/examples/frame/window/">window.ts</a></td>
 </tr>
-<tr id="Agg.count">
-<td><a href="#Agg.count"><code>Agg.count</code></a></td>
+<tr id="Frame.count">
+<td><a href="#Frame.count"><code>Frame.count</code></a></td>
 <td data-column="Input"><code>()</code></td>
 <td data-column="Result">All rows, including missing values.</td>
 </tr>
-<tr id="Agg.countWhere">
-<td><a href="#Agg.countWhere"><code>Agg.countWhere</code></a></td>
+<tr id="Frame.countWhere">
+<td><a href="#Frame.countWhere"><code>Frame.countWhere</code></a></td>
 <td data-column="Input"><code>predicate</code></td>
 <td data-column="Result">Number of true results.</td>
 </tr>
-<tr id="Agg.nUnique">
-<td><a href="#Agg.nUnique"><code>Agg.nUnique</code></a></td>
+<tr id="Frame.nUnique">
+<td><a href="#Frame.nUnique"><code>Frame.nUnique</code></a></td>
 <td data-column="Input"><code>value, { includeNull? }?</code></td>
 <td data-column="Result">Distinct scalars. Optionally count missing values as one category.</td>
 </tr>
-<tr id="Agg.share">
-<td><a href="#Agg.share"><code>Agg.share</code></a></td>
+<tr id="Frame.share">
+<td><a href="#Frame.share"><code>Frame.share</code></a></td>
 <td data-column="Input"><code>predicate</code></td>
 <td data-column="Result">Fraction true among known answers. No known answers gives <code>null</code>.</td>
 </tr>
-<tr id="Agg.sum">
-<td><a href="#Agg.sum"><code>Agg.sum</code></a></td>
+<tr id="Frame.sum">
+<td><a href="#Frame.sum"><code>Frame.sum</code></a></td>
 <td data-column="Input"><code>value</code></td>
 <td data-column="Result">Sum of known values, or <code>null</code> for none.</td>
 </tr>
-<tr id="Agg.mean">
-<td><a href="#Agg.mean"><code>Agg.mean</code></a></td>
+<tr id="Frame.mean">
+<td><a href="#Frame.mean"><code>Frame.mean</code></a></td>
 <td data-column="Input"><code>value</code></td>
 <td data-column="Result">Mean of known values, including zero.</td>
 </tr>
-<tr id="Agg.min">
-<td><a href="#Agg.min"><code>Agg.min</code></a></td>
+<tr id="Frame.min">
+<td><a href="#Frame.min"><code>Frame.min</code></a></td>
 <td data-column="Input"><code>value</code></td>
 <td data-column="Result">Smallest known value or <code>null</code>.</td>
 </tr>
-<tr id="Agg.max">
-<td><a href="#Agg.max"><code>Agg.max</code></a></td>
+<tr id="Frame.max">
+<td><a href="#Frame.max"><code>Frame.max</code></a></td>
 <td data-column="Input"><code>value</code></td>
 <td data-column="Result">Largest known value or <code>null</code>.</td>
 </tr>
-<tr id="Agg.weightedMean">
-<td><a href="#Agg.weightedMean"><code>Agg.weightedMean</code></a></td>
+<tr id="Frame.weightedMean">
+<td><a href="#Frame.weightedMean"><code>Frame.weightedMean</code></a></td>
 <td data-column="Input"><code>value, { weight }</code></td>
 <td data-column="Result">Mean of complete pairs with nonnegative weights. Zero total weight gives <code>null</code>.</td>
 </tr>
-<tr id="Agg.variance">
-<td><a href="#Agg.variance"><code>Agg.variance</code></a></td>
+<tr id="Frame.variance">
+<td><a href="#Frame.variance"><code>Frame.variance</code></a></td>
 <td data-column="Input"><code>value, { ddof? }?</code></td>
 <td data-column="Result">Variance with divisor <code>n - ddof</code>. Default <code>ddof = 1</code>. Returns <code>null</code> for <code>n ≤ ddof</code>.</td>
 </tr>
-<tr id="Agg.stdDev">
-<td><a href="#Agg.stdDev"><code>Agg.stdDev</code></a></td>
+<tr id="Frame.stdDev">
+<td><a href="#Frame.stdDev"><code>Frame.stdDev</code></a></td>
 <td data-column="Input"><code>value, { ddof? }?</code></td>
-<td data-column="Result">Standard deviation with the same divisor as <code>Agg.variance</code>.</td>
+<td data-column="Result">Standard deviation with the same divisor as <code>Frame.variance</code>.</td>
 </tr>
-<tr id="Agg.covariance">
-<td><a href="#Agg.covariance"><code>Agg.covariance</code></a></td>
+<tr id="Frame.covariance">
+<td><a href="#Frame.covariance"><code>Frame.covariance</code></a></td>
 <td data-column="Input"><code>x, y, { ddof? }?</code></td>
 <td data-column="Result">Covariance on complete pairs. Default <code>ddof = 1</code>.</td>
 </tr>
-<tr id="Agg.correlation">
-<td><a href="#Agg.correlation"><code>Agg.correlation</code></a></td>
+<tr id="Frame.correlation">
+<td><a href="#Frame.correlation"><code>Frame.correlation</code></a></td>
 <td data-column="Input"><code>x, y</code></td>
 <td data-column="Result">Pearson correlation on complete pairs. Zero spread gives <code>null</code>.</td>
 </tr>
-<tr id="Agg.quantile">
-<td><a href="#Agg.quantile"><code>Agg.quantile</code></a></td>
-<td data-column="Input"><code>value, p, { method }</code></td>
-<td data-column="Result">Quantile for <code>p</code> from 0 to 1 with <code>"linear"</code> or <code>"nearestRank"</code>.</td>
+<tr id="Frame.VarianceOptions">
+<td><a href="#Frame.VarianceOptions"><code>Frame.VarianceOptions</code></a></td>
+<td data-column="Input"><code>{ ddof? }</code></td>
+<td data-column="Result">Options for variance, standard deviation and covariance.</td>
 </tr>
 <tr id="Frame.series">
 <td><a href="#Frame.series"><code>Frame.series</code></a></td>
 <td data-column="Input"><code>frame, column</code></td>
 <td data-column="Result">Turn one column expression into a lazy series.</td>
 </tr>
-<tr id="Series.fromValues">
-<td><a href="#Series.fromValues"><code>Series.fromValues</code></a></td>
+<tr id="Frame.fromValues">
+<td><a href="#Frame.fromValues"><code>Frame.fromValues</code></a></td>
 <td data-column="Input"><code>values</code></td>
 <td data-column="Result">Lazy series from an array.</td>
 </tr>
-<tr id="Series.quantile">
-<td><a href="#Series.quantile"><code>Series.quantile</code></a></td>
-<td data-column="Input"><code>series, p, { method, empty: "null" }</code></td>
-<td data-column="Result">Effect returning one number or <code>null</code>.</td>
+<tr id="Frame.Series">
+<td><a href="#Frame.Series"><code>Frame.Series</code></a></td>
+<td data-column="Input"><code>A, E, R</code></td>
+<td data-column="Result">A lazy sequence of values of type <code>A</code>. Preserves source errors and services.</td>
+</tr>
+<tr id="Frame.quantile">
+<td><a href="#Frame.quantile"><code>Frame.quantile</code></a></td>
+<td data-column="Input"><code>input, p, options</code></td>
+<td data-column="Result">An expression such as <code>$.days</code> gives a group quantile for <code>Frame.summarize</code>. A series gives an Effect of one number or <code>null</code>. Also accepts <code>series.pipe(Frame.quantile(p, options))</code>.</td>
+</tr>
+<tr id="Frame.QuantileOptions">
+<td><a href="#Frame.QuantileOptions"><code>Frame.QuantileOptions</code></a></td>
+<td data-column="Input"><code>{ method, empty? }</code></td>
+<td data-column="Result">Choose <code>"linear"</code> or <code>"nearestRank"</code> for a probability from 0 to 1. Series require <code>empty: "null"</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -678,7 +708,12 @@
 <tr id="Frame.join">
 <td><a href="#Frame.join"><code>Frame.join</code></a></td>
 <td data-column="Input"><code>right, { on, how, cardinality }</code></td>
-<td data-column="Result"><code>"inner"</code> or <code>"left"</code> join with explicit <code>JoinCardinality</code>.</td>
+<td data-column="Result"><code>"inner"</code> or <code>"left"</code> join with explicit <code>Frame.JoinCardinality</code>.</td>
+</tr>
+<tr id="Frame.JoinCardinality">
+<td><a href="#Frame.JoinCardinality"><code>Frame.JoinCardinality</code></a></td>
+<td data-column="Input">—</td>
+<td data-column="Result">Allowed key multiplicities are <code>"one-to-one"</code>, <code>"many-to-one"</code>, <code>"one-to-many"</code> and <code>"many-to-many"</code>.</td>
 </tr>
 <tr id="Frame.concat">
 <td><a href="#Frame.concat"><code>Frame.concat</code></a></td>
@@ -688,7 +723,12 @@
 <tr id="Frame.diff">
 <td><a href="#Frame.diff"><code>Frame.diff</code></a></td>
 <td data-column="Input"><code>after, { key, compare }</code></td>
-<td data-column="Result"><code>DiffRow</code> values for added, removed and changed records.</td>
+<td data-column="Result"><code>Frame.DiffRow</code> values for added, removed and changed records.</td>
+</tr>
+<tr id="Frame.DiffRow">
+<td><a href="#Frame.DiffRow"><code>Frame.DiffRow</code></a></td>
+<td data-column="Input"><code>Key, Before, After</code></td>
+<td data-column="Result">A change with <code>kind</code>, <code>key</code>, <code>before</code> and <code>after</code>. The two sides can have different types.</td>
 </tr>
 <tr id="Frame.pivot">
 <td><a href="#Frame.pivot"><code>Frame.pivot</code></a></td>
@@ -716,12 +756,22 @@
 <tr id="Frame.explain">
 <td><a href="#Frame.explain"><code>Frame.explain</code></a></td>
 <td data-column="Input"><code>plan</code></td>
-<td data-column="Result">Synchronous <code>PlanView</code> containing <code>PlanNodeView</code> entries.</td>
+<td data-column="Result">Synchronous <code>Frame.PlanView</code> containing <code>Frame.PlanNodeView</code> entries.</td>
+</tr>
+<tr id="Frame.PlanView">
+<td><a href="#Frame.PlanView"><code>Frame.PlanView</code></a></td>
+<td data-column="Input">—</td>
+<td data-column="Result">Plan root, nodes and required executor capabilities.</td>
+</tr>
+<tr id="Frame.PlanNodeView">
+<td><a href="#Frame.PlanNodeView"><code>Frame.PlanNodeView</code></a></td>
+<td data-column="Input">—</td>
+<td data-column="Result">One step with its ID, kind, inputs and known fields.</td>
 </tr>
 <tr id="Frame.check">
 <td><a href="#Frame.check"><code>Frame.check</code></a></td>
 <td data-column="Input"><code>plan</code></td>
-<td data-column="Result">Effect checking plan support using only <code>Executor</code>. Leaves sources unopened.</td>
+<td data-column="Result">Effect checking plan support using only <code>Frame.Executor</code>. Leaves sources unopened.</td>
 </tr>
 <tr id="Frame.collect">
 <td><a href="#Frame.collect"><code>Frame.collect</code></a></td>
@@ -732,6 +782,16 @@
 <td><a href="#Frame.preview"><code>Frame.preview</code></a></td>
 <td data-column="Input"><code>plan, { rows }</code></td>
 <td data-column="Result">Effect returning at most the requested prefix.</td>
+</tr>
+<tr id="Frame.CollectOptions">
+<td><a href="#Frame.CollectOptions"><code>Frame.CollectOptions</code></a></td>
+<td data-column="Input"><code>{ maxRows? }</code></td>
+<td data-column="Result">Optional size limit for the full result.</td>
+</tr>
+<tr id="Frame.PreviewOptions">
+<td><a href="#Frame.PreviewOptions"><code>Frame.PreviewOptions</code></a></td>
+<td data-column="Input"><code>{ rows }</code></td>
+<td data-column="Result">Maximum number of rows to preview.</td>
 </tr>
 <tr id="Frame.stream">
 <td><a href="#Frame.stream"><code>Frame.stream</code></a></td>
@@ -748,20 +808,25 @@
 <td data-column="Input"><code>plan, target</code></td>
 <td data-column="Result">Native export through the executor. Returns an Effect of <code>void</code>.</td>
 </tr>
-<tr id="Target.file">
-<td><a href="#Target.file"><code>Target.file</code></a></td>
+<tr id="Frame.fileTarget">
+<td><a href="#Frame.fileTarget"><code>Frame.fileTarget</code></a></td>
 <td data-column="Input"><code>format, path, { mode? }?</code></td>
 <td data-column="Result">Native target. Default <code>"create"</code> fails if the path exists.</td>
 </tr>
-<tr id="Sink.file">
-<td><a href="#Sink.file"><code>Sink.file</code></a></td>
-<td data-column="Input"><code>format, path, options?</code></td>
-<td data-column="Result">Deprecated alias for <code>Target.file</code>.</td>
+<tr id="Frame.Target">
+<td><a href="#Frame.Target"><code>Frame.Target</code></a></td>
+<td data-column="Input">—</td>
+<td data-column="Result">Native write destination with a format, path and creation mode.</td>
 </tr>
 <tr id="Frame.materialize">
 <td><a href="#Frame.materialize"><code>Frame.materialize</code></a></td>
 <td data-column="Input"><code>plan</code></td>
 <td data-column="Result">Effect yielding a <code>Frame.Materialized&#x3C;A></code> valid in the caller’s <code>Scope</code>.</td>
+</tr>
+<tr id="Frame.Materialized">
+<td><a href="#Frame.Materialized"><code>Frame.Materialized</code></a></td>
+<td data-column="Input"><code>A</code></td>
+<td data-column="Result">A frame backed by a snapshot of rows of type <code>A</code>.</td>
 </tr>
 <tr id="Frame.withMaterialized">
 <td><a href="#Frame.withMaterialized"><code>Frame.withMaterialized</code></a></td>
@@ -776,50 +841,54 @@
 </tbody>
 </table>
 <h2 id="errors-and-adapters">Errors and adapters</h2>
-<p><code>FrameError</code> is the union of the following error tags. Source errors remain distinct. <a href="/foldy/docs/results/">Handle failures</a> · <a href="/foldy/docs/adapters/">Build an adapter</a> · <a href="/foldy/docs/examples/frame/executor-errors/">executor-errors.ts</a></p>
+<p>Error constructors live on <code>Frame</code>. The <code>_tag</code> remains the short name, as in <code>Effect.catchTag("InvalidPlan", recover)</code>. <a href="/foldy/docs/results/">Handle failures</a> · <a href="/foldy/docs/adapters/">Build an adapter</a> · <a href="/foldy/docs/examples/frame/executor-errors/">executor-errors.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
-<th>Tag</th>
+<th>Type or constructor</th>
 <th>What to inspect</th>
 </tr>
 </thead>
 <tbody>
-<tr id="InvalidPlan">
-<td><a href="#InvalidPlan"><code>InvalidPlan</code></a></td>
+<tr id="Frame.Failure">
+<td><a href="#Frame.Failure"><code>Frame.Failure</code></a></td>
+<td>Union of the execution failures below. Source failures retain their own types.</td>
+</tr>
+<tr id="Frame.InvalidPlan">
+<td><a href="#Frame.InvalidPlan"><code>Frame.InvalidPlan</code></a></td>
 <td><code>message</code> describes a malformed query or option.</td>
 </tr>
-<tr id="DataViolation">
-<td><a href="#DataViolation"><code>DataViolation</code></a></td>
+<tr id="Frame.DataViolation">
+<td><a href="#Frame.DataViolation"><code>Frame.DataViolation</code></a></td>
 <td><code>rule</code> and <code>message</code> identify a data constraint that failed.</td>
 </tr>
-<tr id="UnsupportedOperation">
-<td><a href="#UnsupportedOperation"><code>UnsupportedOperation</code></a></td>
+<tr id="Frame.UnsupportedOperation">
+<td><a href="#Frame.UnsupportedOperation"><code>Frame.UnsupportedOperation</code></a></td>
 <td>The executor cannot perform <code>operation</code>.</td>
 </tr>
-<tr id="ExportDenied">
-<td><a href="#ExportDenied"><code>ExportDenied</code></a></td>
+<tr id="Frame.ExportDenied">
+<td><a href="#Frame.ExportDenied"><code>Frame.ExportDenied</code></a></td>
 <td><code>message</code> explains an export restriction.</td>
 </tr>
-<tr id="OutputLimitExceeded">
-<td><a href="#OutputLimitExceeded"><code>OutputLimitExceeded</code></a></td>
+<tr id="Frame.OutputLimitExceeded">
+<td><a href="#Frame.OutputLimitExceeded"><code>Frame.OutputLimitExceeded</code></a></td>
 <td>The full result exceeded <code>maxRows</code>.</td>
 </tr>
-<tr id="ExecutionFailed">
-<td><a href="#ExecutionFailed"><code>ExecutionFailed</code></a></td>
+<tr id="Frame.ExecutionFailed">
+<td><a href="#Frame.ExecutionFailed"><code>Frame.ExecutionFailed</code></a></td>
 <td><code>cause</code> contains the underlying executor failure.</td>
 </tr>
-<tr id="ExpiredMaterialization">
-<td><a href="#ExpiredMaterialization"><code>ExpiredMaterialization</code></a></td>
+<tr id="Frame.ExpiredMaterialization">
+<td><a href="#Frame.ExpiredMaterialization"><code>Frame.ExpiredMaterialization</code></a></td>
 <td>The snapshot’s scope has closed.</td>
 </tr>
-<tr id="TargetExists">
-<td><a href="#TargetExists"><code>TargetExists</code></a></td>
+<tr id="Frame.TargetExists">
+<td><a href="#Frame.TargetExists"><code>Frame.TargetExists</code></a></td>
 <td>The chosen output <code>path</code> already exists.</td>
 </tr>
 </tbody>
 </table>
-<p><code>Executor</code> comes from <code>@foldy/frame</code>. Import low-level plan contracts (<code>Plan</code>, <code>Output</code>, <code>SeriesPlan</code>) and source helpers from <code>@foldy/frame/adapter</code>. <a href="/foldy/docs/examples/frame/executors/">executors.ts</a></p>
+<p><code>Frame.Executor</code> comes from <code>@foldy/frame</code>. Import low-level plan contracts (<code>Plan</code>, <code>Output</code>, <code>SeriesPlan</code>) and source helpers from <code>@foldy/frame/adapter</code>. <a href="/foldy/docs/examples/frame/executors/">executors.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -828,17 +897,21 @@
 </tr>
 </thead>
 <tbody>
-<tr id="Executor">
-<td><a href="#Executor"><code>Executor</code></a></td>
-<td>Plan execution service. Supply <code>Frame.local</code>, a Polars layer or your own <code>ExecutorService</code>.</td>
+<tr id="Frame.Executor">
+<td><a href="#Frame.Executor"><code>Frame.Executor</code></a></td>
+<td>Plan execution service. Supply <code>Frame.local</code>, a Polars layer or your own <code>Frame.ExecutorService</code>.</td>
 </tr>
-<tr id="Executor.make">
-<td><a href="#Executor.make"><code>Executor.make</code></a></td>
+<tr id="Frame.ExecutorService">
+<td><a href="#Frame.ExecutorService"><code>Frame.ExecutorService</code></a></td>
+<td>The operations implemented by an executor.</td>
+</tr>
+<tr id="Frame.Executor.make">
+<td><a href="#Frame.Executor.make"><code>Frame.Executor.make</code></a></td>
 <td>Provide <code>check</code> and <code>execute</code>. Omitted operations fail with <code>UnsupportedOperation</code>.</td>
 </tr>
-<tr id="Executor.of">
-<td><a href="#Executor.of"><code>Executor.of</code></a></td>
-<td>Check the full <code>ExecutorService</code> implementation against the service type.</td>
+<tr id="Frame.Executor.of">
+<td><a href="#Frame.Executor.of"><code>Frame.Executor.of</code></a></td>
+<td>Check the full <code>Frame.ExecutorService</code> implementation against the service type.</td>
 </tr>
 <tr id="external">
 <td><a href="#external"><code>external</code></a></td>

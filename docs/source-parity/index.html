@@ -52,7 +52,7 @@
 <li><a href="/foldy/docs/polars/">Parquet</a> uses a nullable Float64 for <code>units</code> and strings for the keys. The program supplies <code>Polars.layerReadOnly</code> only to that branch. The other three use <code>Frame.local</code>.</li>
 </ul>
 <h2 id="cross-into-javascript-once">Cross into JavaScript once</h2>
-<p><code>assessShop</code> filters a shop, groups by week and day, computes <code>Agg.share($.units.gt(5))</code> and sorts the dates. <code>Frame.collect({ maxRows: maxDays })</code> bounds <strong>daily rows</strong> returned to the application. An extra day fails with <code>OutputLimitExceeded</code>. It cannot silently bias the interval by truncating the sample.</p>
+<p><code>assessShop</code> filters a shop, groups by week and day, computes <code>Frame.share($.units.gt(5))</code> and sorts the dates. <code>Frame.collect({ maxRows: maxDays })</code> bounds <strong>daily rows</strong> returned to the application. An extra day fails with <code>OutputLimitExceeded</code>. It cannot silently bias the interval by truncating the sample.</p>
 <p><a href="/foldy/docs/resampling/">Bootstrap</a> works on those small daily arrays, clustering by week. With no measured days the example returns <code>interval: null</code>. The fixture has just two weeks, enough to verify repeatability across inputs and too few for a useful forecast.</p>
 <h2 id="combine-sources-deliberately">Combine sources deliberately</h2>
 <p>A CSV stream can join a JSONL stream locally. Decode matching key types first. Text <code>"7"</code> does not equal the number <code>7</code>. A plan combining CSV and a native Parquet scan fails with <code>UnsupportedOperation</code> because neither executor can read both.</p>

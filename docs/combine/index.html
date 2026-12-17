@@ -52,7 +52,7 @@
 </tbody>
 </table>
 <p>A duplicate on a constrained side fails with <code>DataViolation</code>, even when it has no match or the repeated prices agree. An outer <code>limit</code> or <code>preview</code> cannot bypass this check.</p>
-<p>For a composite key, list all fields in <code>on</code>. A missing, <code>null</code> or <code>undefined</code> component prevents matching and excludes the key from uniqueness checks. Rename overlapping non-key fields with <code>Columns.select</code>. A name collision is an <code>InvalidPlan</code>.</p>
+<p>For a composite key, list all fields in <code>on</code>. A missing, <code>null</code> or <code>undefined</code> component prevents matching and excludes the key from uniqueness checks. Rename overlapping non-key fields with <code>Frame.select</code>. A name collision is an <code>InvalidPlan</code>.</p>
 <p><strong>Empty price list?</strong> A left join needs column names to fill missing cells with <code>null</code>. Give an empty input a <code>Schema.Struct</code> via <code>Frame.fromRows([], { schema })</code> or declare a projection. TypeScript types disappear at runtime.</p>
 <h2 id="append-another-batch">Append another batch</h2>
 <p><code>Frame.concat(shop, web)</code> appends rows in input order and preserves repeats. Use <a href="/foldy/docs/examples/frame/concat/">the late upload example</a> to rename fields before concatenation, then pick the latest revision of each receipt.</p>

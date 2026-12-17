@@ -3,7 +3,10 @@
 > An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.
 > Typed. Composable. Reproducible. Reactive.
 
-Use TypeScript and Effect 4. Build lazy frames, then run effects such as Frame.collect with an executor (Frame.local for in-memory rows).
+All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.
+
+With TypeScript and Effect 4, use `import { Frame } from "@foldy/frame"` for all query operations and types.
+Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for in-memory rows).
 Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.
 
 - [Repository and local setup](https://github.com/avytheone/foldy)

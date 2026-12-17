@@ -16,17 +16,17 @@
 <span class="line"><span style="color:#702C00">bun</span><span style="color:#032563"> packages/polars/examples/write-parquet.ts</span></span></code></pre>
 <p><a href="/foldy/ru/docs/examples/polars/parquet-report/">Первая программа</a> создаёт временный файл с названием, количеством Float64 и номером чека. Локальный и нативный отчёты дают Relay × 3 и Orbit × 2. <a href="/foldy/ru/docs/examples/polars/write-parquet/">Вторая программа</a> записывает новый файл Parquet и проверяет его отдельным чтением.</p>
 <pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#0e1116; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Effect } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "effect"</span></span>
-<span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Agg, Frame, Rows } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/frame"</span></span>
+<span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Frame } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/frame"</span></span>
 <span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Polars } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/polars"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A0111F">type</span><span style="color:#702C00"> Sale</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> { </span><span style="color:#702C00">title</span><span style="color:#A0111F">:</span><span style="color:#023B95"> string</span><span style="color:#0E1116">; </span><span style="color:#702C00">units</span><span style="color:#A0111F">:</span><span style="color:#023B95"> number</span><span style="color:#0E1116"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A0111F">export</span><span style="color:#A0111F"> const</span><span style="color:#622CBC"> totals</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> (</span><span style="color:#702C00">path</span><span style="color:#A0111F">:</span><span style="color:#023B95"> string</span><span style="color:#0E1116">) </span><span style="color:#A0111F">=></span></span>
 <span class="line"><span style="color:#0E1116">  Polars.</span><span style="color:#622CBC">scanParquet</span><span style="color:#0E1116">&#x3C;</span><span style="color:#702C00">Sale</span><span style="color:#0E1116">>(path, { title: </span><span style="color:#023B95">true</span><span style="color:#0E1116">, units: </span><span style="color:#023B95">true</span><span style="color:#0E1116"> }).</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(</span></span>
-<span class="line"><span style="color:#0E1116">    Rows.</span><span style="color:#622CBC">where</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> $.units.</span><span style="color:#622CBC">gt</span><span style="color:#0E1116">(</span><span style="color:#023B95">0</span><span style="color:#0E1116">)),</span></span>
+<span class="line"><span style="color:#0E1116">    Frame.</span><span style="color:#622CBC">where</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> $.units.</span><span style="color:#622CBC">gt</span><span style="color:#0E1116">(</span><span style="color:#023B95">0</span><span style="color:#0E1116">)),</span></span>
 <span class="line"><span style="color:#0E1116">    Frame.</span><span style="color:#622CBC">groupBy</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> ({ title: $.title })),</span></span>
-<span class="line"><span style="color:#0E1116">    Frame.</span><span style="color:#622CBC">summarize</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> ({ sold: Agg.</span><span style="color:#622CBC">sum</span><span style="color:#0E1116">($.units) })),</span></span>
-<span class="line"><span style="color:#0E1116">    Rows.</span><span style="color:#622CBC">orderBy</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> [$.sold.</span><span style="color:#622CBC">desc</span><span style="color:#0E1116">(), $.title.</span><span style="color:#622CBC">asc</span><span style="color:#0E1116">()]),</span></span>
+<span class="line"><span style="color:#0E1116">    Frame.</span><span style="color:#622CBC">summarize</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> ({ sold: Frame.</span><span style="color:#622CBC">sum</span><span style="color:#0E1116">($.units) })),</span></span>
+<span class="line"><span style="color:#0E1116">    Frame.</span><span style="color:#622CBC">orderBy</span><span style="color:#0E1116">(</span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> [$.sold.</span><span style="color:#622CBC">desc</span><span style="color:#0E1116">(), $.title.</span><span style="color:#622CBC">asc</span><span style="color:#0E1116">()]),</span></span>
 <span class="line"><span style="color:#0E1116">  )</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A0111F">export</span><span style="color:#A0111F"> const</span><span style="color:#622CBC"> read</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> (</span><span style="color:#702C00">path</span><span style="color:#A0111F">:</span><span style="color:#023B95"> string</span><span style="color:#0E1116">) </span><span style="color:#A0111F">=></span><span style="color:#622CBC"> totals</span><span style="color:#0E1116">(path).</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(</span></span>
@@ -70,15 +70,15 @@
 <tbody>
 <tr>
 <td>Строки</td>
-<td>Фильтры, принадлежность списку, <code>requireValues</code>, сортировка, лимиты, срезы, <code>takeAt</code> и <code>Index.by(…).loc(…)</code>. Для позиций задайте однозначный порядок.</td>
+<td>Фильтры, принадлежность списку, <code>requireValues</code>, сортировка, лимиты, срезы, <code>takeAt</code> и <code>Frame.indexBy(…).loc(…)</code>. Для позиций задайте однозначный порядок.</td>
 </tr>
 <tr>
 <td>Столбцы</td>
-<td><code>select</code>, <code>derive</code>, совместимые ветви <code>Expr.ifElse</code>, <code>fillNull</code> и <code>asString</code>. Пропущенное условие выбирает запасную ветвь.</td>
+<td><code>select</code>, <code>derive</code>, совместимые ветви <code>Frame.ifElse</code>, <code>fillNull</code> и <code>asString</code>. Пропущенное условие выбирает запасную ветвь.</td>
 </tr>
 <tr>
 <td>Арифметика</td>
-<td><code>add</code>, <code>sub</code>, <code>mul</code>, <code>div</code> на ненулевую числовую константу. Делитель-столбец не поддержан. В сводке <code>Expr.ratio</code> при делении на ноль даёт null.</td>
+<td><code>add</code>, <code>sub</code>, <code>mul</code>, <code>div</code> на ненулевую числовую константу. Делитель-столбец не поддержан. В сводке <code>Frame.ratio</code> при делении на ноль даёт null.</td>
 </tr>
 <tr>
 <td>Преобразования</td>
@@ -105,7 +105,7 @@
 <p>Для <a href="/foldy/ru/docs/aggregation/">дисперсий и ковариаций</a> порции значений обрабатывает тот же алгоритм, что и у локального исполнителя. Хотя бы одно выражение должно зависеть от строки. Пропуск любого элемента исключает всю пару. Для этих операций не поддерживаются выражения из одних констант и 64-битные целочисленные входы.</p>
 <h2 id="сохраните-64-битные-идентификаторы">Сохраните 64-битные идентификаторы</h2>
 <p>Драйвер может округлить соседние знаковые <code>Int64</code> до одного числа JavaScript. <code>collect</code> и <code>preview</code> отклоняют знаковый <code>Int64</code> в итоговых столбцах, даже внутри списка, массива или структуры и даже для пустого ответа. Скалярный <code>UInt64</code> возвращается как <code>bigint</code>. Для поиска по индексу и проверки принадлежности списку в обоих случаях берите bigint.</p>
-<p>Выберите безопасные поля или вызовите <code>$.id.asString()</code> для точной десятичной записи. Нативная запись из Parquet в Parquet может сохранить знаковые идентификаторы. <code>Rows.dropDuplicates</code> сравнивает нативный 64-битный ключ до того, как вы исключите его из результата. Не объявляйте знаковый 64-битный идентификатор как <code>number</code>.</p>
+<p>Выберите безопасные поля или вызовите <code>$.id.asString()</code> для точной десятичной записи. Нативная запись из Parquet в Parquet может сохранить знаковые идентификаторы. <code>Frame.dropDuplicates</code> сравнивает нативный 64-битный ключ до того, как вы исключите его из результата. Не объявляйте знаковый 64-битный идентификатор как <code>number</code>.</p>
 <h2 id="учтите-ограничения-типов-и-соединений">Учтите ограничения типов и соединений</h2>
 <ul>
 <li><code>concat</code> с несколькими входами, <code>distinct</code> и соединения поддерживают строки, логические значения, Float32/64, целые до 32 бит, UInt64 и null. Знаковый Int64 и вложенные поля здесь не поддержаны. <code>distinct</code> проверяет выбранные поля, соединение — даже неключевые. <code>concat</code> с одним входом пропускает его без изменений.</li>

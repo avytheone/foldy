@@ -306,7 +306,7 @@
 </tbody>
 </table>
 <h2 id="источники-frame">Источники Frame</h2>
-<p>Импорт из <code>@foldy/frame</code>. Ленивый <code>Frame&#x3C;A, E, R></code> хранит тип строки <code>A</code>, ошибки источника <code>E</code> и сервисы <code>R</code>. Большинство преобразований принимают фрейм первым аргументом или возвращают функцию для <code>pipe</code>. <a href="/foldy/ru/docs/start/">Первый запрос</a> · <a href="/foldy/ru/docs/layers/">Типы и слои</a> · <a href="/foldy/ru/docs/examples/frame/shelf/">shelf.ts</a></p>
+<p>Одного импорта <code>import { Frame } from "@foldy/frame"</code> достаточно для запросов, выражений, агрегатов и типов. Ленивый <code>Frame&#x3C;A, E, R></code> хранит тип строки <code>A</code>, ошибки источника <code>E</code> и сервисы <code>R</code>. Большинство преобразований принимают фрейм первым аргументом или возвращают функцию для <code>pipe</code>. <a href="/foldy/ru/docs/start/">Первый запрос</a> · <a href="/foldy/ru/docs/layers/">Типы и слои</a> · <a href="/foldy/ru/docs/examples/frame/shelf/">shelf.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -364,13 +364,13 @@
 </tr>
 </thead>
 <tbody>
-<tr id="Rows.where">
-<td><a href="#Rows.where"><code>Rows.where</code></a></td>
+<tr id="Frame.where">
+<td><a href="#Frame.where"><code>Frame.where</code></a></td>
 <td data-column="Вход"><code>predicate</code></td>
 <td data-column="Результат">Оставляет строки с истинным условием. Принимает именованный фильтр.</td>
 </tr>
-<tr id="Filter">
-<td><a href="#Filter"><code>Filter</code></a></td>
+<tr id="Frame.Filter">
+<td><a href="#Frame.Filter"><code>Frame.Filter</code></a></td>
 <td data-column="Вход"><code>name, { requires, where }</code></td>
 <td data-column="Результат">Класс с общим правилом для уже декодированных столбцов.</td>
 </tr>
@@ -379,28 +379,28 @@
 <td data-column="Вход"><code>...keys</code></td>
 <td data-column="Результат">Исключает строки с пропусками в указанных полях и сужает типы.</td>
 </tr>
-<tr id="Rows.orderBy">
-<td><a href="#Rows.orderBy"><code>Rows.orderBy</code></a></td>
+<tr id="Frame.orderBy">
+<td><a href="#Frame.orderBy"><code>Frame.orderBy</code></a></td>
 <td data-column="Вход"><code>$ => [$.id.asc()]</code></td>
-<td data-column="Результат">Сортирует по одному или нескольким ключам <code>SortKey</code>.</td>
+<td data-column="Результат">Сортирует по одному или нескольким ключам <code>Frame.SortKey</code>.</td>
 </tr>
-<tr id="Rows.slice">
-<td><a href="#Rows.slice"><code>Rows.slice</code></a></td>
+<tr id="Frame.slice">
+<td><a href="#Frame.slice"><code>Frame.slice</code></a></td>
 <td data-column="Вход"><code>start, end?</code></td>
 <td data-column="Результат">Полуинтервал позиций. Отрицательные отступы отсчитываются с конца.</td>
 </tr>
-<tr id="Rows.takeAt">
-<td><a href="#Rows.takeAt"><code>Rows.takeAt</code></a></td>
+<tr id="Frame.takeAt">
+<td><a href="#Frame.takeAt"><code>Frame.takeAt</code></a></td>
 <td data-column="Вход"><code>positions</code></td>
 <td data-column="Результат">Позиции от нуля в порядке запроса. Допустимы повторы и отрицательные индексы.</td>
 </tr>
-<tr id="Index.by">
-<td><a href="#Index.by"><code>Index.by</code></a></td>
+<tr id="Frame.indexBy">
+<td><a href="#Frame.indexBy"><code>Frame.indexBy</code></a></td>
 <td data-column="Вход"><code>...keys</code></td>
 <td data-column="Результат">Вызов <code>.loc(labels)</code> возвращает все совпадения в порядке меток. Отсутствие метки даёт ошибку.</td>
 </tr>
-<tr id="Rows.dropDuplicates">
-<td><a href="#Rows.dropDuplicates"><code>Rows.dropDuplicates</code></a></td>
+<tr id="Frame.dropDuplicates">
+<td><a href="#Frame.dropDuplicates"><code>Frame.dropDuplicates</code></a></td>
 <td data-column="Вход"><code>{ by, keep? }</code></td>
 <td data-column="Результат">Сохраняет строки целиком. Режимы <code>"first"</code> (по умолчанию), <code>"last"</code> и <code>"none"</code>.</td>
 </tr>
@@ -414,33 +414,48 @@
 <td data-column="Вход"><code>n</code></td>
 <td data-column="Результат">Ограничивает план первыми <code>n</code> строками.</td>
 </tr>
-<tr id="Columns.select">
-<td><a href="#Columns.select"><code>Columns.select</code></a></td>
+<tr id="Frame.select">
+<td><a href="#Frame.select"><code>Frame.select</code></a></td>
 <td data-column="Вход"><code>build</code></td>
 <td data-column="Результат">Оставляет только указанные выражения.</td>
 </tr>
-<tr id="Columns.derive">
-<td><a href="#Columns.derive"><code>Columns.derive</code></a></td>
+<tr id="Frame.derive">
+<td><a href="#Frame.derive"><code>Frame.derive</code></a></td>
 <td data-column="Вход"><code>build</code></td>
 <td data-column="Результат">Добавляет или заменяет столбцы, сохраняя остальные.</td>
 </tr>
-<tr id="Fields">
-<td><a href="#Fields"><code>Fields</code></a></td>
+<tr id="Frame.Fields">
+<td><a href="#Frame.Fields"><code>Frame.Fields</code></a></td>
 <td data-column="Вход"><code>A</code></td>
 <td data-column="Результат">Тип аргумента селектора <code>$</code> для строки типа <code>A</code>.</td>
 </tr>
-<tr id="Expr.literal">
-<td><a href="#Expr.literal"><code>Expr.literal</code></a></td>
+<tr id="Frame.Expr">
+<td><a href="#Frame.Expr"><code>Frame.Expr</code></a></td>
+<td data-column="Вход"><code>A, P</code></td>
+<td data-column="Результат">Выражение типа <code>A</code> на этапе <code>P</code>. По умолчанию вычисляется для строки.</td>
+</tr>
+<tr id="Frame.ExprPhase">
+<td><a href="#Frame.ExprPhase"><code>Frame.ExprPhase</code></a></td>
+<td data-column="Вход">—</td>
+<td data-column="Результат"><code>"row"</code> для одной строки или <code>"group"</code> для агрегата.</td>
+</tr>
+<tr id="Frame.SortKey">
+<td><a href="#Frame.SortKey"><code>Frame.SortKey</code></a></td>
+<td data-column="Вход"><code>P</code></td>
+<td data-column="Результат">Выражение и порядок сортировки, заданный через <code>.asc()</code> или <code>.desc()</code>.</td>
+</tr>
+<tr id="Frame.literal">
+<td><a href="#Frame.literal"><code>Frame.literal</code></a></td>
 <td data-column="Вход"><code>value</code></td>
 <td data-column="Результат">Создаёт выражение строки или группы из константы.</td>
 </tr>
-<tr id="Expr.ifElse">
-<td><a href="#Expr.ifElse"><code>Expr.ifElse</code></a></td>
+<tr id="Frame.ifElse">
+<td><a href="#Frame.ifElse"><code>Frame.ifElse</code></a></td>
 <td data-column="Вход"><code>when, then, otherwise</code></td>
 <td data-column="Результат">Выбирает <code>then</code> при истинном условии и <code>otherwise</code> при ложном или пропущенном.</td>
 </tr>
-<tr id="Expr.ratio">
-<td><a href="#Expr.ratio"><code>Expr.ratio</code></a></td>
+<tr id="Frame.ratio">
+<td><a href="#Frame.ratio"><code>Frame.ratio</code></a></td>
 <td data-column="Вход"><code>numerator, denominator</code></td>
 <td data-column="Результат">Делит с результатом <code>null</code> при нулевом знаменателе или пропуске.</td>
 </tr>
@@ -519,7 +534,7 @@
 </tr>
 <tr id="expr.div">
 <td><a href="#expr.div"><code>expr.div</code></a></td>
-<td><code>(value)</code> деление. Для результата <code>null</code> при делении на ноль используйте <code>Expr.ratio</code>.</td>
+<td><code>(value)</code> деление. Для результата <code>null</code> при делении на ноль используйте <code>Frame.ratio</code>.</td>
 </tr>
 <tr id="expr.asString">
 <td><a href="#expr.asString"><code>expr.asString</code></a></td>
@@ -565,102 +580,117 @@
 <tr id="Frame.groupBy">
 <td><a href="#Frame.groupBy"><code>Frame.groupBy</code></a></td>
 <td data-column="Вход"><code>$ => ({ key: $.id })</code></td>
-<td data-column="Результат">Сгруппированный запрос <code>Grouped</code> для последующей агрегации.</td>
+<td data-column="Результат">Сгруппированный запрос <code>Frame.Grouped</code> для последующей агрегации.</td>
+</tr>
+<tr id="Frame.Grouped">
+<td><a href="#Frame.Grouped"><code>Frame.Grouped</code></a></td>
+<td data-column="Вход"><code>A, K, E, R</code></td>
+<td data-column="Результат">Тип строки <code>A</code> и ключей группировки <code>K</code>. Перед чтением результата вызовите <code>Frame.summarize</code>.</td>
 </tr>
 <tr id="Frame.summarize">
 <td><a href="#Frame.summarize"><code>Frame.summarize</code></a></td>
 <td data-column="Вход"><code>build</code></td>
-<td data-column="Результат">Одна строка на группу или один итог по таблице. Используйте выражения <code>Agg</code>.</td>
+<td data-column="Результат">Одна строка на группу или один итог по таблице. Используйте агрегаты, например <code>Frame.sum</code> и <code>Frame.count</code>.</td>
 </tr>
 <tr id="Frame.window">
 <td><a href="#Frame.window"><code>Frame.window</code></a></td>
 <td data-column="Вход"><code>{ partitionBy, derive, … }</code></td>
 <td data-column="Результат">Для <code>lag</code> задайте <code>orderBy</code>, для <code>max</code> — <code>frame: "whole-partition"</code>. <a href="/foldy/ru/docs/examples/frame/window/">window.ts</a></td>
 </tr>
-<tr id="Agg.count">
-<td><a href="#Agg.count"><code>Agg.count</code></a></td>
+<tr id="Frame.count">
+<td><a href="#Frame.count"><code>Frame.count</code></a></td>
 <td data-column="Вход"><code>()</code></td>
 <td data-column="Результат">Все строки, включая строки с пропусками.</td>
 </tr>
-<tr id="Agg.countWhere">
-<td><a href="#Agg.countWhere"><code>Agg.countWhere</code></a></td>
+<tr id="Frame.countWhere">
+<td><a href="#Frame.countWhere"><code>Frame.countWhere</code></a></td>
 <td data-column="Вход"><code>predicate</code></td>
 <td data-column="Результат">Число истинных результатов.</td>
 </tr>
-<tr id="Agg.nUnique">
-<td><a href="#Agg.nUnique"><code>Agg.nUnique</code></a></td>
+<tr id="Frame.nUnique">
+<td><a href="#Frame.nUnique"><code>Frame.nUnique</code></a></td>
 <td data-column="Вход"><code>value, { includeNull? }?</code></td>
 <td data-column="Результат">Число разных значений. Пропуски можно учесть как одну категорию.</td>
 </tr>
-<tr id="Agg.share">
-<td><a href="#Agg.share"><code>Agg.share</code></a></td>
+<tr id="Frame.share">
+<td><a href="#Frame.share"><code>Frame.share</code></a></td>
 <td data-column="Вход"><code>predicate</code></td>
 <td data-column="Результат">Доля истинных среди известных ответов. Без известных ответов возвращает <code>null</code>.</td>
 </tr>
-<tr id="Agg.sum">
-<td><a href="#Agg.sum"><code>Agg.sum</code></a></td>
+<tr id="Frame.sum">
+<td><a href="#Frame.sum"><code>Frame.sum</code></a></td>
 <td data-column="Вход"><code>value</code></td>
 <td data-column="Результат">Сумма известных значений или <code>null</code> при их отсутствии.</td>
 </tr>
-<tr id="Agg.mean">
-<td><a href="#Agg.mean"><code>Agg.mean</code></a></td>
+<tr id="Frame.mean">
+<td><a href="#Frame.mean"><code>Frame.mean</code></a></td>
 <td data-column="Вход"><code>value</code></td>
 <td data-column="Результат">Среднее известных значений, включая нули.</td>
 </tr>
-<tr id="Agg.min">
-<td><a href="#Agg.min"><code>Agg.min</code></a></td>
+<tr id="Frame.min">
+<td><a href="#Frame.min"><code>Frame.min</code></a></td>
 <td data-column="Вход"><code>value</code></td>
 <td data-column="Результат">Минимальное известное значение или <code>null</code>.</td>
 </tr>
-<tr id="Agg.max">
-<td><a href="#Agg.max"><code>Agg.max</code></a></td>
+<tr id="Frame.max">
+<td><a href="#Frame.max"><code>Frame.max</code></a></td>
 <td data-column="Вход"><code>value</code></td>
 <td data-column="Результат">Максимальное известное значение или <code>null</code>.</td>
 </tr>
-<tr id="Agg.weightedMean">
-<td><a href="#Agg.weightedMean"><code>Agg.weightedMean</code></a></td>
+<tr id="Frame.weightedMean">
+<td><a href="#Frame.weightedMean"><code>Frame.weightedMean</code></a></td>
 <td data-column="Вход"><code>value, { weight }</code></td>
 <td data-column="Результат">Среднее по полным парам с неотрицательными весами. При нулевой сумме весов даёт <code>null</code>.</td>
 </tr>
-<tr id="Agg.variance">
-<td><a href="#Agg.variance"><code>Agg.variance</code></a></td>
+<tr id="Frame.variance">
+<td><a href="#Frame.variance"><code>Frame.variance</code></a></td>
 <td data-column="Вход"><code>value, { ddof? }?</code></td>
 <td data-column="Результат">Дисперсия с делителем <code>n - ddof</code>. По умолчанию <code>ddof = 1</code>. При <code>n ≤ ddof</code> возвращает <code>null</code>.</td>
 </tr>
-<tr id="Agg.stdDev">
-<td><a href="#Agg.stdDev"><code>Agg.stdDev</code></a></td>
+<tr id="Frame.stdDev">
+<td><a href="#Frame.stdDev"><code>Frame.stdDev</code></a></td>
 <td data-column="Вход"><code>value, { ddof? }?</code></td>
-<td data-column="Результат">Стандартное отклонение с тем же делителем, что и у <code>Agg.variance</code>.</td>
+<td data-column="Результат">Стандартное отклонение с тем же делителем, что и у <code>Frame.variance</code>.</td>
 </tr>
-<tr id="Agg.covariance">
-<td><a href="#Agg.covariance"><code>Agg.covariance</code></a></td>
+<tr id="Frame.covariance">
+<td><a href="#Frame.covariance"><code>Frame.covariance</code></a></td>
 <td data-column="Вход"><code>x, y, { ddof? }?</code></td>
 <td data-column="Результат">Ковариация по полным парам. По умолчанию <code>ddof = 1</code>.</td>
 </tr>
-<tr id="Agg.correlation">
-<td><a href="#Agg.correlation"><code>Agg.correlation</code></a></td>
+<tr id="Frame.correlation">
+<td><a href="#Frame.correlation"><code>Frame.correlation</code></a></td>
 <td data-column="Вход"><code>x, y</code></td>
 <td data-column="Результат">Корреляция Пирсона по полным парам. При нулевом разбросе даёт <code>null</code>.</td>
 </tr>
-<tr id="Agg.quantile">
-<td><a href="#Agg.quantile"><code>Agg.quantile</code></a></td>
-<td data-column="Вход"><code>value, p, { method }</code></td>
-<td data-column="Результат">Квантиль уровня <code>p</code> от 0 до 1 методом <code>"linear"</code> или <code>"nearestRank"</code>.</td>
+<tr id="Frame.VarianceOptions">
+<td><a href="#Frame.VarianceOptions"><code>Frame.VarianceOptions</code></a></td>
+<td data-column="Вход"><code>{ ddof? }</code></td>
+<td data-column="Результат">Настройки дисперсии, стандартного отклонения и ковариации.</td>
 </tr>
 <tr id="Frame.series">
 <td><a href="#Frame.series"><code>Frame.series</code></a></td>
 <td data-column="Вход"><code>frame, column</code></td>
 <td data-column="Результат">Ленивый ряд из выражения столбца.</td>
 </tr>
-<tr id="Series.fromValues">
-<td><a href="#Series.fromValues"><code>Series.fromValues</code></a></td>
+<tr id="Frame.fromValues">
+<td><a href="#Frame.fromValues"><code>Frame.fromValues</code></a></td>
 <td data-column="Вход"><code>values</code></td>
 <td data-column="Результат">Ленивый ряд из массива.</td>
 </tr>
-<tr id="Series.quantile">
-<td><a href="#Series.quantile"><code>Series.quantile</code></a></td>
-<td data-column="Вход"><code>series, p, { method, empty: "null" }</code></td>
-<td data-column="Результат">Effect с одним числом или <code>null</code>.</td>
+<tr id="Frame.Series">
+<td><a href="#Frame.Series"><code>Frame.Series</code></a></td>
+<td data-column="Вход"><code>A, E, R</code></td>
+<td data-column="Результат">Ленивый ряд значений типа <code>A</code>. Сохраняет ошибки и сервисы источника.</td>
+</tr>
+<tr id="Frame.quantile">
+<td><a href="#Frame.quantile"><code>Frame.quantile</code></a></td>
+<td data-column="Вход"><code>input, p, options</code></td>
+<td data-column="Результат">Для выражения вроде <code>$.days</code> строит агрегат для <code>Frame.summarize</code>. Для ряда возвращает Effect с числом или <code>null</code>. Можно вызвать и как <code>series.pipe(Frame.quantile(p, options))</code>.</td>
+</tr>
+<tr id="Frame.QuantileOptions">
+<td><a href="#Frame.QuantileOptions"><code>Frame.QuantileOptions</code></a></td>
+<td data-column="Вход"><code>{ method, empty? }</code></td>
+<td data-column="Результат">Выберите <code>"linear"</code> или <code>"nearestRank"</code> для уровня от 0 до 1. Для ряда обязательно <code>empty: "null"</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -678,7 +708,12 @@
 <tr id="Frame.join">
 <td><a href="#Frame.join"><code>Frame.join</code></a></td>
 <td data-column="Вход"><code>right, { on, how, cardinality }</code></td>
-<td data-column="Результат">Соединение <code>"inner"</code> или <code>"left"</code> с явным ограничением кратности <code>JoinCardinality</code>.</td>
+<td data-column="Результат">Соединение <code>"inner"</code> или <code>"left"</code> с явным ограничением кратности <code>Frame.JoinCardinality</code>.</td>
+</tr>
+<tr id="Frame.JoinCardinality">
+<td><a href="#Frame.JoinCardinality"><code>Frame.JoinCardinality</code></a></td>
+<td data-column="Вход">—</td>
+<td data-column="Результат">Допустимая кратность ключей — <code>"one-to-one"</code>, <code>"many-to-one"</code>, <code>"one-to-many"</code> или <code>"many-to-many"</code>.</td>
 </tr>
 <tr id="Frame.concat">
 <td><a href="#Frame.concat"><code>Frame.concat</code></a></td>
@@ -688,7 +723,12 @@
 <tr id="Frame.diff">
 <td><a href="#Frame.diff"><code>Frame.diff</code></a></td>
 <td data-column="Вход"><code>after, { key, compare }</code></td>
-<td data-column="Результат">Строки <code>DiffRow</code> для добавленных, удалённых и изменённых записей.</td>
+<td data-column="Результат">Строки <code>Frame.DiffRow</code> для добавленных, удалённых и изменённых записей.</td>
+</tr>
+<tr id="Frame.DiffRow">
+<td><a href="#Frame.DiffRow"><code>Frame.DiffRow</code></a></td>
+<td data-column="Вход"><code>Key, Before, After</code></td>
+<td data-column="Результат">Изменение с полями <code>kind</code>, <code>key</code>, <code>before</code> и <code>after</code>. У двух версий могут быть разные типы.</td>
 </tr>
 <tr id="Frame.pivot">
 <td><a href="#Frame.pivot"><code>Frame.pivot</code></a></td>
@@ -716,12 +756,22 @@
 <tr id="Frame.explain">
 <td><a href="#Frame.explain"><code>Frame.explain</code></a></td>
 <td data-column="Вход"><code>plan</code></td>
-<td data-column="Результат">Синхронно возвращает <code>PlanView</code> с узлами <code>PlanNodeView</code>.</td>
+<td data-column="Результат">Синхронно возвращает <code>Frame.PlanView</code> с узлами <code>Frame.PlanNodeView</code>.</td>
+</tr>
+<tr id="Frame.PlanView">
+<td><a href="#Frame.PlanView"><code>Frame.PlanView</code></a></td>
+<td data-column="Вход">—</td>
+<td data-column="Результат">Корень плана, его узлы и требуемые возможности исполнителя.</td>
+</tr>
+<tr id="Frame.PlanNodeView">
+<td><a href="#Frame.PlanNodeView"><code>Frame.PlanNodeView</code></a></td>
+<td data-column="Вход">—</td>
+<td data-column="Результат">Шаг плана с идентификатором, видом операции, входами и известными полями.</td>
 </tr>
 <tr id="Frame.check">
 <td><a href="#Frame.check"><code>Frame.check</code></a></td>
 <td data-column="Вход"><code>plan</code></td>
-<td data-column="Результат">Effect проверяет поддержку плана через <code>Executor</code> без открытия источников.</td>
+<td data-column="Результат">Effect проверяет поддержку плана через <code>Frame.Executor</code> без открытия источников.</td>
 </tr>
 <tr id="Frame.collect">
 <td><a href="#Frame.collect"><code>Frame.collect</code></a></td>
@@ -732,6 +782,16 @@
 <td><a href="#Frame.preview"><code>Frame.preview</code></a></td>
 <td data-column="Вход"><code>plan, { rows }</code></td>
 <td data-column="Результат">Effect возвращает не более указанного числа первых строк.</td>
+</tr>
+<tr id="Frame.CollectOptions">
+<td><a href="#Frame.CollectOptions"><code>Frame.CollectOptions</code></a></td>
+<td data-column="Вход"><code>{ maxRows? }</code></td>
+<td data-column="Результат">Необязательное ограничение размера полного результата.</td>
+</tr>
+<tr id="Frame.PreviewOptions">
+<td><a href="#Frame.PreviewOptions"><code>Frame.PreviewOptions</code></a></td>
+<td data-column="Вход"><code>{ rows }</code></td>
+<td data-column="Результат">Сколько строк показать при предпросмотре.</td>
 </tr>
 <tr id="Frame.stream">
 <td><a href="#Frame.stream"><code>Frame.stream</code></a></td>
@@ -748,20 +808,25 @@
 <td data-column="Вход"><code>plan, target</code></td>
 <td data-column="Результат">Нативный экспорт через исполнителя. Возвращает Effect с результатом <code>void</code>.</td>
 </tr>
-<tr id="Target.file">
-<td><a href="#Target.file"><code>Target.file</code></a></td>
+<tr id="Frame.fileTarget">
+<td><a href="#Frame.fileTarget"><code>Frame.fileTarget</code></a></td>
 <td data-column="Вход"><code>format, path, { mode? }?</code></td>
 <td data-column="Результат">Нативная цель записи. В режиме по умолчанию <code>"create"</code> существующий путь даёт ошибку.</td>
 </tr>
-<tr id="Sink.file">
-<td><a href="#Sink.file"><code>Sink.file</code></a></td>
-<td data-column="Вход"><code>format, path, options?</code></td>
-<td data-column="Результат">Устаревшее имя <code>Target.file</code>.</td>
+<tr id="Frame.Target">
+<td><a href="#Frame.Target"><code>Frame.Target</code></a></td>
+<td data-column="Вход">—</td>
+<td data-column="Результат">Цель нативной записи с форматом, путём и режимом создания.</td>
 </tr>
 <tr id="Frame.materialize">
 <td><a href="#Frame.materialize"><code>Frame.materialize</code></a></td>
 <td data-column="Вход"><code>plan</code></td>
 <td data-column="Результат">Effect со снимком <code>Frame.Materialized&#x3C;A></code>, действующим в текущем <code>Scope</code>.</td>
+</tr>
+<tr id="Frame.Materialized">
+<td><a href="#Frame.Materialized"><code>Frame.Materialized</code></a></td>
+<td data-column="Вход"><code>A</code></td>
+<td data-column="Результат">Фрейм со снимком строк типа <code>A</code>.</td>
 </tr>
 <tr id="Frame.withMaterialized">
 <td><a href="#Frame.withMaterialized"><code>Frame.withMaterialized</code></a></td>
@@ -776,50 +841,54 @@
 </tbody>
 </table>
 <h2 id="ошибки-и-адаптеры">Ошибки и адаптеры</h2>
-<p>Тип <code>FrameError</code> объединяет следующие ошибки. Ошибки источника сохраняют свои типы. <a href="/foldy/ru/docs/results/">Обработка ошибок</a> · <a href="/foldy/ru/docs/adapters/">Создание адаптера</a> · <a href="/foldy/ru/docs/examples/frame/executor-errors/">executor-errors.ts</a></p>
+<p>Конструкторы ошибок доступны через <code>Frame</code>. В <code>_tag</code> остаётся короткое имя, например <code>Effect.catchTag("InvalidPlan", recover)</code>. <a href="/foldy/ru/docs/results/">Обработка ошибок</a> · <a href="/foldy/ru/docs/adapters/">Создание адаптера</a> · <a href="/foldy/ru/docs/examples/frame/executor-errors/">executor-errors.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
-<th>Тег</th>
+<th>Тип или конструктор</th>
 <th>Что проверить</th>
 </tr>
 </thead>
 <tbody>
-<tr id="InvalidPlan">
-<td><a href="#InvalidPlan"><code>InvalidPlan</code></a></td>
+<tr id="Frame.Failure">
+<td><a href="#Frame.Failure"><code>Frame.Failure</code></a></td>
+<td>Объединение перечисленных ниже ошибок выполнения. Ошибки источника сохраняют свои типы.</td>
+</tr>
+<tr id="Frame.InvalidPlan">
+<td><a href="#Frame.InvalidPlan"><code>Frame.InvalidPlan</code></a></td>
 <td><code>message</code> описывает ошибку запроса или параметра.</td>
 </tr>
-<tr id="DataViolation">
-<td><a href="#DataViolation"><code>DataViolation</code></a></td>
+<tr id="Frame.DataViolation">
+<td><a href="#Frame.DataViolation"><code>Frame.DataViolation</code></a></td>
 <td><code>rule</code> и <code>message</code> указывают на нарушенное ограничение данных.</td>
 </tr>
-<tr id="UnsupportedOperation">
-<td><a href="#UnsupportedOperation"><code>UnsupportedOperation</code></a></td>
+<tr id="Frame.UnsupportedOperation">
+<td><a href="#Frame.UnsupportedOperation"><code>Frame.UnsupportedOperation</code></a></td>
 <td>Исполнитель не поддерживает <code>operation</code>.</td>
 </tr>
-<tr id="ExportDenied">
-<td><a href="#ExportDenied"><code>ExportDenied</code></a></td>
+<tr id="Frame.ExportDenied">
+<td><a href="#Frame.ExportDenied"><code>Frame.ExportDenied</code></a></td>
 <td><code>message</code> поясняет ограничение на экспорт.</td>
 </tr>
-<tr id="OutputLimitExceeded">
-<td><a href="#OutputLimitExceeded"><code>OutputLimitExceeded</code></a></td>
+<tr id="Frame.OutputLimitExceeded">
+<td><a href="#Frame.OutputLimitExceeded"><code>Frame.OutputLimitExceeded</code></a></td>
 <td>Размер полного результата превысил <code>maxRows</code>.</td>
 </tr>
-<tr id="ExecutionFailed">
-<td><a href="#ExecutionFailed"><code>ExecutionFailed</code></a></td>
+<tr id="Frame.ExecutionFailed">
+<td><a href="#Frame.ExecutionFailed"><code>Frame.ExecutionFailed</code></a></td>
 <td><code>cause</code> содержит исходную ошибку исполнителя.</td>
 </tr>
-<tr id="ExpiredMaterialization">
-<td><a href="#ExpiredMaterialization"><code>ExpiredMaterialization</code></a></td>
+<tr id="Frame.ExpiredMaterialization">
+<td><a href="#Frame.ExpiredMaterialization"><code>Frame.ExpiredMaterialization</code></a></td>
 <td>Область действия снимка закрыта.</td>
 </tr>
-<tr id="TargetExists">
-<td><a href="#TargetExists"><code>TargetExists</code></a></td>
+<tr id="Frame.TargetExists">
+<td><a href="#Frame.TargetExists"><code>Frame.TargetExists</code></a></td>
 <td>Указанный путь назначения <code>path</code> уже существует.</td>
 </tr>
 </tbody>
 </table>
-<p>Сервис <code>Executor</code> доступен из <code>@foldy/frame</code>. Типы плана (<code>Plan</code>, <code>Output</code>, <code>SeriesPlan</code>) и функции для подключения источников импортируйте из <code>@foldy/frame/adapter</code>. <a href="/foldy/ru/docs/examples/frame/executors/">executors.ts</a></p>
+<p>Сервис <code>Frame.Executor</code> доступен из <code>@foldy/frame</code>. Типы плана (<code>Plan</code>, <code>Output</code>, <code>SeriesPlan</code>) и функции для подключения источников импортируйте из <code>@foldy/frame/adapter</code>. <a href="/foldy/ru/docs/examples/frame/executors/">executors.ts</a></p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -828,17 +897,21 @@
 </tr>
 </thead>
 <tbody>
-<tr id="Executor">
-<td><a href="#Executor"><code>Executor</code></a></td>
-<td>Сервис выполнения плана. Подключите <code>Frame.local</code>, слой Polars или собственный <code>ExecutorService</code>.</td>
+<tr id="Frame.Executor">
+<td><a href="#Frame.Executor"><code>Frame.Executor</code></a></td>
+<td>Сервис выполнения плана. Подключите <code>Frame.local</code>, слой Polars или собственный <code>Frame.ExecutorService</code>.</td>
 </tr>
-<tr id="Executor.make">
-<td><a href="#Executor.make"><code>Executor.make</code></a></td>
+<tr id="Frame.ExecutorService">
+<td><a href="#Frame.ExecutorService"><code>Frame.ExecutorService</code></a></td>
+<td>Набор операций, которые реализует исполнитель.</td>
+</tr>
+<tr id="Frame.Executor.make">
+<td><a href="#Frame.Executor.make"><code>Frame.Executor.make</code></a></td>
 <td>Реализуйте <code>check</code> и <code>execute</code>. Пропущенные операции завершаются ошибкой <code>UnsupportedOperation</code>.</td>
 </tr>
-<tr id="Executor.of">
-<td><a href="#Executor.of"><code>Executor.of</code></a></td>
-<td>Проверяет тип полной реализации <code>ExecutorService</code>.</td>
+<tr id="Frame.Executor.of">
+<td><a href="#Frame.Executor.of"><code>Frame.Executor.of</code></a></td>
+<td>Проверяет тип полной реализации <code>Frame.ExecutorService</code>.</td>
 </tr>
 <tr id="external">
 <td><a href="#external"><code>external</code></a></td>
