@@ -4,11 +4,12 @@ import { join } from "node:path"
 import { Effect, Stream } from "effect"
 import { Frame } from "@foldy/frame"
 import { histogram } from "@foldy/frame/adapter"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
 import { expect, test } from "vitest"
 
-const scan = (path: string) => Polars.scanParquet<{ id: string; n: number | null }>(path, { id: true, n: true })
+const scan = (path: string) => Parquet.scan<{ id: string; n: number | null }>(path, { id: true, n: true })
 const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) =>
   Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 
@@ -76,7 +77,7 @@ test("requireValues filters nulls across columns before summarizing and preserve
     pl.DataFrame(rows).writeParquet(path)
     const report = <E, R>(input: Frame<{ id: string; n: number | null; label: string | null }, E, R>) =>
       input.pipe(Frame.requireValues("n", "label"))
-    const source = report(Polars.scanParquet<{ id: string; n: number | null; label: string | null }>(path, { id: true, n: true, label: true }))
+    const source = report(Parquet.scan<{ id: string; n: number | null; label: string | null }>(path, { id: true, n: true, label: true }))
     const expected = await Effect.runPromise(Frame.collect(report(Frame.fromRows(rows))).pipe(Effect.provide(Frame.local)))
     expect(expected).toEqual([{ id: "b", n: 0, label: "second" }, { id: "d", n: 8, label: "last" }])
     await run(Frame.check(source))
@@ -122,14 +123,14 @@ test("derive evaluates original fields, replaces names and preserves empty outpu
         product: $.product, half: $.half, label: $.label
       })),
     )
-    const source = Polars.scanParquet<(typeof rows)[number]>(path, { id: true, n: true, m: true })
+    const source = Parquet.scan<(typeof rows)[number]>(path, { id: true, n: true, m: true })
     const expected = await Effect.runPromise(Frame.collect(report(Frame.fromRows(rows))).pipe(Effect.provide(Frame.local)))
     await run(Frame.check(report(source)))
     expect(await run(Frame.collect(report(source)))).toEqual(expected)
     expect(await run(Frame.preview(report(source), { rows: 1 }))).toEqual(expected.slice(0, 1))
     const output = join(dir, "derived.parquet")
-    await run(Frame.write(report(source), Frame.fileTarget("parquet", output)))
-    expect(await run(Frame.collect(Polars.scanParquet<(typeof expected)[number]>(output,
+    await run(Frame.write(report(source), Parquet.target(output)))
+    expect(await run(Frame.collect(Parquet.scan<(typeof expected)[number]>(output,
       { id: true, n: true, old: true, difference: true, product: true, half: true, label: true })))).toEqual(expected)
     expect(expected).toEqual([
       { id: "a", n: 2, old: 0, difference: -2, product: 0, half: 0, label: "known" },
@@ -153,7 +154,7 @@ test("ifElse treats null conditions as false and accepts computed arithmetic", a
       Frame.select($ => ({ id: $.id, selected: Frame.ifElse($.n.gt(0), $.n.mul(2), -1) })),
       Frame.where($ => $.selected.gt(0)),
     )
-    const source = Polars.scanParquet<(typeof rows)[number]>(path, { id: true, n: true })
+    const source = Parquet.scan<(typeof rows)[number]>(path, { id: true, n: true })
     const expected = await Effect.runPromise(Frame.collect(report(Frame.fromRows(rows))).pipe(Effect.provide(Frame.local)))
     expect(await run(Frame.collect(report(source)))).toEqual(expected)
     expect(expected).toEqual([{ id: "a", selected: 4 }])
@@ -168,13 +169,13 @@ test("ifElse rejects incompatible field and string types and explicit asString p
   try {
     const path = join(dir, "source.parquet")
     pl.DataFrame(rows).writeParquet(path)
-    const source = Polars.scanParquet<(typeof rows)[number]>(path, { id: true, n: true })
+    const source = Parquet.scan<(typeof rows)[number]>(path, { id: true, n: true })
     const mixed = source.pipe(Frame.select($ => ({ value: Frame.ifElse($.n.isNotNull(), $.n, "no") })))
     await run(Frame.check(mixed)) // checking skips Parquet access and has no physical type information
     for (const effect of [Frame.collect(mixed), Frame.preview(mixed, { rows: 0 })]) {
       expect(await run(Effect.flip(effect))).toMatchObject({ _tag: "UnsupportedOperation", operation: "ifElse between different scalar types" })
     }
-    expect(await run(Effect.flip(Frame.write(mixed, Frame.fileTarget("parquet", join(dir, "bad.parquet"))))))
+    expect(await run(Effect.flip(Frame.write(mixed, Parquet.target(join(dir, "bad.parquet"))))))
       .toMatchObject({ _tag: "UnsupportedOperation" })
     const report = <E, R>(input: Frame<(typeof rows)[number], E, R>) => input.pipe(
       Frame.select($ => ({ value: Frame.ifElse($.n.isNotNull(), $.n.asString(), "no") })),
@@ -230,7 +231,7 @@ test("counts, shares and extrema match Frame.local for groups and empty input", 
   try {
     const path = join(dir, "source.parquet")
     pl.DataFrame(rows).writeParquet(path)
-    const source = Polars.scanParquet<(typeof rows)[number]>(path,
+    const source = Parquet.scan<(typeof rows)[number]>(path,
       { id: true, measured: true, n: true, label: true })
     const summary = Frame.summarize<(typeof rows)[number], {
       count: ReturnType<typeof Frame.count>; yes: ReturnType<typeof Frame.countWhere>;
@@ -279,7 +280,7 @@ test("countWhere and share distinguish false, null and constant conditions", asy
   try {
     const path = join(dir, "source.parquet")
     pl.DataFrame(rows).writeParquet(path)
-    const source = Polars.scanParquet<(typeof rows)[number]>(path, { id: true, n: true })
+    const source = Parquet.scan<(typeof rows)[number]>(path, { id: true, n: true })
     const report = Frame.summarize<(typeof rows)[number], {
       count: ReturnType<typeof Frame.count>; all: ReturnType<typeof Frame.countWhere>;
       none: ReturnType<typeof Frame.countWhere>; missing: ReturnType<typeof Frame.share>;
@@ -315,7 +316,7 @@ test("NaN in min or max yields DataViolation before output or writing", async ()
       for (const effect of [Frame.collect(report), Frame.preview(report, { rows: 0 })]) {
         expect(await run(Effect.flip(effect))).toMatchObject({ _tag: "DataViolation", rule: "unordered-aggregate-input" })
       }
-      expect(await run(Effect.flip(Frame.write(report, Frame.fileTarget("parquet", join(dir, "out.parquet"))))))
+      expect(await run(Effect.flip(Frame.write(report, Parquet.target(join(dir, "out.parquet"))))))
         .toMatchObject({ _tag: "DataViolation" })
     }
   } finally {
@@ -335,7 +336,7 @@ test("sum and group expressions match Frame.local for large and small numbers", 
   try {
     const path = join(dir, "source.parquet")
     pl.DataFrame(rows).writeParquet(path)
-    const source = Polars.scanParquet<(typeof rows)[number]>(path, { id: true, n: true, flag: true })
+    const source = Parquet.scan<(typeof rows)[number]>(path, { id: true, n: true, flag: true })
     const summary = Frame.summarize<(typeof rows)[number], {
       total: ReturnType<typeof Frame.sum>;
       share: Frame.Expr<number | null, "group">; double: ReturnType<typeof Frame.count>;

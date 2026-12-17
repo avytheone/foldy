@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
 import { expect, test } from "vitest"
@@ -20,7 +21,7 @@ async function parquet<A extends object>(
     const path = join(dir, "source.parquet")
     data.writeParquet(path)
     const local = Frame.fromRows(pl.readParquet(path).toRecords() as A[])
-    await check(Polars.scanParquet<A>(path, columns), local, dir)
+    await check(Parquet.scan<A>(path, columns), local, dir)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -142,7 +143,7 @@ test("overflow in one mean group rejects the summary and preserves the existing 
     const path = join(dir, "result.parquet")
     numbers([3, 5]).writeParquet(path)
     const before = await readFile(path)
-    const outcome = await run(Effect.result(Frame.write(grouped(source), Frame.fileTarget("parquet", path, { mode: "replace" }))))
+    const outcome = await run(Effect.result(Frame.write(grouped(source), Parquet.target(path, { mode: "replace" }))))
     expect(await readFile(path)).toEqual(before)
     expect((await readdir(dir)).sort()).toEqual(["result.parquet", "source.parquet"])
     expect(outcome).toMatchObject({ _tag: "Failure", failure: finiteError })
@@ -176,7 +177,7 @@ test("mean and sum preserve small terms after cancellation of large values", () 
     expect(await run(Frame.collect(summary(source)))).toEqual(expected)
     expect(await run(Frame.preview(summary(source), { rows: 1 }))).toEqual(expected)
     const target = join(dir, "mean.parquet")
-    await run(Frame.write(summary(source), Frame.fileTarget("parquet", target)))
+    await run(Frame.write(summary(source), Parquet.target(target)))
     expect(pl.readParquet(target).toRecords()).toEqual(expected)
   }),
 )

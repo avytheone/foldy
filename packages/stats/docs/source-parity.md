@@ -22,7 +22,7 @@ The table shows input units next to the daily output. Exactly five misses the cu
 ## Agree on a row contract
 
 - The array already has typed objects. [JSON Lines](../../io/docs/README.md) decodes numeric or null `units`. The [CSV](../../io/docs/csv.md) codec uses `Schema.fromJsonString(Schema.NullOr(Schema.Finite))` to read a numeric cell or the literal text `null`. A blank cell does not mean zero.
-- [Parquet](../../polars/docs/README.md) uses a nullable Float64 for `units` and strings for the keys. The program supplies `Polars.layerReadOnly` only to that branch. The other three use `Frame.local`.
+- [Parquet](../../polars/docs/README.md) uses a nullable Float64 for `units` and strings for the keys. The program declares the file with [`Parquet.scan`](../../io/docs/parquet.md) and supplies `Polars.layerReadOnly` only to that branch. The other three use `Frame.local`.
 
 ## Cross into JavaScript once
 

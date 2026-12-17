@@ -68,6 +68,7 @@ export const guides = [
   guide("files", "io", "io"),
   guide("files", "csv", "io"),
   guide("files", "destinations", "io"),
+  guide("files", "parquet", "io"),
   guide("files", "polars", "polars"),
   guide("analysis", "stats", "stats"),
   guide("analysis", "distributions", "stats"),

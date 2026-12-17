@@ -2,7 +2,7 @@
 
 [Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Source.csv) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
-Читайте и записывайте CSV и JSON Lines с проверкой через Effect Schema. Передайте путь к файлу или подключите поток байтов и приёмник приложения.
+Читайте и записывайте CSV и JSON Lines с проверкой через Effect Schema. Передайте путь к файлу или подключите поток байтов и приёмник приложения. Для [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) опишите вход и цель записи.
 
 ## Прочитайте одну продажу из потока
 
@@ -25,6 +25,10 @@ console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Fra
 Импортируйте `NodeFiles` из `@foldy/io/node`. Передайте `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` для чтения или `Layer.merge(Frame.local, NodeFiles.layer)` для конвертации одного файла в другой.
 
 [Формат CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Приёмники](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Преобразование файла](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/)
+
+## Опишите запрос к Parquet
+
+Укажите нужные столбцы доверенного файла в [`Parquet.scan<Row>(path, columns)`](https://avytheone.github.io/foldy/ru/docs/api/#Parquet.scan). Для нативной записи передайте `Parquet.target(path)` в `Frame.write`. [План](https://avytheone.github.io/foldy/ru/docs/examples/io/parquet/) можно изучить без драйвера. При запуске подключите [исполнителя Polars](https://avytheone.github.io/foldy/ru/docs/polars/).
 
 ## Запуск из исходников
 

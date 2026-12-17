@@ -50,7 +50,9 @@ The result is `1`. The spread keeps the other operations intact. [Compare the tw
 
 ## Implement a backend
 
-1. Declare your source through `external<Row>({ kind, location, columns })` from `@foldy/frame/adapter`. Only use `decodedStream` for rows your adapter has already decoded. The schema AST there describes fields.
+For [Parquet](../../io/docs/parquet.md), reuse the contract from `@foldy/io/files`. Match `source.kind` against `parquetKind` and validate `source.location` with `isLocalFilePath`. Open a single literal file without glob expansion or partition columns inferred from directories. Return only the declared columns in `source.columns` order.
+
+1. Declare your own source through `external<Row>({ kind, location, columns })` from `@foldy/frame/adapter`. Only use `decodedStream` for rows your adapter has already decoded. The schema AST there describes fields.
 2. Implement `check` and `execute` against `Plan<E, R>` and `Output`. Use `Frame.PlanView` only for display. Validate capabilities before reads and enforce collection limits at the result boundary. Keep `E` and `R` on the run.
 3. `Frame.Executor.make({ check, execute })` supplies explicit `UnsupportedOperation` failures for omitted `stream`, `quantile`, `materialize` and `write`. `Frame.Executor.of` requires the complete service. Capture dependencies such as a driver or writer in `Layer.effect`.
 4. Distinguish an unavailable operation from a forbidden export. An [archive policy](../examples/executor-errors.ts) can permit a quantile and return `ExportDenied` for raw rows. A native `write` must keep data inside the engine.

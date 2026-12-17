@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { setImmediate } from "node:timers/promises"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Cause, Effect, Exit } from "effect"
 import pl from "nodejs-polars"
@@ -40,8 +41,8 @@ beforeAll(async () => {
       pl.struct([pl.concatList("signed").alias("items")]).alias("nested"),
       pl.struct([pl.concatList("unsigned").alias("Int64")]).alias("safe"),
     ).collectSync().writeParquet(path)
-  source = Polars.scanParquet<Row>(path, columns)
-  signed = Polars.scanParquet<Pick<Row, "signed">>(path, { signed: true })
+  source = Parquet.scan<Row>(path, columns)
+  signed = Parquet.scan<Pick<Row, "signed">>(path, { signed: true })
 })
 afterAll(async () => { if (dir !== undefined) await rm(dir, { recursive: true, force: true }) })
 
@@ -84,7 +85,7 @@ it("observes bounds and preserves UInt64 in a safe final projection", async () =
 
 it("writes signed Int64 to Parquet natively without rounding", async () => {
   const dest = join(dir, "signed.parquet")
-  await run(Frame.write(Frame.concat(signed), Frame.fileTarget("parquet", dest)))
+  await run(Frame.write(Frame.concat(signed), Parquet.target(dest)))
   const saved = pl.scanParquet(dest)
   expect((await saved.limit(0).collect()).schema.signed.variant).toBe("Int64")
   expect((await saved.select(pl.col("signed").cast(pl.Utf8)).collect()).toRecords())

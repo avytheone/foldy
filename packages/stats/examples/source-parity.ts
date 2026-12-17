@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
-import { Destination, Source } from "@foldy/io"
+import { Destination, Parquet, Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import { Stats } from "@foldy/stats"
@@ -33,7 +33,7 @@ export const assessShop = Effect.fn("assessShop")(function*<E, R>(
 
 export function compareSources(input: { rows: readonly Observation[]; csv: string; jsonl: string; parquet: string }, shop: string, maxDays: number) {
   const report = <E, R>(source: Frame<Observation, E, R>) => assessShop(source, shop, maxDays)
-  const parquet = Polars.scanParquet<Observation>(input.parquet, { shop: true, week: true, day: true, units: true })
+  const parquet = Parquet.scan<Observation>(input.parquet, { shop: true, week: true, day: true, units: true })
   return Effect.all({
     rows: report(Frame.fromRows(input.rows)),
     csv: report(Source.csv(input.csv, { schema: csvObservation })),

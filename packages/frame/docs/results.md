@@ -56,4 +56,4 @@ An empty array is a successful query with no matches. A count of zero is a measu
 
 ## Send rows somewhere else
 
-Pass a sink from `effect` to `Frame.run(plan, sink)` to preserve its result, additional errors and services. For a native write such as `Frame.write(plan, Polars.sinkParquet(path))`, the executor handles the entire export. [Choose an adapter](adapters.md) based on who owns execution.
+Pass a sink from `effect` to `Frame.run(plan, sink)` to preserve its result, additional errors and services. For a native write such as `Frame.write(plan, Parquet.target(path))`, the executor handles the entire export. [Choose an adapter](adapters.md) based on who owns execution.

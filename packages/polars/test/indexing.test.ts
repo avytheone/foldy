@@ -2,6 +2,7 @@ import { access, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
@@ -38,7 +39,7 @@ let native: Frame<Row>, wide: Frame<Wide>, narrow: Frame<Narrow>
 function parquet<A extends object>(name: string, data: pl.DataFrame, declared: { readonly [K in keyof A]-?: true }): Frame<A> {
   const path = join(dir, `${name}.parquet`)
   data.writeParquet(path)
-  return Polars.scanParquet(path, declared)
+  return Parquet.scan(path, declared)
 }
 
 beforeAll(async () => {
@@ -78,7 +79,7 @@ it("takes positions in request order after ordering and slicing, retaining repea
   expect(await run(Frame.collect(query))).toEqual(await local(transform(Frame.fromRows(rows))))
   expect(await run(Frame.preview(query, { rows: 3 }))).toEqual(expected.slice(0, 3))
   const target = join(dir, "taken.parquet")
-  await run(Frame.write(query, Frame.fileTarget("parquet", target)))
+  await run(Frame.write(query, Parquet.target(target)))
   expect((await pl.scanParquet(target).collect()).toRecords()).toEqual(expected)
   const filtered = native.pipe(Frame.takeAt([2, 0, 2]), Frame.where($ => $.id.eq("c")))
   expect(await run(Frame.collect(filtered))).toEqual([rows[2], rows[2]])
@@ -115,7 +116,7 @@ it("does not let empty output hide any missing label or out-of-range position", 
     expect(await failure(Frame.collect(projected.pipe(Frame.limit(0))))).toMatchObject(expected)
   }
   const dest = join(dir, "missing-result.parquet")
-  expect(await failure(Frame.write(missingKey, Frame.fileTarget("parquet", dest))))
+  expect(await failure(Frame.write(missingKey, Parquet.target(dest))))
     .toMatchObject({ _tag: "DataViolation", rule: "missing-index-key" })
   await expect(access(dest)).rejects.toMatchObject({ code: "ENOENT" })
 })
@@ -149,7 +150,7 @@ it("keeps empty request schemas and checks addresses against an empty input", as
 })
 
 it("checks the plan and declared address columns without opening Parquet", async () => {
-  const missing = Polars.scanParquet<Row>(join(dir, "no-such-file.parquet"), columns)
+  const missing = Parquet.scan<Row>(join(dir, "no-such-file.parquet"), columns)
   const valid = missing.pipe(Frame.slice(0), Frame.takeAt([100]), Frame.indexBy("key").loc(["absent"]))
   await run(Frame.check(valid))
   expect(await failure(Frame.collect(valid))).toMatchObject({ _tag: "ExecutionFailed" })
@@ -169,7 +170,7 @@ it("matches signed and unsigned 64-bit labels exactly and writes unchanged physi
   const projected = query.pipe(Frame.select($ => ({ id: $.id, unsigned: $.unsigned })))
   expect(await run(Frame.collect(projected))).toEqual(expected.map(({ id, unsigned }) => ({ id, unsigned })))
   const target = join(dir, "matched-wide.parquet")
-  await run(Frame.write(query, Frame.fileTarget("parquet", target)))
+  await run(Frame.write(query, Parquet.target(target)))
   const saved = pl.scanParquet(target)
   const schema = (await saved.limit(0).collect()).schema
   expect([schema.signed.variant, schema.unsigned.variant]).toEqual(["Int64", "UInt64"])

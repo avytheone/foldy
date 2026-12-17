@@ -71,6 +71,7 @@ try {
   // An exported subclass must produce portable declarations. Exercise the
   // compiled package exports with Node resolution before writing any tarballs.
   await copyFile("packages/frame/test/public-api.types.ts", join(staging, "frame.ts"))
+  await copyFile("packages/io/examples/parquet.ts", join(staging, "parquet.ts"))
   for (const file of ["sales", "booth-hours", "invitations", "release-profile", "what-if", "holdout"]) {
     await copyFile(`packages/stats/examples/${file}.ts`, join(staging, file + ".ts"))
   }

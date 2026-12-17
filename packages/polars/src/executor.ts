@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import type { Output, Plan } from "@foldy/frame/adapter"
-import type { FileWriterService } from "@foldy/io"
+import type { FileWriterService } from "@foldy/io/files"
 import type { DataType } from "nodejs-polars"
 import { compile } from "./compiler.ts"
 

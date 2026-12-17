@@ -1,6 +1,6 @@
 # `@foldy/polars`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/polars/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Polars.scanParquet) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/polars/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Polars.layer) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Выполняйте запросы Foldy к локальным файлам Parquet с нативным драйвером Polars. Начните со слоя только для чтения и верните в TypeScript небольшой результат.
 
@@ -9,12 +9,13 @@
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const preview = (path: string) =>
-  Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
+  Parquet.scan<Sale>(path, { title: true, units: true }).pipe(
     Frame.where($ => $.units.gt(0)),
     Frame.preview({ rows: 10 }),
     Effect.provide(Polars.layerReadOnly),
@@ -23,7 +24,7 @@ export const preview = (path: string) =>
 
 Описание должно соответствовать файлу, включая возможные пропуски и числовые типы. Исполнитель проверяет поддержку операций. Построчного декодирования по схеме нет.
 
-Для нативной записи используйте `Polars.layer` и `Frame.write(Polars.sinkParquet(path))`. Драйвер загружается при сборке слоя. [Готовый пример](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) сам создаёт и удаляет временный файл Parquet.
+Для нативной записи используйте `Polars.layer` и `Frame.write(Parquet.target(path))`. Драйвер загружается при сборке слоя. [Готовый пример](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) сам создаёт и удаляет временный файл Parquet.
 
 [Поддерживаемые операции и 64-битные идентификаторы](https://avytheone.github.io/foldy/ru/docs/polars/) · [Запись итогов в Parquet](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/)
 

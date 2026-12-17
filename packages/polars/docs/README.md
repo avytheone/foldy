@@ -14,12 +14,13 @@ bun packages/polars/examples/write-parquet.ts
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const totals = (path: string) =>
-  Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
+  Parquet.scan<Sale>(path, { title: true, units: true }).pipe(
     Frame.where($ => $.units.gt(0)),
     Frame.groupBy($ => ({ title: $.title })),
     Frame.summarize($ => ({ sold: Frame.sum($.units) })),
@@ -32,7 +33,9 @@ export const read = (path: string) => totals(path).pipe(
 )
 ```
 
-`scanParquet` describes a **trusted local file**. Supply the actual field types, nullability and ranges. There is no per-row Effect Schema decoding. Use a filesystem path. Empty strings, NUL, malformed Unicode and URI forms such as `s3://`, `file://` and `https://` are invalid. A missing physical column is a read error.
+Declare Parquet sources and targets with [`@foldy/io`](../../io/docs/parquet.md). To migrate, replace `Polars.scanParquet` with `Parquet.scan` and `Polars.sinkParquet` with `Parquet.target`. The arguments stay the same. `Frame.explain` reports the source as `file.parquet`.
+
+`Parquet.scan` describes a **trusted local file**. Supply the actual field types, nullability and ranges. There is no per-row Effect Schema decoding. Use a filesystem path. Empty strings, NUL, malformed Unicode and URI forms such as `s3://`, `file://` and `https://` are invalid. A missing physical column is a read error.
 
 ## Select the executor
 
@@ -42,7 +45,7 @@ export const read = (path: string) => totals(path).pipe(
 | `Polars.layer` | Also native writes through the standard [FileWriter](../../io/docs/destinations.md). |
 | `Polars.layerWithoutDependencies` | Supply your own `FileWriter` via `Layer.provide`. The driver needs access to its staging path. |
 
-The native driver loads when the layer is built. Polars opens its own input, independently of the writer’s filesystem. To export, run `totals(path).pipe(Frame.write(Polars.sinkParquet(output)), Effect.provide(Polars.layer))`. The default creates a file and rejects collisions. Pass `{ mode: "replace" }` to `sinkParquet` to replace one.
+The native driver loads when the layer is built. Polars opens its own input, independently of the writer’s filesystem. To export, run `totals(path).pipe(Frame.write(Parquet.target(output)), Effect.provide(Polars.layer))`. The default creates a file and rejects collisions. Pass `{ mode: "replace" }` to `Parquet.target` to replace one.
 
 ## Check what transfers
 

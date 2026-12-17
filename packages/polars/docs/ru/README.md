@@ -14,12 +14,13 @@ bun packages/polars/examples/write-parquet.ts
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const totals = (path: string) =>
-  Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
+  Parquet.scan<Sale>(path, { title: true, units: true }).pipe(
     Frame.where($ => $.units.gt(0)),
     Frame.groupBy($ => ({ title: $.title })),
     Frame.summarize($ => ({ sold: Frame.sum($.units) })),
@@ -32,7 +33,9 @@ export const read = (path: string) => totals(path).pipe(
 )
 ```
 
-`scanParquet` описывает **доверенный локальный файл**. Укажите реальные типы полей, допустимость пропусков и диапазоны значений. Построчного декодирования через Effect Schema здесь нет. Используйте путь файловой системы. Пустая строка, NUL, повреждённый Unicode и адреса вроде `s3://`, `file://` или `https://` недопустимы. Отсутствие физического столбца даёт ошибку чтения.
+Источники и цели Parquet теперь объявляются через [`@foldy/io`](../../../io/docs/ru/parquet.md). При переходе замените `Polars.scanParquet` на `Parquet.scan`, а `Polars.sinkParquet` на `Parquet.target`. Аргументы остались прежними. В `Frame.explain` источник называется `file.parquet`.
+
+`Parquet.scan` описывает **доверенный локальный файл**. Укажите реальные типы полей, допустимость пропусков и диапазоны значений. Построчного декодирования через Effect Schema здесь нет. Используйте путь файловой системы. Пустая строка, NUL, повреждённый Unicode и адреса вроде `s3://`, `file://` или `https://` недопустимы. Отсутствие физического столбца даёт ошибку чтения.
 
 ## Выберите исполнителя
 
@@ -42,7 +45,7 @@ export const read = (path: string) => totals(path).pipe(
 | `Polars.layer` | Дополнительно нативная запись через стандартный [FileWriter](../../../io/docs/ru/destinations.md). |
 | `Polars.layerWithoutDependencies` | Подключите свой `FileWriter` через `Layer.provide`. Драйверу нужен доступ к временному пути. |
 
-Нативный драйвер загружается при сборке слоя. Polars сам открывает вход независимо от файловой системы сервиса записи. Для выгрузки используйте `totals(path).pipe(Frame.write(Polars.sinkParquet(output)), Effect.provide(Polars.layer))`. По умолчанию создаётся новый файл с отказом при совпадении пути. Для замены передайте `{ mode: "replace" }` в `sinkParquet`.
+Нативный драйвер загружается при сборке слоя. Polars сам открывает вход независимо от файловой системы сервиса записи. Для выгрузки используйте `totals(path).pipe(Frame.write(Parquet.target(output)), Effect.provide(Polars.layer))`. По умолчанию создаётся новый файл с отказом при совпадении пути. Для замены передайте `{ mode: "replace" }` в `Parquet.target`.
 
 ## Проверьте поддержку операций
 

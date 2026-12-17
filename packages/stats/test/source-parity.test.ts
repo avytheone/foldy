@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
-import { Source } from "@foldy/io"
+import { Parquet, Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import { Effect, FileSystem, Layer, Schema } from "effect"
@@ -65,11 +65,11 @@ test("rejects mixed CSV + Parquet plans before reading or creating any files", a
   const dir = await mkdtemp(join(tmpdir(), "mixed-plan-"))
   try {
     const a = Source.csv(join(dir, "missing.csv"), { schema: Schema.Struct({ id: Schema.String }) })
-    const b = Polars.scanParquet<{ id: string }>(join(dir, "missing.parquet"), { id: true })
-    const sink = Polars.sinkParquet(join(dir, "output.parquet"))
+    const b = Parquet.scan<{ id: string }>(join(dir, "missing.parquet"), { id: true })
+    const sink = Parquet.target(join(dir, "output.parquet"))
     for (const [left, right] of [[a, b], [b, a]] as const) {
       for (const query of [Frame.concat(left, right), left.pipe(Frame.join(right, { on: ["id"], how: "left", cardinality: "many-to-one" }))]) {
-        for (const [layer, operation] of [[Frame.local, "polars.parquet"], [Polars.layer, "frame.fromStream"]] as const) {
+        for (const [layer, operation] of [[Frame.local, "file.parquet"], [Polars.layer, "frame.fromStream"]] as const) {
           const program = Effect.all([Effect.flip(Frame.check(query)), Effect.flip(Frame.preview(query, { rows: 0 }))])
           const failures = await Effect.runPromise(program.pipe(Effect.provide(layer), Effect.provide(FileSystem.layerNoop({}))))
           for (const failure of failures) expect(failure).toMatchObject({ _tag: "UnsupportedOperation", operation })

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import type { Plan } from "@foldy/frame/adapter"
+import { Parquet } from "@foldy/io"
 import pl from "nodejs-polars"
 import { compile } from "../src/compiler.ts"
 import { Polars } from "../src/index.ts"
@@ -17,7 +18,7 @@ let dir: string
 function parquet<A extends object>(name: string, data: pl.DataFrame, columns: { readonly [K in keyof A]-?: true }): Frame<A> {
   const path = join(dir, `${name}.parquet`)
   data.writeParquet(path)
-  return Polars.scanParquet<A>(path, columns)
+  return Parquet.scan<A>(path, columns)
 }
 
 type Left = { k: number | null; id: string }
@@ -55,7 +56,7 @@ describe("join", () => {
       for (const effect of [
         Frame.collect(query), Frame.preview(query, { rows: 0 }), Frame.collect(query.pipe(Frame.limit(0))),
         Frame.collect(query.pipe(Frame.select($ => ({ id: $.id })))),
-        Frame.write(query, Frame.fileTarget("parquet", join(dir, `duplicate-${cardinality}.parquet`))),
+        Frame.write(query, Parquet.target(join(dir, `duplicate-${cardinality}.parquet`))),
       ]) expect(await failure(effect)).toMatchObject({ _tag: "DataViolation", rule: "duplicate-join-key" })
     }
     const leftOnly = left.pipe(Frame.join(right.pipe(Frame.where($ => $.label.eq("two"))),
@@ -82,8 +83,8 @@ describe("join", () => {
   })
 
   it("validates keys, options, collisions, scopes and unsupported branches without file IO", async () => {
-    const missing = Polars.scanParquet<Left>(join(dir, "missing-join.parquet"), { k: true, id: true })
-    const missingRight = Polars.scanParquet<Right>(join(dir, "also-missing.parquet"), { k: true, label: true })
+    const missing = Parquet.scan<Left>(join(dir, "missing-join.parquet"), { k: true, id: true })
+    const missingRight = Parquet.scan<Right>(join(dir, "also-missing.parquet"), { k: true, label: true })
     await run(Frame.check(missing.pipe(Frame.join(missingRight, { on: ["k"], how: "left", cardinality: "one-to-one" }))))
     const overlap = missing.pipe(Frame.join(missing.pipe(Frame.select($ => ({ k: $.k, id: $.id }))),
       { on: ["k"], how: "left", cardinality: "many-to-many" }))
@@ -93,7 +94,7 @@ describe("join", () => {
     expect(await failure(Frame.check(noKey))).toBeInstanceOf(Frame.InvalidPlan)
     expect(await failure(Frame.check(missing.pipe(Frame.join(Frame.fromRows(rightRows),
       { on: ["k"], how: "inner", cardinality: "one-to-one" }))))).toBeInstanceOf(Frame.UnsupportedOperation)
-    const base: Plan<never, never> = { _tag: "External", scope: Symbol(), source: { kind: "polars.parquet", location: "missing.parquet", columns: ["k"] } }
+    const base: Plan<never, never> = { _tag: "External", scope: Symbol(), source: { kind: "file.parquet", location: "missing.parquet", columns: ["k"] } }
     for (const options of [
       { on: [], how: "inner", cardinality: "one-to-one" }, { on: ["k", "k"], how: "left", cardinality: "one-to-one" },
       { on: ["k"], how: "outer", cardinality: "one-to-one" }, { on: ["k"], how: "left", cardinality: "wrong" },
@@ -175,7 +176,7 @@ describe("join", () => {
     const expected = await local(reference)
     expect(await run(Frame.collect(report))).toEqual(expected)
     const path = join(dir, "joined.parquet")
-    await run(Frame.write(report, Frame.fileTarget("parquet", path)))
-    expect(await run(Frame.collect(Polars.scanParquet<(typeof expected)[number]>(path, { route: true, sum: true, trips: true })))).toEqual(expected)
+    await run(Frame.write(report, Parquet.target(path)))
+    expect(await run(Frame.collect(Parquet.scan<(typeof expected)[number]>(path, { route: true, sum: true, trips: true })))).toEqual(expected)
   })
 })

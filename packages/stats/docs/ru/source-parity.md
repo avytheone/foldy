@@ -22,7 +22,7 @@ bun packages/stats/examples/source-parity.ts
 ## Согласуйте формат строки
 
 - В массиве уже типизированные объекты. [JSON Lines](../../../io/docs/ru/README.md) декодирует число или null в `units`. Для [CSV](../../../io/docs/ru/csv.md) кодек `Schema.fromJsonString(Schema.NullOr(Schema.Finite))` читает числовую ячейку или текст `null`. Пустая ячейка не означает ноль.
-- В [Parquet](../../../polars/docs/ru/README.md) для `units` используется Float64 с возможными пропусками, для ключей — строки. Программа подключает `Polars.layerReadOnly` только к этой ветви. Три остальные используют `Frame.local`.
+- В [Parquet](../../../polars/docs/ru/README.md) для `units` используется Float64 с возможными пропусками, для ключей — строки. Программа описывает файл через [`Parquet.scan`](../../../io/docs/ru/parquet.md) и подключает `Polars.layerReadOnly` только к этой ветви. Три остальные используют `Frame.local`.
 
 ## Ограничьте переход к массиву
 

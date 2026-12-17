@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { join } from "node:path"
 import { Effect, FileSystem, Layer, Schema } from "effect"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
@@ -13,7 +14,7 @@ const sales = [
   { title: "Relay", units: 1, receipt: "r03" },
   { title: "Mono", units: 0, receipt: "r04" },
 ]
-type Sale = typeof sales[number]
+type Sale = Pick<typeof sales[number], "title" | "units">
 
 class Paid extends Frame.Filter("side-b/Paid", {
   requires: { units: Schema.Number },
@@ -33,7 +34,7 @@ const example = Effect.gen(function*() {
   const dir = yield* fs.makeTempDirectoryScoped()
   const path = join(dir, "sales.parquet")
   yield* Effect.try(() => pl.DataFrame(sales).withColumns(pl.col("units").cast(pl.Float64)).writeParquet(path))
-  const archive = Polars.scanParquet<Sale>(path, { title: true, units: true, receipt: true })
+  const archive = Parquet.scan<Sale>(path, { title: true, units: true })
   const rows = yield* report(archive).pipe(Frame.collect)
   assert.deepEqual(rows, local)
   assert.deepEqual(rows, [{ title: "Relay", sold: 3 }, { title: "Orbit", sold: 2 }])

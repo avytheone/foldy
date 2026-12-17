@@ -7,8 +7,8 @@ Find a Foldy type, method or error by name. Each section links to a guide and a 
 | Import | Explore |
 | --- | --- |
 | [`@foldy/frame`](#frame-inputs) | [Queries](#rows-columns-and-expressions), [aggregates](#groups-and-series), [joins](#combine-and-reshape) and [execution](#execute-and-inspect) |
-| [`@foldy/io`](#csv-and-json-lines) | CSV, JSON Lines, byte streams and [file services](#file-services) |
-| [`@foldy/polars`](#polars-and-parquet) | Parquet scans, native writes and executor layers |
+| [`@foldy/io`](#csv-and-json-lines) | CSV, JSON Lines, byte streams, [Parquet declarations](#parquet) and [file services](#file-services) |
+| [`@foldy/polars`](#polars-executor) | Executor layers for native Parquet queries and writes |
 | [`@foldy/stats`](../../stats/docs/stats-api.md) | [Model classes](#model-classes), [distributions](../../stats/docs/stats-api.md#distribution-constructors), [tests](../../stats/docs/stats-api.md#tests-and-intervals) and [diagnostics](../../stats/docs/stats-api.md#diagnostics-and-principal-components) |
 | [`@foldy/forecast`](../../forecast/docs/forecast-api.md) | [Time series](../../forecast/docs/README.md), [smoothing](../../forecast/docs/smoothing.md), [ARIMA](../../forecast/docs/arima.md) and [backtesting](../../forecast/docs/backtesting.md) |
 | [`effect/reactivity`](#reactive-queries) | Connect queries and predictions to Effect Atom |
@@ -62,6 +62,16 @@ Import from `@foldy/io`. Use a local path, `{ name, bytes }` for input or `{ nam
 | `Destination.jsonl` | `output, { schema, mode? }` | Row sink for `Frame.run`. Encode one object per line. |
 | `isLocalFilePath` | `value` | Check local path syntax without opening a file. |
 
+## Parquet
+
+Import `Parquet` from `@foldy/io`. Build a plan without a driver and provide an executor when you run it. [Plan a query](../../io/docs/parquet.md) · [parquet.ts](../../io/examples/parquet.ts)
+
+| Member | Contract |
+| --- | --- |
+| `Parquet.scan` | `Parquet.scan<Row>(path, { id: true, … })` → `Frame<Row>` over one trusted local file. Declare every field of `Row` with its physical type and nullability. |
+| `Parquet.target` | `(path, { mode }?)` → native target for `Frame.write`. Defaults to `"create"`. Use `"replace"` to overwrite. |
+| `parquetKind` | Source kind `"file.parquet"` for [executor authors](adapters.md). Import from `@foldy/io/files`, which also exports `Parquet`, `FileWriter` and `isLocalFilePath`. |
+
 ## File services
 
 `NodeFiles` comes from `@foldy/io/node`. Pair the appropriate layer with `Frame.local`. `FileWriter` and the error types come from `@foldy/io`. [Layers](layers.md) · [convert.ts](../../io/examples/convert.ts)
@@ -78,14 +88,12 @@ Import from `@foldy/io`. Use a local path, `{ name, bytes }` for input or `{ nam
 | `RecordError` | Inspect `address` and `reason` for encoding, syntax, shape, schema or size failures. |
 | `WriteError` | Inspect `file` and `operation` for staging, writing, publication or cleanup failures. |
 
-## Polars and Parquet
+## Polars executor
 
 Import `Polars` from `@foldy/polars`. Use `Frame.check` to verify supported operations before reading. [Supported queries](../../polars/docs/README.md) · [parquet-report.ts](../../polars/examples/parquet-report.ts) · [write-parquet.ts](../../polars/examples/write-parquet.ts)
 
 | Member | Contract |
 | --- | --- |
-| `Polars.scanParquet` | `Polars.scanParquet<Row>(path, { id: true, … })` declares a trusted local file. The physical types must match `Row`. |
-| `Polars.sinkParquet` | `(path, { mode }?)` → native target for `Frame.write`. Defaults to `"create"`. |
 | `Polars.layerReadOnly` | Executor for reads. Native writes fail with `ExportDenied`. |
 | `Polars.layer` | Executor with native writes through `NodeFiles.layerWriter`. |
 | `Polars.layerWithoutDependencies` | Supply your own `FileWriter` for staging and publication. |
@@ -252,5 +260,5 @@ Error constructors live on `Frame`. The `_tag` remains the short name, as in `Ef
 | `Frame.ExecutorService` | The operations implemented by an executor. |
 | `Frame.Executor.make` | Provide `check` and `execute`. Omitted operations fail with `UnsupportedOperation`. |
 | `Frame.Executor.of` | Check the full `Frame.ExecutorService` implementation against the service type. |
-| `external` | `{ kind, location, columns }` describes a trusted source that a specific executor understands. |
+| `external` | `{ kind, location, columns }` describes a trusted source for executors that support its `kind`. |
 | `decodedStream` | `(rows, schema?)` accepts a stream of already decoded rows. The optional schema AST supplies column metadata. |

@@ -17,8 +17,8 @@ const declaration = sales.slice(sales.indexOf("class Sales"), sales.indexOf("exp
 const description = project.description[lang]
 const packages = [
   ["frame", "queries", "Build typed queries over rows and streams.", "Типизированные запросы к строкам и потокам."],
-  ["io", "io", "Read and write CSV and JSON Lines with Effect Schema.", "Чтение и запись CSV и JSON Lines с Effect Schema."],
-  ["polars", "polars", "Run queries on Parquet files with native Polars.", "Нативное выполнение запросов к Parquet в Polars."],
+  ["io", "io", "Decode CSV and JSON Lines. Declare Parquet inputs and outputs.", "Разбор CSV и JSON Lines. Описание входных и выходных файлов Parquet."],
+  ["polars", "polars", "Run queries and write Parquet files with Polars.", "Выполнение запросов и запись Parquet в Polars."],
   ["stats", "models", "Fit models, test hypotheses and estimate uncertainty.", "Обучение моделей, проверка гипотез и оценка неопределённости."],
   ["forecast", "forecast", "Forecast sales and compare models on past weeks.", "Прогноз продаж и сравнение моделей на прошлых неделях."],
 ] as const

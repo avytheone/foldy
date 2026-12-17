@@ -11,7 +11,7 @@
 | Раздел | Руководство | Пример |
 | --- | --- | --- |
 | [`@foldy/frame`](#foldyframe) | [Типизированные запросы и потоки](https://avytheone.github.io/foldy/ru/docs/queries/) | [Сгруппировать строки](https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/) |
-| [`@foldy/io`](#foldyio) | [CSV и JSON Lines с проверкой схемы](https://avytheone.github.io/foldy/ru/docs/io/) | [Преобразовать JSONL в CSV](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) |
+| [`@foldy/io`](#foldyio) | [CSV и JSON Lines с проверкой схемы](https://avytheone.github.io/foldy/ru/docs/io/) · [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) | [Преобразовать JSONL в CSV](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Нативные запросы к Parquet](https://avytheone.github.io/foldy/ru/docs/polars/) | [Записать итоги в Parquet](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Распределения, тесты и интервалы](https://avytheone.github.io/foldy/ru/docs/stats-api/) | [Оценить риск дефицита](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
 | [`@foldy/forecast`](#foldyforecast) | [Временные ряды и сезонность](https://avytheone.github.io/foldy/ru/docs/forecast/) | [Сравнить девять моделей](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |
@@ -66,10 +66,11 @@ console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
 | [CSV](https://avytheone.github.io/foldy/ru/docs/csv/) | Заголовки, кавычки и декодирование через Schema | [csv-report.ts](https://avytheone.github.io/foldy/ru/docs/examples/io/csv-report/) |
 | [JSON Lines](https://avytheone.github.io/foldy/ru/docs/io/) | Потоковая проверка с номером записи и строки | [jsonl-report.ts](https://avytheone.github.io/foldy/ru/docs/examples/io/jsonl-report/) |
 | [Запись](https://avytheone.github.io/foldy/ru/docs/destinations/) | Кодирование CSV и JSONL в файлы и потоки байтов | [bytes.ts](https://avytheone.github.io/foldy/ru/docs/examples/io/bytes/) · [convert.ts](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) |
+| [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) | Объявление входных столбцов и цели записи до выбора исполнителя | [parquet.ts](https://avytheone.github.io/foldy/ru/docs/examples/io/parquet/) |
 
 ## [`@foldy/polars`](packages/polars/README.ru.md)
 
-| Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/api/#Polars.scanParquet) | Примеры |
+| Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/api/#Polars.layer) | Примеры |
 | --- | --- | --- |
 | [Чтение Parquet](https://avytheone.github.io/foldy/ru/docs/polars/) | Фильтры, выбор столбцов и агрегации в Polars | [parquet-report.ts](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) |
 | [Выгрузка в Parquet](https://avytheone.github.io/foldy/ru/docs/polars/#выберите-исполнителя) | Запись результата в Polars с созданием или заменой файла | [write-parquet.ts](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/) |

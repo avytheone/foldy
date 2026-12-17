@@ -91,6 +91,9 @@ export const chapters = [
   {
     en: "A year of receipts", ru: "Год продаж",
     examples: [
+      example("io", "parquet", "parquet", "Plan a Parquet report", "Составить план отчёта по Parquet",
+        "Frame.explain lists file.parquet, the query steps and agg.count. No file or driver is needed.",
+        "Frame.explain показывает file.parquet, шаги запроса и agg.count. Файл и драйвер для этого не нужны."),
       example("polars", "parquet-report", "polars", "Move the report to Parquet", "Перенести отчёт на Parquet",
         "A named filter ignores the zero-unit receipt. Both executors report three copies of Relay and two of Orbit.",
         "Именованное правило исключает чек с нулевым количеством. Оба исполнителя вернут три копии Relay и две Orbit."),

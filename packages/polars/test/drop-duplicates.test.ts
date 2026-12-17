@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
@@ -23,7 +24,7 @@ let source: Frame<Row>, empty: Frame<Row>
 function parquet<A extends object>(name: string, data: pl.DataFrame, names: { readonly [K in keyof A]-?: true }): Frame<A> {
   const path = join(dir, `${name}.parquet`)
   data.writeParquet(path)
-  return Polars.scanParquet<A>(path, names)
+  return Parquet.scan<A>(path, names)
 }
 
 beforeAll(async () => {
@@ -53,7 +54,7 @@ it.each([
 })
 
 it("preserves the complete empty Parquet schema and does not open files to validate names", async () => {
-  const unread = Polars.scanParquet<Row>(join(dir, "unread.parquet"), columns)
+  const unread = Parquet.scan<Row>(join(dir, "unread.parquet"), columns)
   await run(Frame.check(unread.pipe(Frame.dropDuplicates({ by: ["route"] }))))
   type Options = { readonly by: readonly ["route"]; readonly keep?: "first" }
   for (const input of [{ by: [] }, { by: [""] }, { by: ["route", "route"] }, { by: ["wrong"] }, { by: ["route"], keep: "any" }]) {
@@ -65,7 +66,7 @@ it("preserves the complete empty Parquet schema and does not open files to valid
   for (const [i, input] of [empty, onlyDuplicates].entries()) {
     const plan = input.pipe(Frame.dropDuplicates({ by: ["route"], keep: "none" }))
     const path = join(dir, `empty-result-${i}.parquet`)
-    await run(Frame.write(plan, Frame.fileTarget("parquet", path)))
+    await run(Frame.write(plan, Parquet.target(path)))
     const saved = await pl.scanParquet(path).collect()
     expect(saved.height).toBe(0)
     expect(saved.columns).toEqual(Object.keys(columns))

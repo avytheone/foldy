@@ -1,12 +1,13 @@
 {
   "name": "@foldy/io",
   "version": "0.0.0",
-  "description": "Decode and encode CSV and JSON Lines with Effect Schema, streams and sinks.",
+  "description": "Read and write CSV and JSON Lines with Effect Schema and declare Parquet scans and targets for Foldy executors.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
+    "./files": "./src/files.ts",
     "./node": "./src/node.ts"
   },
   "types": "./src/index.ts",
@@ -17,7 +18,7 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "probe": "bun examples/jsonl-report.ts && bun examples/csv-report.ts && bun examples/bytes.ts && bun examples/convert.ts"
+    "probe": "bun examples/jsonl-report.ts && bun examples/csv-report.ts && bun examples/bytes.ts && bun examples/convert.ts && bun examples/parquet.ts"
   },
   "dependencies": {
     "@effect/platform-node-shared": "4.2.1"

@@ -20,6 +20,7 @@
   "devDependencies": {
     "@effect/vitest": "4.2.1",
     "@foldy/frame": "workspace:*",
+    "@foldy/io": "workspace:*",
     "@foldy/polars": "workspace:*",
     "@foldy/stats": "workspace:*",
     "effect": "4.2.1",

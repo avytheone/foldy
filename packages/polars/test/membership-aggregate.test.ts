@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
 import { rowExpressionScope } from "@foldy/frame/adapter"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
@@ -20,7 +21,7 @@ async function withParquet<A extends object>(
   try {
     const path = join(dir, "source.parquet")
     data.writeParquet(path)
-    await check(Polars.scanParquet<A>(path, columns), dir)
+    await check(Parquet.scan<A>(path, columns), dir)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -82,7 +83,7 @@ test("membership, filling, counting and writing preserve exact physical Int64 an
       Frame.derive($ => ({ s: $.s.fillNull(high + 1n), u: $.u.fillNull(1n) })),
     )
     const target = join(dir, "wide.parquet")
-    await run(Frame.write(report(source), Frame.fileTarget("parquet", target)))
+    await run(Frame.write(report(source), Parquet.target(target)))
     const saved = pl.scanParquet(target)
     const schema = (await saved.limit(0).collect()).schema
     expect([schema.s!.variant, schema.u!.variant]).toEqual(["Int64", "UInt64"])
@@ -173,7 +174,7 @@ test("physical Null columns keep row cardinality for membership and contribute o
 })
 
 test("new nodes validate malformed plans before opening a file and reject lossy physical fills", async () => {
-  const absent = Polars.scanParquet<{ n: number | null }>("not-opened-by-frame-check.parquet", { n: true })
+  const absent = Parquet.scan<{ n: number | null }>("not-opened-by-frame-check.parquet", { n: true })
   const foreign = rowExpressionScope<{ n: number }>().fields.n
   const plans = [
     absent.pipe(Frame.where($ => $.n.isIn([Infinity]))),

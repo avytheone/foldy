@@ -56,4 +56,4 @@ console.log(await Effect.runPromise(response.pipe(Effect.provide(Frame.local))))
 
 ## Передайте результат дальше
 
-Передайте приёмник из `effect` в `Frame.run(plan, sink)`. Сохраняются его результат, дополнительные ошибки и сервисы. При нативной записи вроде `Frame.write(plan, Polars.sinkParquet(path))` всю выгрузку выполняет движок. [Выбирайте адаптер](adapters.md) с учётом того, кто выполняет запрос.
+Передайте приёмник из `effect` в `Frame.run(plan, sink)`. Сохраняются его результат, дополнительные ошибки и сервисы. При нативной записи вроде `Frame.write(plan, Parquet.target(path))` всю выгрузку выполняет движок. [Выбирайте адаптер](adapters.md) с учётом того, кто выполняет запрос.

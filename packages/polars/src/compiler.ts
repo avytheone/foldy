@@ -1,5 +1,5 @@
 import { validateAddress, validateDropDuplicates, validateJoin, type Address, type Plan } from "@foldy/frame/adapter"
-import { isLocalFilePath } from "@foldy/io"
+import { isLocalFilePath, parquetKind } from "@foldy/io/files"
 import pl from "nodejs-polars"
 import { applyAddress } from "./address.ts"
 import { concatFrames, distinctFrame, dropDuplicatesFrame, joinFrames } from "./combine.ts"
@@ -36,7 +36,7 @@ function preparePlan<E, R>(plan: Plan<E, R>): Prepared {
   switch (source._tag) {
     case "External": {
       const { kind, location, columns } = source.source
-      if (kind !== "polars.parquet") unsupported(kind)
+      if (kind !== parquetKind) unsupported(kind)
       if (!isLocalFilePath(location)) invalid("Parquet requires a local file path")
       if (columns.length === 0) invalid("Parquet requires at least one declared column")
       const declared = new Set<string>()

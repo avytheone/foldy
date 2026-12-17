@@ -53,4 +53,4 @@ title,copies
 
 `RecordError` указывает логическую запись с учётом заголовка CSV. `schema` означает ошибку кодирования, `shape` — несоответствие формату. В `WriteError.operation` указан этап `stage`, `write`, `publish` или `cleanup`. Неверные параметры дают `InvalidPlan`.
 
-Для готового потока байтов есть `FileWriter.sink({ path, mode: "create" })`. Соберите `FileWriter.layer` из собственных `FileSystem.FileSystem` и `Path.Path` или реализуйте `FileWriterService.publish`. Для нативной выгрузки Parquet вызовите [Frame.write](../../../polars/docs/ru/README.md) с назначением Polars.
+Для готового потока байтов есть `FileWriter.sink({ path, mode: "create" })`. Соберите `FileWriter.layer` из собственных `FileSystem.FileSystem` и `Path.Path` или реализуйте `FileWriterService.publish`. Для [нативной выгрузки в Parquet](parquet.md) используйте `Frame.write(plan, Parquet.target(path))` с совместимым исполнителем.

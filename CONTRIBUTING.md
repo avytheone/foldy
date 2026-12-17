@@ -19,7 +19,7 @@ For a bug report, include a small input, the query, expected and actual output, 
 ## Choose the right boundary
 
 - `frame` owns query construction, the executor contract and in-memory execution. Building or checking a plan should never open a file or run a source. Preserve the row, error and service types in both direct and piped calls.
-- `io` handles encoded records. Keep platform services behind `@foldy/io/node`. Scope file access to a subscription. Test malformed data, early termination and interruption.
+- `io` handles record codecs, Parquet declarations and file publication. Keep platform services behind `@foldy/io/node`. Scope file access to a subscription. Test malformed data, early termination and interruption.
 - `polars` implements a native executor. Compare supported queries with the local engine and fail explicitly on unsupported operations.
 - `stats` owns statistical methods. Include a small calculation a reader can verify by hand.
 - `forecast` fits regular time series and evaluates future horizons. Test the order of the time keys and check that future observations cannot change earlier fits.

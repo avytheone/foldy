@@ -5,8 +5,7 @@ export { RecordError, SourceError, WriteError, type RecordAddress } from "./erro
 export type { ByteSource } from "./file.ts"
 export type { JsonlOptions } from "./jsonl.ts"
 export type { CsvOptions } from "./csv.ts"
-export { isFilePath as isLocalFilePath } from "./options.ts"
-export { FileWriter, type FileError, type FileTarget, type FileWriterService, type StagedFile } from "./file-writer.ts"
+export { Parquet, isLocalFilePath, FileWriter, type FileError, type FileTarget, type FileWriterService, type StagedFile } from "./files.ts"
 export { Destination, type ByteDestination, type CsvDestinationOptions, type JsonlDestinationOptions } from "./destination.ts"
 
 export const Source = {

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import type { Plan } from "@foldy/frame/adapter"
+import { Parquet } from "@foldy/io"
 import pl from "nodejs-polars"
 import { compile } from "../src/compiler.ts"
 import { Polars } from "../src/index.ts"
@@ -32,7 +33,7 @@ let first: Frame<Row>, second: Frame<Row>, empty: Frame<Row>
 function parquet<A extends object>(name: string, data: pl.DataFrame, names: { readonly [K in keyof A]-?: true }): Frame<A> {
   const path = join(dir, `${name}.parquet`)
   data.writeParquet(path)
-  return Polars.scanParquet<A>(path, names)
+  return Parquet.scan<A>(path, names)
 }
 
 function data(input: Row[]) {
@@ -92,9 +93,9 @@ describe("concat", () => {
   })
 
   it("checks all declared names without opening any files, even under limit(0)", async () => {
-    const missing = Polars.scanParquet<Row>(join(dir, "not-created.parquet"), columns)
+    const missing = Parquet.scan<Row>(join(dir, "not-created.parquet"), columns)
     await run(Frame.check(Frame.concat(missing, missing).pipe(Frame.distinct("route"), Frame.limit(0))))
-    const different = Polars.scanParquet<{ route: string; other: number }>(join(dir, "also-missing.parquet"), { route: true, other: true })
+    const different = Parquet.scan<{ route: string; other: number }>(join(dir, "also-missing.parquet"), { route: true, other: true })
     const query = Frame.concat(missing, different).pipe(Frame.limit(0))
     expect(await failure(Frame.check(query))).toBeInstanceOf(Frame.InvalidPlan)
     expect(await failure(Frame.collect(query))).toBeInstanceOf(Frame.InvalidPlan)
@@ -131,7 +132,7 @@ describe("concat", () => {
       Frame.preview(query, { rows: 0 }),
       Frame.collect(query.pipe(Frame.limit(0))),
       Frame.collect(query.pipe(Frame.select($ => ({ flag: $.flag })))),
-      Frame.write(query, Frame.fileTarget("parquet", join(dir, "bad-concat.parquet"))),
+      Frame.write(query, Parquet.target(join(dir, "bad-concat.parquet"))),
     ]) expect(await failure(effect)).toBeInstanceOf(Frame.UnsupportedOperation)
     const big = parquet<{ n: bigint }>("bigint", pl.DataFrame({
       n: pl.Series("n", [9007199254740993n], pl.UInt64),
@@ -218,10 +219,10 @@ describe("distinct", () => {
   })
 
   it("rejects invalid selections and stale column scopes without file IO", async () => {
-    const missing = Polars.scanParquet<Row>(join(dir, "missing-distinct.parquet"), columns)
+    const missing = Parquet.scan<Row>(join(dir, "missing-distinct.parquet"), columns)
     expect(await failure(Frame.check(missing.pipe(Frame.distinct("route", "route"))))).toBeInstanceOf(Frame.InvalidPlan)
     const unknown = { ...columns, missing: true } as const
-    const dishonest = Polars.scanParquet<Row & { missing: number }>(join(dir, "never-opened.parquet"), unknown)
+    const dishonest = Parquet.scan<Row & { missing: number }>(join(dir, "never-opened.parquet"), unknown)
       .pipe(Frame.select($ => ({ route: $.route })))
     // Invalid JavaScript callers can still ask for a removed field.
     const removed = dishonest as Frame<{ route: string | null; missing: number }>
@@ -244,14 +245,14 @@ describe("distinct", () => {
   it("writes a nested concat/distinct query in stable order and reads it back", async () => {
     const query = Frame.concat(first.pipe(Frame.distinct()), Frame.concat(second, empty)).pipe(Frame.distinct("route", "n"))
     const path = join(dir, "combined.parquet")
-    await run(Frame.write(query, Frame.fileTarget("parquet", path)))
-    const result = Polars.scanParquet<Pick<Row, "route" | "n">>(path, { route: true, n: true })
+    await run(Frame.write(query, Parquet.target(path)))
+    const result = Parquet.scan<Pick<Row, "route" | "n">>(path, { route: true, n: true })
     expect(await run(Frame.collect(result))).toEqual(await run(Frame.collect(query)))
   })
 })
 
 it("validates malformed tree nodes at compile time", () => {
-  const input: Plan<never, never> = { _tag: "External", scope: Symbol(), source: { kind: "polars.parquet", location: "missing.parquet", columns: ["n"] } }
+  const input: Plan<never, never> = { _tag: "External", scope: Symbol(), source: { kind: "file.parquet", location: "missing.parquet", columns: ["n"] } }
   expect(() => compile({ _tag: "Concat", scope: Symbol(), inputs: [] })).toThrow(Frame.InvalidPlan)
   for (const fields of [["n", "n"], [""], ["missing"], [null], null]) {
     expect(() => compile({ _tag: "Distinct", scope: Symbol(), input, fields } as Plan<never, never>)).toThrow(Frame.InvalidPlan)

@@ -48,4 +48,4 @@ Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `S
 
 `SourceError` carries `file`, `operation` and `cause` for bad options, opening or reading. `RecordError` carries `address.file` and one-based `address.record`. Its `reason` is `encoding`, `syntax`, `shape`, `schema` or `size`. The cause may contain record data. Avoid copying it into public logs. Errors stop the read.
 
-Both this reader and [CSV](csv.md) produce streams for `Frame.local`. [Polars](../../polars/docs/README.md) checks for a different source contract. To export the result, use a [destination](destinations.md).
+Both this reader and [CSV](csv.md) produce streams for `Frame.local`. Use a [destination](destinations.md) to encode the result. For a trusted columnar archive, declare a [Parquet scan](parquet.md) and supply a compatible executor.

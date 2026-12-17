@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
@@ -35,8 +36,8 @@ it("negates a closed interval, a nullable predicate, and membership in a composi
     const dataPath = join(dir, "arrivals.parquet"), keysPath = join(dir, "blocked.parquet")
     pl.DataFrame(input).writeParquet(dataPath)
     pl.DataFrame(keys).writeParquet(keysPath)
-    const data = Polars.scanParquet<Reading>(dataPath, { id: true, route: true, day: true, minutes: true })
-    const blocked = Polars.scanParquet<Pair>(keysPath, { route: true, day: true })
+    const data = Parquet.scan<Reading>(dataPath, { id: true, route: true, day: true, minutes: true })
+    const blocked = Parquet.scan<Pair>(keysPath, { route: true, day: true })
     expect(await Effect.runPromise(exclusions(data, blocked).pipe(Effect.provide(Polars.layer)))).toEqual(expected)
   } finally {
     await rm(dir, { recursive: true, force: true })

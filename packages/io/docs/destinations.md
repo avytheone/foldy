@@ -53,4 +53,4 @@ Before publication, an encoding or write failure leaves the old file in place. T
 
 `RecordError` identifies a logical output record, including the CSV header. `schema` points to encoding, `shape` to a format mismatch. `WriteError.operation` identifies `stage`, `write`, `publish` or `cleanup`. Invalid options produce `InvalidPlan`.
 
-For an existing byte stream, use `FileWriter.sink({ path, mode: "create" })`. Build `FileWriter.layer` with your own `FileSystem.FileSystem` and `Path.Path` or implement `FileWriterService.publish`. For a native Parquet export, call [Frame.write](../../polars/docs/README.md) with a Polars target.
+For an existing byte stream, use `FileWriter.sink({ path, mode: "create" })`. Build `FileWriter.layer` with your own `FileSystem.FileSystem` and `Path.Path` or implement `FileWriterService.publish`. For a [native Parquet export](parquet.md), use `Frame.write(plan, Parquet.target(path))` with a compatible executor.

@@ -2,7 +2,7 @@
 
 [Guide](https://avytheone.github.io/foldy/docs/io/) · [API](https://avytheone.github.io/foldy/docs/api/#Source.csv) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
-Read and write CSV and JSON Lines with Effect Schema. Use a file path or connect a byte stream and a sink from your application.
+Read and write CSV and JSON Lines with Effect Schema. Use a file path or connect a byte stream and a sink from your application. Declare inputs and targets for [Parquet](https://avytheone.github.io/foldy/docs/parquet/).
 
 ## Read one sale from a stream
 
@@ -25,6 +25,10 @@ console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Fra
 Import `NodeFiles` from `@foldy/io/node`. Supply `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` for a file reader or `Layer.merge(Frame.local, NodeFiles.layer)` for a file-to-file conversion.
 
 [CSV dialect](https://avytheone.github.io/foldy/docs/csv/) · [Destinations](https://avytheone.github.io/foldy/docs/destinations/) · [Convert a file](https://avytheone.github.io/foldy/docs/examples/io/convert/)
+
+## Plan a Parquet query
+
+Declare the columns of a trusted file with [`Parquet.scan<Row>(path, columns)`](https://avytheone.github.io/foldy/docs/api/#Parquet.scan). For native writes pass `Parquet.target(path)` to `Frame.write`. Inspect the [plan](https://avytheone.github.io/foldy/docs/examples/io/parquet/) without a driver. Supply the [Polars executor](https://avytheone.github.io/foldy/docs/polars/) when you run it.
 
 ## Run from source
 

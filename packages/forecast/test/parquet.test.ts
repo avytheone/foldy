@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
 import { Forecast } from "@foldy/forecast"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
 import { expect, test } from "vitest"
@@ -17,7 +18,7 @@ test("projects and sorts an unordered Parquet series, then forecasts locally wit
     const file = join(temp, "relay.parquet")
     const input = sales.toReversed().map(row => ({ ...row, unused: "Relay" }))
     pl.DataFrame(input).withColumns(pl.col("day").cast(pl.Float64), pl.col("copies").cast(pl.Float64)).writeParquet(file)
-    const source = Polars.scanParquet<typeof input[number]>(file, { day: true, copies: true, unused: true })
+    const source = Parquet.scan<typeof input[number]>(file, { day: true, copies: true, unused: true })
     const DemandJson = Schema.fromJsonString(Demand.Fitted)
     const task = Effect.gen(function*() {
       const fit = yield* Demand.fit(source)

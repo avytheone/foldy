@@ -50,7 +50,9 @@ console.log(await Effect.runPromise(program))
 
 ## Подключите движок
 
-1. Объявите источник через `external<Row>({ kind, location, columns })` из `@foldy/frame/adapter`. Используйте `decodedStream` только для строк, которые адаптер уже декодировал. AST схемы там описывает поля.
+Для [Parquet](../../../io/docs/ru/parquet.md) используйте готовый контракт из `@foldy/io/files`. Сравните `source.kind` с `parquetKind` и проверьте `source.location` через `isLocalFilePath`. Открывайте один файл по указанному пути без поиска по шаблону и добавления столбцов из каталогов. Выдавайте только объявленные столбцы в порядке `source.columns`.
+
+1. Объявите собственный источник через `external<Row>({ kind, location, columns })` из `@foldy/frame/adapter`. Используйте `decodedStream` только для строк, которые адаптер уже декодировал. AST схемы там описывает поля.
 2. Реализуйте `check` и `execute` для `Plan<E, R>` и `Output`. Оставьте `Frame.PlanView` для отображения. Проверяйте поддержку операций до чтения, а лимиты выдачи — на границе результата. Сохраняйте `E` и `R` при запуске.
 3. `Frame.Executor.make({ check, execute })` возвращает явный `UnsupportedOperation` для отсутствующих `stream`, `quantile`, `materialize` и `write`. `Frame.Executor.of` требует полной реализации. Зависимости движка вроде драйвера или сервиса записи получайте в `Layer.effect`.
 4. Различайте неподдерживаемую операцию и запрет выгрузки. [Политика архива](../../examples/executor-errors.ts) может разрешать квантиль и возвращать `ExportDenied` для исходных строк. Нативный `write` должен сохранять данные внутри движка.

@@ -11,7 +11,7 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 | Explore | Guide | Runnable example |
 | --- | --- | --- |
 | [`@foldy/frame`](#foldyframe) | [Typed queries and streams](https://avytheone.github.io/foldy/docs/queries/) | [Summarize groups](https://avytheone.github.io/foldy/docs/examples/frame/groups/) |
-| [`@foldy/io`](#foldyio) | [CSV and JSON Lines with Schema](https://avytheone.github.io/foldy/docs/io/) | [Convert JSONL to CSV](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
+| [`@foldy/io`](#foldyio) | [CSV and JSON Lines with Schema](https://avytheone.github.io/foldy/docs/io/) · [Parquet](https://avytheone.github.io/foldy/docs/parquet/) | [Convert JSONL to CSV](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Native Parquet queries](https://avytheone.github.io/foldy/docs/polars/) | [Write a Parquet report](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Distributions, tests and intervals](https://avytheone.github.io/foldy/docs/stats-api/) | [Estimate stockout risk](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
 | [`@foldy/forecast`](#foldyforecast) | [Time series and seasonality](https://avytheone.github.io/foldy/docs/forecast/) | [Compare nine models](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |
@@ -66,10 +66,11 @@ Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns a
 | [CSV](https://avytheone.github.io/foldy/docs/csv/) | Headers, quoted fields and Schema decoding | [csv-report.ts](https://avytheone.github.io/foldy/docs/examples/io/csv-report/) |
 | [JSON Lines](https://avytheone.github.io/foldy/docs/io/) | Streaming validation with record and line numbers | [jsonl-report.ts](https://avytheone.github.io/foldy/docs/examples/io/jsonl-report/) |
 | [Output](https://avytheone.github.io/foldy/docs/destinations/) | Encode CSV or JSONL to files and byte sinks | [bytes.ts](https://avytheone.github.io/foldy/docs/examples/io/bytes/) · [convert.ts](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
+| [Parquet](https://avytheone.github.io/foldy/docs/parquet/) | Declare input columns and a native write target before choosing an executor | [parquet.ts](https://avytheone.github.io/foldy/docs/examples/io/parquet/) |
 
 ## [`@foldy/polars`](packages/polars/)
 
-| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) | Examples |
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Polars.layer) | Examples |
 | --- | --- | --- |
 | [Parquet scans](https://avytheone.github.io/foldy/docs/polars/) | Native filters, projections and grouped queries | [parquet-report.ts](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) |
 | [Native export](https://avytheone.github.io/foldy/docs/polars/#select-the-executor) | Write results inside Polars with create or replace mode | [write-parquet.ts](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |

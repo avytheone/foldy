@@ -5,6 +5,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
 import { Frame } from "@foldy/frame"
 import * as io from "@foldy/io"
+import * as files from "@foldy/io/files"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import * as stats from "@foldy/stats"
@@ -44,8 +45,8 @@ test("both translations keep the same section structure, demos and code", async 
 
 test("the references index public package members once in both languages", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
-  const members = Object.entries({ Frame, ...io, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
-    typeof value === "function" ? [name] : Object.keys(value).map(key => name + "." + key),
+  const members = Object.entries({ Frame, ...io, ...files, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
+    typeof value === "object" ? Object.keys(value).map(key => name + "." + key) : [name],
   )
   const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(Frame.literal(1)))
     .filter(key => key !== "constructor").map(key => "expr." + key)

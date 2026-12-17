@@ -48,4 +48,4 @@ console.log(await Effect.runPromise(check.pipe(Effect.provide(Frame.local))))
 
 У `SourceError` есть `file`, `operation` и `cause` для неверных параметров, открытия или чтения. У `RecordError` есть `address.file` и номер строки `address.record` с единицы. В `reason` будет `encoding`, `syntax`, `shape`, `schema` или `size`. В причине могут оказаться данные записи. Не выводите их в общедоступный журнал. Ошибка останавливает чтение.
 
-Этот формат и [CSV](csv.md) дают потоки для `Frame.local`. У [Polars](../../../polars/docs/ru/README.md) другой контракт источника. Для выгрузки подключите [приёмник](destinations.md).
+Этот формат и [CSV](csv.md) дают потоки для `Frame.local`. Для выгрузки подключите [приёмник](destinations.md). Для доверенного столбцового архива опишите [чтение Parquet](parquet.md) и подключите совместимого исполнителя.

@@ -1,11 +1,18 @@
 import { Effect, FileSystem, Layer, Schema, Stream } from "effect"
 import { Frame } from "@foldy/frame"
-import { type RecordError, Source, type SourceError } from "@foldy/io"
+import { external } from "@foldy/frame/adapter"
+import { Parquet, type RecordError, Source, type SourceError } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { expect, test } from "vitest"
 
+test("a file extension cannot make a different external source a Parquet scan", async () => {
+  const plan = external<{ id: number }>({ kind: "other.table", location: "sales.parquet", columns: ["id"] })
+  const failure = await Effect.runPromise(Frame.check(plan).pipe(Effect.provide(Polars.layerReadOnly), Effect.flip))
+  expect(failure).toMatchObject({ _tag: "UnsupportedOperation", operation: "other.table" })
+})
+
 test("path validation rejects URIs before driver access", async () => {
-  const check = (path: string) => Frame.check(Polars.scanParquet<{ id: number }>(path, { id: true }))
+  const check = (path: string) => Frame.check(Parquet.scan<{ id: number }>(path, { id: true }))
   const errors = await Effect.runPromise(Effect.forEach(
     ["https://example.invalid/in.parquet", "s3://bucket/in.parquet", "file:///tmp/in.parquet"],
     path => Effect.flip(check(path)),

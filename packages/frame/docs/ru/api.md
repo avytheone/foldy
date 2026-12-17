@@ -7,8 +7,8 @@
 | Импорт | Разделы |
 | --- | --- |
 | [`@foldy/frame`](#источники-frame) | [Запросы](#строки-столбцы-и-выражения), [агрегации](#группы-и-ряды), [соединения](#объединение-и-форма) и [выполнение](#выполнение-и-проверка) |
-| [`@foldy/io`](#csv-и-json-lines) | CSV, JSON Lines, потоки байтов и [файловые сервисы](#файловые-сервисы) |
-| [`@foldy/polars`](#polars-и-parquet) | Чтение Parquet, нативная запись и слои исполнителя |
+| [`@foldy/io`](#csv-и-json-lines) | CSV, JSON Lines, потоки байтов, [описание Parquet](#parquet) и [файловые сервисы](#файловые-сервисы) |
+| [`@foldy/polars`](#исполнитель-polars) | Слои исполнителя для нативных запросов и записи в Parquet |
 | [`@foldy/stats`](../../../stats/docs/ru/stats-api.md) | [Классы моделей](#классы-моделей), [распределения](../../../stats/docs/ru/stats-api.md#конструкторы-распределений), [тесты](../../../stats/docs/ru/stats-api.md#тесты-и-интервалы) и [диагностика](../../../stats/docs/ru/stats-api.md#диагностика-и-главные-компоненты) |
 | [`@foldy/forecast`](../../../forecast/docs/ru/forecast-api.md) | [Временные ряды](../../../forecast/docs/ru/README.md), [сглаживание](../../../forecast/docs/ru/smoothing.md), [ARIMA](../../../forecast/docs/ru/arima.md) и [проверка прогнозов](../../../forecast/docs/ru/backtesting.md) |
 | [`effect/reactivity`](#реактивные-запросы) | Подключение запросов и прогнозов к Effect Atom |
@@ -62,6 +62,16 @@
 | `Destination.jsonl` | `output, { schema, mode? }` | Приёмник для `Frame.run`. Кодирует по объекту на строку. |
 | `isLocalFilePath` | `value` | Проверяет форму локального пути без обращения к файлу. |
 
+## Parquet
+
+Импортируйте `Parquet` из `@foldy/io`. План можно построить без драйвера и подключить исполнителя при запуске. [Запрос к Parquet](../../../io/docs/ru/parquet.md) · [parquet.ts](../../../io/examples/parquet.ts)
+
+| Имя | Контракт |
+| --- | --- |
+| `Parquet.scan` | `Parquet.scan<Row>(path, { id: true, … })` → `Frame<Row>` для одного доверенного локального файла. Объявите все поля `Row` с учётом физических типов и допустимости пропусков. |
+| `Parquet.target` | `(path, { mode }?)` → нативная цель для `Frame.write`. Режим по умолчанию — `"create"`. Для замены используйте `"replace"`. |
+| `parquetKind` | Вид источника `"file.parquet"` для [авторов исполнителей](adapters.md). Импортируйте из `@foldy/io/files`. Там же доступны `Parquet`, `FileWriter` и `isLocalFilePath`. |
+
 ## Файловые сервисы
 
 Импортируйте `NodeFiles` из `@foldy/io/node` и объедините подходящий слой с `Frame.local`. Сервис `FileWriter` и ошибки доступны из `@foldy/io`. [Слои](layers.md) · [convert.ts](../../../io/examples/convert.ts)
@@ -78,14 +88,12 @@
 | `RecordError` | Поля `address` и `reason` указывают на ошибку кодировки, синтаксиса, формы, схемы или размера записи. |
 | `WriteError` | Поля `file` и `operation` показывают, где возникла ошибка подготовки, записи, публикации или очистки. |
 
-## Polars и Parquet
+## Исполнитель Polars
 
 Импортируйте `Polars` из `@foldy/polars`. Перед чтением проверьте поддержку операций через `Frame.check`. [Поддерживаемые запросы](../../../polars/docs/ru/README.md) · [parquet-report.ts](../../../polars/examples/parquet-report.ts) · [write-parquet.ts](../../../polars/examples/write-parquet.ts)
 
 | Имя | Контракт |
 | --- | --- |
-| `Polars.scanParquet` | `Polars.scanParquet<Row>(path, { id: true, … })` описывает доверенный локальный файл. Физические типы должны соответствовать `Row`. |
-| `Polars.sinkParquet` | `(path, { mode }?)` → нативная цель для `Frame.write`. Режим по умолчанию — `"create"`. |
 | `Polars.layerReadOnly` | Исполнитель для чтения. Нативная запись даёт `ExportDenied`. |
 | `Polars.layer` | Исполнитель с нативной записью через `NodeFiles.layerWriter`. |
 | `Polars.layerWithoutDependencies` | Подключите собственный `FileWriter` для подготовки и публикации файла. |
@@ -252,5 +260,5 @@
 | `Frame.ExecutorService` | Набор операций, которые реализует исполнитель. |
 | `Frame.Executor.make` | Реализуйте `check` и `execute`. Пропущенные операции завершаются ошибкой `UnsupportedOperation`. |
 | `Frame.Executor.of` | Проверяет тип полной реализации `Frame.ExecutorService`. |
-| `external` | `{ kind, location, columns }` описывает доверенный источник для конкретного исполнителя. |
+| `external` | `{ kind, location, columns }` описывает доверенный источник для исполнителей, поддерживающих этот `kind`. |
 | `decodedStream` | `(rows, schema?)` принимает поток уже декодированных строк. Необязательное дерево схемы задаёт метаданные столбцов. |

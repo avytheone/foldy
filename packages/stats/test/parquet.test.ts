@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
+import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Stats } from "@foldy/stats"
 import { Effect, Schema } from "effect"
@@ -18,7 +19,7 @@ test("a locally trained Sales layer scores an unlabeled Parquet schedule", async
       Effect.all([train, Frame.collect(upcoming), forecast]).pipe(Effect.provide(Frame.local)),
     )
     pl.DataFrame([...schedule]).withColumns(pl.col("visitors").cast(pl.Float64), pl.col("price").cast(pl.Float64)).writeParquet(file)
-    const scan = Polars.scanParquet<typeof schedule[number]>(file, { visitors: true, price: true, slot: true })
+    const scan = Parquet.scan<typeof schedule[number]>(file, { visitors: true, price: true, slot: true })
     const scored = await Effect.runPromise(Sales.predict(scan).pipe(
       Effect.flatMap(Frame.collect), Effect.provide(load(json)), Effect.provide(Polars.layerReadOnly),
     ))
@@ -37,7 +38,7 @@ test("fit, score and summarize on Parquet without changing executors", async () 
       ...row, q: reference.queue[i]!, hours: reference.hours[i]!, id: "s" + i, _foldy_0: "private",
     }))
     pl.DataFrame(data).withColumns(...["x", "q", "y", "hours"].map(key => pl.col(key).cast(pl.Float64))).writeParquet(file)
-    const source = Polars.scanParquet<typeof data[number]>(file, { x: true, q: true, y: true, hours: true, group: true, id: true, _foldy_0: true })
+    const source = Parquet.scan<typeof data[number]>(file, { x: true, q: true, y: true, hours: true, group: true, id: true, _foldy_0: true })
     const task = Effect.gen(function*() {
       const descriptive = yield* Stats.describe(source, { value: $ => $.x })
       expect(descriptive.variance).toBeCloseTo(reference.shape.variance, 10)

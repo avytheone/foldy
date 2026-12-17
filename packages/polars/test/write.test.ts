@@ -3,12 +3,12 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Cause, Effect, Exit, Layer } from "effect"
 import { Frame } from "@foldy/frame"
-import { FileWriter, WriteError } from "@foldy/io"
+import { FileWriter, Parquet, WriteError } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
 import { expect, test, vi } from "vitest"
 
-const scan = (path: string) => Polars.scanParquet<{ id: string; value: number | null }>(path, { id: true, value: true })
+const scan = (path: string) => Parquet.scan<{ id: string; value: number | null }>(path, { id: true, value: true })
 const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 async function withDir(f: (dir: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), "polars-write-"))
@@ -34,7 +34,7 @@ test("replace reads the previous version of the same file and preserves an empty
   pl.DataFrame({ id: ["a", "b"], value: [2, 7] }).writeParquet(path)
   await chmod(path, 0o600)
   const original = scan(path)
-  const target = Frame.fileTarget("parquet", path, { mode: "replace" })
+  const target = Parquet.target(path, { mode: "replace" })
   await run(Frame.write(original.pipe(Frame.where($ => $.value.gt(5))), target))
   expect((await stat(path)).mode & 0o777).toBe(0o600 & ~process.umask())
   expect(await run(Frame.collect(original))).toEqual([{ id: "b", value: 7 }])
@@ -47,7 +47,7 @@ test("preserves the original file on failure and never falls back to collecting 
   const path = join(dir, "keep.parquet")
   await writeFile(path, "before write")
   const missing = scan(join(dir, "missing.parquet"))
-  const dest = Frame.fileTarget("parquet", path, { mode: "replace" })
+  const dest = Parquet.target(path, { mode: "replace" })
   expect(await run(Effect.flip(Frame.write(missing, dest)))).toMatchObject({ _tag: "ExecutionFailed" })
   expect(await run(Effect.flip(Frame.write(missing, Frame.fileTarget("csv", path))))).toMatchObject({ _tag: "UnsupportedOperation" })
   expect(await Effect.runPromise(Effect.flip(Frame.write(missing, dest)).pipe(Effect.provide(Frame.local)))).toMatchObject({ _tag: "UnsupportedOperation" })
@@ -57,7 +57,7 @@ test("preserves the original file on failure and never falls back to collecting 
 
 test("a read-only layer rejects writes before opening the input", () => withDir(async dir => {
   const input = join(dir, "source.parquet")
-  const target = Polars.sinkParquet(join(dir, "output.parquet"))
+  const target = Parquet.target(join(dir, "output.parquet"))
   const read = scan(input)
   const write = read.pipe(Frame.write(target))
   expect(await Effect.runPromise(write.pipe(Effect.flip, Effect.provide(Polars.layerReadOnly)))).toMatchObject({
@@ -69,7 +69,7 @@ test("a read-only layer rejects writes before opening the input", () => withDir(
 }))
 
 test("the layer can replace publication and unsupported plans never reach the writer", () => withDir(async dir => {
-  const target = Polars.sinkParquet(join(dir, "output.parquet"))
+  const target = Parquet.target(join(dir, "output.parquet"))
   const denied = new WriteError({ file: target.path, operation: "stage", cause: "read-only volume" })
   const paths: string[] = []
   const writer = Layer.succeed(FileWriter, {
@@ -108,7 +108,7 @@ test("interruption during sinkParquet waits for the driver and skips publication
   const controller = new AbortController()
   try {
     const result = Effect.runPromiseExit(scan(input).pipe(
-      Frame.write(Polars.sinkParquet(output, { mode: "replace" })), Effect.provide(Polars.layer),
+      Frame.write(Parquet.target(output, { mode: "replace" })), Effect.provide(Polars.layer),
     ), { signal: controller.signal })
     await entered.promise
     controller.abort()
