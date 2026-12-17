@@ -4,6 +4,7 @@
 > Typed. Composable. Reproducible. Reactive.
 
 All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.
+All Foldy libraries share one version. We use 0.0.* for local builds. The first npm release will be 0.1.0.
 
 With TypeScript and Effect 4, use `import { Frame } from "@foldy/frame"` for all query operations and types.
 Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for in-memory rows).
