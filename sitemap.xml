@@ -65,6 +65,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/quantile/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/examples/stats/offer-prices/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/stats/lead-times/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/stats/release-profile/</loc></url>
@@ -85,6 +86,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/forecast/relay/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/examples/forecast/week-11/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/forecast/components/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/forecast/changes/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/forecast/backtest/</loc></url>
@@ -156,6 +158,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/quantile/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/offer-prices/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/lead-times/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-interval/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/release-profile/</loc></url>
@@ -176,6 +179,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/booth-hours/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-errors/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/forecast/relay/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/examples/forecast/week-11/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/forecast/components/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/forecast/changes/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/</loc></url>

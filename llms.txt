@@ -11,7 +11,9 @@ Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame
 Use `import { Selection } from "@foldy/frame/selection"` for standalone rules. With Offer = Schema.Struct(fields).pipe(Selection.withOptics), Offer.optic("price") and Offer.optic($ => $.price) return a typed field. Frame.field also accepts a plain struct.
 Use Selection.where(Offer, predicate).select(price) to choose one field on matching rows. Frame.select(choice) reads it. Frame.update(choice, change) retains all other cells. Selection.slice and Selection.takeAt support positional reads. Use field.read in selectors and field.lens with Frame.vary for in-memory scenarios.
 Use `import { Parquet } from "@foldy/io"` for trusted local files. `Parquet.scan<Row>(path, columns)` declares a `file.parquet` source. Provide Polars.layerReadOnly to read or Polars.layer for `Frame.write(plan, Parquet.target(output))`.
+Pass field optics directly to Stats.describe(price), Stats.correlation({ x: price, y: copies }) and named maps such as predictors: { price }. Use Frame.select(selection) before analysis. Existing selectors and field.read are supported.
 Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.
+Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nine forecast constructors accept numeric field optics, selectors or a mix. Use Frame.select before training to set a cutoff. Keep time keys unique and evenly spaced.
 
 - [Repository and local setup](https://github.com/avytheone/foldy)
 - [Russian guides](https://avytheone.github.io/foldy/ru/docs/)
@@ -113,6 +115,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Move the report to Parquet](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) ([polars/examples/parquet-report.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/polars/examples/parquet-report.ts))
 - [Save totals inside Polars](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) ([polars/examples/write-parquet.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/polars/examples/write-parquet.ts))
 - [How long do deliveries take?](https://avytheone.github.io/foldy/docs/examples/frame/quantile/) ([frame/examples/quantile.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/quantile.ts))
+- [Analyze in-stock prices](https://avytheone.github.io/foldy/docs/examples/stats/offer-prices/) ([stats/examples/offer-prices.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/offer-prices.ts))
 - [Count slow shipments](https://avytheone.github.io/foldy/docs/examples/stats/lead-times/) ([stats/examples/lead-times.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/lead-times.ts))
 - [Can we rely on a promotion?](https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/) ([stats/examples/weekly-interval.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/weekly-interval.ts))
 - [Compare listening and buying](https://avytheone.github.io/foldy/docs/examples/stats/release-profile/) ([stats/examples/release-profile.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/release-profile.ts))
@@ -133,6 +136,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Compare equal hours](https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/) ([stats/examples/booth-hours.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/booth-hours.ts))
 - [Find the most influential shift](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) ([stats/examples/weekly-errors.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/stats/examples/weekly-errors.ts))
 - [Repeat the last week](https://avytheone.github.io/foldy/docs/examples/forecast/relay/) ([forecast/examples/relay.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/relay.ts))
+- [Stop the series at day 70](https://avytheone.github.io/foldy/docs/examples/forecast/week-11/) ([forecast/examples/week-11.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/week-11.ts))
 - [Explain the Saturday peak](https://avytheone.github.io/foldy/docs/examples/forecast/components/) ([forecast/examples/components.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/components.ts))
 - [Find a weekly pattern in forecast errors](https://avytheone.github.io/foldy/docs/examples/forecast/changes/) ([forecast/examples/changes.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/changes.ts))
 - [Replay seven Sunday orders](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) ([forecast/examples/backtest.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/examples/backtest.ts))
