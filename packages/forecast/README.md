@@ -41,7 +41,9 @@ The next seven forecasts are **4, 3, 3, 4, 6, 10, 5**, totaling 35 copies. The i
 
 ## Run locally
 
-Before the first release, run the examples from the repository root. The library uses `@foldy/frame`, `@foldy/stats` and Effect.
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+
+Run the examples from the repository root. The library uses `@foldy/frame`, `@foldy/stats` and Effect.
 
 ```sh
 bun install --frozen-lockfile

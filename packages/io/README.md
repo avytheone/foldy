@@ -28,7 +28,9 @@ Import `NodeFiles` from `@foldy/io/node`. Supply `Layer.merge(Frame.local, NodeF
 
 ## Run from source
 
-Before the first npm release, [set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+
+[Set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
 
 ```sh
 bun packages/io/examples/bytes.ts

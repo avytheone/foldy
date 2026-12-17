@@ -120,9 +120,11 @@ Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns a
 
 ## Run locally
 
-We’ll publish Foldy’s packages under [`@foldy` on npm](https://www.npmjs.com/org/foldy). The package named `foldy` belongs to a different project.
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-Until the first release, run the examples from this repository. Install Git and [Bun](https://bun.sh/), then run these commands in a terminal. Bun links `@foldy/frame` and the other packages locally.
+We’ll publish the libraries under [`@foldy` on npm](https://www.npmjs.com/org/foldy). The package named `foldy` belongs to a different project.
+
+For now, run the examples from this repository. Install Git and [Bun](https://bun.sh/), then run these commands in a terminal. Bun links `@foldy/frame` and the other packages locally.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git

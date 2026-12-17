@@ -1,0 +1,12 @@
+{
+  "baseBranch": "main",
+  "changedFilePatterns": ["src/**", "package.json"],
+  "fixed": [
+    ["@foldy/frame", "@foldy/io", "@foldy/polars", "@foldy/stats", "@foldy/forecast"]
+  ],
+  "ignore": ["@foldy/www"],
+  "privatePackages": { "version": true, "tag": false },
+  "changelog": false,
+  "commit": false,
+  "format": false
+}

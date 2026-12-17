@@ -6,7 +6,9 @@ It’s five minutes to closing at Side B. The distributor wants tonight’s orde
 
 > **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
 
-The `@foldy` packages aren’t on npm yet. To run the example from the repository, install Git and [Bun](https://bun.sh/), then run these commands in a terminal.
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+
+To run the example from the repository, install Git and [Bun](https://bun.sh/), then run these commands in a terminal.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git

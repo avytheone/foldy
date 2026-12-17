@@ -82,7 +82,9 @@ console.log(result.n, result.dropped, result.estimate, result.confidenceInterval
 
 ## Запуск из исходников
 
-До первого релиза в npm [подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команды из корня репозитория.
+У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
+
+[Подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команды из корня репозитория.
 
 ```sh
 bun packages/stats/examples/sales.ts

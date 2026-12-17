@@ -13,6 +13,7 @@ body:
         - "@foldy/io"
         - "@foldy/polars"
         - "@foldy/stats"
+        - "@foldy/forecast"
         - Website
         - Unsure
     validations:
@@ -41,4 +42,4 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Foldy version or commit, Effect version, runtime or browser, OS and CPU architecture.
+      description: Foldy commit for local 0.0.* builds (git rev-parse --short HEAD) or package version, Effect version, runtime or browser, OS and CPU architecture.

@@ -74,6 +74,22 @@ test("the references index public package members once in both languages", async
   assert.deepEqual(translations[0], translations[1])
 })
 
+test("the setup guide and READMEs agree with the site on package versions", async () => {
+  for (const lang of languages) {
+    const readme = lang === "en" ? "README.md" : "README.ru.md"
+    const files = [
+      "../" + readme,
+      lang === "en" ? "../CONTRIBUTING.md" : "../CONTRIBUTING.ru.md",
+      ...libraries.map(pkg => pkg + "/" + readme),
+      guides.find(guide => guide.slug === "start")!.source(lang),
+    ]
+    for (const file of files) {
+      const source = await readFile(new URL(file, packages), "utf8")
+      assert.ok(source.replaceAll("`", "").includes(project.release[lang]), file)
+    }
+  }
+})
+
 test("guide and README links resolve in the selected locale and cover every example", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
   for (const lang of languages) {

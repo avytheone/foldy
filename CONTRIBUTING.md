@@ -14,7 +14,7 @@ bun packages/frame/examples/shelf.ts
 bun run --cwd packages/frame test
 ```
 
-For a bug report, include a small input, the query, expected and actual output, and your runtime and Effect versions. Use synthetic data. Remove file paths, secrets and personal information from errors before posting.
+For a bug report, include a small input, the query, expected and actual output, your Foldy commit (`git rev-parse --short HEAD`), and your runtime and Effect versions. Several local builds may share the same version. Use synthetic data. Remove file paths, secrets and personal information from errors before posting.
 
 ## Choose the right boundary
 
@@ -43,6 +43,26 @@ The tests compare Foldy with [checked-in reference values](packages/stats/test/r
 
 The [forecast generator](packages/forecast/test/reference.py) produces [separate fixtures](packages/forecast/test/reference.json). Document initialization, the estimation window and the variance used for each lead and for the total.
 
+## Package versions
+
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+
+[Changesets](https://changesets.dev/guide/fixed-packages) treats `frame`, `io`, `polars`, `stats` and `forecast` as [one fixed group](.changeset/config.json). A change in one library bumps all five together. The workspace root and website keep their own versions. Use `workspace:*` for dependencies between libraries. The local build writes exact versions into the archives.
+
+For regular pull requests, leave the versions alone. Changesets looks for edits to each library’s `src/` and `package.json` when suggesting packages. Documentation changes need no changeset. `bun run test` includes `bun run check:versions`, which tests both version steps in a temporary workspace.
+
+Maintainers can prepare one changeset for the whole build. To advance the local patch version, run these commands from the repository root.
+
+```sh
+bun run changeset add --patch @foldy/forecast -m "Update the sales forecast"
+bun run changeset status
+bun run release:version
+```
+
+Choose the library you changed and describe the change in English. Review the plan before running the last command. It consumes the pending changesets, updates all five manifests and refreshes `bun.lock`. It does not generate changelogs, commit, tag or publish.
+
+Reserve `--minor` for the first npm release. From any `0.0.*` build it selects `0.1.0` for the group. The libraries stay private during local development. Publishing requires a separate step using the compiled archives.
+
 ## Try a local package build
 
 `bun run pack:local` uses the npm CLI to create five ESM archives with TypeScript declarations in `dist/npm/`. Before packaging, it checks that applications can export model classes and emit their own declarations against the compiled libraries using Node resolution. The archives keep `private: true` and can be installed from disk. No registry upload is involved.
@@ -51,7 +71,8 @@ In a **separate** test project, point `FOLDY` at your checkout. Install only the
 
 ```sh
 FOLDY=/path/to/foldy
-npm install effect@4.2.1 "$FOLDY"/dist/npm/foldy-frame-*.tgz "$FOLDY"/dist/npm/foldy-io-*.tgz
+VERSION=$(node -p 'require(process.argv[1]).version' "$FOLDY/packages/frame/package.json")
+npm install effect@4.2.1 "$FOLDY/dist/npm/foldy-frame-$VERSION.tgz" "$FOLDY/dist/npm/foldy-io-$VERSION.tgz"
 ```
 
 When testing Polars, include the `frame`, `io` and `polars` archives in the same install. The `stats` archive needs `frame`. For `forecast`, include both `frame` and `stats`.

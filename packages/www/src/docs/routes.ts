@@ -9,6 +9,10 @@ export const project = {
     en: "All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.",
     ru: "До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны. API и поведение могут измениться в любой момент без предупреждения.",
   },
+  release: {
+    en: "All Foldy libraries share one version. We use 0.0.* for local builds. The first npm release will be 0.1.0.",
+    ru: "У всех библиотек Foldy общая версия. Серия 0.0.* предназначена для локальных сборок. В npm первой выйдет версия 0.1.0.",
+  },
   scope: "@foldy",
   repo: "avytheone/foldy",
   origin: "https://avytheone.github.io",

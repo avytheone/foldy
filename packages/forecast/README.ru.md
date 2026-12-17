@@ -41,7 +41,9 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
 
 ## Запустите локально
 
-До первого релиза запускайте примеры из корня репозитория. Для библиотеки нужны `@foldy/frame`, `@foldy/stats` и Effect.
+У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
+
+Запускайте примеры из корня репозитория. Для библиотеки нужны `@foldy/frame`, `@foldy/stats` и Effect.
 
 ```sh
 bun install --frozen-lockfile

@@ -38,7 +38,9 @@ console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
 
 ## Запуск из исходников
 
-До первого релиза в npm [установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
+
+[Установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
 
 ```sh
 bun packages/frame/examples/shelf.ts

@@ -1,6 +1,8 @@
+import { deepStrictEqual } from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
+import changesets from "../.changeset/config.json"
 
 const packages = ["frame", "io", "polars", "stats", "forecast"]
 const output = resolve("dist/npm")
@@ -28,9 +30,14 @@ const js = (file: string) => file.replace(/\.ts$/, ".js")
 const types = (file: string) => file.replace(/\.ts$/, ".d.ts")
 
 try {
-  execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", modules], { stdio: "inherit" })
   const inputs = await Promise.all(packages.map(manifest))
   const versions = new Map(inputs.map(input => [input.name, input.version]))
+  deepStrictEqual(changesets.fixed.map(group => new Set(group)), [new Set(versions.keys())],
+    "Changesets and pack:local must cover the same Foldy libraries")
+  if (new Set(versions.values()).size !== 1) {
+    throw new Error("Foldy libraries must share a version. Found " + inputs.map(pkg => pkg.name + "@" + pkg.version).join(", "))
+  }
+  execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", modules], { stdio: "inherit" })
   for (const [i, input] of inputs.entries()) {
     const pkg = packages[i]!
     const dir = join(modules, pkg)
@@ -39,9 +46,10 @@ try {
     for (const dependencies of [metadata.dependencies, metadata.peerDependencies]) {
       if (!dependencies) continue
       for (const [name, range] of Object.entries(dependencies)) {
-        if (range !== "workspace:*") continue
         const version = versions.get(name)
+        if (!version && !range.startsWith("workspace:")) continue
         if (!version) throw new Error("Missing local dependency " + name)
+        if (range !== "workspace:*") throw new Error(input.name + " must reference " + name + " via workspace:*")
         dependencies[name] = version
       }
     }

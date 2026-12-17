@@ -10,9 +10,11 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "bun run --workspaces test",
+    "test": "bun run check:versions && bun run --workspaces test",
     "typecheck": "tsc --noEmit",
     "check:examples": "bun scripts/check-examples.ts",
+    "check:versions": "bun scripts/check-versions.ts",
+    "release:version": "changeset version && bun install --lockfile-only",
     "pack:local": "bun scripts/pack.ts",
     "docs:dev": "bun run --cwd packages/www dev",
     "docs:build": "bun run --cwd packages/www build",
@@ -20,6 +22,7 @@
     "docs:check": "bun run --cwd packages/www check"
   },
   "devDependencies": {
+    "@changesets/cli": "3.2.0",
     "@foldy/forecast": "workspace:*",
     "@foldy/frame": "workspace:*",
     "@foldy/io": "workspace:*",

@@ -14,6 +14,7 @@ export const GET: APIRoute = () => {
     "> Typed. Composable. Reproducible. Reactive.",
     "",
     project.stability.en,
+    project.release.en,
     "",
     'With TypeScript and Effect 4, use `import { Frame } from "@foldy/frame"` for all query operations and types.',
     "Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for in-memory rows).",
