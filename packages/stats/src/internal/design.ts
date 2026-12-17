@@ -1,4 +1,4 @@
-import type { Expr, Frame } from "@foldy/frame"
+import type { Frame } from "@foldy/frame"
 import { rowExpressionScope, selectFloat64, type ScopedColumns } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { calculation, fail, probability } from "../error.ts"
@@ -33,7 +33,7 @@ export interface Design<K extends string> extends SampleSize {
   readonly features: readonly Feature<K>[]
   readonly intercept: boolean
   readonly expressions: ScopedColumns<number | null | undefined, K>
-  readonly exposureExpression: Expr<number | null | undefined> | undefined
+  readonly exposureExpression: Frame.Expr<number | null | undefined> | undefined
   readonly exposure: readonly number[] | undefined
   readonly confidence: number
 }
@@ -64,7 +64,7 @@ export function prepareDesign<A extends object, K extends string>(
   }
   const label = fresh("response")
   spec[label] = family === "binomial" ? "binary" : family === "poisson" ? "count" : "number"
-  const selected: Array<readonly [string, Expr<unknown>]> = [...predictors, [label, response]]
+  const selected: Array<readonly [string, Frame.Expr<unknown>]> = [...predictors, [label, response]]
   let keyLabel: string | undefined
   if (key !== undefined) {
     const id = selecting("key", () => key(fields))
@@ -73,7 +73,7 @@ export function prepareDesign<A extends object, K extends string>(
     spec[keyLabel] = "category"
     selected.push([keyLabel, id])
   }
-  let exposureLabel: string | undefined, exposureExpression: Expr<number | null | undefined> | undefined
+  let exposureLabel: string | undefined, exposureExpression: Frame.Expr<number | null | undefined> | undefined
   const exposure = options.exposure
   if (exposure !== undefined) {
     if (family !== "poisson" || typeof exposure !== "function") fail("InvalidArgument", "Only Poisson regression accepts an exposure selector")

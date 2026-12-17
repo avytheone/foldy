@@ -1,21 +1,21 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 layer(Frame.local)("Concatenating batches", it => {
   it.effect("appends inputs in order, including empty inputs and repeated queries", () => Effect.gen(function*() {
     const morning = Frame.fromRows([{ route: "T7", delay: null }, { route: "M2", delay: 0 }])
     const empty = Frame.fromRows<{ route: string; delay: number }>([])
     const evening = Frame.fromRows([{ code: "M2", minutes: 4 }]).pipe(
-      Columns.select($ => ({ delay: $.minutes, route: $.code })),
+      Frame.select($ => ({ delay: $.minutes, route: $.code })),
     )
     const day = Frame.concat(empty, morning, Frame.concat(empty, evening), morning)
     expect(yield* Frame.collect(day)).toEqual([
       { route: "T7", delay: null }, { route: "M2", delay: 0 }, { route: "M2", delay: 4 },
       { route: "T7", delay: null }, { route: "M2", delay: 0 },
     ])
-    const counts = day.pipe(Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ n: Agg.count() })),
-      Rows.orderBy($ => [$.route.asc()]))
+    const counts = day.pipe(Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ n: Frame.count() })),
+      Frame.orderBy($ => [$.route.asc()]))
     expect(yield* Frame.collect(counts)).toEqual([{ route: "M2", n: 3 }, { route: "T7", n: 2 }])
     expect(yield* Frame.collect(Frame.concat(evening))).toEqual([{ route: "M2", delay: 4 }])
     expect(yield* Frame.collect(Frame.concat(empty, empty))).toEqual([])
@@ -23,7 +23,7 @@ layer(Frame.local)("Concatenating batches", it => {
 
   it.effect("shares one output limit across inputs and skips unused tail calculations", () => Effect.gen(function*() {
     const part = (ids: ReadonlyArray<number>) => Frame.fromRows(ids.map(id => ({ id })))
-    const tail = Frame.fromRows([{ get id(): number { throw new Error("unexpected read") } }]).pipe(Columns.select($ => ({ id: $.id })))
+    const tail = Frame.fromRows([{ get id(): number { throw new Error("unexpected read") } }]).pipe(Frame.select($ => ({ id: $.id })))
     const head = Frame.concat(part([3, 1]), part([]), part([2, 2]))
     const all = Frame.concat(head, tail)
     const prefix = [{ id: 3 }, { id: 1 }, { id: 2 }]
@@ -57,16 +57,16 @@ layer(Frame.local)("Concatenating batches", it => {
     expect(yield* Effect.flip(Frame.collect(unread.pipe(Frame.limit(0))))).toBeInstanceOf(Schema.SchemaError)
   }))
 
-  it.effect("requires explicit renaming with Columns.select to align different field names", () => Effect.gen(function*() {
+  it.effect("requires explicit renaming with Frame.select to align different field names", () => Effect.gen(function*() {
     const events = Frame.fromRows([{ route: "M2" }])
     const other = Frame.fromRows([{ code: "T7" }])
-    const known = Frame.concat(events.pipe(Columns.select($ => ({ route: $.route }))), Frame.fromRows([]),
-      other.pipe(Columns.select($ => ({ code: $.code }))))
+    const known = Frame.concat(events.pipe(Frame.select($ => ({ route: $.route }))), Frame.fromRows([]),
+      other.pipe(Frame.select($ => ({ code: $.code }))))
     expect(yield* Effect.flip(Frame.check(known))).toMatchObject({ _tag: "InvalidPlan", message: expect.stringMatching(/concat.*select/i) })
     const open = Frame.concat(events, other)
     yield* Frame.check(open)
     expect(yield* Effect.flip(Frame.preview(open, { rows: 1 }))).toMatchObject({ _tag: "InvalidPlan" })
-    expect(yield* Frame.collect(Frame.concat(events, other.pipe(Columns.select($ => ({ route: $.code }))))))
+    expect(yield* Frame.collect(Frame.concat(events, other.pipe(Frame.select($ => ({ route: $.code }))))))
       .toEqual([{ route: "M2" }, { route: "T7" }])
   }))
 

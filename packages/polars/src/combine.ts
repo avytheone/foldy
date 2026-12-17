@@ -1,4 +1,4 @@
-import { DataViolation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import pl from "nodejs-polars"
 import { unsupported } from "./shared.ts"
 
@@ -96,10 +96,10 @@ export async function joinFrames(
   const rightUnique = cardinality === "one-to-one" || cardinality === "many-to-one"
   const leftUnique = cardinality === "one-to-one" || cardinality === "one-to-many"
   if (rightUnique && await duplicate(right)) {
-    throw new DataViolation({ rule: "duplicate-join-key", message: `Frame.join ${cardinality} requires unique keys on the right input` })
+    throw new Frame.DataViolation({ rule: "duplicate-join-key", message: `Frame.join ${cardinality} requires unique keys on the right input` })
   }
   if (leftUnique && await duplicate(left)) {
-    throw new DataViolation({ rule: "duplicate-join-key", message: `Frame.join ${cardinality} requires unique keys on the left input` })
+    throw new Frame.DataViolation({ rule: "duplicate-join-key", message: `Frame.join ${cardinality} requires unique keys on the left input` })
   }
   const result = left.join(right, {
     on: [...keys], how, coalesce: true, nullsEqual: false, maintainOrder: "left_right", allowParallel: false,

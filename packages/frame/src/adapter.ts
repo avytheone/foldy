@@ -1,3 +1,11 @@
+// TypeScript needs a public path to name inferred types in consumers' .d.ts files.
+// Keep these re-exports type-only so Frame remains the single query API.
+export type * from "./api.ts"
+export type { Query } from "./internal/query.ts"
+export type { ExprValue } from "./expr.ts"
+export type { Literal } from "./internal/expression.ts"
+export type { LagWindow, NamedFilter, WholePartitionWindow } from "./frame.ts"
+
 export { decodedStream, external } from "./source.ts"
 export { type ColumnSchemas, type RequiredColumns, extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat64 } from "./frame.ts"
 export { histogram } from "./agg.ts"

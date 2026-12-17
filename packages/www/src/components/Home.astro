@@ -58,7 +58,7 @@ const future = [
     <div class="wrap ecosystem">
       <section>
         <h2>{en ? "Packages" : "Пакеты"}</h2>
-        <p>{en ? "Run the workspace locally before the first release." : "До первого релиза запускайте примеры из репозитория."} <a href={url(lang, "docs/start")}>{en ? "Set up Foldy" : "Подготовить окружение"}</a></p>
+        <p>{project.stability[lang]} <a href={url(lang, "docs/start")}>{en ? "Run examples locally" : "Запустить примеры локально"}</a></p>
         <div class="package-list">
           {packages.map(([pkg, to, text, ru]) => <a href={url(lang, "docs/" + to)}>
             <div><h3><span>{project.scope}/</span>{pkg}</h3><p>{en ? text : ru}</p></div><Icon name="arrow" size={24}/>

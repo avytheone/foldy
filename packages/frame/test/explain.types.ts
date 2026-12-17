@@ -1,4 +1,4 @@
-import { Frame, type PlanNodeView, type PlanView } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Context } from "effect"
 import { expectTypeOf } from "vitest"
 
@@ -6,13 +6,13 @@ class Archive extends Context.Service<Archive, string>()("test/explain/Archive")
 
 export function explainContract(report: Frame<{ readonly id: string }, "archive-error", Archive>) {
   const view = Frame.explain(report)
-  expectTypeOf(view).toEqualTypeOf<PlanView>()
-  expectTypeOf<PlanView>().toEqualTypeOf<{
+  expectTypeOf(view).toEqualTypeOf<Frame.PlanView>()
+  expectTypeOf<Frame.PlanView>().toEqualTypeOf<{
     readonly root: string
-    readonly nodes: ReadonlyArray<PlanNodeView>
+    readonly nodes: ReadonlyArray<Frame.PlanNodeView>
     readonly requires: ReadonlyArray<string>
   }>()
-  expectTypeOf<PlanNodeView>().toEqualTypeOf<{
+  expectTypeOf<Frame.PlanNodeView>().toEqualTypeOf<{
     readonly id: string
     readonly kind: string
     readonly name?: string

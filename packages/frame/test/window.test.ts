@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Expr, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 type Arrival = { route: string | null; id: string; scheduled: string; delay: number | null }
 const journal: ReadonlyArray<Arrival> = [
@@ -17,9 +17,9 @@ const withPrevious = <E, R>(arrivals: Frame<Arrival, E, R>) => arrivals.pipe(Fra
   derive: ($, w) => ({ previous: w.lag($.id), previousDelay: w.lag($.delay), change: $.delay.sub(w.lag($.delay)) }),
 }))
 const latePairs = <E, R>(arrivals: Frame<Arrival, E, R>) => withPrevious(arrivals).pipe(
-  Rows.where($ => $.delay.gt(5).and($.previousDelay.gt(5))),
-  Rows.orderBy($ => [$.id.asc()]),
-  Columns.select($ => ({ first: $.previous, second: $.id })),
+  Frame.where($ => $.delay.gt(5).and($.previousDelay.gt(5))),
+  Frame.orderBy($ => [$.id.asc()]),
+  Frame.select($ => ({ first: $.previous, second: $.id })),
 )
 
 layer(Frame.local)("Windows", it => {
@@ -49,7 +49,7 @@ layer(Frame.local)("Windows", it => {
       partitionBy: $ => [$.route], frame: "whole-partition",
       derive: ($, w) => {
         const peak = w.max($.delay)
-        return { peak, below: peak.sub($.delay), atPeak: Expr.ifElse($.delay.eq(peak), true, false) }
+        return { peak, below: peak.sub($.delay), atPeak: Frame.ifElse($.delay.eq(peak), true, false) }
       },
     }))
     const result = yield* Frame.collect(peaks)
@@ -57,14 +57,14 @@ layer(Frame.local)("Windows", it => {
       ["d", 9, 3, false], ["x", 0, 0, true], ["b", 9, null, false], ["a", 9, 2, false], ["c", 9, 0, true],
       ["u", null, null, false], ["v", null, null, false],
     ])
-    const count = peaks.pipe(Frame.summarize($ => ({ atPeak: Agg.countWhere($.atPeak) })))
+    const count = peaks.pipe(Frame.summarize($ => ({ atPeak: Frame.countWhere($.atPeak) })))
     expect(yield* Frame.collect(count)).toEqual([{ atPeak: 2 }])
   }))
 
   it.effect("empty keys form a single window and later windows can see earlier columns", () => Effect.gen(function*() {
     const report = withPrevious(Frame.fromRows(journal)).pipe(Frame.window({
       partitionBy: () => [], frame: "whole-partition", derive: ($, w) => ({ largestRise: w.max($.change) }),
-    }), Columns.select($ => ({ id: $.id, largestRise: $.largestRise })))
+    }), Frame.select($ => ({ id: $.id, largestRise: $.largestRise })))
     expect(yield* Frame.preview(report, { rows: 2 })).toEqual([{ id: "d", largestRise: -3 }, { id: "x", largestRise: -3 }])
     const empty = withPrevious(Frame.fromRows<Arrival>([]))
     expect(yield* Frame.collect(empty)).toEqual([])
@@ -72,20 +72,20 @@ layer(Frame.local)("Windows", it => {
 
   it.effect("a window can replace a summary column and all formulas see the previous row", () => Effect.gen(function*() {
     const counts = Frame.fromRows(journal).pipe(
-      Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ n: Agg.count() })),
+      Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ n: Frame.count() })),
     )
     const report = counts.pipe(Frame.window({
       partitionBy: () => [], frame: "whole-partition",
-      derive: ($, w) => ({ n: Expr.ratio($.n, w.max($.n)), before: $.n }),
-    }), Rows.orderBy($ => [$.route.asc()]))
+      derive: ($, w) => ({ n: Frame.ratio($.n, w.max($.n)), before: $.n }),
+    }), Frame.orderBy($ => [$.route.asc()]))
     expect(yield* Frame.collect(report)).toEqual([
       { route: "M2", n: 1, before: 4 }, { route: "T7", n: 0.25, before: 1 },
     ])
   }))
 
   it.effect("foreign fields in a partition, order or argument fail planning before reading", () => Effect.gen(function*() {
-    let foreign: Expr<number> = Expr.literal(0)
-    Frame.fromRows([{ n: 1 }]).pipe(Columns.select($ => ({ n: foreign = $.n })))
+    let foreign: Frame.Expr<number> = Frame.literal(0)
+    Frame.fromRows([{ n: 1 }]).pipe(Frame.select($ => ({ n: foreign = $.n })))
     const source = Frame.fromRows([{ n: NaN }], { schema: Schema.Struct({ n: Schema.Finite }) })
     const plans: ReadonlyArray<Frame<object, Schema.SchemaError>> = [
       source.pipe(Frame.window({ partitionBy: () => [foreign], frame: "whole-partition", derive: ($, w) => ({ peak: w.max($.n) }) })),

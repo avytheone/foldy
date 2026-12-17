@@ -1,4 +1,4 @@
-import type { Executor, Frame, FrameError } from "@foldy/frame"
+import type { Frame } from "@foldy/frame"
 import { Context, type Effect, pipe } from "effect"
 import { expectTypeOf } from "vitest"
 import { Stats, type StatsError, type BootstrapMeanResult, type PcaFit } from "@foldy/stats"
@@ -52,7 +52,7 @@ export function computationContract(input: Frame.Materialized<Training>, rows: r
     orient: { rule: "first-significant-loading", tolerance: 1e-8 },
     onConstant: "reject",
   }))
-  expectTypeOf(fit).toEqualTypeOf<Effect.Effect<PcaFit<Training, "x" | "y", "first">, FrameError | StatsError, Executor>>()
+  expectTypeOf(fit).toEqualTypeOf<Effect.Effect<PcaFit<Training, "x" | "y", "first">, Frame.Failure | StatsError, Frame.Executor>>()
   const interval = pipe(rows, Stats.bootstrapMean({ value: row => row.y, clusterBy: row => row.id }))
   expectTypeOf(interval).toEqualTypeOf<Effect.Effect<BootstrapMeanResult, StatsError>>()
 }

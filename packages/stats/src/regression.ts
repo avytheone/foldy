@@ -1,4 +1,4 @@
-import type { Executor, Frame, FrameError } from "@foldy/frame"
+import type { Frame } from "@foldy/frame"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, fail, finite, probability, result, StatsError } from "./error.ts"
@@ -209,7 +209,7 @@ export const ols: {
     Analysis<OlsFit<A, K>, E, R>
 } = dual(2, Effect.fn("Stats.ols")(function*<A extends object, E, R, K extends string>(
   input: Frame<A, E, R>, options: OlsOptions<A, K>,
-): Effect.fn.Return<OlsFit<A, K>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<OlsFit<A, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const covariance = yield* calculation(() => covarianceOf(options?.covariance))
   const design = yield* training(input, "gaussian", options)
   return yield* calculation(() => linear(design, covariance).fit)
@@ -222,7 +222,7 @@ export const glm: {
     Analysis<GlmFit<A, K, F>, E, R>
 } = dual(2, Effect.fn("Stats.glm")(function*<A extends object, E, R, K extends string>(
   input: Frame<A, E, R>, options: GlmOptions<A, K>,
-): Effect.fn.Return<GlmFit<A, K>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<GlmFit<A, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const settings = yield* calculation(() => glmSettings(options))
   const design = yield* training(input, settings.family, options)
   return yield* generalized(design, settings)

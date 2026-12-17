@@ -1,5 +1,5 @@
 import { Context, Effect, type FileSystem, type Layer, type Path, Schema, type Sink, type Stream } from "effect"
-import { type Executor, Frame, type FrameError, type InvalidPlan } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Destination, type FileError, FileWriter, type RecordError, Source, type SourceError } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { expectTypeOf } from "vitest"
@@ -27,7 +27,7 @@ export function types(
   expectTypeOf(csv).toEqualTypeOf<Output>()
   expectTypeOf(jsonl).toEqualTypeOf<Output>()
   const encoded = Destination.csv({ name: "wire", sink }, { schema, columns: ["wire_n"] })
-  type Bytes = Sink.Sink<number, Row, never, InvalidPlan | RecordError | "rejected", Encode | Transport>
+  type Bytes = Sink.Sink<number, Row, never, Frame.InvalidPlan | RecordError | "rejected", Encode | Transport>
   expectTypeOf(encoded).toEqualTypeOf<Bytes>()
   expectTypeOf(Destination.jsonl({ name: "wire", sink }, { schema })).toEqualTypeOf<Bytes>()
   const source = Source.csv({ bytes, name: "test" }, { schema })
@@ -35,10 +35,10 @@ export function types(
   expectTypeOf(source).toEqualTypeOf<Plan>()
   expectTypeOf(Source.jsonl({ bytes, name: "test" }, { schema })).toEqualTypeOf<Plan>()
   expectTypeOf(source.pipe(Frame.run(encoded))).toEqualTypeOf<Effect.Effect<
-    number, FrameError | SourceError | RecordError | "offline" | "rejected", Input | Encode | Decode | Executor | Transport
+    number, Frame.Failure | SourceError | RecordError | "offline" | "rejected", Input | Encode | Decode | Frame.Executor | Transport
   >>()
   expectTypeOf(source.pipe(Frame.run(jsonl))).toEqualTypeOf<Effect.Effect<
-    void, FrameError | FileError | SourceError | RecordError | "offline", Decode | Input | Encode | Executor | FileWriter
+    void, Frame.Failure | FileError | SourceError | RecordError | "offline", Decode | Input | Encode | Frame.Executor | FileWriter
   >>()
   // @ts-expect-error CSV names refer to encoded fields.
   Destination.csv("file", { schema, columns: ["n"] })

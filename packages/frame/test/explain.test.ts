@@ -1,9 +1,9 @@
 import { expect, layer } from "@effect/vitest"
-import { Agg, Columns, type Expr, Frame, Rows, type PlanView } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Effect, Schema } from "effect"
 import { test } from "vitest"
 
-const root = (view: PlanView) => view.nodes.find(node => node.id === view.root)!
+const root = (view: Frame.PlanView) => view.nodes.find(node => node.id === view.root)!
 
 test("reports decoded column names without reading rows or checking values", () => {
   const schema = Schema.Struct({
@@ -28,8 +28,8 @@ test("reports decoded column names without reading rows or checking values", () 
 
 test("preserves shared inputs and ordered repeated concat references without exposing values", () => {
   const source = Frame.fromRows([{ id: 1, note: "hidden-row-value" }])
-  const shared = source.pipe(Rows.where($ => $.note.eq("hidden-filter-literal")))
-  const select = Columns.select<{ readonly id: number }, { readonly trip: Expr<number> }>($ => ({ trip: $.id }))
+  const shared = source.pipe(Frame.where($ => $.note.eq("hidden-filter-literal")))
+  const select = Frame.select<{ readonly id: number }, { readonly trip: Frame.Expr<number> }>($ => ({ trip: $.id }))
   const first = shared.pipe(select)
   const second = shared.pipe(select)
   const report = Frame.concat(first, second, first)
@@ -60,9 +60,9 @@ test("shows grouping, window and aggregate requirements and a separate arithmeti
     Frame.requireValues("previous"),
     Frame.groupBy($ => ({ route: $.station })),
   )
-  const first = grouped.pipe(Frame.summarize($ => ({ mean: Agg.mean($.previous).add(Agg.mean($.prior)) })))
-  const second = grouped.pipe(Frame.summarize($ => ({ mean: Agg.mean($.delay) })))
-  const report = Frame.concat(first, second).pipe(Rows.orderBy($ => [$.route.asc()]))
+  const first = grouped.pipe(Frame.summarize($ => ({ mean: Frame.mean($.previous).add(Frame.mean($.prior)) })))
+  const second = grouped.pipe(Frame.summarize($ => ({ mean: Frame.mean($.delay) })))
+  const report = Frame.concat(first, second).pipe(Frame.orderBy($ => [$.route.asc()]))
   const precise = report.pipe(Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" }))
   const view = Frame.explain(precise)
   const nodes = view.nodes
@@ -96,7 +96,7 @@ test("reports fields for reordering, projection and joins even around invalid st
     Frame.distinct("id", "minutes"),
     Frame.join(directory, { on: ["id"], how: "left", cardinality: "many-to-one" }),
   )
-  const after = before.pipe(Columns.derive($ => ({ minutes: $.minutes, matched: $.zone.isNotNull() })), Frame.limit(-1))
+  const after = before.pipe(Frame.derive($ => ({ minutes: $.minutes, matched: $.zone.isNotNull() })), Frame.limit(-1))
   const view = Frame.explain(Frame.diff(before, after, { key: ["id"], compare: ["minutes"] }))
   expect(view.nodes.map(({ kind, fields }) => [kind, fields])).toEqual([
     ["fromRows", ["id", "day", "minutes"]], ["pivot", ["id", "mon", "tue"]],
@@ -126,7 +126,7 @@ layer(Frame.local)("Snapshot plans", it => {
   it.effect("describes a closed snapshot as a standalone source with known fields", () => Effect.gen(function*() {
     const rows = Frame.fromRows([{ id: "a", label: "hidden-snapshot-value" }])
     const snapshot = yield* Effect.scoped(Frame.materialize(rows.pipe(Frame.limit(0))))
-    const view = Frame.explain(snapshot.pipe(Columns.select($ => ({ name: $.label }))))
+    const view = Frame.explain(snapshot.pipe(Frame.select($ => ({ name: $.label }))))
     expect(view.nodes.map(({ kind, fields }) => [kind, fields])).toEqual([
       ["materialize", ["id", "label"]], ["select", ["name"]],
     ])

@@ -1,13 +1,13 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Columns, type Executor, Frame, Rows, Sink } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
 import { afterAll, beforeAll, expect, it } from "vitest"
 
-const run = <A, E>(effect: Effect.Effect<A, E, Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 const local = <A extends object>(frame: Frame<A>) => Effect.runPromise(Frame.collect(frame).pipe(Effect.provide(Frame.local)))
 type Row = { id: string; route: string | null; slot: number; payload: string[] }
 const columns = { id: true, route: true, slot: true, payload: true } as const
@@ -42,30 +42,30 @@ it.each([
   ["last", ["c", "d", "f", "g", "h"]],
   ["none", ["c", "h"]],
 ] as const)("keeps representatives in current row order (%s), including non-key lists", async (keep, ids) => {
-  const deduplicate = Rows.dropDuplicates({ by: ["route", "slot"], ...(keep !== undefined && { keep }) })
-  const transform = (input: Frame<Row>) => input.pipe(Rows.orderBy($ => [$.id.asc()]), deduplicate)
+  const deduplicate = Frame.dropDuplicates({ by: ["route", "slot"], ...(keep !== undefined && { keep }) })
+  const transform = (input: Frame<Row>) => input.pipe(Frame.orderBy($ => [$.id.asc()]), deduplicate)
   const expected = ids.map(id => rows.find(row => row.id === id))
   const query = transform(source)
   expect(await run(Frame.collect(query))).toEqual(expected)
   expect(await local(transform(Frame.fromRows(rows)))).toEqual(expected)
   expect(await run(Frame.preview(query, { rows: 1 }))).toEqual(expected.slice(0, 1))
-  expect(await run(Frame.collect(query.pipe(Columns.select($ => ({ id: $.id })))))).toEqual(ids.map(id => ({ id })))
+  expect(await run(Frame.collect(query.pipe(Frame.select($ => ({ id: $.id })))))).toEqual(ids.map(id => ({ id })))
 })
 
 it("preserves the complete empty Parquet schema and does not open files to validate names", async () => {
   const unread = Polars.scanParquet<Row>(join(dir, "unread.parquet"), columns)
-  await run(Frame.check(unread.pipe(Rows.dropDuplicates({ by: ["route"] }))))
+  await run(Frame.check(unread.pipe(Frame.dropDuplicates({ by: ["route"] }))))
   type Options = { readonly by: readonly ["route"]; readonly keep?: "first" }
   for (const input of [{ by: [] }, { by: [""] }, { by: ["route", "route"] }, { by: ["wrong"] }, { by: ["route"], keep: "any" }]) {
-    const plan = unread.pipe(Rows.dropDuplicates(input as unknown as Options), Frame.limit(0))
+    const plan = unread.pipe(Frame.dropDuplicates(input as unknown as Options), Frame.limit(0))
     expect(await run(Effect.flip(Frame.check(plan)))).toMatchObject({ _tag: "InvalidPlan" })
     expect(await run(Effect.flip(Frame.collect(plan)))).toMatchObject({ _tag: "InvalidPlan" })
   }
-  const onlyDuplicates = source.pipe(Rows.where($ => $.slot.eq(1).and($.route.eq("T7"))))
+  const onlyDuplicates = source.pipe(Frame.where($ => $.slot.eq(1).and($.route.eq("T7"))))
   for (const [i, input] of [empty, onlyDuplicates].entries()) {
-    const plan = input.pipe(Rows.dropDuplicates({ by: ["route"], keep: "none" }))
+    const plan = input.pipe(Frame.dropDuplicates({ by: ["route"], keep: "none" }))
     const path = join(dir, `empty-result-${i}.parquet`)
-    await run(Frame.write(plan, Sink.file("parquet", path)))
+    await run(Frame.write(plan, Frame.fileTarget("parquet", path)))
     const saved = await pl.scanParquet(path).collect()
     expect(saved.height).toBe(0)
     expect(saved.columns).toEqual(Object.keys(columns))
@@ -74,7 +74,7 @@ it("preserves the complete empty Parquet schema and does not open files to valid
 })
 
 it("rejects unsupported physical keys without rejecting the same column as payload", async () => {
-  const query = source.pipe(Rows.dropDuplicates({ by: ["payload"] }), Columns.select($ => ({ id: $.id })))
+  const query = source.pipe(Frame.dropDuplicates({ by: ["payload"] }), Frame.select($ => ({ id: $.id })))
   await run(Frame.check(query))
   expect(await run(Effect.flip(Frame.preview(query, { rows: 0 })))).toMatchObject({
     _tag: "UnsupportedOperation", operation: "frame.dropDuplicates on unsupported physical key columns",
@@ -87,8 +87,8 @@ it("does not coerce wide integers and leaves signed Int64 checks at the final JS
     id: ["one", "two", "three"], unsigned: pl.Series("unsigned", values, pl.UInt64),
   }).lazy().withColumns(pl.col("unsigned").cast(pl.Int64).alias("signed")).collectSync(), { id: true, unsigned: true, signed: true })
   for (const by of [["unsigned"], ["signed"]] as const) {
-    const report = native.pipe(Rows.dropDuplicates({ by, keep: "last" }))
-    const result = report.pipe(Columns.select($ => ({ id: $.id, unsigned: $.unsigned })))
+    const report = native.pipe(Frame.dropDuplicates({ by, keep: "last" }))
+    const result = report.pipe(Frame.select($ => ({ id: $.id, unsigned: $.unsigned })))
     expect(await run(Frame.collect(result))).toEqual([{ id: "two", unsigned: values[1] }, { id: "three", unsigned: values[2] }])
     expect(await run(Effect.flip(Frame.collect(report)))).toMatchObject({
       _tag: "UnsupportedOperation", operation: 'Polars JavaScript output for column "signed" containing signed Int64',
@@ -104,7 +104,7 @@ it("matches local NaN and signed-zero key equality without rewriting retained ce
   }), { id: true, n: true })
   const memory = Frame.fromRows(values.map((n, i) => ({ id: ids[i]!, n })))
   for (const keep of ["first", "last", "none"] as const) {
-    const deduplicate = Rows.dropDuplicates({ by: ["n"], keep })
+    const deduplicate = Frame.dropDuplicates({ by: ["n"], keep })
     expect(await run(Frame.collect(native.pipe(deduplicate)))).toEqual(await local(memory.pipe(deduplicate)))
   }
 })

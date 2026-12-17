@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 import { pilot, regular } from "./pilot.ts"
 
@@ -10,7 +10,7 @@ export const errors = Effect.gen(function*() {
     key: $ => $.week, response: $ => $.booth, predictors: $ => ({ visitors: $.visitors }),
   }))
   const mostInfluential = yield* diagnostics.pipe(
-    Rows.orderBy($ => [$.cooksDistance.desc()]),
+    Frame.orderBy($ => [$.cooksDistance.desc()]),
     Frame.limit(1),
     Frame.collect,
   )

@@ -29,7 +29,7 @@ Use `typeof Sales` for the declaration, `typeof Sales.Fitted.Type` for the train
 
 ## Execution and errors
 
-A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. Only applications that use a current model need to supply that model. Use `Stats.Engine<"describe" | "fit">` to pass a subset of methods to an analysis function.
+A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | Frame.Failure | StatsError, R | Frame.Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. Only applications that use a current model need to supply that model. Use `Stats.Engine<"describe" | "fit">` to pass a subset of methods to an analysis function.
 
 ```ts
 import { Effect } from "effect"
@@ -47,7 +47,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 `SampleOptions` includes `maxRows` and `missing`. Each analysis projects the necessary columns and collects observations in memory. `maxRows` limits projected rows **before** dropping missing values. If omitted there is no cap. Exceeding it raises `OutputLimitExceeded`. The default `missing: "drop"` removes whole rows with a null or undefined selected value. `"fail"` rejects such observations. Read `n` and `dropped` on the result. PCA and time series require complete data.
 
-A `Selector<A, V>` maps `Fields<A>` to a row expression that may be missing. Numeric observations must be finite. A `Category` is a string, boolean, bigint or finite number. Frame errors and source failures remain separate from `StatsError`.
+A `Selector<A, V>` maps `Frame.Fields<A>` to a row expression that may be missing. Numeric observations must be finite. A `Category` is a string, boolean, bigint or finite number. Frame errors and source failures remain separate from `StatsError`.
 
 | Error or reason | Inspect |
 | --- | --- |
@@ -133,7 +133,7 @@ Log zero is `-Infinity`. Continuous densities can diverge at the support boundar
 | `Stats.correlationMatrix` | `columns`, `method` | Named `columns` and `values[a][b]`, null for a constant column. Requires n ≥ 2. |
 | `Stats.covarianceMatrix` | `columns`, `ddof = 1` | `columns` and `values[a][b]` on one common sample. Requires n > ddof. |
 
-For grouped measures use [Agg.variance, Agg.stdDev, Agg.covariance and Agg.correlation](../../frame/docs/aggregation.md) on the query itself.
+For grouped measures use [Frame.variance, Frame.stdDev, Frame.covariance and Frame.correlation](../../frame/docs/aggregation.md) on the query itself.
 
 ## Tests and intervals
 

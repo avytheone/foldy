@@ -1,4 +1,4 @@
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Context } from "effect"
 import { expectTypeOf } from "vitest"
 
@@ -11,19 +11,19 @@ interface Arrival {
 }
 
 export function dropDuplicatesContract(source: Frame<Arrival, "journal-error", Journal>) {
-  const first = source.pipe(Rows.dropDuplicates({ by: ["route", "minutes"] }))
-  const last = source.pipe(Rows.dropDuplicates({ by: ["minutes"], keep: "last" }))
-  const singletons = Rows.dropDuplicates({ by: ["route"], keep: "none" })(source)
+  const first = source.pipe(Frame.dropDuplicates({ by: ["route", "minutes"] }))
+  const last = source.pipe(Frame.dropDuplicates({ by: ["minutes"], keep: "last" }))
+  const singletons = Frame.dropDuplicates({ by: ["route"], keep: "none" })(source)
   expectTypeOf(first).toEqualTypeOf<typeof source>()
   expectTypeOf(last).toEqualTypeOf<typeof source>()
   expectTypeOf(singletons).toEqualTypeOf<typeof source>()
 
   // @ts-expect-error All key fields must exist on the input row.
-  source.pipe(Rows.dropDuplicates({ by: ["route", "typo"] }))
+  source.pipe(Frame.dropDuplicates({ by: ["route", "typo"] }))
   // @ts-expect-error The key must be nonempty.
-  Rows.dropDuplicates({ by: [] })
+  Frame.dropDuplicates({ by: [] })
   // @ts-expect-error Key columns require string names.
-  Rows.dropDuplicates({ by: [mark] })
+  Frame.dropDuplicates({ by: [mark] })
   // @ts-expect-error The choice of representative must be deterministic.
-  Rows.dropDuplicates({ by: ["route"], keep: "any" })
+  Frame.dropDuplicates({ by: ["route"], keep: "any" })
 }

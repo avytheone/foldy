@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
-import * as frame from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import * as io from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
@@ -44,12 +44,12 @@ test("both translations keep the same section structure, demos and code", async 
 
 test("the references index public package members once in both languages", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
-  const members = Object.entries({ ...frame, ...io, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
+  const members = Object.entries({ Frame, ...io, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
     typeof value === "function" ? [name] : Object.keys(value).map(key => name + "." + key),
   )
-  const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(frame.Expr.literal(1)))
+  const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(Frame.literal(1)))
     .filter(key => key !== "constructor").map(key => "expr." + key)
-  const required = [...members, ...methods, "FileWriter.layer", "FileWriter.sink", "Executor.make", "Executor.of",
+  const required = [...members, ...methods, "FileWriter.layer", "FileWriter.sink", "Frame.Executor.make", "Frame.Executor.of",
     "Sales.fit", "Sales.predict", "Sales.Current", "Sales.Fitted", "model.predict", "Profile.project", "model.project",
     "Demand.fit", "Demand.predict", "Demand.total", "Demand.backtest", "Demand.Current", "Demand.Fitted", "model.total",
     "Atom.runtime", "Atom.withReactivity", "Reactivity.mutation", "Reactivity.query"]
@@ -80,7 +80,9 @@ test("guide and README links resolve in the selected locale and cover every exam
     const pages = new Map<string, string>()
     for (const guide of guides) {
       const fileURL = new URL(guide.source(lang), packages)
-      const { code } = await renderer.render(await readFile(fileURL, "utf8"), { fileURL })
+      const source = await readFile(fileURL, "utf8")
+      if (guide.slug === "start") assert.ok(source.replaceAll("**", "").includes(project.stability[lang]), fileURL.href)
+      const { code } = await renderer.render(source, { fileURL })
       pages.set(url(lang, guide.path), code)
     }
     const examples = new Set<string>()
@@ -124,6 +126,7 @@ test("guide and README links resolve in the selected locale and cover every exam
         assert.deepEqual(referenced, examples, readme)
         assert.ok(source.split("\n")[0]?.includes(project.tagline), readme)
         assert.ok(source.replace("[Effect](https://effect.website/)", "Effect").includes(project.description[lang]), readme)
+        assert.ok(source.replaceAll("**", "").includes(project.stability[lang]), readme)
       }
     }
   }

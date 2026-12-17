@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Columns, Expr, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 import { Effect } from "effect"
 import pl from "nodejs-polars"
@@ -15,15 +15,15 @@ const input: Reading[] = [
   { id: "e", route: null, day: "Tue", minutes: 21 },
 ]
 const keys: Pair[] = [{ route: "M2", day: "Mon" }, { route: "M2", day: "Mon" }, { route: "T7", day: "Tue" }]
-const ids = (rows: Frame<Reading>) => Frame.collect(rows.pipe(Columns.select($ => ({ id: $.id })))).pipe(Effect.map(rs => rs.map(r => r.id)))
+const ids = (rows: Frame<Reading>) => Frame.collect(rows.pipe(Frame.select($ => ({ id: $.id })))).pipe(Effect.map(rs => rs.map(r => r.id)))
 
 function exclusions(data: Frame<Reading>, pairs: Frame<Pair>) {
-  const blocked = pairs.pipe(Frame.distinct("route", "day"), Columns.derive(() => ({ blocked: Expr.literal(true) })))
+  const blocked = pairs.pipe(Frame.distinct("route", "day"), Frame.derive(() => ({ blocked: Frame.literal(true) })))
   return Effect.all({
-    outside: ids(data.pipe(Rows.where($ => $.minutes.gte(10).and($.minutes.lte(20)).eq(false)))),
-    notListed: ids(data.pipe(Rows.where($ => $.route.isIn(["T7", "absent"]).eq(false)))),
-    rest: ids(data.pipe(Rows.where($ => $.route.isIn(["T7", "absent"]).fillNull(false).eq(false)))),
-    noMatch: ids(data.pipe(Frame.join(blocked, { on: ["route", "day"], how: "left", cardinality: "many-to-one" }), Rows.where($ => $.blocked.isNull()))),
+    outside: ids(data.pipe(Frame.where($ => $.minutes.gte(10).and($.minutes.lte(20)).eq(false)))),
+    notListed: ids(data.pipe(Frame.where($ => $.route.isIn(["T7", "absent"]).eq(false)))),
+    rest: ids(data.pipe(Frame.where($ => $.route.isIn(["T7", "absent"]).fillNull(false).eq(false)))),
+    noMatch: ids(data.pipe(Frame.join(blocked, { on: ["route", "day"], how: "left", cardinality: "many-to-one" }), Frame.where($ => $.blocked.isNull()))),
   })
 }
 

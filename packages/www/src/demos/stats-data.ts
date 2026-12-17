@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Columns, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Distribution, Stats } from "@foldy/stats"
 import { audience } from "../../../stats/examples/audience.ts"
 import { coverage } from "../../../stats/examples/booth-hours.ts"
@@ -11,7 +11,7 @@ import { risk } from "../../../stats/examples/stock-risk.ts"
 const steps = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => i + from)
 
 const trial = pilot.pipe(
-  Columns.select($ => ({
+  Frame.select($ => ({
     week: $.week, visitors: $.visitors, plays: $.plays,
     booth: $.booth, plain: $.plain, gain: $.booth.sub($.plain),
   })),

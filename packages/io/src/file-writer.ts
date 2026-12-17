@@ -1,10 +1,10 @@
 import { Context, Effect, FileSystem, Layer, Path, Sink } from "effect"
-import { InvalidPlan, type Target, TargetExists } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { WriteError } from "./errors.ts"
 import { isFilePath } from "./options.ts"
 
-export type FileTarget = Pick<Target, "path" | "mode">
-export type FileError = InvalidPlan | TargetExists | WriteError
+export type FileTarget = Pick<Frame.Target, "path" | "mode">
+export type FileError = Frame.InvalidPlan | Frame.TargetExists | WriteError
 
 /** Valid during publish only. A native engine uses the path and streaming code uses the sink. */
 export interface StagedFile {
@@ -26,7 +26,7 @@ const make = Effect.gen(function*() {
     { path, mode }: FileTarget, stage: (file: StagedFile) => Effect.Effect<A, E, R>,
   ) {
     if (!isFilePath(path) || (mode !== "create" && mode !== "replace")) {
-      return yield* new InvalidPlan({ message: "Output requires a local file path and create or replace mode" })
+      return yield* new Frame.InvalidPlan({ message: "Output requires a local file path and create or replace mode" })
     }
     const destination = paths.resolve(path)
     const failure = (operation: WriteError["operation"]) => (cause: unknown) => new WriteError({ file: path, operation, cause })
@@ -47,7 +47,7 @@ const make = Effect.gen(function*() {
         const commit = mode === "replace"
           ? fs.rename(staged, destination).pipe(Effect.mapError(failure("publish")))
           : fs.link(staged, destination).pipe(Effect.mapError(error =>
-            error.reason._tag === "AlreadyExists" ? new TargetExists({ path }) : failure("publish")(error)))
+            error.reason._tag === "AlreadyExists" ? new Frame.TargetExists({ path }) : failure("publish")(error)))
         yield* Effect.uninterruptible(commit)
         return result
       }),

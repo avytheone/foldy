@@ -2,14 +2,14 @@ import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Cause, Effect, Exit, Layer } from "effect"
-import { type Executor, Frame, Rows, Sink } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { FileWriter, WriteError } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
 import { expect, test, vi } from "vitest"
 
 const scan = (path: string) => Polars.scanParquet<{ id: string; value: number | null }>(path, { id: true, value: true })
-const run = <A, E>(effect: Effect.Effect<A, E, Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 async function withDir(f: (dir: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), "polars-write-"))
   try { await f(dir) } finally { await rm(dir, { recursive: true, force: true }) }
@@ -18,7 +18,7 @@ async function withDir(f: (dir: string) => Promise<void>) {
 test("create is lazy and concurrent writers cannot overwrite each other", () => withDir(async dir => {
   const source = join(dir, "input.parquet"), out = join(dir, "result.parquet")
   pl.DataFrame({ id: ["a", "b"], value: [null, 7] }).writeParquet(source)
-  const attempt = (id: string) => Frame.write(scan(source).pipe(Rows.where($ => $.id.eq(id))), Sink.file("parquet", out))
+  const attempt = (id: string) => Frame.write(scan(source).pipe(Frame.where($ => $.id.eq(id))), Frame.fileTarget("parquet", out))
   const attempts = [attempt("a"), attempt("b")]
   expect(await readdir(dir)).toEqual(["input.parquet"])
   const results = await Promise.all(attempts.map(job => run(Effect.result(job))))
@@ -34,8 +34,8 @@ test("replace reads the previous version of the same file and preserves an empty
   pl.DataFrame({ id: ["a", "b"], value: [2, 7] }).writeParquet(path)
   await chmod(path, 0o600)
   const original = scan(path)
-  const target = Sink.file("parquet", path, { mode: "replace" })
-  await run(Frame.write(original.pipe(Rows.where($ => $.value.gt(5))), target))
+  const target = Frame.fileTarget("parquet", path, { mode: "replace" })
+  await run(Frame.write(original.pipe(Frame.where($ => $.value.gt(5))), target))
   expect((await stat(path)).mode & 0o777).toBe(0o600 & ~process.umask())
   expect(await run(Frame.collect(original))).toEqual([{ id: "b", value: 7 }])
   await run(Frame.write(original.pipe(Frame.limit(0)), target))
@@ -47,9 +47,9 @@ test("preserves the original file on failure and never falls back to collecting 
   const path = join(dir, "keep.parquet")
   await writeFile(path, "before write")
   const missing = scan(join(dir, "missing.parquet"))
-  const dest = Sink.file("parquet", path, { mode: "replace" })
+  const dest = Frame.fileTarget("parquet", path, { mode: "replace" })
   expect(await run(Effect.flip(Frame.write(missing, dest)))).toMatchObject({ _tag: "ExecutionFailed" })
-  expect(await run(Effect.flip(Frame.write(missing, Sink.file("csv", path))))).toMatchObject({ _tag: "UnsupportedOperation" })
+  expect(await run(Effect.flip(Frame.write(missing, Frame.fileTarget("csv", path))))).toMatchObject({ _tag: "UnsupportedOperation" })
   expect(await Effect.runPromise(Effect.flip(Frame.write(missing, dest)).pipe(Effect.provide(Frame.local)))).toMatchObject({ _tag: "UnsupportedOperation" })
   expect(await readFile(path, "utf8")).toBe("before write")
   expect(await readdir(dir)).toEqual(["keep.parquet"])

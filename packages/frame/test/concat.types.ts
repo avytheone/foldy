@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect"
 import { expectTypeOf } from "vitest"
-import { Frame, type Executor, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class Morning extends Context.Service<Morning, string>()("test/concat/Morning") { }
 class Evening extends Context.Service<Evening, string>()("test/concat/Evening") { }
@@ -14,8 +14,8 @@ export function concatContract(first: Frame<Measured, "morning-error", Morning>,
   type Services = Morning | Evening
   expectTypeOf(events).toEqualTypeOf<Frame<Row, Errors, Services>>()
   expectTypeOf(Frame.concat(last)).toEqualTypeOf<typeof last>()
-  expectTypeOf(Frame.check(events)).toEqualTypeOf<Effect.Effect<void, FrameError, Executor>>()
-  expectTypeOf(Frame.collect(events)).toEqualTypeOf<Effect.Effect<ReadonlyArray<Row>, Errors | FrameError, Services | Executor>>()
+  expectTypeOf(Frame.check(events)).toEqualTypeOf<Effect.Effect<void, Frame.Failure, Frame.Executor>>()
+  expectTypeOf(Frame.collect(events)).toEqualTypeOf<Effect.Effect<ReadonlyArray<Row>, Errors | Frame.Failure, Services | Frame.Executor>>()
 
   // @ts-expect-error At least one query is required.
   Frame.concat()

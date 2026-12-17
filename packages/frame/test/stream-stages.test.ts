@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema, Stream } from "effect"
-import { Agg, Columns, Frame, Rows, Series } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 layer(Frame.local)("Stream operations", it => {
   it.effect("limit stops before the next record even if a later filter drops the last row", () => Effect.gen(function*() {
@@ -9,9 +9,9 @@ layer(Frame.local)("Stream operations", it => {
       { delay: 0 }, { delay: 2 }, { delay: 4 }, { delay: "unexpected decode of the next record" },
     ), { schema })
     const read = Frame.stream(journal.pipe(
-      Rows.where($ => $.delay.gt(0)),
+      Frame.where($ => $.delay.gt(0)),
       Frame.limit(2),
-      Rows.where($ => $.delay.lt(4)),
+      Frame.where($ => $.delay.lt(4)),
       Frame.limit(3),
     )).pipe(Stream.runCollect)
 
@@ -45,7 +45,7 @@ layer(Frame.local)("Stream operations", it => {
     )
     const report = Frame.fromStream(source, { schema }).pipe(
       Frame.groupBy($ => ({ line: $.route })),
-      Frame.summarize($ => ({ delay: Agg.sum($.delay) })),
+      Frame.summarize($ => ({ delay: Frame.sum($.delay) })),
     )
 
     expect(yield* Effect.flip(Frame.collect(report))).toMatchObject({
@@ -59,7 +59,7 @@ layer(Frame.local)("Stream operations", it => {
     const first = Frame.fromStream(source, { schema })
     const later = Frame.fromStream(Stream.fail("unexpected read of the second shift"), { schema })
     for (const journal of [first, Frame.concat(first, later)]) {
-      const prefix = journal.pipe(Frame.limit(1), Rows.where<{ route: string }>($ => $.route.eq("T7")))
+      const prefix = journal.pipe(Frame.limit(1), Frame.where<{ route: string }>($ => $.route.eq("T7")))
       const directory = yield* Frame.materialize(prefix)
       expect(yield* Frame.collect(directory)).toEqual([])
       const report = Frame.fromRows([{ route: "T7" }]).pipe(Frame.join(directory, { on: ["route"], how: "left", cardinality: "many-to-one" }))
@@ -113,11 +113,11 @@ layer(Frame.local)("Stream operations", it => {
     const schema = Schema.Struct({ n: Schema.Number })
     const boundary = 2 ** 53
     const report = Frame.fromStream(Stream.succeed({ n: boundary }), { schema }).pipe(
-      Columns.derive($ => ({ next: $.n.add(1) })),
-      Columns.derive($ => ({ delta: $.next.sub($.n), greater: $.next.gt($.n) })),
+      Frame.derive($ => ({ next: $.n.add(1) })),
+      Frame.derive($ => ({ delta: $.next.sub($.n), greater: $.next.gt($.n) })),
       Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" }),
     )
     expect(yield* Frame.stream(report).pipe(Stream.runCollect)).toEqual([{ n: boundary, next: boundary, delta: 1, greater: true }])
-    expect(yield* Series.quantile(Frame.series(report, $ => $.delta), 0.5, { method: "linear", empty: "null" })).toBe(1)
+    expect(yield* Frame.quantile(Frame.series(report, $ => $.delta), 0.5, { method: "linear", empty: "null" })).toBe(1)
   }))
 })

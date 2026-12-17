@@ -1,5 +1,5 @@
 import { expect, layer } from "@effect/vitest"
-import { Agg, Columns, type Expr, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Effect, Schema, Stream } from "effect"
 import { expectTypeOf } from "vitest"
 import { Stats, type HistogramOptions } from "@foldy/stats"
@@ -14,17 +14,17 @@ const summarize = (values: readonly (number | null)[], bounds: HistogramOptions 
 
 type Call = { readonly route: string; readonly status: "observed" | "cancelled"; readonly delayMin: number | null }
 const inspectDelayTails = (calls: readonly Call[]) => Frame.fromRows(calls).pipe(
-  Rows.where($ => $.status.eq("observed")),
+  Frame.where($ => $.status.eq("observed")),
   Frame.requireValues("delayMin"),
   Frame.groupBy($ => ({ route: $.route })),
   Frame.summarize($ => ({
-    samples: Agg.count(),
-    medianMin: Agg.quantile($.delayMin, 0.5, { method: "linear" }),
-    p90Min: Agg.quantile($.delayMin, 0.9, { method: "linear" }),
+    samples: Frame.count(),
+    medianMin: Frame.quantile($.delayMin, 0.5, { method: "linear" }),
+    p90Min: Frame.quantile($.delayMin, 0.9, { method: "linear" }),
     histogram: histogram($.delayMin, options),
   })),
-  Columns.derive($ => ({ tailGapMin: $.p90Min.sub($.medianMin) })),
-  Rows.orderBy($ => [$.tailGapMin.desc(), $.route.asc()]),
+  Frame.derive($ => ({ tailGapMin: $.p90Min.sub($.medianMin) })),
+  Frame.orderBy($ => [$.tailGapMin.desc(), $.route.asc()]),
 )
 const observed = (delayMin: number, route = "M2"): Call => ({ route, status: "observed", delayMin })
 
@@ -35,7 +35,7 @@ layer(Frame.local)("Delay histogram", it => {
     yield* Frame.check(single)
     const report = yield* Frame.collect(single)
     expectTypeOf(histogram).toEqualTypeOf<
-      (value: Expr<number | null>, options: HistogramOptions) => Expr<readonly number[], "group">
+      (value: Frame.Expr<number | null>, options: HistogramOptions) => Frame.Expr<readonly number[], "group">
     >()
     expectTypeOf(report[0]?.histogram).toEqualTypeOf<readonly number[] | undefined>()
     expect(report).toEqual([

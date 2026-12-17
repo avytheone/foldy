@@ -1,4 +1,4 @@
-import { Expr, type Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { extendFloat64, rowExpressionScope, type ScopedColumns } from "@foldy/frame/adapter"
 import { calculation, fail, finite, positive, probability, result } from "./error.ts"
 import { type Family, linkInverse } from "./internal/design.ts"
@@ -109,7 +109,7 @@ export function predict<A extends object, K extends string, B extends object, E,
       }
     }
     const { scope, fields } = rowExpressionScope<Readonly<Record<string, number>>>()
-    const terms: Expr<number>[] = params.intercept ? [Expr.literal(params.beta[0]!)] : []
+    const terms: Frame.Expr<number>[] = params.intercept ? [Frame.literal(params.beta[0]!)] : []
     for (const { name, unit, origin, offset, scale } of params.features) {
       terms.push(fields[name]!.div(unit).sub(origin).sub(offset).div(scale).mul(params.beta[terms.length]!))
     }
@@ -127,7 +127,7 @@ export function predict<A extends object, K extends string, B extends object, E,
       eta = eta.add(fields[name]!.log())
     }
     const response = fit.family === "gaussian" ? eta : fit.family === "poisson" ? eta.exp()
-      : Expr.ifElse(eta.gte(0), Expr.literal(1).div(eta.mul(-1).exp().add(1)), eta.exp().div(eta.exp().add(1)))
+      : Frame.ifElse(eta.gte(0), Frame.literal(1).div(eta.mul(-1).exp().add(1)), eta.exp().div(eta.exp().add(1)))
     return extendFloat64(input, { _tag: "Extend", bindings, columns: { scope, entries: [[as, response]] } })
   }
   return options === undefined ? apply : apply(inputOrOptions as Frame<B, E, R>)

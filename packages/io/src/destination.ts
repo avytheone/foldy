@@ -1,5 +1,5 @@
 import { Effect, Schema, Sink, Stream } from "effect"
-import { InvalidPlan } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { isDelimiter, isStreamName } from "./options.ts"
 import { RecordError } from "./errors.ts"
 import { type FileError, type FileTarget, FileWriter } from "./file-writer.ts"
@@ -25,7 +25,7 @@ export interface ByteDestination<B, E = never, R = never> {
   readonly sink: Sink.Sink<B, Uint8Array, never, E, R>
 }
 
-type EncodedSink<A, B, E, R> = Sink.Sink<B, A, never, E | InvalidPlan | RecordError, R>
+type EncodedSink<A, B, E, R> = Sink.Sink<B, A, never, E | Frame.InvalidPlan | RecordError, R>
 type FileSink<A, R> = EncodedSink<A, void, FileError, FileWriter | R>
 type ForBytes<Options> = Options & { readonly mode?: never }
 
@@ -41,7 +41,7 @@ function destination<B, E, R>(
     return { name: output, sink: FileWriter.sink({ path: output, mode: mode === undefined ? "create" : mode }) }
   }
   if (mode !== undefined || !isStreamName(output?.name) || !Sink.isSink(output?.sink)) {
-    return { name: "", sink: Sink.fail(new InvalidPlan({ message: "Expected a named byte sink without a file mode" })) }
+    return { name: "", sink: Sink.fail(new Frame.InvalidPlan({ message: "Expected a named byte sink without a file mode" })) }
   }
   return output
 }
@@ -103,7 +103,7 @@ function csv<A extends object, I extends object, R, B, E, SR>(
 ) {
   if (!isDelimiter(delimiter) || !Array.isArray(columns) || columns.length === 0
     || columns.some(key => typeof key !== "string" || !key || !key.isWellFormed()) || new Set(columns).size !== columns.length) {
-    return Sink.fail(new InvalidPlan({ message: "CSV requires a valid delimiter and unique non-empty column names" }))
+    return Sink.fail(new Frame.InvalidPlan({ message: "CSV requires a valid delimiter and unique non-empty column names" }))
   }
   const names = [...columns]
   const cell = (value: unknown) => {

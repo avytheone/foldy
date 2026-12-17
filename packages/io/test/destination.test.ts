@@ -1,7 +1,7 @@
 import { join } from "node:path"
 import { expect, it, layer } from "@effect/vitest"
 import { Deferred, Effect, Exit, Fiber, FileSystem, Layer, Schema, Sink, Stream } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Destination, FileWriter, Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 
@@ -69,7 +69,7 @@ layer(Layer.merge(Frame.local, NodeFiles.layer))("Destination", it => {
     const long = { id: "é".repeat(75_000), n: 8 }
     yield* Stream.run(Stream.make(long, ...rows), Destination.jsonl(file, { schema }))
     yield* Source.jsonl(file, { schema }).pipe(
-      Rows.where($ => $.n.gt(2)),
+      Frame.where($ => $.n.gt(2)),
       Frame.run(Destination.jsonl(file, { schema, mode: "replace" })),
     )
     expect(yield* Source.jsonl(file, { schema }).pipe(Frame.collect)).toEqual([long, rows[0]])

@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const options = { columns: ["morning", "evening"], namesTo: "shift", valuesTo: "delay" } as const
 
@@ -71,7 +71,7 @@ layer(Frame.local)("Frame.unpivot", it => {
     const departures = Frame.fromRows([{ route: "T7", id: "a" }])
     for (const rows of [[], [{ route: "M2", morning: 2, evening: 3 }]]) {
       const shifts = Frame.fromRows<typeof schema.Type>(rows, { schema }).pipe(
-        Rows.where($ => $.route.eq("T7")),
+        Frame.where($ => $.route.eq("T7")),
         Frame.unpivot(options),
       )
       expect(yield* Frame.collect(shifts)).toEqual([])
@@ -84,7 +84,7 @@ layer(Frame.local)("Frame.unpivot", it => {
   it.effect("does not infer a declared shape from fields seen before a filter", () => Effect.gen(function*() {
     const row = { route: "T7", morning: 4 } as { route: string; morning: number; evening: number | undefined }
     const skipped = { ...row, route: "M2", delay: 9 }
-    const shifts = Frame.fromRows([row, skipped]).pipe(Rows.where($ => $.route.eq("T7")), Frame.unpivot(options))
+    const shifts = Frame.fromRows([row, skipped]).pipe(Frame.where($ => $.route.eq("T7")), Frame.unpivot(options))
     const departures = Frame.fromRows([{ route: "T7" }])
     expect(yield* Frame.collect(departures.pipe(
       Frame.join(shifts, { on: ["route"], how: "inner", cardinality: "one-to-many" }),

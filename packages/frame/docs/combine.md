@@ -32,7 +32,7 @@ console.table(await Effect.runPromise(Frame.collect(quoted).pipe(Effect.provide(
 
 A duplicate on a constrained side fails with `DataViolation`, even when it has no match or the repeated prices agree. An outer `limit` or `preview` cannot bypass this check.
 
-For a composite key, list all fields in `on`. A missing, `null` or `undefined` component prevents matching and excludes the key from uniqueness checks. Rename overlapping non-key fields with `Columns.select`. A name collision is an `InvalidPlan`.
+For a composite key, list all fields in `on`. A missing, `null` or `undefined` component prevents matching and excludes the key from uniqueness checks. Rename overlapping non-key fields with `Frame.select`. A name collision is an `InvalidPlan`.
 
 **Empty price list?** A left join needs column names to fill missing cells with `null`. Give an empty input a `Schema.Struct` via `Frame.fromRows([], { schema })` or declare a projection. TypeScript types disappear at runtime.
 

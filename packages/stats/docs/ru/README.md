@@ -31,11 +31,11 @@ bun packages/stats/examples/pilot.ts
 
 ## Запишите вопрос в виде запроса
 
-Через `$` доступны выражения для столбцов этого фрейма. Например, `value: $ => $.booth.sub($.plain)` считает прибавку прямо в запросе. С помощью `Agg` удобно получить одно число на группу. Для анализа всей выбранной совокупности строк используйте `Stats`.
+Через `$` доступны выражения для столбцов этого фрейма. Например, `value: $ => $.booth.sub($.plain)` считает прибавку прямо в запросе. Чтобы посчитать среднее в каждой группе, используйте `Frame.mean` внутри `Frame.summarize`. Для анализа всей выбранной совокупности строк используйте `Stats`.
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shifts = Frame.fromRows([
   { busy: true, gains: [3, 0, 5, 4, -2] },
@@ -44,7 +44,7 @@ const shifts = Frame.fromRows([
 
 const report = shifts.pipe(
   Frame.groupBy($ => ({ busy: $.busy })),
-  Frame.summarize($ => ({ mean: Agg.mean($.gain), sd: Agg.stdDev($.gain) })),
+  Frame.summarize($ => ({ mean: Frame.mean($.gain), sd: Frame.stdDev($.gain) })),
   Frame.collect,
 )
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))

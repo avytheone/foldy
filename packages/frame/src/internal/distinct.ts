@@ -51,9 +51,9 @@ export function compileDistinct(fields: ReadonlyArray<string>, declared: ColumnN
 }
 
 export function validateDropDuplicates(options: DropDuplicatesOptions, declared: ColumnNames): void {
-  selectedNames("Rows.dropDuplicates", options.by, declared)
+  selectedNames("Frame.dropDuplicates", options.by, declared)
   if (options.keep !== "first" && options.keep !== "last" && options.keep !== "none") {
-    throw new InvalidPlan({ message: 'Rows.dropDuplicates keep must be "first", "last" or "none"' })
+    throw new InvalidPlan({ message: 'Frame.dropDuplicates keep must be "first", "last" or "none"' })
   }
 }
 

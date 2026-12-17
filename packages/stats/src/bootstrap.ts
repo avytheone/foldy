@@ -51,7 +51,7 @@ const batchSize = 4096
 const issue = (message: string, reason: StatsErrorReason = "InvalidArgument") => new StatsError({ reason, message })
 
 // Keep the exact Float64 sum for each cluster. Round only after division,
-// as Agg.mean does, even if large positive and negative values cancel.
+// as Frame.mean does, even if large positive and negative values cancel.
 type Total = { sum: bigint; count: number }
 
 // Partition in place, retaining cancellation points even when computing percentiles

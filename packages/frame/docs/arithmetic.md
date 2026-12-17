@@ -14,13 +14,13 @@ bun packages/frame/examples/royalties.ts
 
 ```ts
 import { Effect } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const invoices = Frame.fromRows([{ cents: 1004 }])
 const audit = invoices.pipe(
   Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" }),
-  Columns.derive($ => ({ share: $.cents.div(7) })),
-  Rows.where($ => $.share.mul(7).eq($.cents).eq(false)),
+  Frame.derive($ => ({ share: $.cents.div(7) })),
+  Frame.where($ => $.share.mul(7).eq($.cents).eq(false)),
 )
 console.log(await Effect.runPromise(Frame.collect(audit).pipe(Effect.provide(Frame.local))))
 ```
@@ -31,13 +31,13 @@ Each finite input is interpreted as the **actual binary64 value**. A decimal lit
 
 ## Choose a conversion point
 
-- Use `add`, `sub`, `mul` and `div` on numeric expressions. `Expr.literal(6).sub($.copies)` puts a constant on the left. `Expr.ratio(numerator, denominator)` produces `null` for a zero denominator.
-- `toFloat64()` deliberately rounds inside the query. A [snapshot](execution.md) retains exact cells. `collect`, `preview`, `stream` and `Series.quantile` expose ordinary JavaScript numbers.
-- `asString()` turns a non-null value into text. Use it when both branches of `Expr.ifElse` need to produce strings. [Polars](../../polars/docs/README.md) checks branch types to prevent silent coercion.
+- Use `add`, `sub`, `mul` and `div` on numeric expressions. `Frame.literal(6).sub($.copies)` puts a constant on the left. `Frame.ratio(numerator, denominator)` produces `null` for a zero denominator.
+- `toFloat64()` deliberately rounds inside the query. A [snapshot](execution.md) retains exact cells. `collect`, `preview`, `stream` and `Frame.quantile` expose ordinary JavaScript numbers.
+- `asString()` turns a non-null value into text. Use it when both branches of `Frame.ifElse` need to produce strings. [Polars](../../polars/docs/README.md) checks branch types to prevent silent coercion.
 
 ## Transform measurements
 
-`$.sales.sqrt()` accepts nonnegative numbers. `$.minutes.log()` is the natural logarithm and requires positive numbers. `$.score.exp()` raises e to the power of the score. All three preserve null and require finite inputs and outputs. A domain or range violation gives `DataViolation`. To skip a nonpositive duration explicitly, use `Expr.ifElse($.minutes.gt(0), $.minutes.log(), null)`.
+`$.sales.sqrt()` accepts nonnegative numbers. `$.minutes.log()` is the natural logarithm and requires positive numbers. `$.score.exp()` raises e to the power of the score. All three preserve null and require finite inputs and outputs. A domain or range violation gives `DataViolation`. To skip a nonpositive duration explicitly, use `Frame.ifElse($.minutes.gt(0), $.minutes.log(), null)`.
 
 An optional column such as `minutes?: number` can participate directly in arithmetic. A missing field, `undefined` or `null` gives `null` in `$.minutes.sqrt()` and `$.minutes.add(1)`. Use `$.minutes.fillNull(0)` only if a missing duration really means zero. Reading the field directly or calling `toFloat64()` preserves `undefined`.
 

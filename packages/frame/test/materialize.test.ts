@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Context, Effect, Option, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 layer(Frame.local)("Materialized queries", it => {
   it.effect("shares decoded rows across reports without requiring the source service again", () => Effect.gen(function*() {
@@ -13,11 +13,11 @@ layer(Frame.local)("Materialized queries", it => {
       return Option.map(id, value => prefix + value)
     })))
     const events = Frame.fromRows([{ id: "a", n: 1 }, { id: "b", n: 2 }], { schema: Schema.Struct({ id: tag, n: Schema.Number }) })
-    const snapshot = yield* Frame.materialize(events.pipe(Columns.derive($ => ({ hours: $.n.mul(2) })))).pipe(
+    const snapshot = yield* Frame.materialize(events.pipe(Frame.derive($ => ({ hours: $.n.mul(2) })))).pipe(
       Effect.provideService(Prefix, "trip:"),
     )
-    expect(yield* Frame.collect(snapshot.pipe(Rows.where($ => $.n.gt(1))))).toEqual([{ id: "trip:b", n: 2, hours: 4 }])
-    expect(yield* Frame.collect(snapshot.pipe(Frame.summarize($ => ({ hours: Agg.sum($.hours) }))))).toEqual([{ hours: 6 }])
+    expect(yield* Frame.collect(snapshot.pipe(Frame.where($ => $.n.gt(1))))).toEqual([{ id: "trip:b", n: 2, hours: 4 }])
+    expect(yield* Frame.collect(snapshot.pipe(Frame.summarize($ => ({ hours: Frame.sum($.hours) }))))).toEqual([{ hours: 6 }])
     expect(decoded).toBe(2)
   }))
 
@@ -67,7 +67,7 @@ layer(Frame.local)("Materialized queries", it => {
   it.effect("reports schema and computation errors when creating the snapshot", () => Effect.gen(function*() {
     const invalid = Frame.fromRows([{ n: NaN }], { schema: Schema.Struct({ n: Schema.Finite }) })
     expect(yield* Effect.flip(Frame.materialize(invalid))).toBeInstanceOf(Schema.SchemaError)
-    const broken = Frame.fromRows([{ n: 2 }, { n: 0 }]).pipe(Columns.select($ => ({ minutes: $.n.div($.n) })))
+    const broken = Frame.fromRows([{ n: 2 }, { n: 0 }]).pipe(Frame.select($ => ({ minutes: $.n.div($.n) })))
     expect((yield* Effect.flip(Frame.materialize(broken)))._tag).toBe("DataViolation")
   }))
 })

@@ -1,5 +1,5 @@
 import { expect, layer } from "@effect/vitest"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 import { Effect, Layer, Schema } from "effect"
 import { evaluate, holdout } from "../examples/holdout.ts"
@@ -139,7 +139,7 @@ layer(Frame.local)("Named models", it => {
       ...options, response: $ => $.y,
       predictors: $ => {
         calls++
-        return { x: Expr.ifElse($.flags.key.isIn([1n, 2n]), $.x, $.x.mul(-1)) }
+        return { x: Frame.ifElse($.flags.key.isIn([1n, 2n]), $.x, $.x.mul(-1)) }
       },
     })
     const run = Signed.fit(input)

@@ -1,13 +1,13 @@
-import { Columns, type Executor, type Expr, type Fields, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expressionNode } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, fail, StatsError } from "../error.ts"
 
 export type Category = string | number | boolean | bigint
-export type Selector<A extends object, V> = (fields: Fields<A>) => Expr<V | null | undefined>
+export type Selector<A extends object, V> = (fields: Frame.Fields<A>) => Frame.Expr<V | null | undefined>
 export type NumericColumns<A extends object, K extends string> =
-  (fields: Fields<A>) => Readonly<Record<K, Expr<number | null | undefined>>>
+  (fields: Frame.Fields<A>) => Readonly<Record<K, Frame.Expr<number | null | undefined>>>
 export interface SampleOptions {
   /** Drop incomplete rows together (default), or fail at the first missing cell. */
   readonly missing?: "drop" | "fail"
@@ -20,7 +20,7 @@ export interface SampleSize {
   /** Number of rows excluded because a selected cell was missing. */
   readonly dropped: number
 }
-export type Analysis<B, E, R> = Effect.Effect<B, E | FrameError | StatsError, R | Executor>
+export type Analysis<B, E, R> = Effect.Effect<B, E | Frame.Failure | StatsError, R | Frame.Executor>
 
 // Distribute over the row union before NoInfer. Wrapping the row would only
 // check the keys shared by all variants, allowing a partial overwrite.
@@ -64,7 +64,7 @@ export function selecting<B>(name: string, run: () => B): B {
   }
 }
 
-export function checkExpression(expression: Expr<unknown>, name: string) {
+export function checkExpression(expression: Frame.Expr<unknown>, name: string) {
   if (!expression?.[expressionNode]) fail("InvalidArgument", `${name} must return a row expression`)
 }
 
@@ -91,7 +91,7 @@ function valid(value: unknown, kind: keyof Values) {
  * complete cases; column-wise filtering would misalign pairs and predictors. */
 export const readSample = Effect.fnUntraced(function*<E, R, S extends Kinds>(
   projected: Frame<Readonly<Record<string, unknown>>, E, R>, spec: S, options: SampleOptions,
-): Effect.fn.Return<Sample<S>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<Sample<S>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const rows = yield* Frame.collect(projected, options)
   const keys = Object.keys(spec)
   const columns = Object.fromEntries(keys.map(key => [key, [] as Category[]]))
@@ -139,11 +139,11 @@ export function effectStatistic<const S extends Kinds, O, B>(
 ): Statistic<S, O, B> {
   return dual(2, Effect.fn("Stats." + name)(function*<A extends object, E, R>(
     input: Frame<A, E, R>, options: Options<A, S, O>,
-  ): Effect.fn.Return<B, E | FrameError | StatsError, R | Executor> {
+  ): Effect.fn.Return<B, E | Frame.Failure | StatsError, R | Frame.Executor> {
     const { analyze, query } = yield* calculation(() => {
       checkSampleOptions(options)
       const analyze = prepare(options)
-      const query = Columns.select(input, fields => Object.fromEntries(Object.keys(spec).map(key => {
+      const query = Frame.select(input, fields => Object.fromEntries(Object.keys(spec).map(key => {
         const selector = options[key]
         if (typeof selector !== "function") fail("InvalidArgument", `${name} requires a ${key} selector`)
         const expression = selecting(key, () => selector(fields))

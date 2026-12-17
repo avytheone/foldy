@@ -1,4 +1,4 @@
-import type { Frame } from "./frame.ts"
+import type { Frame } from "./index.ts"
 import type { DiffOptions, JoinOptions } from "./internal/plan.ts"
 import { type AnyFrame, type PlanOrTransform, planKey, Query } from "./internal/query.ts"
 import { type Merge, type NonEmpty, snapshotNames } from "./internal/options.ts"
@@ -12,6 +12,7 @@ type JoinResult<A, B, K, How> = Merge<{
 }, A>
 type JoinOn<K, How> = { readonly on: K; readonly how: How; readonly cardinality: JoinOptions["cardinality"] }
 
+/** Match shared keys and check cardinality. A left join makes unmatched right-hand fields null. */
 export function join<B extends object, BE, BR, const K extends NonEmpty<Name<B>>, How extends JoinOptions["how"]>(
   right: Frame<B, BE, BR>, options: JoinOn<K, How>,
 ): <A extends object, E, R>(left: Frame<A, E, R> & HasKeys<A, K[number]>) =>
@@ -31,6 +32,7 @@ export function join(...args: [AnyFrame, JoinOptions] | [AnyFrame, AnyFrame, Joi
   return args.length === 2 ? apply : apply(args[0])
 }
 
+/** Append compatible frames in argument order, preserving repeated rows. Call `Frame.concat(a, b)` directly. */
 export function concat<const T extends NonEmpty<AnyFrame>>(...frames: T):
   Frame<Frame.Row<T[number]>, Frame.Error<T[number]>, Frame.Services<T[number]>>
 export function concat(...frames: ReadonlyArray<AnyFrame>): AnyFrame {
@@ -49,7 +51,7 @@ type Difference<A, B, K, C> = DiffRow<
 >
 type Compare<K, C> = { readonly key: K; readonly compare: C }
 
-/** In a pipeline, the input is the previous version and the argument is the new version. */
+/** Emit added, removed and changed rows. In a pipeline, the input is the previous version. */
 export function diff<B extends object, BE, BR, const K extends NonEmpty<Name<B>>, const C extends ReadonlyArray<Name<B>>>(
   after: Frame<B, BE, BR>, options: Compare<K, C>,
 ): <A extends object, E, R>(before: Frame<A, E, R> & HasKeys<A, K[number] | C[number]>) =>

@@ -8,7 +8,7 @@ This small till returns raw data. The row schema turns the string `"2"` into a n
 
 ```ts
 import { Context, Effect, Layer, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class Till extends Context.Service<Till, {
   readonly read: Effect.Effect<unknown>
@@ -18,7 +18,7 @@ const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromStrin
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
 
 const paid = <E, R>(input: Frame<typeof Sale.Type, E, R>) =>
-  input.pipe(Rows.where($ => $.units.gt(0)))
+  input.pipe(Frame.where($ => $.units.gt(0)))
 
 const fixtures = Layer.succeed(Till, {
   read: Effect.succeed([{ title: "Orbit", units: "2" }]),
@@ -29,7 +29,7 @@ const services = Layer.merge(Frame.local, fixtures)
 console.log(await Effect.runPromise(program.pipe(Effect.provide(services))))
 ```
 
-`Till` is a key and a contract. `fixtures` is a layer that supplies an implementation. `Frame.local` supplies a different service, `Executor`. Changing either implementation leaves `paid` alone. [Run both a working and a disconnected till](../examples/layers.ts) to see a typed `TillOffline` failure handled with `Effect.catchTag`.
+`Till` is a key and a contract. `fixtures` is a layer that supplies an implementation. `Frame.local` supplies a different service, `Frame.Executor`. Changing either implementation leaves `paid` alone. [Run both a working and a disconnected till](../examples/layers.ts) to see a typed `TillOffline` failure handled with `Effect.catchTag`.
 
 ## Switch the till off
 
@@ -48,8 +48,8 @@ Inspect a plan with `Frame.Row<typeof sales>`, `Frame.Error<typeof sales>` and `
 | Operation | Services at run time |
 | --- | --- |
 | `Frame.explain` | None. The result is a plain value. |
-| `Frame.check` | `Executor` alone. |
-| `collect`, `preview`, `stream`, `write` | `Executor` and the plan’s `R`. The error channel includes `FrameError`. |
+| `Frame.check` | `Frame.Executor` alone. |
+| `collect`, `preview`, `stream`, `write` | `Frame.Executor` and the plan’s `R`. The error channel includes `Frame.Failure`. |
 | `Frame.run` | Also the sink’s services. Its return type and errors are preserved. |
 | `Frame.materialize` | Also `Scope`. `withMaterialized` opens its own scope. |
 

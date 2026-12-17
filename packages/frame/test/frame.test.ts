@@ -1,6 +1,13 @@
-import { describe, expect, layer } from "@effect/vitest"
+import { describe, expect, layer, test } from "@effect/vitest"
 import { Context, Effect, Option, Schema, SchemaIssue } from "effect"
-import { Columns, Expr, Frame, Rows, type SortKey } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
+
+test("the package exposes a single flat Frame API", async () => {
+  expect(Object.keys(await import("@foldy/frame"))).toEqual(["Frame"])
+  for (const name of ["Rows", "Columns", "Index", "Agg", "Expr", "Series", "Target", "Sink"]) {
+    expect(Frame).not.toHaveProperty(name)
+  }
+})
 
 type Arrival = { readonly id: string; readonly delayMin: number | null }
 const arrivals: ReadonlyArray<Arrival> = [
@@ -9,8 +16,8 @@ const arrivals: ReadonlyArray<Arrival> = [
 ]
 const lateArrivals = <E, R>(input: Frame<Arrival, E, R>, thresholdMin: number) => input.pipe(
   Frame.requireValues("delayMin"),
-  Rows.where($ => $.delayMin.gt(thresholdMin)),
-  Rows.orderBy($ => [$.delayMin.desc(), $.id.asc()]),
+  Frame.where($ => $.delayMin.gt(thresholdMin)),
+  Frame.orderBy($ => [$.delayMin.desc(), $.id.asc()]),
 )
 
 layer(Frame.local)("Frame.local", it => {
@@ -38,7 +45,7 @@ layer(Frame.local)("Frame.local", it => {
       const source = Frame.fromRows(Object.freeze([...arrivals]))
       const ids = { asc: ["e", "c", "a", "b", "d"], desc: ["a", "b", "c", "e", "d"] }
       for (const direction of ["asc", "desc"] as const) {
-        const sorted = source.pipe(Rows.orderBy($ => [$.delayMin[direction](), $.id.asc()]))
+        const sorted = source.pipe(Frame.orderBy($ => [$.delayMin[direction](), $.id.asc()]))
         expect((yield* Frame.collect(sorted)).map(r => r.id)).toEqual(ids[direction])
       }
       expect(yield* Frame.collect(source)).toEqual(arrivals)
@@ -47,8 +54,8 @@ layer(Frame.local)("Frame.local", it => {
     it.effect("derives from original cells and projects only selected columns", () => Effect.gen(function*() {
       const source = Frame.fromRows([{ label: "old", minutes: 8 }])
       const renamed = source.pipe(
-        Columns.derive($ => ({ label: Expr.literal("new"), original: $.label, late: $.minutes.gt(5) })),
-        Columns.select($ => ({ shown: $.label, was: $.original, alert: $.late })),
+        Frame.derive($ => ({ label: Frame.literal("new"), original: $.label, late: $.minutes.gt(5) })),
+        Frame.select($ => ({ shown: $.label, was: $.original, alert: $.late })),
       )
       expect(yield* Frame.collect(renamed)).toEqual([{ shown: "new", was: "old", alert: true }])
       expect(yield* Frame.collect(source)).toEqual([{ label: "old", minutes: 8 }])
@@ -56,11 +63,11 @@ layer(Frame.local)("Frame.local", it => {
 
     it.effect("keeps existing plans intact after changing the column list", () => Effect.gen(function*() {
       const source = Frame.fromRows([{ id: "a" }])
-      const columns = { shift: Expr.literal<string>("morning") }
-      const morning = source.pipe(Columns.select(() => columns))
-      columns.shift = Expr.literal("evening")
-      const evening = source.pipe(Columns.derive(() => columns))
-      columns.shift = Expr.literal("night")
+      const columns = { shift: Frame.literal<string>("morning") }
+      const morning = source.pipe(Frame.select(() => columns))
+      columns.shift = Frame.literal("evening")
+      const evening = source.pipe(Frame.derive(() => columns))
+      columns.shift = Frame.literal("night")
 
       expect(yield* Frame.collect(morning)).toEqual([{ shift: "morning" }])
       expect(yield* Frame.collect(evening)).toEqual([{ id: "a", shift: "evening" }])
@@ -68,12 +75,12 @@ layer(Frame.local)("Frame.local", it => {
 
     it.effect("preserves sort keys when the caller mutates the original list", () => Effect.gen(function*() {
       const source = Frame.fromRows([{ id: "b" }, { id: "a" }])
-      const keys: [SortKey] = [Expr.literal(0).asc()]
-      const byId = source.pipe(Rows.orderBy($ => {
+      const keys: [Frame.SortKey] = [Frame.literal(0).asc()]
+      const byId = source.pipe(Frame.orderBy($ => {
         keys[0] = $.id.asc()
         return keys
       }))
-      keys[0] = Expr.literal(0).asc()
+      keys[0] = Frame.literal(0).asc()
       expect(yield* Frame.collect(byId)).toEqual([{ id: "a" }, { id: "b" }])
     }))
   })
@@ -82,7 +89,7 @@ layer(Frame.local)("Frame.local", it => {
     it.effect("rejects NaN sort keys instead of treating them as equal to every number", () => Effect.gen(function*() {
       const source = Frame.fromRows([{ n: 9 }, { n: NaN }, { n: 1 }])
       for (const direction of ["asc", "desc"] as const) {
-        const sorted = source.pipe(Rows.orderBy($ => [$.n[direction]()]))
+        const sorted = source.pipe(Frame.orderBy($ => [$.n[direction]()]))
         const result = yield* Effect.flip(Frame.preview(sorted, { rows: 1 }))
         expect(result).toMatchObject({ _tag: "DataViolation", rule: "unordered-sort-key" })
       }
@@ -91,7 +98,7 @@ layer(Frame.local)("Frame.local", it => {
     it.effect("builds the plan and effect lazily and stops after the requested unsorted prefix", () => Effect.gen(function*() {
       let reads = 0
       const rows = [{ get n() { reads++; return 1 } }, { get n() { reads++; return 2 } }]
-      const plan = Frame.fromRows(rows).pipe(Columns.select($ => ({ value: $.n })))
+      const plan = Frame.fromRows(rows).pipe(Frame.select($ => ({ value: $.n })))
       const readOne = Frame.preview(plan, { rows: 1 })
       expect(reads).toBe(0)
       expect(yield* readOne).toEqual([{ value: 1 }])
@@ -129,7 +136,7 @@ layer(Frame.local)("Frame.local", it => {
           return row
         })),
       )
-      const plan = Frame.fromRows([{ n: 5 }], { schema: Row }).pipe(Columns.select($ => ({ value: $.n })))
+      const plan = Frame.fromRows([{ n: 5 }], { schema: Row }).pipe(Frame.select($ => ({ value: $.n })))
       yield* Frame.check(plan)
       const read = Frame.collect(plan)
       expect(yield* Effect.provideService(read, Admission, { max: 5 })).toEqual([{ value: 5 }])
@@ -147,13 +154,13 @@ layer(Frame.local)("Frame.local", it => {
     }))
 
     it.effect("rejects foreign expressions even with the same column name", () => Effect.gen(function*() {
-      let borrowed: Expr<number> = Expr.literal(0)
+      let borrowed: Frame.Expr<number> = Frame.literal(0)
       const first = Frame.fromRows([{ n: 8 }])
-      first.pipe(Columns.select($ => {
+      first.pipe(Frame.select($ => {
         borrowed = $.n
         return { n: borrowed }
       }))
-      const second = Frame.fromRows([{ n: 1 }]).pipe(Rows.where($ => $.n.eq(borrowed)))
+      const second = Frame.fromRows([{ n: 1 }]).pipe(Frame.where($ => $.n.eq(borrowed)))
       const result = yield* Effect.flip(Frame.collect(second))
       expect(result._tag).toBe("InvalidPlan")
     }))
@@ -163,7 +170,7 @@ layer(Frame.local)("Frame.local", it => {
     const input = Frame.fromRows<{ a: boolean | null; b: boolean | null }>([
       { a: null, b: false }, { a: null, b: true }, { a: null, b: null }, { a: true, b: false },
     ])
-    const flags = input.pipe(Columns.select($ => ({
+    const flags = input.pipe(Frame.select($ => ({
       both: $.a.and($.b), either: $.a.or($.b), same: $.a.eq($.b), known: $.a.isNotNull(),
     })))
     expect(yield* Frame.collect(flags)).toEqual([
@@ -172,6 +179,6 @@ layer(Frame.local)("Frame.local", it => {
       { both: null, either: null, same: null, known: false },
       { both: false, either: true, same: false, known: true },
     ])
-    expect(yield* Frame.collect(flags.pipe(Rows.where($ => $.either)))).toHaveLength(2)
+    expect(yield* Frame.collect(flags.pipe(Frame.where($ => $.either)))).toHaveLength(2)
   }))
 })

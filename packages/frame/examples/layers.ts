@@ -1,5 +1,5 @@
 import { Context, Data, Effect, Layer, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class TillOffline extends Data.TaggedError("TillOffline") {}
 class Till extends Context.Service<Till, {
@@ -8,7 +8,7 @@ class Till extends Context.Service<Till, {
 
 const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
-const paid = sales.pipe(Rows.where($ => $.units.gt(0)))
+const paid = sales.pipe(Frame.where($ => $.units.gt(0)))
 
 const fixtures = Layer.succeed(Till, {
   read: Effect.succeed([{ title: "Orbit", units: "2" }]),

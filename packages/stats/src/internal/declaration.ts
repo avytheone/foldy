@@ -1,4 +1,4 @@
-import type { Expr, Frame } from "@foldy/frame"
+import type { Frame } from "@foldy/frame"
 import { type ColumnSchemas, expressionNode, type ScalarNode, type ScopedColumns } from "@foldy/frame/adapter"
 import { Context, Effect, Schema, SchemaIssue, SchemaTransformation } from "effect"
 import { calculation, fail, StatsError } from "../error.ts"
@@ -71,8 +71,8 @@ export function codec<I extends string, V extends number, M, W>(
 export function fingerprint(
   { scope, entries }: ScopedColumns, requires: ColumnSchemas, trainOnly: ColumnSchemas,
   extra: {
-    readonly response?: Expr<unknown>
-    readonly exposure?: Expr<unknown> | undefined
+    readonly response?: Frame.Expr<unknown>
+    readonly exposure?: Frame.Expr<unknown> | undefined
     readonly rowOrder?: readonly string[]
     /** Additional canonical settings used by a model adapter. Omit for existing v1 models. */
     readonly configuration?: object

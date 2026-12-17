@@ -92,7 +92,7 @@ Import `Polars` from `@foldy/polars`. Use `Frame.check` to verify supported oper
 
 ## Frame inputs
 
-Import from `@foldy/frame`. A lazy `Frame<A, E, R>` carries row type `A`, source errors `E` and services `R`. Most transformations accept the frame first or return a function for `pipe`. [First query](start.md) · [Types and layers](layers.md) · [shelf.ts](../examples/shelf.ts)
+Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates and types. A lazy `Frame<A, E, R>` carries row type `A`, source errors `E` and services `R`. Most transformations accept the frame first or return a function for `pipe`. [First query](start.md) · [Types and layers](layers.md) · [shelf.ts](../examples/shelf.ts)
 
 | Symbol | Input | Result |
 | --- | --- | --- |
@@ -110,22 +110,25 @@ Import from `@foldy/frame`. A lazy `Frame<A, E, R>` carries row type `A`, source
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Rows.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter. |
-| `Filter` | `name, { requires, where }` | Class for a reusable rule on already decoded columns. |
+| `Frame.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter. |
+| `Frame.Filter` | `name, { requires, where }` | Class for a reusable rule on already decoded columns. |
 | `Frame.requireValues` | `...keys` | Drop rows with any missing key value and narrow the types. |
-| `Rows.orderBy` | `$ => [$.id.asc()]` | Sort by one or more `SortKey` values. |
-| `Rows.slice` | `start, end?` | Half-open range. Negative offsets count from the end. |
-| `Rows.takeAt` | `positions` | Zero-based positions in request order. Repeats and negative positions are allowed. |
-| `Index.by` | `...keys` | Call `.loc(labels)` for all matches in label order. An absent label fails the query. |
-| `Rows.dropDuplicates` | `{ by, keep? }` | Keep full rows. Choose `"first"` (default), `"last"` or `"none"`. |
+| `Frame.orderBy` | `$ => [$.id.asc()]` | Sort by one or more `Frame.SortKey` values. |
+| `Frame.slice` | `start, end?` | Half-open range. Negative offsets count from the end. |
+| `Frame.takeAt` | `positions` | Zero-based positions in request order. Repeats and negative positions are allowed. |
+| `Frame.indexBy` | `...keys` | Call `.loc(labels)` for all matches in label order. An absent label fails the query. |
+| `Frame.dropDuplicates` | `{ by, keep? }` | Keep full rows. Choose `"first"` (default), `"last"` or `"none"`. |
 | `Frame.distinct` | `...keys` | Project unique keys. Omit keys for unique whole rows. |
 | `Frame.limit` | `n` | Restrict the plan to its first `n` rows. |
-| `Columns.select` | `build` | Project the named expressions only. |
-| `Columns.derive` | `build` | Add or replace columns, keeping the others. |
-| `Fields` | `A` | Type of the selector argument `$` for a row of type `A`. |
-| `Expr.literal` | `value` | Lift a constant into a row or group expression. |
-| `Expr.ifElse` | `when, then, otherwise` | Select `then` for true and `otherwise` for false or missing. |
-| `Expr.ratio` | `numerator, denominator` | Divide, returning `null` on zero denominator or missing input. |
+| `Frame.select` | `build` | Project the named expressions only. |
+| `Frame.derive` | `build` | Add or replace columns, keeping the others. |
+| `Frame.Fields` | `A` | Type of the selector argument `$` for a row of type `A`. |
+| `Frame.Expr` | `A, P` | An expression of type `A` in phase `P`. Defaults to a row expression. |
+| `Frame.ExprPhase` | — | Either `"row"` for one input row or `"group"` for an aggregate. |
+| `Frame.SortKey` | `P` | An expression and its direction from `.asc()` or `.desc()`. |
+| `Frame.literal` | `value` | Lift a constant into a row or group expression. |
+| `Frame.ifElse` | `when, then, otherwise` | Select `then` for true and `otherwise` for false or missing. |
+| `Frame.ratio` | `numerator, denominator` | Divide, returning `null` on zero denominator or missing input. |
 | `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Use exact rational arithmetic on finite binary64 inputs locally. |
 
 ### Expression methods
@@ -148,7 +151,7 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 | `expr.add` | `(value)` addition. |
 | `expr.sub` | `(value)` subtraction. |
 | `expr.mul` | `(value)` multiplication. |
-| `expr.div` | `(value)` division. For a nullable result on zero use `Expr.ratio`. |
+| `expr.div` | `(value)` division. For a nullable result on zero use `Frame.ratio`. |
 | `expr.asString` | `()` converts a scalar to text. |
 | `expr.toFloat64` | `()` rounds an exact value to binary64 at this step. |
 | `expr.sqrt` | `()` square root of a nonnegative number. |
@@ -163,26 +166,29 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Frame.groupBy` | `$ => ({ key: $.id })` | A `Grouped` query awaiting a summary. |
-| `Frame.summarize` | `build` | One row per group or one global row. Build the result with `Agg` expressions. |
+| `Frame.groupBy` | `$ => ({ key: $.id })` | A `Frame.Grouped` query awaiting a summary. |
+| `Frame.Grouped` | `A, K, E, R` | The row type `A` and grouping keys `K`. Call `Frame.summarize` before reading the result. |
+| `Frame.summarize` | `build` | One row per group or one global row. Use aggregates such as `Frame.sum` and `Frame.count`. |
 | `Frame.window` | `{ partitionBy, derive, … }` | Use `lag` with `orderBy` or `max` with `frame: "whole-partition"`. [window.ts](../examples/window.ts) |
-| `Agg.count` | `()` | All rows, including missing values. |
-| `Agg.countWhere` | `predicate` | Number of true results. |
-| `Agg.nUnique` | `value, { includeNull? }?` | Distinct scalars. Optionally count missing values as one category. |
-| `Agg.share` | `predicate` | Fraction true among known answers. No known answers gives `null`. |
-| `Agg.sum` | `value` | Sum of known values, or `null` for none. |
-| `Agg.mean` | `value` | Mean of known values, including zero. |
-| `Agg.min` | `value` | Smallest known value or `null`. |
-| `Agg.max` | `value` | Largest known value or `null`. |
-| `Agg.weightedMean` | `value, { weight }` | Mean of complete pairs with nonnegative weights. Zero total weight gives `null`. |
-| `Agg.variance` | `value, { ddof? }?` | Variance with divisor `n - ddof`. Default `ddof = 1`. Returns `null` for `n ≤ ddof`. |
-| `Agg.stdDev` | `value, { ddof? }?` | Standard deviation with the same divisor as `Agg.variance`. |
-| `Agg.covariance` | `x, y, { ddof? }?` | Covariance on complete pairs. Default `ddof = 1`. |
-| `Agg.correlation` | `x, y` | Pearson correlation on complete pairs. Zero spread gives `null`. |
-| `Agg.quantile` | `value, p, { method }` | Quantile for `p` from 0 to 1 with `"linear"` or `"nearestRank"`. |
+| `Frame.count` | `()` | All rows, including missing values. |
+| `Frame.countWhere` | `predicate` | Number of true results. |
+| `Frame.nUnique` | `value, { includeNull? }?` | Distinct scalars. Optionally count missing values as one category. |
+| `Frame.share` | `predicate` | Fraction true among known answers. No known answers gives `null`. |
+| `Frame.sum` | `value` | Sum of known values, or `null` for none. |
+| `Frame.mean` | `value` | Mean of known values, including zero. |
+| `Frame.min` | `value` | Smallest known value or `null`. |
+| `Frame.max` | `value` | Largest known value or `null`. |
+| `Frame.weightedMean` | `value, { weight }` | Mean of complete pairs with nonnegative weights. Zero total weight gives `null`. |
+| `Frame.variance` | `value, { ddof? }?` | Variance with divisor `n - ddof`. Default `ddof = 1`. Returns `null` for `n ≤ ddof`. |
+| `Frame.stdDev` | `value, { ddof? }?` | Standard deviation with the same divisor as `Frame.variance`. |
+| `Frame.covariance` | `x, y, { ddof? }?` | Covariance on complete pairs. Default `ddof = 1`. |
+| `Frame.correlation` | `x, y` | Pearson correlation on complete pairs. Zero spread gives `null`. |
+| `Frame.VarianceOptions` | `{ ddof? }` | Options for variance, standard deviation and covariance. |
 | `Frame.series` | `frame, column` | Turn one column expression into a lazy series. |
-| `Series.fromValues` | `values` | Lazy series from an array. |
-| `Series.quantile` | `series, p, { method, empty: "null" }` | Effect returning one number or `null`. |
+| `Frame.fromValues` | `values` | Lazy series from an array. |
+| `Frame.Series` | `A, E, R` | A lazy sequence of values of type `A`. Preserves source errors and services. |
+| `Frame.quantile` | `input, p, options` | An expression such as `$.days` gives a group quantile for `Frame.summarize`. A series gives an Effect of one number or `null`. Also accepts `series.pipe(Frame.quantile(p, options))`. |
+| `Frame.QuantileOptions` | `{ method, empty? }` | Choose `"linear"` or `"nearestRank"` for a probability from 0 to 1. Series require `empty: "null"`. |
 
 ## Combine and reshape
 
@@ -190,9 +196,11 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Frame.join` | `right, { on, how, cardinality }` | `"inner"` or `"left"` join with explicit `JoinCardinality`. |
+| `Frame.join` | `right, { on, how, cardinality }` | `"inner"` or `"left"` join with explicit `Frame.JoinCardinality`. |
+| `Frame.JoinCardinality` | — | Allowed key multiplicities are `"one-to-one"`, `"many-to-one"`, `"one-to-many"` and `"many-to-many"`. |
 | `Frame.concat` | `first, ...others` | Append frames in argument order. Pass all frames directly. |
-| `Frame.diff` | `after, { key, compare }` | `DiffRow` values for added, removed and changed records. |
+| `Frame.diff` | `after, { key, compare }` | `Frame.DiffRow` values for added, removed and changed records. |
+| `Frame.DiffRow` | `Key, Before, After` | A change with `kind`, `key`, `before` and `after`. The two sides can have different types. |
 | `Frame.pivot` | `{ index, columns, values, levels, fill }` | Turn the declared levels into columns. |
 | `Frame.unpivot` | `{ columns, namesTo, valuesTo }` | One row for each selected column, in the specified order. |
 
@@ -202,40 +210,47 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Frame.explain` | `plan` | Synchronous `PlanView` containing `PlanNodeView` entries. |
-| `Frame.check` | `plan` | Effect checking plan support using only `Executor`. Leaves sources unopened. |
+| `Frame.explain` | `plan` | Synchronous `Frame.PlanView` containing `Frame.PlanNodeView` entries. |
+| `Frame.PlanView` | — | Plan root, nodes and required executor capabilities. |
+| `Frame.PlanNodeView` | — | One step with its ID, kind, inputs and known fields. |
+| `Frame.check` | `plan` | Effect checking plan support using only `Frame.Executor`. Leaves sources unopened. |
 | `Frame.collect` | `plan, { maxRows? }?` | Effect returning the full array or failing with `OutputLimitExceeded` above the limit. |
 | `Frame.preview` | `plan, { rows }` | Effect returning at most the requested prefix. |
+| `Frame.CollectOptions` | `{ maxRows? }` | Optional size limit for the full result. |
+| `Frame.PreviewOptions` | `{ rows }` | Maximum number of rows to preview. |
 | `Frame.stream` | `plan` | Effect stream. Acquires resources on subscription. |
 | `Frame.run` | `plan, sink` | Run an Effect sink on the row stream and preserve its result, errors and services. |
 | `Frame.write` | `plan, target` | Native export through the executor. Returns an Effect of `void`. |
-| `Target.file` | `format, path, { mode? }?` | Native target. Default `"create"` fails if the path exists. |
-| `Sink.file` | `format, path, options?` | Deprecated alias for `Target.file`. |
+| `Frame.fileTarget` | `format, path, { mode? }?` | Native target. Default `"create"` fails if the path exists. |
+| `Frame.Target` | — | Native write destination with a format, path and creation mode. |
 | `Frame.materialize` | `plan` | Effect yielding a `Frame.Materialized<A>` valid in the caller’s `Scope`. |
+| `Frame.Materialized` | `A` | A frame backed by a snapshot of rows of type `A`. |
 | `Frame.withMaterialized` | `plan, use` | Read once and release the snapshot when `use` finishes, including failure or interruption. |
 | `Frame.local` | — | Layer providing the local executor for arrays, effects and streams. |
 
 ## Errors and adapters
 
-`FrameError` is the union of the following error tags. Source errors remain distinct. [Handle failures](results.md) · [Build an adapter](adapters.md) · [executor-errors.ts](../examples/executor-errors.ts)
+Error constructors live on `Frame`. The `_tag` remains the short name, as in `Effect.catchTag("InvalidPlan", recover)`. [Handle failures](results.md) · [Build an adapter](adapters.md) · [executor-errors.ts](../examples/executor-errors.ts)
 
-| Tag | What to inspect |
+| Type or constructor | What to inspect |
 | --- | --- |
-| `InvalidPlan` | `message` describes a malformed query or option. |
-| `DataViolation` | `rule` and `message` identify a data constraint that failed. |
-| `UnsupportedOperation` | The executor cannot perform `operation`. |
-| `ExportDenied` | `message` explains an export restriction. |
-| `OutputLimitExceeded` | The full result exceeded `maxRows`. |
-| `ExecutionFailed` | `cause` contains the underlying executor failure. |
-| `ExpiredMaterialization` | The snapshot’s scope has closed. |
-| `TargetExists` | The chosen output `path` already exists. |
+| `Frame.Failure` | Union of the execution failures below. Source failures retain their own types. |
+| `Frame.InvalidPlan` | `message` describes a malformed query or option. |
+| `Frame.DataViolation` | `rule` and `message` identify a data constraint that failed. |
+| `Frame.UnsupportedOperation` | The executor cannot perform `operation`. |
+| `Frame.ExportDenied` | `message` explains an export restriction. |
+| `Frame.OutputLimitExceeded` | The full result exceeded `maxRows`. |
+| `Frame.ExecutionFailed` | `cause` contains the underlying executor failure. |
+| `Frame.ExpiredMaterialization` | The snapshot’s scope has closed. |
+| `Frame.TargetExists` | The chosen output `path` already exists. |
 
-`Executor` comes from `@foldy/frame`. Import low-level plan contracts (`Plan`, `Output`, `SeriesPlan`) and source helpers from `@foldy/frame/adapter`. [executors.ts](../examples/executors.ts)
+`Frame.Executor` comes from `@foldy/frame`. Import low-level plan contracts (`Plan`, `Output`, `SeriesPlan`) and source helpers from `@foldy/frame/adapter`. [executors.ts](../examples/executors.ts)
 
 | Symbol | Contract |
 | --- | --- |
-| `Executor` | Plan execution service. Supply `Frame.local`, a Polars layer or your own `ExecutorService`. |
-| `Executor.make` | Provide `check` and `execute`. Omitted operations fail with `UnsupportedOperation`. |
-| `Executor.of` | Check the full `ExecutorService` implementation against the service type. |
+| `Frame.Executor` | Plan execution service. Supply `Frame.local`, a Polars layer or your own `Frame.ExecutorService`. |
+| `Frame.ExecutorService` | The operations implemented by an executor. |
+| `Frame.Executor.make` | Provide `check` and `execute`. Omitted operations fail with `UnsupportedOperation`. |
+| `Frame.Executor.of` | Check the full `Frame.ExecutorService` implementation against the service type. |
 | `external` | `{ kind, location, columns }` describes a trusted source that a specific executor understands. |
 | `decodedStream` | `(rows, schema?)` accepts a stream of already decoded rows. The optional schema AST supplies column metadata. |

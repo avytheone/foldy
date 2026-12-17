@@ -8,7 +8,7 @@ Start with the two results from [the first query](start.md). Each row needs a pr
 
 ```ts
 import { Effect } from "effect"
-import { Columns, Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const low = Frame.fromRows([
   { title: "Relay", copies: 1 },
@@ -22,8 +22,8 @@ const order = low.pipe(
   Frame.join(prices, {
     on: ["title"], how: "inner", cardinality: "many-to-one",
   }),
-  Columns.derive($ => ({ buy: Expr.literal(6).sub($.copies) })),
-  Columns.select($ => ({ title: $.title, buy: $.buy, cost: $.buy.mul($.cents) })),
+  Frame.derive($ => ({ buy: Frame.literal(6).sub($.copies) })),
+  Frame.select($ => ({ title: $.title, buy: $.buy, cost: $.buy.mul($.cents) })),
 )
 console.table(await Effect.runPromise(Frame.collect(order).pipe(Effect.provide(Frame.local))))
 ```
@@ -47,7 +47,7 @@ Run the [complete order](../examples/restock.ts) from the repository root. It re
 bun packages/frame/examples/restock.ts
 ```
 
-The answer is **nine records for $116**, leaving $4. Change the target in `Expr.literal(6)` to seven. The two extra copies add $26, bringing the order over budget.
+The answer is **nine records for $116**, leaving $4. Change the target in `Frame.literal(6)` to seven. The two extra copies add $26, bringing the order over budget.
 
 When the boxes arrive, compare the shelf before and after the delivery. In [delivery.ts](../examples/delivery.ts), one unexpected title appears and another goes missing. Can you spot them in the diff?
 

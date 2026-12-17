@@ -1,20 +1,20 @@
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Sales, sales, upcoming } from "../../../stats/examples/sales.ts"
 
 const requests = Frame.fromRows([{ ms: 240 }, { ms: 175 }, { ms: 320 }])
 
 export const examples = Effect.gen(function*() {
   const times = requests.pipe(
-    Columns.select($ => ({
+    Frame.select($ => ({
       seconds: $.ms.div(1000),
     })),
   )
 
   const slow = requests.pipe(
-    Rows.where($ => $.ms.gt(200)),
+    Frame.where($ => $.ms.gt(200)),
     Frame.summarize($ => ({
-      mean: Agg.mean($.ms),
+      mean: Frame.mean($.ms),
     })),
   )
 

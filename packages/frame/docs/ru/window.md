@@ -6,7 +6,7 @@
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const counts = Frame.fromRows([
   { title: "Relay", day: 1, copies: 5 },
@@ -20,7 +20,7 @@ const daily = counts.pipe(
     orderBy: $ => [$.day.asc()],
     derive: ($, w) => ({ prior: w.lag($.copies) }),
   }),
-  Rows.where($ => $.day.eq(3)),
+  Frame.where($ => $.day.eq(3)),
 )
 console.table(await Effect.runPromise(Frame.collect(daily).pipe(Effect.provide(Frame.local))))
 ```
@@ -31,7 +31,7 @@ console.table(await Effect.runPromise(Frame.collect(daily).pipe(Effect.provide(F
 
 [Запустите обе версии](../../examples/window.ts). Если поставить `Frame.requireValues("copies")` **до** окна, после понедельника сразу идёт среда. Теперь можно сказать, что **с прошлого подсчёта** пластинок стало на четыре меньше. В какой день изменился остаток и были ли возвраты, мы по-прежнему не знаем.
 
-Если в один день было несколько подсчётов, добавьте уникальный ключ сортировки. Порядок в окне определяет соседей. Порядок вывода задайте отдельно через `Rows.orderBy`. Второе окно может использовать столбцы, добавленные первым.
+Если в один день было несколько подсчётов, добавьте уникальный ключ сортировки. Порядок в окне определяет соседей. Порядок вывода задайте отдельно через `Frame.orderBy`. Второе окно может использовать столбцы, добавленные первым.
 
 ## Добавьте максимум к каждой строке
 

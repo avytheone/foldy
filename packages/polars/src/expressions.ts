@@ -1,4 +1,4 @@
-import { DataViolation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expressionNode, Float64Moments, floatUnits, fromUnits, validateMembership, validateMoment, type MomentSpec, type ScalarNode } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
 import { canBeNaN, checkPhysicalTypes, invalid, numberTypes, unsupported, type Checks, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
@@ -126,10 +126,10 @@ function numericUnary(
     if (operator === "log") bad = bad.or(column.ltEq(0))
     const relevant = input.active ? frame.filter(input.active(types)) : frame
     if ((await relevant.filter(bad).limit(1).collect()).height > 0) {
-      throw new DataViolation({ rule: "numeric-domain", message: `Input outside the domain of ${operator}` })
+      throw new Frame.DataViolation({ rule: "numeric-domain", message: `Input outside the domain of ${operator}` })
     }
     if (operator === "exp" && (await relevant.filter(make(types).isFinite().not()).limit(1).collect()).height > 0) {
-      throw new DataViolation({ rule: "numeric-range", message: "Non-finite result of exp" })
+      throw new Frame.DataViolation({ rule: "numeric-range", message: "Non-finite result of exp" })
     }
   })
   return { row: value.row, kind: "number", make }
@@ -356,7 +356,7 @@ function aggregate(node: ScalarNode, input: Shape, checks: Checks): Scalar {
     checkPhysicalTypes(checks, [value])
     if (value.kind === undefined || value.kind === "number") checks.push(async (frame, types) => {
       if (canBeNaN(value, types) && (await frame.filter(value.make(types).isNan()).limit(1).collect()).height > 0) {
-        throw new DataViolation({ rule: "unordered-aggregate-input", message: `NaN cannot be used in ${direction}` })
+        throw new Frame.DataViolation({ rule: "unordered-aggregate-input", message: `NaN cannot be used in ${direction}` })
       }
     })
     return { row: false, make: types => pl.when(pl.len().gt(0)).then(value.make(types)[direction]()).otherwise(pl.lit(null)) }
@@ -387,7 +387,7 @@ function moment(node: MomentSpec, input: Shape, checks: Checks): Scalar {
     if (!bad) return
     for (const value of values) bad = bad.and(value.make(types).isNotNull())
     if ((await frame.filter(bad).limit(1).collect()).height > 0) {
-      throw new DataViolation({ rule: "non-finite-aggregate-input", message: `${node.operator} requires finite numbers` })
+      throw new Frame.DataViolation({ rule: "non-finite-aggregate-input", message: `${node.operator} requires finite numbers` })
     }
   })
   return {
@@ -437,7 +437,7 @@ function nUnique(node: ScalarNode, includeNull: boolean, input: Shape, checks: C
 }
 
 function sumOrMean(operation: "sum" | "mean", node: ScalarNode, input: Shape, checks: Checks): Scalar {
-  const failure = () => new DataViolation({ rule: "non-finite-aggregate-input", message: `${operation} requires finite numbers` })
+  const failure = () => new Frame.DataViolation({ rule: "non-finite-aggregate-input", message: `${operation} requires finite numbers` })
   const nullResult: Scalar = { row: false, kind: "number", make: () => pl.lit(null).cast(pl.Float64) }
   if (node._tag === "Literal" && typeof node.value === "number") {
     const literal = node.value

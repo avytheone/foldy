@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Deferred, Effect, Fiber, FileSystem, PlatformError, Schema, Sink, Stream } from "effect"
-import { Columns, type Executor, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 
 const path = "data.txt"
@@ -26,7 +26,7 @@ for (const format of ["jsonl", "csv"] as const) {
   layer(Frame.local)(`${format} source resources`, it => {
     it.effect("closes the subscription after reading, short output, limits and sink errors", () => Effect.gen(function*() {
       const { handles, files } = trackedFile(contents)
-      const reads: ReadonlyArray<Effect.Effect<unknown, unknown, Executor | FileSystem.FileSystem>> = [
+      const reads: ReadonlyArray<Effect.Effect<unknown, unknown, Frame.Executor | FileSystem.FileSystem>> = [
         Frame.collect(input), Frame.preview(input, { rows: 1 }), Frame.collect(input.pipe(Frame.limit(1))),
         Stream.runCollect(Frame.stream(input).pipe(Stream.take(1))), Frame.collect(input, { maxRows: 1 }).pipe(Effect.flip),
         input.pipe(Frame.run(Sink.forEach(() => Effect.fail("stop"))), Effect.flip),
@@ -52,7 +52,7 @@ for (const format of ["jsonl", "csv"] as const) {
         expect(handles).toEqual({ opened: 1, closed: 1 })
       }
       const { handles, files } = trackedFile(contents)
-      const query = input.pipe(Columns.derive($ => ({ n: $.n.div(0) })))
+      const query = input.pipe(Frame.derive($ => ({ n: $.n.div(0) })))
       expect(yield* Frame.collect(query).pipe(Effect.flip, Effect.provide(files))).toMatchObject({ _tag: "DataViolation" })
       expect(handles).toEqual({ opened: 1, closed: 1 })
     }))

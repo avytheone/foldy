@@ -1,6 +1,6 @@
 import { Effect, Ref } from "effect"
 import { Atom, AtomRegistry, Reactivity } from "effect/reactivity"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 export const opening = [{ title: "Orbit", copies: 2 }, { title: "Relay", copies: 1 }]
 
@@ -12,7 +12,7 @@ export const inventory = Effect.gen(function*() {
   const below = Atom.make(3)
   const low = app.atom(get => {
     const cutoff = get(below)
-    return shelf.pipe(Rows.where($ => $.copies.lt(cutoff)), Frame.collect)
+    return shelf.pipe(Frame.where($ => $.copies.lt(cutoff)), Frame.collect)
   }).pipe(Atom.withReactivity(["shelf"]))
 
   const restock = app.fn<string>()(title =>

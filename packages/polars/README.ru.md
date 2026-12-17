@@ -8,14 +8,14 @@
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const preview = (path: string) =>
   Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
-    Rows.where($ => $.units.gt(0)),
+    Frame.where($ => $.units.gt(0)),
     Frame.preview({ rows: 10 }),
     Effect.provide(Polars.layerReadOnly),
   )

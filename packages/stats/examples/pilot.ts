@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 // Side B randomized the booth to one of two matched shifts each week.
@@ -22,16 +22,16 @@ export const shifts = [
 ]
 
 export const pilot = Frame.fromRows(shifts)
-export const regular = pilot.pipe(Rows.where($ => $.week.lt(13)))
+export const regular = pilot.pipe(Frame.where($ => $.week.lt(13)))
 
 export const overview = Frame.withMaterialized(pilot, snapshot => Effect.all({
   gain: Stats.describe(snapshot, { value: $ => $.booth.sub($.plain), maxRows: 13 }),
   byTraffic: snapshot.pipe(
     Frame.groupBy($ => ({ busy: $.visitors.gte(30) })),
     Frame.summarize($ => ({
-      pairs: Agg.countWhere($.plain.isNotNull()),
-      gain: Agg.mean($.booth.sub($.plain)),
-      spread: Agg.stdDev($.booth.sub($.plain)),
+      pairs: Frame.countWhere($.plain.isNotNull()),
+      gain: Frame.mean($.booth.sub($.plain)),
+      spread: Frame.stdDev($.booth.sub($.plain)),
     })),
     Frame.collect,
   ),

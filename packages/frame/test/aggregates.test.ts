@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Agg, Frame, Rows, type QuantileOptions } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 type Reading = {
   readonly measured: boolean | null
@@ -12,23 +12,23 @@ type Reading = {
 const unknownReading: Reading = { measured: null, minutes: null, sequence: null, stop: null }
 const summarize = (rows: ReadonlyArray<Reading>) => Frame.collect(Frame.fromRows(rows).pipe(
   Frame.summarize($ => ({
-    arrivals: Agg.count(),
-    confirmed: Agg.countWhere($.measured),
-    share: Agg.share($.measured),
-    total: Agg.sum($.minutes),
-    mean: Agg.mean($.minutes),
-    fastest: Agg.min($.minutes),
-    slowest: Agg.max($.minutes),
-    earliest: Agg.min($.sequence),
-    latest: Agg.max($.sequence),
-    firstStop: Agg.min($.stop),
-    lastStop: Agg.max($.stop),
+    arrivals: Frame.count(),
+    confirmed: Frame.countWhere($.measured),
+    share: Frame.share($.measured),
+    total: Frame.sum($.minutes),
+    mean: Frame.mean($.minutes),
+    fastest: Frame.min($.minutes),
+    slowest: Frame.max($.minutes),
+    earliest: Frame.min($.sequence),
+    latest: Frame.max($.sequence),
+    firstStop: Frame.min($.stop),
+    lastStop: Frame.max($.stop),
   })),
 ))
 
 type WeightedReading = { readonly mean: number | null; readonly count: number | null }
 const weightedMean = (rows: ReadonlyArray<WeightedReading>) => Frame.collect(Frame.fromRows(rows).pipe(
-  Frame.summarize($ => ({ mean: Agg.weightedMean($.mean, { weight: $.count }) })),
+  Frame.summarize($ => ({ mean: Frame.weightedMean($.mean, { weight: $.count }) })),
 ))
 
 layer(Frame.local)("Aggregates", it => {
@@ -56,18 +56,18 @@ layer(Frame.local)("Aggregates", it => {
   it.effect("selects observations by nearest rank and interpolates linearly, including endpoints", () => Effect.gen(function*() {
     const rows = [10, null, 20, 2, 4].map(minutes => ({ minutes }))
     const [thresholds] = yield* Frame.collect(Frame.fromRows(rows).pipe(Frame.summarize($ => ({
-      nearest: Agg.quantile($.minutes, 0.9, { method: "nearestRank", empty: "null" }),
-      linear: Agg.quantile($.minutes, 0.9, { method: "linear" }),
-      nearestFirst: Agg.quantile($.minutes, 0, { method: "nearestRank" }),
-      nearestLast: Agg.quantile($.minutes, 1, { method: "nearestRank" }),
-      linearFirst: Agg.quantile($.minutes, 0, { method: "linear" }),
-      linearLast: Agg.quantile($.minutes, 1, { method: "linear" }),
+      nearest: Frame.quantile($.minutes, 0.9, { method: "nearestRank", empty: "null" }),
+      linear: Frame.quantile($.minutes, 0.9, { method: "linear" }),
+      nearestFirst: Frame.quantile($.minutes, 0, { method: "nearestRank" }),
+      nearestLast: Frame.quantile($.minutes, 1, { method: "nearestRank" }),
+      linearFirst: Frame.quantile($.minutes, 0, { method: "linear" }),
+      linearLast: Frame.quantile($.minutes, 1, { method: "linear" }),
     }))))
     expect(thresholds).toMatchObject({ nearest: 20, nearestFirst: 2, nearestLast: 20, linearFirst: 2, linearLast: 20 })
     expect(thresholds?.linear).toBeCloseTo(17, 12)
     const missing = Frame.fromRows([{ minutes: null }]).pipe(Frame.summarize($ => ({
-      nearest: Agg.quantile($.minutes, 0.5, { method: "nearestRank" }),
-      linear: Agg.quantile($.minutes, 0.5, { method: "linear" }),
+      nearest: Frame.quantile($.minutes, 0.5, { method: "nearestRank" }),
+      linear: Frame.quantile($.minutes, 0.5, { method: "linear" }),
     })))
     expect(yield* Frame.collect(missing)).toEqual([{ nearest: null, linear: null }])
   }))
@@ -76,8 +76,8 @@ layer(Frame.local)("Aggregates", it => {
     const rows = [{ line: "A", n: 7 }, { line: "B", n: 20 }, { line: "A", n: 3 }]
     const report = Frame.fromRows(rows).pipe(
       Frame.groupBy($ => ({ line: $.line })),
-      Frame.summarize($ => ({ median: Agg.quantile($.n, 0.5, { method: "linear" }) })),
-      Rows.orderBy($ => [$.line.asc()]),
+      Frame.summarize($ => ({ median: Frame.quantile($.n, 0.5, { method: "linear" }) })),
+      Frame.orderBy($ => [$.line.asc()]),
     )
     const read = Frame.collect(report)
     const expected = [{ line: "A", median: 5 }, { line: "B", median: 20 }]
@@ -86,13 +86,13 @@ layer(Frame.local)("Aggregates", it => {
   }))
 
   it.effect("rejects invalid quantile options even on empty input", () => Effect.gen(function*() {
-    const inputs: ReadonlyArray<readonly [number, QuantileOptions]> = [
+    const inputs: ReadonlyArray<readonly [number, Frame.QuantileOptions]> = [
       [-0.01, { method: "nearestRank" }], [1.01, { method: "linear" }], [NaN, { method: "linear" }],
-      [Infinity, { method: "linear" }], [0.5, { method: "other" as QuantileOptions["method"] }],
+      [Infinity, { method: "linear" }], [0.5, { method: "other" as Frame.QuantileOptions["method"] }],
       [0.5, { method: "linear", empty: "zero" as "null" }],
     ]
     for (const [p, options] of inputs) {
-      const plan = Frame.fromRows<Reading>([]).pipe(Frame.summarize($ => ({ p: Agg.quantile($.minutes, p, options) })))
+      const plan = Frame.fromRows<Reading>([]).pipe(Frame.summarize($ => ({ p: Frame.quantile($.minutes, p, options) })))
       expect((yield* Effect.flip(Frame.check(plan)))._tag).toBe("InvalidPlan")
       expect((yield* Effect.flip(Frame.preview(plan, { rows: 0 })))._tag).toBe("InvalidPlan")
     }
@@ -108,9 +108,9 @@ layer(Frame.local)("Aggregates", it => {
   it.effect("rejects NaN in ordered aggregates", () => Effect.gen(function*() {
     const input = Frame.fromRows([{ minutes: 1 }, { minutes: NaN }])
     for (const plan of [
-      input.pipe(Frame.summarize($ => ({ value: Agg.min($.minutes) }))),
-      input.pipe(Frame.summarize($ => ({ value: Agg.max($.minutes) }))),
-      input.pipe(Frame.summarize($ => ({ value: Agg.quantile($.minutes, 0.5, { method: "nearestRank" }) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.min($.minutes) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.max($.minutes) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.quantile($.minutes, 0.5, { method: "nearestRank" }) }))),
     ]) {
       expect((yield* Effect.flip(Frame.collect(plan)))._tag).toBe("DataViolation")
     }
@@ -119,15 +119,15 @@ layer(Frame.local)("Aggregates", it => {
   it.effect("orders infinities but rejects them in means and sums", () => Effect.gen(function*() {
     const input = Frame.fromRows([{ n: -Infinity }, { n: Infinity }])
     const ordered = input.pipe(Frame.summarize($ => ({
-      min: Agg.min($.n),
-      max: Agg.max($.n),
-      rank: Agg.quantile($.n, 0.5, { method: "nearestRank" }),
+      min: Frame.min($.n),
+      max: Frame.max($.n),
+      rank: Frame.quantile($.n, 0.5, { method: "nearestRank" }),
     })))
     expect(yield* Frame.collect(ordered)).toEqual([{ min: -Infinity, max: Infinity, rank: -Infinity }])
     for (const plan of [
-      input.pipe(Frame.summarize($ => ({ value: Agg.sum($.n) }))),
-      input.pipe(Frame.summarize($ => ({ value: Agg.mean($.n) }))),
-      input.pipe(Frame.summarize($ => ({ value: Agg.quantile($.n, 0.5, { method: "linear" }) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.sum($.n) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.mean($.n) }))),
+      input.pipe(Frame.summarize($ => ({ value: Frame.quantile($.n, 0.5, { method: "linear" }) }))),
     ]) {
       expect((yield* Effect.flip(Frame.collect(plan)))._tag).toBe("DataViolation")
     }
@@ -136,13 +136,13 @@ layer(Frame.local)("Aggregates", it => {
 
   it.effect("avoids intermediate overflow when the final sum or mean is finite", () => Effect.gen(function*() {
     const max = Number.MAX_VALUE
-    const means = Frame.fromRows([{ n: max }, { n: max }]).pipe(Frame.summarize($ => ({ mean: Agg.mean($.n) })))
+    const means = Frame.fromRows([{ n: max }, { n: max }]).pipe(Frame.summarize($ => ({ mean: Frame.mean($.n) })))
     expect(yield* Frame.collect(means)).toEqual([{ mean: max }])
-    const sums = Frame.fromRows([{ n: max }, { n: max }, { n: -max }]).pipe(Frame.summarize($ => ({ total: Agg.sum($.n) })))
+    const sums = Frame.fromRows([{ n: max }, { n: max }, { n: -max }]).pipe(Frame.summarize($ => ({ total: Frame.sum($.n) })))
     expect(yield* Frame.collect(sums)).toEqual([{ total: max }])
     const quantiles = Frame.fromRows([{ n: -max }, { n: max }]).pipe(Frame.summarize($ => ({
-      midpoint: Agg.quantile($.n, 0.5, { method: "linear" }),
-      upperQuarter: Agg.quantile($.n, 0.75, { method: "linear" }),
+      midpoint: Frame.quantile($.n, 0.5, { method: "linear" }),
+      upperQuarter: Frame.quantile($.n, 0.75, { method: "linear" }),
     })))
     expect(yield* Frame.collect(quantiles)).toEqual([{ midpoint: 0, upperQuarter: max / 2 }])
   }))

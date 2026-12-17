@@ -10,7 +10,7 @@
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shelf = Frame.fromRows([
   { title: "Orbit", copies: 2 },
@@ -18,7 +18,7 @@ const shelf = Frame.fromRows([
 ])
 
 const first = shelf.pipe(
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
   Frame.preview({ rows: 1 }),
 )
 console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))

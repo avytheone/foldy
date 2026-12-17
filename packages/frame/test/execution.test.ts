@@ -1,6 +1,6 @@
 import { expect, it, layer } from "@effect/vitest"
 import { Context, Deferred, Effect, Fiber, Layer, Option, Schema, Sink, Stream } from "effect"
-import { Executor, Frame, Rows, Series, Target } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const schema = Schema.Struct({ minutes: Schema.FiniteFromString }).pipe(Schema.encodeKeys({ minutes: "delay" }))
 class Feed extends Context.Service<Feed, {
@@ -24,7 +24,7 @@ layer(Frame.local)("Executing a plan", it => {
   it.effect("defers data validation and accepts different source layers for the same plan", () => Effect.gen(function*() {
     let calls = 0
     const input = Frame.fromEffect(Feed.use(feed => feed.read), { schema })
-    const plan = input.pipe(Rows.where($ => $.minutes.gt(5)))
+    const plan = input.pipe(Frame.where($ => $.minutes.gt(5)))
     const rows = plan.pipe(Frame.collect({ maxRows: 2 }))
     const feed = Layer.succeed(Feed, { read: Effect.sync(() => [{ delay: String(6 + calls++) }]) })
     const offline = Layer.succeed(Feed, { read: Effect.fail("offline" as const) })
@@ -38,7 +38,7 @@ layer(Frame.local)("Executing a plan", it => {
     expect(calls).toBe(2)
     const snapshot = yield* plan.pipe(Frame.materialize, Effect.provide(feed))
     expect(yield* snapshot.pipe(Frame.collect)).toEqual([{ minutes: 8 }])
-    expect(yield* snapshot.pipe(Frame.series($ => $.minutes), Series.quantile(0.5, { method: "linear", empty: "null" }))).toBe(8)
+    expect(yield* snapshot.pipe(Frame.series($ => $.minutes), Frame.quantile(0.5, { method: "linear", empty: "null" }))).toBe(8)
     expect(calls).toBe(3)
   }))
 
@@ -108,17 +108,17 @@ layer(Frame.local)("Executing a plan", it => {
 
 it.effect("gives a minimal adapter no implicit access to local execution", () => Effect.gen(function*() {
   let calls = 0
-  const minimal = Layer.succeed(Executor, Executor.make({
+  const minimal = Layer.succeed(Frame.Executor, Frame.Executor.make({
     check: () => Effect.void,
     execute: () => Effect.sync(() => { calls++; return [] }),
   }))
   const plan = Frame.fromEffect(Effect.die("must not read source"))
-  const value = Series.fromValues([1, 2])
+  const value = Frame.fromValues([1, 2])
   const errors = yield* Effect.all([
-    plan.pipe(Frame.write(Target.file("x", "unused")), Effect.flip),
+    plan.pipe(Frame.write(Frame.fileTarget("x", "unused")), Effect.flip),
     plan.pipe(Frame.run(Sink.drain), Effect.flip),
     plan.pipe(Frame.materialize, Effect.flip),
-    value.pipe(Series.quantile(0.5, { method: "linear", empty: "null" }), Effect.flip),
+    value.pipe(Frame.quantile(0.5, { method: "linear", empty: "null" }), Effect.flip),
   ]).pipe(Effect.provide(minimal))
   expect(errors.map(error => error._tag === "UnsupportedOperation" && error.operation)).toEqual([
     "frame.write", "frame.stream", "frame.materialize", "series.quantile",
@@ -155,7 +155,7 @@ it.effect("shares a service through a layer and releases shared data before the 
 
 it.effect("keeps layer construction failures typed and never starts the source", () => Effect.gen(function*() {
   const unavailable = { _tag: "Unavailable" } as const
-  const broken = Layer.effect(Executor, Effect.fail(unavailable))
+  const broken = Layer.effect(Frame.Executor, Effect.fail(unavailable))
   const plan = Frame.fromEffect(Effect.die("unexpected read"))
   expect(yield* plan.pipe(Frame.collect, Effect.provide(broken), Effect.flip)).toBe(unavailable)
 }))

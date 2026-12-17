@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect"
 import { expectTypeOf } from "vitest"
-import { type Executor, Frame, type FrameError, type JoinCardinality } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class Journal extends Context.Service<Journal, string>()("test/join/Journal") { }
 class Directory extends Context.Service<Directory, string>()("test/join/Directory") { }
@@ -10,7 +10,7 @@ interface Arrival { readonly id: number; readonly route: string | null; readonly
 interface Station { readonly route: string; readonly label: string; readonly [directoryMeta]: number }
 
 export function joinContract(left: Frame<Arrival, "journal-error", Journal>, right: Frame<Station, "directory-error", Directory>) {
-  const cardinality: JoinCardinality = "many-to-one"
+  const cardinality: Frame.JoinCardinality = "many-to-one"
   const outer = left.pipe(Frame.join(right, { on: ["route"], how: "left", cardinality }))
   const inner = left.pipe(Frame.join(right, { on: ["route"], how: "inner", cardinality }))
   type Errors = "journal-error" | "directory-error"
@@ -21,8 +21,8 @@ export function joinContract(left: Frame<Arrival, "journal-error", Journal>, rig
   expectTypeOf(outer).toEqualTypeOf<Frame<OuterRow, Errors, Services>>()
   expectTypeOf(Frame.join(left, right, { on: ["route"], how: "left", cardinality })).toEqualTypeOf<typeof outer>()
   expectTypeOf(inner).toEqualTypeOf<Frame<InnerRow, Errors, Services>>()
-  expectTypeOf(Frame.check(outer)).toEqualTypeOf<Effect.Effect<void, FrameError, Executor>>()
-  expectTypeOf(Frame.collect(inner)).toEqualTypeOf<Effect.Effect<ReadonlyArray<InnerRow>, Errors | FrameError, Services | Executor>>()
+  expectTypeOf(Frame.check(outer)).toEqualTypeOf<Effect.Effect<void, Frame.Failure, Frame.Executor>>()
+  expectTypeOf(Frame.collect(inner)).toEqualTypeOf<Effect.Effect<ReadonlyArray<InnerRow>, Errors | Frame.Failure, Services | Frame.Executor>>()
 
   // @ts-expect-error The key must exist on the right.
   left.pipe(Frame.join(right, { on: ["route", "id"], how: "inner", cardinality }))

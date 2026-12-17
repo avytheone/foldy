@@ -1,13 +1,13 @@
 import { expect, layer } from "@effect/vitest"
 import { Context, Effect, Option, Schema } from "effect"
-import { Agg, Columns, Frame, Rows, type JoinCardinality } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const journal = Frame.fromRows([
   { id: "a", route: "M2" }, { id: "b", route: "T7" }, { id: "c", route: "M2" }, { id: "d", route: null },
 ])
 const directory = Frame.fromRows([
   { code: "M2", label: "Circle Line" }, { code: null, label: "Missing code" },
-]).pipe(Columns.select($ => ({ route: $.code, label: $.label })))
+]).pipe(Frame.select($ => ({ route: $.code, label: $.label })))
 
 layer(Frame.local)("Joining frames", it => {
   it.effect("keeps unlabeled records in a left join and only matches in an inner join", () => Effect.gen(function*() {
@@ -17,14 +17,14 @@ layer(Frame.local)("Joining frames", it => {
       { id: "c", route: "M2", label: "Circle Line" }, { id: "d", route: null, label: null },
     ])
     const inner = journal.pipe(Frame.join(directory, { on: ["route"], how: "inner", cardinality: "many-to-one" }),
-      Frame.groupBy($ => ({ label: $.label })), Frame.summarize(() => ({ arrivals: Agg.count() })))
+      Frame.groupBy($ => ({ label: $.label })), Frame.summarize(() => ({ arrivals: Frame.count() })))
     expect(yield* Frame.collect(inner)).toEqual([{ label: "Circle Line", arrivals: 2 }])
   }))
 
   it.effect("returns every matching pair for many-to-many joins", () => Effect.gen(function*() {
     const labels = Frame.fromRows([{ route: "M2", lang: "ru" }, { route: "M2", lang: "en" }])
     const report = journal.pipe(Frame.join(labels, { on: ["route"], how: "inner", cardinality: "many-to-many" }),
-      Columns.select($ => ({ id: $.id, lang: $.lang })))
+      Frame.select($ => ({ id: $.id, lang: $.lang })))
     expect(yield* Frame.collect(report)).toEqual([
       { id: "a", lang: "ru" }, { id: "a", lang: "en" }, { id: "c", lang: "ru" }, { id: "c", lang: "en" },
     ])
@@ -44,7 +44,7 @@ layer(Frame.local)("Joining frames", it => {
   it.effect("retains column names for declared empty and filtered lookups", () => Effect.gen(function*() {
     const shape = Schema.Struct({ route: Schema.String, label: Schema.String })
     const empty = Frame.fromRows([], { schema: shape })
-    const filtered = Frame.fromRows([{ route: "M2", label: "Circle Line" }]).pipe(Rows.where($ => $.route.eq("T7")))
+    const filtered = Frame.fromRows([{ route: "M2", label: "Circle Line" }]).pipe(Frame.where($ => $.route.eq("T7")))
     for (const right of [empty, filtered]) {
       const report = journal.pipe(Frame.limit(1), Frame.join(right, { on: ["route"], how: "left", cardinality: "many-to-one" }))
       expect(yield* Frame.collect(report)).toEqual([{ id: "a", route: "M2", label: null }])
@@ -52,13 +52,13 @@ layer(Frame.local)("Joining frames", it => {
   }))
 
   it.effect("supports queries on both sides and feeds the result into another join", () => Effect.gen(function*() {
-    const counts = journal.pipe(Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ trips: Agg.count() })))
-    const enabled = directory.pipe(Rows.where($ => $.route.isNotNull()))
+    const counts = journal.pipe(Frame.groupBy($ => ({ route: $.route })), Frame.summarize(() => ({ trips: Frame.count() })))
+    const enabled = directory.pipe(Frame.where($ => $.route.isNotNull()))
     const scheduled = Frame.fromRows([{ route: "T7", expected: 3 }, { route: "M2", expected: 4 }])
     const plan = scheduled.pipe(
       Frame.join(counts.pipe(Frame.join(enabled, { on: ["route"], how: "left", cardinality: "one-to-one" })),
         { on: ["route"], how: "inner", cardinality: "one-to-one" }),
-      Columns.derive($ => ({ missing: $.expected.sub($.trips) })), Rows.orderBy($ => [$.route.asc()]),
+      Frame.derive($ => ({ missing: $.expected.sub($.trips) })), Frame.orderBy($ => [$.route.asc()]),
     )
     const read = Frame.collect(plan)
     const expected = [
@@ -71,12 +71,12 @@ layer(Frame.local)("Joining frames", it => {
 
   it.effect("captures join options before caller mutations", () => Effect.gen(function*() {
     const on: ["route"] = ["route"]
-    const options = { on, how: "left" as "left" | "inner", cardinality: "many-to-one" as JoinCardinality }
+    const options = { on, how: "left" as "left" | "inner", cardinality: "many-to-one" as Frame.JoinCardinality }
     const addLabel = Frame.join(directory, options)
     on.pop()
     options.how = "inner"
     options.cardinality = "one-to-one"
-    const report = journal.pipe(addLabel, Rows.where($ => $.label.isNull()))
+    const report = journal.pipe(addLabel, Frame.where($ => $.label.isNull()))
     expect((yield* Frame.collect(report)).map(row => row.id)).toEqual(["b", "d"])
   }))
 

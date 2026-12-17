@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest"
-import { Agg, Columns, type Expr, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Effect, Option, Schema, Stream } from "effect"
 import { expect, expectTypeOf } from "vitest"
 import { pca, type PcaOptions, project } from "../src/pca.ts"
@@ -71,7 +71,7 @@ layer(Frame.local)("PCA", it => {
       spectralCentroidHz: 1000 + 100 * y,
       dynamicRangeDb: 20 + z,
     }))))
-    const survey = yield* Frame.materialize(Frame.fromRows(clips, { schema }).pipe(Rows.orderBy($ => [$.clipId.asc()])))
+    const survey = yield* Frame.materialize(Frame.fromRows(clips, { schema }).pipe(Frame.orderBy($ => [$.clipId.asc()])))
     const fit = yield* pca(survey, acoustics)
     const { PC1, PC2, PC3 } = fit.axes
     expect(PC1.eigenvalue).toBeCloseTo(2, 13)
@@ -85,8 +85,8 @@ layer(Frame.local)("PCA", it => {
     const projected = project(fit, survey, { axes: ["PC1"] })
     const sites = yield* Frame.collect(projected.pipe(
       Frame.groupBy($ => ({ site: $.site })),
-      Frame.summarize($ => ({ clips: Agg.count(), meanPC1: Agg.mean($.PC1) })),
-      Rows.orderBy($ => [$.meanPC1.desc(), $.site.asc()]),
+      Frame.summarize($ => ({ clips: Frame.count(), meanPC1: Frame.mean($.PC1) })),
+      Frame.orderBy($ => [$.meanPC1.desc(), $.site.asc()]),
     ))
     expect(sites.map(({ site, clips }) => ({ site, clips }))).toEqual([{ site: "roadside", clips: 4 }, { site: "reed-bed", clips: 4 }])
     expect(sites[0]!.meanPC1).toBeCloseTo(Math.sqrt(7 / 4), 13)
@@ -240,8 +240,8 @@ layer(Frame.local)("PCA", it => {
     }))
     const invalid = project(fit, rows.pipe(Frame.limit(-1)), { axes: ["PC1"] })
     expect(yield* Effect.flip(Frame.check(invalid))).toMatchObject({ _tag: "InvalidPlan", message: expect.stringContaining("limit") })
-    let foreign: Expr<number> | undefined
-    rows.pipe(Columns.select($ => {
+    let foreign: Frame.Expr<number> | undefined
+    rows.pipe(Frame.select($ => {
       foreign = $.x
       return { x: $.x }
     }))
@@ -290,11 +290,11 @@ layer(Frame.local)("PCA", it => {
     const base = 2 ** 53
     const snapshot = yield* Frame.materialize(Frame.fromRows([0, 2, 6].map((offset, id) => ({ id, x: base + offset }))).pipe(
       Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" }),
-      Columns.derive($ => ({ x: $.x.add(1) })),
+      Frame.derive($ => ({ x: $.x.add(1) })),
     ))
     const fit = yield* pca(snapshot, { ...scaling, rowOrder: ["id"], axes: ["PC1"], columns: $ => ({ signal: $.x.sub(base) }) })
     const projected = project(fit, snapshot, { axes: ["PC1"] })
-    const result = yield* Frame.collect(projected.pipe(Columns.select($ => ({ offset: $.x.sub(base), score: $.PC1 }))))
+    const result = yield* Frame.collect(projected.pipe(Frame.select($ => ({ offset: $.x.sub(base), score: $.PC1 }))))
     expect(result).toEqual([{ offset: 1, score: -1 }, { offset: 3, score: 0 }, { offset: 7, score: 1 }])
   }))
 

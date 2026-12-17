@@ -26,7 +26,7 @@ The table shows input units next to the daily output. Exactly five misses the cu
 
 ## Cross into JavaScript once
 
-`assessShop` filters a shop, groups by week and day, computes `Agg.share($.units.gt(5))` and sorts the dates. `Frame.collect({ maxRows: maxDays })` bounds **daily rows** returned to the application. An extra day fails with `OutputLimitExceeded`. It cannot silently bias the interval by truncating the sample.
+`assessShop` filters a shop, groups by week and day, computes `Frame.share($.units.gt(5))` and sorts the dates. `Frame.collect({ maxRows: maxDays })` bounds **daily rows** returned to the application. An extra day fails with `OutputLimitExceeded`. It cannot silently bias the interval by truncating the sample.
 
 [Bootstrap](resampling.md) works on those small daily arrays, clustering by week. With no measured days the example returns `interval: null`. The fixture has just two weeks, enough to verify repeatability across inputs and too few for a useful forecast.
 

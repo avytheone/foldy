@@ -1,32 +1,32 @@
-import { Agg, Expr } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expectTypeOf } from "vitest"
 
 export function membershipContract(
-  number: Expr<number>,
-  nullable: Expr<number | null>,
-  code: Expr<"M2" | null>,
-  id: Expr<bigint>,
-  mixed: Expr<number | string | null>,
-  nullOnly: Expr<null>,
-  record: Expr<{ readonly id: number }>,
+  number: Frame.Expr<number>,
+  nullable: Frame.Expr<number | null>,
+  code: Frame.Expr<"M2" | null>,
+  id: Frame.Expr<bigint>,
+  mixed: Frame.Expr<number | string | null>,
+  nullOnly: Frame.Expr<null>,
+  record: Frame.Expr<{ readonly id: number }>,
 ) {
-  const group = Agg.sum(nullable)
-  expectTypeOf(number.isIn([1, 2])).toEqualTypeOf<Expr<boolean>>()
-  expectTypeOf(nullable.isIn([]).eq(false)).toEqualTypeOf<Expr<boolean | null>>()
-  expectTypeOf(code.isIn(["M2", "T7"])).toEqualTypeOf<Expr<boolean | null>>()
-  expectTypeOf(id.isIn([9007199254740993n])).toEqualTypeOf<Expr<boolean>>()
-  expectTypeOf(mixed.isIn([1, "1"])).toEqualTypeOf<Expr<boolean | null>>()
-  expectTypeOf(group.isIn([1])).toEqualTypeOf<Expr<boolean | null, "group">>()
+  const group = Frame.sum(nullable)
+  expectTypeOf(number.isIn([1, 2])).toEqualTypeOf<Frame.Expr<boolean>>()
+  expectTypeOf(nullable.isIn([]).eq(false)).toEqualTypeOf<Frame.Expr<boolean | null>>()
+  expectTypeOf(code.isIn(["M2", "T7"])).toEqualTypeOf<Frame.Expr<boolean | null>>()
+  expectTypeOf(id.isIn([9007199254740993n])).toEqualTypeOf<Frame.Expr<boolean>>()
+  expectTypeOf(mixed.isIn([1, "1"])).toEqualTypeOf<Frame.Expr<boolean | null>>()
+  expectTypeOf(group.isIn([1])).toEqualTypeOf<Frame.Expr<boolean | null, "group">>()
 
-  expectTypeOf(nullable.fillNull(1)).toEqualTypeOf<Expr<number>>()
-  expectTypeOf(nullable.fillNull(number)).toEqualTypeOf<Expr<number>>()
-  expectTypeOf(nullable.fillNull(nullable)).toEqualTypeOf<Expr<number | null>>()
-  expectTypeOf(code.fillNull("T7")).toEqualTypeOf<Expr<"M2" | "T7">>()
-  expectTypeOf(code.fillNull(null)).toEqualTypeOf<Expr<"M2" | null>>()
-  expectTypeOf(nullOnly.fillNull(false)).toEqualTypeOf<Expr<false>>()
-  expectTypeOf(Expr.literal(1).fillNull(2)).toEqualTypeOf<Expr<1>>()
-  expectTypeOf(group.fillNull(Expr.literal(0))).toEqualTypeOf<Expr<number, "group">>()
-  expectTypeOf(group.fillNull(group)).toEqualTypeOf<Expr<number | null, "group">>()
+  expectTypeOf(nullable.fillNull(1)).toEqualTypeOf<Frame.Expr<number>>()
+  expectTypeOf(nullable.fillNull(number)).toEqualTypeOf<Frame.Expr<number>>()
+  expectTypeOf(nullable.fillNull(nullable)).toEqualTypeOf<Frame.Expr<number | null>>()
+  expectTypeOf(code.fillNull("T7")).toEqualTypeOf<Frame.Expr<"M2" | "T7">>()
+  expectTypeOf(code.fillNull(null)).toEqualTypeOf<Frame.Expr<"M2" | null>>()
+  expectTypeOf(nullOnly.fillNull(false)).toEqualTypeOf<Frame.Expr<false>>()
+  expectTypeOf(Frame.literal(1).fillNull(2)).toEqualTypeOf<Frame.Expr<1>>()
+  expectTypeOf(group.fillNull(Frame.literal(0))).toEqualTypeOf<Frame.Expr<number, "group">>()
+  expectTypeOf(group.fillNull(group)).toEqualTypeOf<Frame.Expr<number | null, "group">>()
 
   // @ts-expect-error The list must stay within the numeric domain of the column.
   nullable.isIn([1, "1"])

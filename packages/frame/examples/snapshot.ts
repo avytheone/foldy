@@ -1,5 +1,5 @@
 import { Effect, Ref } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 // A new receipt arrives between reads. Which total belongs with the receipt list?
 export function day(shared: boolean) {
@@ -10,7 +10,7 @@ export function day(shared: boolean) {
     ))
     const report = (sales: typeof till) => Effect.all({
       receipts: Frame.collect(sales),
-      totals: sales.pipe(Frame.summarize($ => ({ units: Agg.sum($.units) })), Frame.collect),
+      totals: sales.pipe(Frame.summarize($ => ({ units: Frame.sum($.units) })), Frame.collect),
     })
     const result = yield* (shared ? Frame.withMaterialized(till, report) : report(till))
     return { ...result, reads: yield* Ref.get(reads) }

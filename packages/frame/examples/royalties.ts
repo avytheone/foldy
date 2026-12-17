@@ -1,12 +1,12 @@
 import { Effect } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 // A contract pays one seventh of the sale price. Is any fraction left after seven shares?
 const invoices = Frame.fromRows([{ title: "Relay", cents: 1004 }])
 const residual = (input: typeof invoices) => input.pipe(
-  Columns.derive($ => ({ share: $.cents.div(7) })),
-  Columns.derive($ => ({ remainder: $.cents.sub($.share.mul(7)) })),
-  Rows.where($ => $.remainder.eq(0).eq(false)),
+  Frame.derive($ => ({ share: $.cents.div(7) })),
+  Frame.derive($ => ({ remainder: $.cents.sub($.share.mul(7)) })),
+  Frame.where($ => $.remainder.eq(0).eq(false)),
   Frame.collect,
 )
 

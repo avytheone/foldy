@@ -58,7 +58,7 @@ console.log(n, dropped, values.plays.sales) // Three rows in every cell
 
 A matrix drops a row if **any** selected feature is missing. This makes its cells comparable. A series of separate pairwise analyses could use different shifts. Keys follow your selector, so TypeScript checks `values.plays.sales`.
 
-`Stats.covarianceMatrix` preserves the original units and divides by `n - ddof`. Constant columns produce zero covariance and undefined correlation, represented by `null` in a correlation matrix. Use `Agg.covariance` or `Agg.correlation` inside [Frame.summarize](../../frame/docs/aggregation.md) for a separate result per group. Each aggregate there sees its own complete pairs.
+`Stats.covarianceMatrix` preserves the original units and divides by `n - ddof`. Constant columns produce zero covariance and undefined correlation, represented by `null` in a correlation matrix. Use `Frame.covariance` or `Frame.correlation` inside [Frame.summarize](../../frame/docs/aggregation.md) for a separate result per group. Each aggregate there sees its own complete pairs.
 
 [Run the full comparison](../examples/audience.ts) or [model sales for a shift you haven't observed yet](regression.md).
 

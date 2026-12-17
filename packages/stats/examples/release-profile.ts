@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 // Do in-store listening sessions and web orders move together across releases?
@@ -26,8 +26,8 @@ const report = Frame.withMaterialized(releases, snapshot => Effect.gen(function*
   const fit = yield* Profile.fit(snapshot)
   const scores = yield* snapshot.pipe(
     fit.project,
-    Columns.select($ => ({ title: $.title, score: $.PC1 })),
-    Rows.orderBy($ => [$.score.desc()]),
+    Frame.select($ => ({ title: $.title, score: $.PC1 })),
+    Frame.orderBy($ => [$.score.desc()]),
     Frame.collect,
   )
   return { loadings: fit.axes.PC1.loadings, scores }

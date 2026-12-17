@@ -19,6 +19,7 @@ export interface ExecutorService {
 type RequiredOperations = "check" | "execute"
 type Operations = Pick<ExecutorService, RequiredOperations> & Partial<Omit<ExecutorService, RequiredOperations>>
 
+/** Effect service for running plans. Provide `Frame.local` or a custom execution layer. */
 export class Executor extends Context.Service<Executor, ExecutorService>()("@foldy/frame/Executor") {
   /** Implement supported operations. Omitted operations fail with UnsupportedOperation. */
   static make(operations: Operations): ExecutorService {

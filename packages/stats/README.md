@@ -78,7 +78,7 @@ console.log(result.n, result.dropped, result.estimate, result.confidenceInterval
 
 The last shift has no match. The other **12 pairs** average **two extra sales**, with a 95% confidence interval from **0.59 to 3.41**. [Move the target](https://avytheone.github.io/foldy/docs/mean-tests/) to see why a gain over zero still leaves the decision open.
 
-Statistical fits collect the selected data in memory. Filter first and set `maxRows`. For grouped variances, covariances and correlations use `Agg` directly in the frame query. Supply `Frame.local` or the [Parquet executor](https://avytheone.github.io/foldy/docs/polars/) at the boundary.
+Statistical fits collect the selected data in memory. Filter first and set `maxRows`. For grouped variances, covariances and correlations use `Frame.variance`, `Frame.covariance` and `Frame.correlation` inside `Frame.summarize`. Supply `Frame.local` or the [Parquet executor](https://avytheone.github.io/foldy/docs/polars/) at the boundary.
 
 ## Run from source
 

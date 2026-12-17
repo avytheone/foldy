@@ -1,4 +1,4 @@
-import { DataViolation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expressionNode, type ScalarNode } from "@foldy/frame/adapter"
 import pl from "nodejs-polars"
 import { groupScalar, nodeOf, predicate, scalar } from "./expressions.ts"
@@ -104,7 +104,7 @@ export function prepare(operation: Operation, input: Shape): { readonly apply: A
             }
           }
           if (unordered !== undefined && (await frame.filter(unordered).limit(1).collect()).height > 0) {
-            throw new DataViolation({ rule: "unordered-sort-key", message: "NaN cannot be used as a sort key" })
+            throw new Frame.DataViolation({ rule: "unordered-sort-key", message: "NaN cannot be used as a sort key" })
           }
           return sorts.length === 0 ? frame : frame.sort(sorts, descending, true, true)
         },

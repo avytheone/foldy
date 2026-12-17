@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 interface Count {
   readonly route: string
@@ -17,10 +17,10 @@ layer(Frame.local)("Night report columns", it => {
       { route: "M2", kind: "missing" }, { route: "M2", kind: "measured" },
     ]).pipe(
       Frame.groupBy($ => ({ route: $.route, kind: $.kind })),
-      Frame.summarize(() => ({ n: Agg.count() })),
+      Frame.summarize(() => ({ n: Frame.count() })),
       Frame.pivot(sheet),
-      Columns.derive($ => ({ total: $.measured.add($.missing) })),
-      Rows.orderBy($ => [$.route.asc()]),
+      Frame.derive($ => ({ total: $.measured.add($.missing) })),
+      Frame.orderBy($ => [$.route.asc()]),
     )
     const rows = yield* Frame.collect(counts)
     expect(rows).toEqual([
@@ -38,7 +38,7 @@ layer(Frame.local)("Night report columns", it => {
       { route: "T7", code, trip: 9007199254740992n, kind: "measured", n: 6 },
     ]).pipe(
       Frame.pivot({ ...sheet, index: ["trip", "code", "route"] }),
-      Rows.orderBy($ => [$.trip.desc()]),
+      Frame.orderBy($ => [$.trip.desc()]),
     )
     const rows = yield* Frame.collect(plan)
     expect(rows).toStrictEqual([
@@ -58,7 +58,7 @@ layer(Frame.local)("Night report columns", it => {
   it.effect("allows the same column as index, category and value", () => Effect.gen(function*() {
     const plan = Frame.fromRows([{ kind: "measured" }, { kind: "missing" }]).pipe(
       Frame.pivot({ index: ["kind"], columns: "kind", values: "kind", levels: ["measured", "missing"], fill: null }),
-      Rows.orderBy($ => [$.kind.asc()]),
+      Frame.orderBy($ => [$.kind.asc()]),
     )
     expect(yield* Frame.collect(plan)).toEqual([
       { kind: "measured", measured: "measured", missing: null },

@@ -1,7 +1,7 @@
 import { deepStrictEqual } from "node:assert"
 import { join } from "node:path"
 import { Effect, FileSystem, Layer, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 
@@ -10,8 +10,8 @@ const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(Schema.decodeT
 const Stock = Schema.Struct({ title: Schema.String, copies: Count })
 
 const low = <E, R>(stock: Frame<typeof Stock.Type, E, R>) => stock.pipe(
-  Rows.where($ => $.copies.lt(3)),
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.where($ => $.copies.lt(3)),
+  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
   Frame.collect,
 )
 

@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 import { Stats } from "@foldy/stats"
 import { Effect, Schema } from "effect"
@@ -95,8 +95,8 @@ test("fit, score and summarize on Parquet without changing executors", async () 
         close(scored.map(s => s.score), reference.regression[kind].fitted, 7)
         expect(scored.map(({ score, ...rest }) => rest)).toEqual(data)
         const report = yield* query.pipe(
-          Rows.where($ => $.x.gt(5)),
-          Frame.summarize($ => ({ average: Agg.mean($.score) })),
+          Frame.where($ => $.x.gt(5)),
+          Frame.summarize($ => ({ average: Frame.mean($.score) })),
           Frame.collect,
         )
         expect(report[0]!.average).toBeCloseTo(scored.slice(1).reduce((a, b) => a + b.score, 0) / 11, 12)

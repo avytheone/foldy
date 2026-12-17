@@ -1,4 +1,4 @@
-import { type Executor, type Expr, type Fields, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat64, type ScopedColumns } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
@@ -6,7 +6,7 @@ import { calculation, StatsError, type StatsErrorReason } from "./error.ts"
 import { type Analysis, type Fresh, type Scored as Projected, selecting } from "./internal/sample.ts"
 
 type NonEmpty<T> = readonly [T, ...ReadonlyArray<T>]
-type Columns<A extends object, C extends string> = (fields: Fields<A>) => Readonly<Record<C, Expr<number>>>
+type Columns<A extends object, C extends string> = (fields: Frame.Fields<A>) => Readonly<Record<C, Frame.Expr<number>>>
 type Ordered = string | number | bigint | boolean
 type OrderKey<A> = Extract<{
   [K in keyof A]-?: A[K] extends Ordered ? K : never
@@ -57,7 +57,7 @@ const hasUniqueNames = (names: ReadonlyArray<string>) =>
 function captureColumns<A extends object, C extends string>(
   selector: Columns<A, C>, { scope, fields }: RowExpressionScope<A>,
 ): ScopedColumns<number, C> {
-  return { scope, entries: Object.entries(selector(fields)) as Array<[C, Expr<number>]> }
+  return { scope, entries: Object.entries(selector(fields)) as Array<[C, Frame.Expr<number>]> }
 }
 
 export const pca: {
@@ -69,7 +69,7 @@ export const pca: {
   ): Analysis<PcaFit<A, C, K>, E, R>
 } = dual(2, Effect.fn("Stats.pca")(function*<A extends object, E, R, C extends string, K extends string>(
   input: Frame<A, E, R>, options: PcaOptions<A, C, K>,
-): Effect.fn.Return<PcaFit<A, C, K>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<PcaFit<A, C, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const prepared = yield* calculation(() => preparePca(options))
   return yield* fitPca(input, prepared, options)
 }))
@@ -102,7 +102,7 @@ export function preparePca<A extends object, C extends string, K extends string>
 
   // Use binary64 after exposing input cells, just as scoring does. Positional names separate
   // feature aliases from order keys; the row order is not part of the scoring model.
-  const keys = scope.fields as Readonly<Record<string, Expr<unknown>>>
+  const keys = scope.fields as Readonly<Record<string, Frame.Expr<unknown>>>
   const projection = {
     scope: scope.scope,
     entries: [
@@ -347,11 +347,11 @@ function projectFrame<A extends object, C extends string, K extends string, B ex
   }
 
   const { scope, fields } = rowExpressionScope<Readonly<Record<string, number>>>()
-  const normalized = new Map<C, Expr<number>>()
-  const scores: Array<readonly [N, Expr<number>]> = []
+  const normalized = new Map<C, Frame.Expr<number>>()
+  const scores: Array<readonly [N, Frame.Expr<number>]> = []
   for (const axis of axes) {
     const { loadings } = fit.axes[axis]
-    const terms: Array<Expr<number>> = []
+    const terms: Array<Frame.Expr<number>> = []
     for (const { name, unit, origin, offset, deviation } of features) {
       const loading: number = loadings[name]
       if (loading === 0) continue

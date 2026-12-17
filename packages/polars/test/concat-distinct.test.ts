@@ -3,15 +3,15 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { Effect } from "effect"
-import { Agg, Columns, type Executor, Expr, Frame, Rows, InvalidPlan, Sink, UnsupportedOperation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import type { Plan } from "@foldy/frame/adapter"
 import pl from "nodejs-polars"
 import { compile } from "../src/compiler.ts"
 import { Polars } from "../src/index.ts"
 
-const run = <A, E>(effect: Effect.Effect<A, E, Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 const local = <A extends object>(frame: Frame<A>) => Effect.runPromise(Frame.collect(frame).pipe(Effect.provide(Frame.local)))
-const failure = (effect: Effect.Effect<unknown, unknown, Executor>) => run(effect.pipe(Effect.flip))
+const failure = (effect: Effect.Effect<unknown, unknown, Frame.Executor>) => run(effect.pipe(Effect.flip))
 
 type Row = { route: string | null; n: number | null; flag: boolean | null }
 const rows: Row[] = [
@@ -73,20 +73,20 @@ describe("concat", () => {
   it("compiles transformations and grouped summaries both before and after branching", async () => {
     const branch = (input: Frame<Row>) => input.pipe(
       Frame.requireValues("n"),
-      Rows.where($ => $.n.gt(0)),
-      Columns.derive($ => ({ n: $.n.add(1) })),
+      Frame.where($ => $.n.gt(0)),
+      Frame.derive($ => ({ n: $.n.add(1) })),
       Frame.groupBy($ => ({ route: $.route })),
-      Frame.summarize($ => ({ total: Agg.sum($.n) })),
+      Frame.summarize($ => ({ total: Frame.sum($.n) })),
     )
     const report = (a: Frame<Row>, b: Frame<Row>) => Frame.concat(branch(a), branch(b)).pipe(
       Frame.groupBy($ => ({ route: $.route })),
-      Frame.summarize($ => ({ total: Agg.sum($.total), groups: Agg.count() })),
-      Rows.orderBy($ => [$.route.asc()]),
+      Frame.summarize($ => ({ total: Frame.sum($.total), groups: Frame.count() })),
+      Frame.orderBy($ => [$.route.asc()]),
     )
     expect(await run(Frame.collect(report(first, second)))).toEqual(await local(report(Frame.fromRows(rows), Frame.fromRows(more))))
     const uniqueSum = (a: Frame<Row>, b: Frame<Row>) => Frame.concat(a, b).pipe(
       Frame.distinct("route", "n"), Frame.requireValues("n"),
-      Frame.summarize($ => ({ total: Agg.sum($.n), count: Agg.count() })),
+      Frame.summarize($ => ({ total: Frame.sum($.n), count: Frame.count() })),
     )
     expect(await run(Frame.collect(uniqueSum(first, second)))).toEqual(await local(uniqueSum(Frame.fromRows(rows), Frame.fromRows(more))))
   })
@@ -96,15 +96,15 @@ describe("concat", () => {
     await run(Frame.check(Frame.concat(missing, missing).pipe(Frame.distinct("route"), Frame.limit(0))))
     const different = Polars.scanParquet<{ route: string; other: number }>(join(dir, "also-missing.parquet"), { route: true, other: true })
     const query = Frame.concat(missing, different).pipe(Frame.limit(0))
-    expect(await failure(Frame.check(query))).toBeInstanceOf(InvalidPlan)
-    expect(await failure(Frame.collect(query))).toBeInstanceOf(InvalidPlan)
-    const fewer = missing.pipe(Columns.select($ => ({ route: $.route })))
-    expect(await failure(Frame.check(Frame.concat(missing, fewer)))).toBeInstanceOf(InvalidPlan)
-    expect(await failure(Frame.check(Frame.concat(missing, Frame.fromRows(rows))))).toBeInstanceOf(UnsupportedOperation)
+    expect(await failure(Frame.check(query))).toBeInstanceOf(Frame.InvalidPlan)
+    expect(await failure(Frame.collect(query))).toBeInstanceOf(Frame.InvalidPlan)
+    const fewer = missing.pipe(Frame.select($ => ({ route: $.route })))
+    expect(await failure(Frame.check(Frame.concat(missing, fewer)))).toBeInstanceOf(Frame.InvalidPlan)
+    expect(await failure(Frame.check(Frame.concat(missing, Frame.fromRows(rows))))).toBeInstanceOf(Frame.UnsupportedOperation)
   })
 
   it("accepts names aligned by select", async () => {
-    const aligned = second.pipe(Columns.select($ => ({ route: $.route, n: $.n, flag: $.flag })))
+    const aligned = second.pipe(Frame.select($ => ({ route: $.route, n: $.n, flag: $.flag })))
     expect(await run(Frame.collect(Frame.concat(first, aligned)))).toEqual([...rows, ...more])
   })
 
@@ -112,9 +112,9 @@ describe("concat", () => {
     const small = parquet<{ n: number }>("int32", pl.DataFrame({ n: pl.Series("n", [1, -2147483648], pl.Int32) }), { n: true })
     const wide = parquet<{ n: number }>("float64", pl.DataFrame({ n: pl.Series("n", [0.5, Number.MIN_VALUE], pl.Float64) }), { n: true })
     const unsigned = parquet<{ n: number }>("uint32", pl.DataFrame({ n: pl.Series("n", [4294967295], pl.UInt32) }), { n: true })
-    const absent = small.pipe(Columns.select(() => ({ n: Expr.literal(null) })))
-    const stringNulls = first.pipe(Columns.select(() => ({ route: Expr.literal(null) })), Frame.limit(1))
-    const strings = second.pipe(Columns.select($ => ({ route: $.route })))
+    const absent = small.pipe(Frame.select(() => ({ n: Frame.literal(null) })))
+    const stringNulls = first.pipe(Frame.select(() => ({ route: Frame.literal(null) })), Frame.limit(1))
+    const strings = second.pipe(Frame.select($ => ({ route: $.route })))
     expect(await run(Frame.collect(Frame.concat(stringNulls, strings)))).toEqual([{ route: null }, ...more.map(({ route }) => ({ route }))])
     const query = Frame.concat(absent, small, unsigned, wide)
     expect(await run(Frame.collect(query))).toEqual([{ n: null }, { n: null }, { n: 1 }, { n: -2147483648 }, { n: 4294967295 }, { n: 0.5 }, { n: Number.MIN_VALUE }])
@@ -122,21 +122,21 @@ describe("concat", () => {
   })
 
   it("rejects incompatible physical types before preview, projection, limit or write", async () => {
-    const numbers = first.pipe(Columns.select($ => ({ value: $.n, flag: $.flag })))
-    const strings = second.pipe(Columns.select($ => ({ value: $.route, flag: $.flag })))
+    const numbers = first.pipe(Frame.select($ => ({ value: $.n, flag: $.flag })))
+    const strings = second.pipe(Frame.select($ => ({ value: $.route, flag: $.flag })))
     const query = Frame.concat(numbers, strings)
     await run(Frame.check(query)) // check is intentionally schema-free
     for (const effect of [
       Frame.collect(query),
       Frame.preview(query, { rows: 0 }),
       Frame.collect(query.pipe(Frame.limit(0))),
-      Frame.collect(query.pipe(Columns.select($ => ({ flag: $.flag })))),
-      Frame.write(query, Sink.file("parquet", join(dir, "bad-concat.parquet"))),
-    ]) expect(await failure(effect)).toBeInstanceOf(UnsupportedOperation)
+      Frame.collect(query.pipe(Frame.select($ => ({ flag: $.flag })))),
+      Frame.write(query, Frame.fileTarget("parquet", join(dir, "bad-concat.parquet"))),
+    ]) expect(await failure(effect)).toBeInstanceOf(Frame.UnsupportedOperation)
     const big = parquet<{ n: bigint }>("bigint", pl.DataFrame({
       n: pl.Series("n", [9007199254740993n], pl.UInt64),
     }).lazy().select(pl.col("n").cast(pl.Int64)).collectSync(), { n: true })
-    expect(await failure(Frame.collect(Frame.concat(first.pipe(Columns.select($ => ({ n: $.n }))), big)))).toBeInstanceOf(UnsupportedOperation)
+    expect(await failure(Frame.collect(Frame.concat(first.pipe(Frame.select($ => ({ n: $.n }))), big)))).toBeInstanceOf(Frame.UnsupportedOperation)
   })
 
   it("rejects signed Int64: nodejs-polars rounds it when returning JS records", async () => {
@@ -146,7 +146,7 @@ describe("concat", () => {
     }).lazy().select(pl.col("n").cast(pl.Int64)).collectSync(), { n: true })
     await run(Frame.check(signed.pipe(Frame.distinct("n"))))
     for (const query of [signed.pipe(Frame.distinct("n")), Frame.concat(signed, signed)]) {
-      expect(await failure(Frame.collect(query))).toBeInstanceOf(UnsupportedOperation)
+      expect(await failure(Frame.collect(query))).toBeInstanceOf(Frame.UnsupportedOperation)
     }
     // Native unique sees two different values, but toRecords rounds both to 9007199254740992.
     const unsigned = parquet<{ n: bigint }>("unsigned-int64", pl.DataFrame({
@@ -160,8 +160,8 @@ describe("concat", () => {
 
   it("keeps runtime checks inside later branches even when output is limited", async () => {
     const bad = parquet<{ n: number }>("non-finite", pl.DataFrame({ n: pl.Series("n", [Infinity], pl.Float64) }), { n: true })
-    const good = first.pipe(Frame.summarize($ => ({ total: Agg.sum($.n) })))
-    const query = Frame.concat(good, bad.pipe(Frame.summarize($ => ({ total: Agg.sum($.n) })))).pipe(Frame.limit(0))
+    const good = first.pipe(Frame.summarize($ => ({ total: Frame.sum($.n) })))
+    const query = Frame.concat(good, bad.pipe(Frame.summarize($ => ({ total: Frame.sum($.n) })))).pipe(Frame.limit(0))
     await run(Frame.check(query))
     expect(await failure(Frame.collect(query))).toMatchObject({ _tag: "DataViolation", rule: "non-finite-aggregate-input" })
   })
@@ -172,7 +172,7 @@ describe("distinct", () => {
     const query = first.pipe(Frame.distinct())
     expect(await run(Frame.collect(query))).toEqual(await local(Frame.fromRows(rows).pipe(Frame.distinct())))
     expect(await run(Frame.collect(query))).toEqual([rows[0], rows[1], rows[4], rows[5], rows[6]])
-    expect(await run(Frame.collect(query.pipe(Columns.select($ => ({ route: $.route })))))).toEqual([
+    expect(await run(Frame.collect(query.pipe(Frame.select($ => ({ route: $.route })))))).toEqual([
       { route: "B" }, { route: null }, { route: "A" }, { route: "B" }, { route: "" },
     ])
     expect(await run(Frame.collect(query))).toEqual(await run(Frame.collect(query))) // no state retained between executions
@@ -197,7 +197,7 @@ describe("distinct", () => {
     expect(await run(Frame.preview(query, { rows: 3 }))).toEqual([{ route: "B" }, { route: null }, { route: "A" }])
     expect(await run(Frame.collect(query.pipe(Frame.limit(3))))).toEqual([{ route: "B" }, { route: null }, { route: "A" }])
     expect(await run(Frame.collect(first.pipe(Frame.limit(3), Frame.distinct("route"))))).toEqual([{ route: "B" }, { route: null }])
-    expect(await run(Frame.collect(first.pipe(Columns.select(() => ({ n: Expr.literal(null) })), Frame.distinct())))).toEqual([{ n: null }])
+    expect(await run(Frame.collect(first.pipe(Frame.select(() => ({ n: Frame.literal(null) })), Frame.distinct())))).toEqual([{ n: null }])
   })
 
   it("matches local NaN, infinity and signed-zero equality, keeping the first zero", async () => {
@@ -211,40 +211,40 @@ describe("distinct", () => {
 
   it("allows concat after distinct and expressions bound to the new output scope", async () => {
     const query = Frame.concat(first.pipe(Frame.distinct("n")), second.pipe(Frame.distinct("n"))).pipe(
-      Frame.distinct(), Frame.requireValues("n"), Columns.derive($ => ({ twice: $.n.mul(2) })),
-      Rows.where($ => $.twice.gt(0)), Rows.orderBy($ => [$.n.asc()]),
+      Frame.distinct(), Frame.requireValues("n"), Frame.derive($ => ({ twice: $.n.mul(2) })),
+      Frame.where($ => $.twice.gt(0)), Frame.orderBy($ => [$.n.asc()]),
     )
     expect(await run(Frame.collect(query))).toEqual([{ n: 2, twice: 4 }, { n: 3, twice: 6 }, { n: 4, twice: 8 }])
   })
 
   it("rejects invalid selections and stale column scopes without file IO", async () => {
     const missing = Polars.scanParquet<Row>(join(dir, "missing-distinct.parquet"), columns)
-    expect(await failure(Frame.check(missing.pipe(Frame.distinct("route", "route"))))).toBeInstanceOf(InvalidPlan)
+    expect(await failure(Frame.check(missing.pipe(Frame.distinct("route", "route"))))).toBeInstanceOf(Frame.InvalidPlan)
     const unknown = { ...columns, missing: true } as const
     const dishonest = Polars.scanParquet<Row & { missing: number }>(join(dir, "never-opened.parquet"), unknown)
-      .pipe(Columns.select($ => ({ route: $.route })))
+      .pipe(Frame.select($ => ({ route: $.route })))
     // Invalid JavaScript callers can still ask for a removed field.
     const removed = dishonest as Frame<{ route: string | null; missing: number }>
-    expect(await failure(Frame.check(removed.pipe(Frame.distinct("missing"))))).toBeInstanceOf(InvalidPlan)
-    let stale!: Expr<Row["n"]>
-    const selected = missing.pipe(Columns.select($ => { stale = $.n; return { n: $.n } }))
-    expect(await failure(Frame.check(Frame.concat(selected, selected).pipe(Columns.select(() => ({ n: stale })))))).toBeInstanceOf(InvalidPlan)
-    expect(await failure(Frame.check(selected.pipe(Frame.distinct(), Columns.select(() => ({ n: stale })))))).toBeInstanceOf(InvalidPlan)
+    expect(await failure(Frame.check(removed.pipe(Frame.distinct("missing"))))).toBeInstanceOf(Frame.InvalidPlan)
+    let stale!: Frame.Expr<Row["n"]>
+    const selected = missing.pipe(Frame.select($ => { stale = $.n; return { n: $.n } }))
+    expect(await failure(Frame.check(Frame.concat(selected, selected).pipe(Frame.select(() => ({ n: stale })))))).toBeInstanceOf(Frame.InvalidPlan)
+    expect(await failure(Frame.check(selected.pipe(Frame.distinct(), Frame.select(() => ({ n: stale })))))).toBeInstanceOf(Frame.InvalidPlan)
     await run(Frame.check(missing.pipe(Frame.distinct("route"))))
   })
 
   it("rejects nested equality explicitly, but permits selecting supported fields", async () => {
     const input = parquet<{ key: number; items: number[] }>("nested", pl.DataFrame({ key: [1, 1], items: [[1, 2], [1, 2]] }), { key: true, items: true })
     await run(Frame.check(input.pipe(Frame.distinct())))
-    expect(await failure(Frame.collect(input.pipe(Frame.distinct())))).toBeInstanceOf(UnsupportedOperation)
+    expect(await failure(Frame.collect(input.pipe(Frame.distinct())))).toBeInstanceOf(Frame.UnsupportedOperation)
     expect(await run(Frame.collect(input.pipe(Frame.distinct("key"))))).toEqual([{ key: 1 }])
-    expect(await failure(Frame.collect(Frame.concat(input, input)))).toBeInstanceOf(UnsupportedOperation)
+    expect(await failure(Frame.collect(Frame.concat(input, input)))).toBeInstanceOf(Frame.UnsupportedOperation)
   })
 
   it("writes a nested concat/distinct query in stable order and reads it back", async () => {
     const query = Frame.concat(first.pipe(Frame.distinct()), Frame.concat(second, empty)).pipe(Frame.distinct("route", "n"))
     const path = join(dir, "combined.parquet")
-    await run(Frame.write(query, Sink.file("parquet", path)))
+    await run(Frame.write(query, Frame.fileTarget("parquet", path)))
     const result = Polars.scanParquet<Pick<Row, "route" | "n">>(path, { route: true, n: true })
     expect(await run(Frame.collect(result))).toEqual(await run(Frame.collect(query)))
   })
@@ -252,10 +252,10 @@ describe("distinct", () => {
 
 it("validates malformed tree nodes at compile time", () => {
   const input: Plan<never, never> = { _tag: "External", scope: Symbol(), source: { kind: "polars.parquet", location: "missing.parquet", columns: ["n"] } }
-  expect(() => compile({ _tag: "Concat", scope: Symbol(), inputs: [] })).toThrow(InvalidPlan)
+  expect(() => compile({ _tag: "Concat", scope: Symbol(), inputs: [] })).toThrow(Frame.InvalidPlan)
   for (const fields of [["n", "n"], [""], ["missing"], [null], null]) {
-    expect(() => compile({ _tag: "Distinct", scope: Symbol(), input, fields } as Plan<never, never>)).toThrow(InvalidPlan)
+    expect(() => compile({ _tag: "Distinct", scope: Symbol(), input, fields } as Plan<never, never>)).toThrow(Frame.InvalidPlan)
   }
-  expect(() => compile({ _tag: "Concat", scope: Symbol(), inputs: [input, { ...input, exact: true }] })).toThrow(UnsupportedOperation)
-  expect(() => compile({ _tag: "Distinct", scope: Symbol(), input: { ...input, _tag: "GroupBy", input, keys: [] }, fields: [] })).toThrow(InvalidPlan)
+  expect(() => compile({ _tag: "Concat", scope: Symbol(), inputs: [input, { ...input, exact: true }] })).toThrow(Frame.UnsupportedOperation)
+  expect(() => compile({ _tag: "Distinct", scope: Symbol(), input: { ...input, _tag: "GroupBy", input, keys: [] }, fields: [] })).toThrow(Frame.InvalidPlan)
 })

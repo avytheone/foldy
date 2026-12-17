@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 // Each visitor tried exactly one randomly assigned playlist.
@@ -17,7 +17,7 @@ export const playlists = Frame.withMaterialized(sessions, data => Effect.gen(fun
   const overall = yield* Stats.anova(data, { value: $ => $.minutes, group: $ => $.mix })
   const ranked = yield* Stats.kruskalWallis(data, { value: $ => $.minutes, group: $ => $.mix })
   const comparisons = yield* Effect.forEach(["staff", "guests"], mix => Effect.gen(function*() {
-    const pair = data.pipe(Rows.where($ => $.mix.eq(mix).or($.mix.eq("current"))))
+    const pair = data.pipe(Frame.where($ => $.mix.eq(mix).or($.mix.eq("current"))))
     const difference = yield* Stats.independentTTest(pair, { value: $ => $.minutes, group: $ => $.mix.eq(mix) })
     const ranks = yield* Stats.mannWhitney(pair, { value: $ => $.minutes, group: $ => $.mix.eq(mix) })
     return { mix, minutes: difference.estimate, p: difference.pValue, superiority: ranks.superiority }

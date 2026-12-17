@@ -8,7 +8,7 @@
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const sales = Frame.fromRows([
   { title: "Relay", channel: "shop", units: 1 },
@@ -18,12 +18,12 @@ const sales = Frame.fromRows([
 ])
 const sheet = sales.pipe(
   Frame.groupBy($ => ({ title: $.title, channel: $.channel })),
-  Frame.summarize($ => ({ copies: Agg.sum($.units) })),
+  Frame.summarize($ => ({ copies: Frame.sum($.units) })),
   Frame.pivot({
     index: ["title"], columns: "channel", values: "copies",
     levels: ["shop", "web"], fill: 0,
   }),
-  Rows.orderBy($ => [$.title.asc()]),
+  Frame.orderBy($ => [$.title.asc()]),
 )
 console.table(await Effect.runPromise(Frame.collect(sheet).pipe(Effect.provide(Frame.local))))
 ```

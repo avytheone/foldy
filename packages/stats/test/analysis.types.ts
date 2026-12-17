@@ -1,11 +1,11 @@
-import { type Executor, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { type Correlation, type Description, type DistributionFit, type Matrix, Stats, type StatsError, type TTestResult } from "@foldy/stats"
 import { Context, Effect } from "effect"
 import { expectTypeOf } from "vitest"
 
 class Feed extends Context.Service<Feed, string>()("test/AnalysisFeed") {}
 type Row = { x: number | null; y: number; z?: number; member: boolean; title: string }
-type Result<B> = Effect.Effect<B, "offline" | FrameError | StatsError, Feed | Executor>
+type Result<B> = Effect.Effect<B, "offline" | Frame.Failure | StatsError, Feed | Frame.Executor>
 
 export function contracts(frame: Frame<Row, "offline", Feed>) {
   expectTypeOf(Stats.describe(frame, { value: $ => $.x })).toEqualTypeOf<Result<Description>>()

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { join } from "node:path"
 import { Effect, FileSystem, Layer, Schema } from "effect"
-import { Agg, Filter, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
 import pl from "nodejs-polars"
@@ -15,16 +15,16 @@ const sales = [
 ]
 type Sale = typeof sales[number]
 
-class Paid extends Filter("side-b/Paid", {
+class Paid extends Frame.Filter("side-b/Paid", {
   requires: { units: Schema.Number },
   where: $ => $.units.gt(0),
 }) {}
 
 const report = <E, R>(source: Frame<Sale, E, R>) => source.pipe(
-  Rows.where(Paid),
+  Frame.where(Paid),
   Frame.groupBy($ => ({ title: $.title })),
-  Frame.summarize($ => ({ sold: Agg.sum($.units) })),
-  Rows.orderBy($ => [$.sold.desc(), $.title.asc()]),
+  Frame.summarize($ => ({ sold: Frame.sum($.units) })),
+  Frame.orderBy($ => [$.sold.desc(), $.title.asc()]),
 )
 
 const example = Effect.gen(function*() {

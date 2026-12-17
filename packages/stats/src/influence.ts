@@ -1,4 +1,4 @@
-import { type Executor, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, fail, result, type StatsError } from "./error.ts"
@@ -39,7 +39,7 @@ export const olsInfluence: {
     Analysis<OlsInfluence<A, K, Id>, E, R>
 } = dual(2, Effect.fn("Stats.olsInfluence")(function*<A extends object, E, R, K extends string, Id extends Category>(
   input: Frame<A, E, R>, options: InfluenceOptions<A, K, Id>,
-): Effect.fn.Return<OlsInfluence<A, K, Id>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<OlsInfluence<A, K, Id>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const covariance = yield* calculation(() => {
     if (typeof options?.key !== "function") fail("InvalidArgument", "olsInfluence requires a key selector")
     return covarianceOf(options.covariance)

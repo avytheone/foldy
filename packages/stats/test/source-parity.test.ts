@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
@@ -55,7 +55,7 @@ test("combines CSV and JSONL locally using decoded keys from both branches", asy
     const a = Source.csv(csv, { schema: Schema.Struct({ id: Schema.FiniteFromString }).pipe(Schema.encodeKeys({ id: "wire_id" })) })
     const b = Source.jsonl(jsonl, { schema: Schema.Struct({ id: Schema.Finite }) })
     const joined = a.pipe(Frame.join(b, { on: ["id"], how: "inner", cardinality: "many-to-one" }))
-    const united = Frame.concat(a, b).pipe(Frame.distinct("id"), Rows.orderBy($ => [$.id.asc()]))
+    const united = Frame.concat(a, b).pipe(Frame.distinct("id"), Frame.orderBy($ => [$.id.asc()]))
     const result = await Effect.runPromise(Effect.all({ joined: Frame.collect(joined), united: Frame.collect(united) }).pipe(Effect.provide(local)))
     expect(result).toEqual({ joined: [{ id: 7 }], united: [{ id: 7 }, { id: 8 }] })
   } finally { await rm(dir, { recursive: true, force: true }) }

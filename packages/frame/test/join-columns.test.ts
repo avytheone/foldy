@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { test } from "vitest"
 import { schemaColumns } from "../src/internal/table.ts"
 
@@ -34,7 +34,7 @@ test("discovers literal record keys while keeping open branches unknown", () => 
 layer(Frame.local)("Right-hand columns", it => {
   it.effect("uses projection names without rows or a schema and discards old names", () => Effect.gen(function*() {
     const right = Frame.fromRows<{ id: string; code: string; name: string }>([]).pipe(
-      Columns.select($ => ({ route: $.code, label: $.name })),
+      Frame.select($ => ({ route: $.code, label: $.name })),
     )
     const report = arrivals.pipe(Frame.join(right, joinOptions))
     yield* Frame.check(report)
@@ -43,8 +43,8 @@ layer(Frame.local)("Right-hand columns", it => {
 
   it.effect("preserves and extends fields through windows and derive even after filtering all rows", () => Effect.gen(function*() {
     const right = Frame.fromRows([{ route: "M2", platform: 3 }]).pipe(
-      Rows.where($ => $.route.eq("T7")),
-      Columns.derive($ => ({ reserve: $.platform.add(1) })),
+      Frame.where($ => $.route.eq("T7")),
+      Frame.derive($ => ({ reserve: $.platform.add(1) })),
       Frame.window({
         partitionBy: $ => [$.route], frame: "whole-partition", derive: ($, w) => ({ top: w.max($.reserve) }),
       }),
@@ -56,7 +56,7 @@ layer(Frame.local)("Right-hand columns", it => {
   it.effect("retains group keys in an empty summary and replaces a matching key with a measure", () => Effect.gen(function*() {
     const right = Frame.fromRows<{ id: string; code: string; category: string }>([]).pipe(
       Frame.groupBy($ => ({ route: $.code, size: $.category })),
-      Frame.summarize(() => ({ size: Agg.count() })),
+      Frame.summarize(() => ({ size: Frame.count() })),
     )
     const report = arrivals.pipe(Frame.join(right, joinOptions))
     yield* Frame.check(report)
@@ -68,7 +68,7 @@ layer(Frame.local)("Right-hand columns", it => {
       { route: "M2" },
       { route: "M3", get label(): string { throw new Error("unexpected access to a filtered value") } },
     ]
-    const right = Frame.fromRows(rows).pipe(Rows.where($ => $.route.eq("T7")))
+    const right = Frame.fromRows(rows).pipe(Frame.where($ => $.route.eq("T7")))
     const report = arrivals.pipe(Frame.join(right, joinOptions))
     expect(yield* Frame.collect(report)).toEqual([{ route: "T7", id: "a", label: null }])
   }))

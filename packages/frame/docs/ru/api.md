@@ -92,7 +92,7 @@
 
 ## Источники Frame
 
-Импорт из `@foldy/frame`. Ленивый `Frame<A, E, R>` хранит тип строки `A`, ошибки источника `E` и сервисы `R`. Большинство преобразований принимают фрейм первым аргументом или возвращают функцию для `pipe`. [Первый запрос](start.md) · [Типы и слои](layers.md) · [shelf.ts](../../examples/shelf.ts)
+Одного импорта `import { Frame } from "@foldy/frame"` достаточно для запросов, выражений, агрегатов и типов. Ленивый `Frame<A, E, R>` хранит тип строки `A`, ошибки источника `E` и сервисы `R`. Большинство преобразований принимают фрейм первым аргументом или возвращают функцию для `pipe`. [Первый запрос](start.md) · [Типы и слои](layers.md) · [shelf.ts](../../examples/shelf.ts)
 
 | Имя | Вход | Результат |
 | --- | --- | --- |
@@ -110,22 +110,25 @@
 
 | Имя | Вход | Результат |
 | --- | --- | --- |
-| `Rows.where` | `predicate` | Оставляет строки с истинным условием. Принимает именованный фильтр. |
-| `Filter` | `name, { requires, where }` | Класс с общим правилом для уже декодированных столбцов. |
+| `Frame.where` | `predicate` | Оставляет строки с истинным условием. Принимает именованный фильтр. |
+| `Frame.Filter` | `name, { requires, where }` | Класс с общим правилом для уже декодированных столбцов. |
 | `Frame.requireValues` | `...keys` | Исключает строки с пропусками в указанных полях и сужает типы. |
-| `Rows.orderBy` | `$ => [$.id.asc()]` | Сортирует по одному или нескольким ключам `SortKey`. |
-| `Rows.slice` | `start, end?` | Полуинтервал позиций. Отрицательные отступы отсчитываются с конца. |
-| `Rows.takeAt` | `positions` | Позиции от нуля в порядке запроса. Допустимы повторы и отрицательные индексы. |
-| `Index.by` | `...keys` | Вызов `.loc(labels)` возвращает все совпадения в порядке меток. Отсутствие метки даёт ошибку. |
-| `Rows.dropDuplicates` | `{ by, keep? }` | Сохраняет строки целиком. Режимы `"first"` (по умолчанию), `"last"` и `"none"`. |
+| `Frame.orderBy` | `$ => [$.id.asc()]` | Сортирует по одному или нескольким ключам `Frame.SortKey`. |
+| `Frame.slice` | `start, end?` | Полуинтервал позиций. Отрицательные отступы отсчитываются с конца. |
+| `Frame.takeAt` | `positions` | Позиции от нуля в порядке запроса. Допустимы повторы и отрицательные индексы. |
+| `Frame.indexBy` | `...keys` | Вызов `.loc(labels)` возвращает все совпадения в порядке меток. Отсутствие метки даёт ошибку. |
+| `Frame.dropDuplicates` | `{ by, keep? }` | Сохраняет строки целиком. Режимы `"first"` (по умолчанию), `"last"` и `"none"`. |
 | `Frame.distinct` | `...keys` | Возвращает уникальные ключи. Без ключей выбирает уникальные строки целиком. |
 | `Frame.limit` | `n` | Ограничивает план первыми `n` строками. |
-| `Columns.select` | `build` | Оставляет только указанные выражения. |
-| `Columns.derive` | `build` | Добавляет или заменяет столбцы, сохраняя остальные. |
-| `Fields` | `A` | Тип аргумента селектора `$` для строки типа `A`. |
-| `Expr.literal` | `value` | Создаёт выражение строки или группы из константы. |
-| `Expr.ifElse` | `when, then, otherwise` | Выбирает `then` при истинном условии и `otherwise` при ложном или пропущенном. |
-| `Expr.ratio` | `numerator, denominator` | Делит с результатом `null` при нулевом знаменателе или пропуске. |
+| `Frame.select` | `build` | Оставляет только указанные выражения. |
+| `Frame.derive` | `build` | Добавляет или заменяет столбцы, сохраняя остальные. |
+| `Frame.Fields` | `A` | Тип аргумента селектора `$` для строки типа `A`. |
+| `Frame.Expr` | `A, P` | Выражение типа `A` на этапе `P`. По умолчанию вычисляется для строки. |
+| `Frame.ExprPhase` | — | `"row"` для одной строки или `"group"` для агрегата. |
+| `Frame.SortKey` | `P` | Выражение и порядок сортировки, заданный через `.asc()` или `.desc()`. |
+| `Frame.literal` | `value` | Создаёт выражение строки или группы из константы. |
+| `Frame.ifElse` | `when, then, otherwise` | Выбирает `then` при истинном условии и `otherwise` при ложном или пропущенном. |
+| `Frame.ratio` | `numerator, denominator` | Делит с результатом `null` при нулевом знаменателе или пропуске. |
 | `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Включает локальные вычисления с точными дробями для конечных входных значений binary64. |
 
 ### Методы выражений
@@ -148,7 +151,7 @@
 | `expr.add` | `(value)` сложение. |
 | `expr.sub` | `(value)` вычитание. |
 | `expr.mul` | `(value)` умножение. |
-| `expr.div` | `(value)` деление. Для результата `null` при делении на ноль используйте `Expr.ratio`. |
+| `expr.div` | `(value)` деление. Для результата `null` при делении на ноль используйте `Frame.ratio`. |
 | `expr.asString` | `()` преобразует скаляр в строку. |
 | `expr.toFloat64` | `()` округляет точное значение до binary64 на этом шаге. |
 | `expr.sqrt` | `()` квадратный корень неотрицательного числа. |
@@ -163,26 +166,29 @@
 
 | Имя | Вход | Результат |
 | --- | --- | --- |
-| `Frame.groupBy` | `$ => ({ key: $.id })` | Сгруппированный запрос `Grouped` для последующей агрегации. |
-| `Frame.summarize` | `build` | Одна строка на группу или один итог по таблице. Используйте выражения `Agg`. |
+| `Frame.groupBy` | `$ => ({ key: $.id })` | Сгруппированный запрос `Frame.Grouped` для последующей агрегации. |
+| `Frame.Grouped` | `A, K, E, R` | Тип строки `A` и ключей группировки `K`. Перед чтением результата вызовите `Frame.summarize`. |
+| `Frame.summarize` | `build` | Одна строка на группу или один итог по таблице. Используйте агрегаты, например `Frame.sum` и `Frame.count`. |
 | `Frame.window` | `{ partitionBy, derive, … }` | Для `lag` задайте `orderBy`, для `max` — `frame: "whole-partition"`. [window.ts](../../examples/window.ts) |
-| `Agg.count` | `()` | Все строки, включая строки с пропусками. |
-| `Agg.countWhere` | `predicate` | Число истинных результатов. |
-| `Agg.nUnique` | `value, { includeNull? }?` | Число разных значений. Пропуски можно учесть как одну категорию. |
-| `Agg.share` | `predicate` | Доля истинных среди известных ответов. Без известных ответов возвращает `null`. |
-| `Agg.sum` | `value` | Сумма известных значений или `null` при их отсутствии. |
-| `Agg.mean` | `value` | Среднее известных значений, включая нули. |
-| `Agg.min` | `value` | Минимальное известное значение или `null`. |
-| `Agg.max` | `value` | Максимальное известное значение или `null`. |
-| `Agg.weightedMean` | `value, { weight }` | Среднее по полным парам с неотрицательными весами. При нулевой сумме весов даёт `null`. |
-| `Agg.variance` | `value, { ddof? }?` | Дисперсия с делителем `n - ddof`. По умолчанию `ddof = 1`. При `n ≤ ddof` возвращает `null`. |
-| `Agg.stdDev` | `value, { ddof? }?` | Стандартное отклонение с тем же делителем, что и у `Agg.variance`. |
-| `Agg.covariance` | `x, y, { ddof? }?` | Ковариация по полным парам. По умолчанию `ddof = 1`. |
-| `Agg.correlation` | `x, y` | Корреляция Пирсона по полным парам. При нулевом разбросе даёт `null`. |
-| `Agg.quantile` | `value, p, { method }` | Квантиль уровня `p` от 0 до 1 методом `"linear"` или `"nearestRank"`. |
+| `Frame.count` | `()` | Все строки, включая строки с пропусками. |
+| `Frame.countWhere` | `predicate` | Число истинных результатов. |
+| `Frame.nUnique` | `value, { includeNull? }?` | Число разных значений. Пропуски можно учесть как одну категорию. |
+| `Frame.share` | `predicate` | Доля истинных среди известных ответов. Без известных ответов возвращает `null`. |
+| `Frame.sum` | `value` | Сумма известных значений или `null` при их отсутствии. |
+| `Frame.mean` | `value` | Среднее известных значений, включая нули. |
+| `Frame.min` | `value` | Минимальное известное значение или `null`. |
+| `Frame.max` | `value` | Максимальное известное значение или `null`. |
+| `Frame.weightedMean` | `value, { weight }` | Среднее по полным парам с неотрицательными весами. При нулевой сумме весов даёт `null`. |
+| `Frame.variance` | `value, { ddof? }?` | Дисперсия с делителем `n - ddof`. По умолчанию `ddof = 1`. При `n ≤ ddof` возвращает `null`. |
+| `Frame.stdDev` | `value, { ddof? }?` | Стандартное отклонение с тем же делителем, что и у `Frame.variance`. |
+| `Frame.covariance` | `x, y, { ddof? }?` | Ковариация по полным парам. По умолчанию `ddof = 1`. |
+| `Frame.correlation` | `x, y` | Корреляция Пирсона по полным парам. При нулевом разбросе даёт `null`. |
+| `Frame.VarianceOptions` | `{ ddof? }` | Настройки дисперсии, стандартного отклонения и ковариации. |
 | `Frame.series` | `frame, column` | Ленивый ряд из выражения столбца. |
-| `Series.fromValues` | `values` | Ленивый ряд из массива. |
-| `Series.quantile` | `series, p, { method, empty: "null" }` | Effect с одним числом или `null`. |
+| `Frame.fromValues` | `values` | Ленивый ряд из массива. |
+| `Frame.Series` | `A, E, R` | Ленивый ряд значений типа `A`. Сохраняет ошибки и сервисы источника. |
+| `Frame.quantile` | `input, p, options` | Для выражения вроде `$.days` строит агрегат для `Frame.summarize`. Для ряда возвращает Effect с числом или `null`. Можно вызвать и как `series.pipe(Frame.quantile(p, options))`. |
+| `Frame.QuantileOptions` | `{ method, empty? }` | Выберите `"linear"` или `"nearestRank"` для уровня от 0 до 1. Для ряда обязательно `empty: "null"`. |
 
 ## Объединение и форма
 
@@ -190,9 +196,11 @@
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Frame.join` | `right, { on, how, cardinality }` | Соединение `"inner"` или `"left"` с явным ограничением кратности `JoinCardinality`. |
+| `Frame.join` | `right, { on, how, cardinality }` | Соединение `"inner"` или `"left"` с явным ограничением кратности `Frame.JoinCardinality`. |
+| `Frame.JoinCardinality` | — | Допустимая кратность ключей — `"one-to-one"`, `"many-to-one"`, `"one-to-many"` или `"many-to-many"`. |
 | `Frame.concat` | `first, ...others` | Склеивает фреймы по порядку. Передайте все аргументы напрямую. |
-| `Frame.diff` | `after, { key, compare }` | Строки `DiffRow` для добавленных, удалённых и изменённых записей. |
+| `Frame.diff` | `after, { key, compare }` | Строки `Frame.DiffRow` для добавленных, удалённых и изменённых записей. |
+| `Frame.DiffRow` | `Key, Before, After` | Изменение с полями `kind`, `key`, `before` и `after`. У двух версий могут быть разные типы. |
 | `Frame.pivot` | `{ index, columns, values, levels, fill }` | Разворачивает заданные уровни в столбцы. |
 | `Frame.unpivot` | `{ columns, namesTo, valuesTo }` | По строке на выбранный столбец в указанном порядке. |
 
@@ -202,40 +210,47 @@
 
 | Имя | Вход | Результат |
 | --- | --- | --- |
-| `Frame.explain` | `plan` | Синхронно возвращает `PlanView` с узлами `PlanNodeView`. |
-| `Frame.check` | `plan` | Effect проверяет поддержку плана через `Executor` без открытия источников. |
+| `Frame.explain` | `plan` | Синхронно возвращает `Frame.PlanView` с узлами `Frame.PlanNodeView`. |
+| `Frame.PlanView` | — | Корень плана, его узлы и требуемые возможности исполнителя. |
+| `Frame.PlanNodeView` | — | Шаг плана с идентификатором, видом операции, входами и известными полями. |
+| `Frame.check` | `plan` | Effect проверяет поддержку плана через `Frame.Executor` без открытия источников. |
 | `Frame.collect` | `plan, { maxRows? }?` | Effect возвращает весь массив. При превышении лимита завершается ошибкой `OutputLimitExceeded`. |
 | `Frame.preview` | `plan, { rows }` | Effect возвращает не более указанного числа первых строк. |
+| `Frame.CollectOptions` | `{ maxRows? }` | Необязательное ограничение размера полного результата. |
+| `Frame.PreviewOptions` | `{ rows }` | Сколько строк показать при предпросмотре. |
 | `Frame.stream` | `plan` | Поток Effect. Занимает ресурсы при подписке. |
 | `Frame.run` | `plan, sink` | Запускает приёмник Effect на потоке строк, сохраняет его результат, ошибки и сервисы. |
 | `Frame.write` | `plan, target` | Нативный экспорт через исполнителя. Возвращает Effect с результатом `void`. |
-| `Target.file` | `format, path, { mode? }?` | Нативная цель записи. В режиме по умолчанию `"create"` существующий путь даёт ошибку. |
-| `Sink.file` | `format, path, options?` | Устаревшее имя `Target.file`. |
+| `Frame.fileTarget` | `format, path, { mode? }?` | Нативная цель записи. В режиме по умолчанию `"create"` существующий путь даёт ошибку. |
+| `Frame.Target` | — | Цель нативной записи с форматом, путём и режимом создания. |
 | `Frame.materialize` | `plan` | Effect со снимком `Frame.Materialized<A>`, действующим в текущем `Scope`. |
+| `Frame.Materialized` | `A` | Фрейм со снимком строк типа `A`. |
 | `Frame.withMaterialized` | `plan, use` | Читает данные один раз и освобождает снимок после `use`, в том числе при ошибке или прерывании. |
 | `Frame.local` | — | Слой локального исполнителя для массивов, эффектов и потоков. |
 
 ## Ошибки и адаптеры
 
-Тип `FrameError` объединяет следующие ошибки. Ошибки источника сохраняют свои типы. [Обработка ошибок](results.md) · [Создание адаптера](adapters.md) · [executor-errors.ts](../../examples/executor-errors.ts)
+Конструкторы ошибок доступны через `Frame`. В `_tag` остаётся короткое имя, например `Effect.catchTag("InvalidPlan", recover)`. [Обработка ошибок](results.md) · [Создание адаптера](adapters.md) · [executor-errors.ts](../../examples/executor-errors.ts)
 
-| Тег | Что проверить |
+| Тип или конструктор | Что проверить |
 | --- | --- |
-| `InvalidPlan` | `message` описывает ошибку запроса или параметра. |
-| `DataViolation` | `rule` и `message` указывают на нарушенное ограничение данных. |
-| `UnsupportedOperation` | Исполнитель не поддерживает `operation`. |
-| `ExportDenied` | `message` поясняет ограничение на экспорт. |
-| `OutputLimitExceeded` | Размер полного результата превысил `maxRows`. |
-| `ExecutionFailed` | `cause` содержит исходную ошибку исполнителя. |
-| `ExpiredMaterialization` | Область действия снимка закрыта. |
-| `TargetExists` | Указанный путь назначения `path` уже существует. |
+| `Frame.Failure` | Объединение перечисленных ниже ошибок выполнения. Ошибки источника сохраняют свои типы. |
+| `Frame.InvalidPlan` | `message` описывает ошибку запроса или параметра. |
+| `Frame.DataViolation` | `rule` и `message` указывают на нарушенное ограничение данных. |
+| `Frame.UnsupportedOperation` | Исполнитель не поддерживает `operation`. |
+| `Frame.ExportDenied` | `message` поясняет ограничение на экспорт. |
+| `Frame.OutputLimitExceeded` | Размер полного результата превысил `maxRows`. |
+| `Frame.ExecutionFailed` | `cause` содержит исходную ошибку исполнителя. |
+| `Frame.ExpiredMaterialization` | Область действия снимка закрыта. |
+| `Frame.TargetExists` | Указанный путь назначения `path` уже существует. |
 
-Сервис `Executor` доступен из `@foldy/frame`. Типы плана (`Plan`, `Output`, `SeriesPlan`) и функции для подключения источников импортируйте из `@foldy/frame/adapter`. [executors.ts](../../examples/executors.ts)
+Сервис `Frame.Executor` доступен из `@foldy/frame`. Типы плана (`Plan`, `Output`, `SeriesPlan`) и функции для подключения источников импортируйте из `@foldy/frame/adapter`. [executors.ts](../../examples/executors.ts)
 
 | Имя | Контракт |
 | --- | --- |
-| `Executor` | Сервис выполнения плана. Подключите `Frame.local`, слой Polars или собственный `ExecutorService`. |
-| `Executor.make` | Реализуйте `check` и `execute`. Пропущенные операции завершаются ошибкой `UnsupportedOperation`. |
-| `Executor.of` | Проверяет тип полной реализации `ExecutorService`. |
+| `Frame.Executor` | Сервис выполнения плана. Подключите `Frame.local`, слой Polars или собственный `Frame.ExecutorService`. |
+| `Frame.ExecutorService` | Набор операций, которые реализует исполнитель. |
+| `Frame.Executor.make` | Реализуйте `check` и `execute`. Пропущенные операции завершаются ошибкой `UnsupportedOperation`. |
+| `Frame.Executor.of` | Проверяет тип полной реализации `Frame.ExecutorService`. |
 | `external` | `{ kind, location, columns }` описывает доверенный источник для конкретного исполнителя. |
 | `decodedStream` | `(rows, schema?)` принимает поток уже декодированных строк. Необязательное дерево схемы задаёт метаданные столбцов. |

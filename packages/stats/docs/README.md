@@ -31,11 +31,11 @@ bun packages/stats/examples/pilot.ts
 
 ## Keep the question in the query
 
-`$` gives you expressions for this frame. For example, `value: $ => $.booth.sub($.plain)` computes the gain in the query. Use `Agg` for one value per group. Use `Stats` when you need an analysis of the selected sample.
+`$` gives you expressions for this frame. For example, `value: $ => $.booth.sub($.plain)` computes the gain in the query. Use `Frame.summarize` with `Frame.mean` for one mean per group. Use `Stats` when you need an analysis of the selected sample.
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shifts = Frame.fromRows([
   { busy: true, gains: [3, 0, 5, 4, -2] },
@@ -44,7 +44,7 @@ const shifts = Frame.fromRows([
 
 const report = shifts.pipe(
   Frame.groupBy($ => ({ busy: $.busy })),
-  Frame.summarize($ => ({ mean: Agg.mean($.gain), sd: Agg.stdDev($.gain) })),
+  Frame.summarize($ => ({ mean: Frame.mean($.gain), sd: Frame.stdDev($.gain) })),
   Frame.collect,
 )
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))

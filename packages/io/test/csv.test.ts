@@ -3,14 +3,14 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { Context, Effect, type FileSystem, Layer, Option, Schema, Stream } from "effect"
-import { Agg, Columns, type Executor, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { NodeFiles } from "@foldy/io/node"
 import { RecordError, Source, SourceError } from "@foldy/io"
 
 const live = Layer.merge(Frame.local, NodeFiles.layerFileSystem)
-const run = <A, E>(effect: Effect.Effect<A, E, Executor | FileSystem.FileSystem>) =>
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor | FileSystem.FileSystem>) =>
   Effect.runPromise(effect.pipe(Effect.provide(live)))
-const failure = (effect: Effect.Effect<unknown, unknown, Executor | FileSystem.FileSystem>) => run(Effect.flip(effect))
+const failure = (effect: Effect.Effect<unknown, unknown, Frame.Executor | FileSystem.FileSystem>) => run(Effect.flip(effect))
 const Row = Schema.Struct({ id: Schema.String, n: Schema.FiniteFromString })
 let dir: string
 let serial = 0
@@ -38,10 +38,10 @@ describe("Source.csv", () => {
     const input = Source.csv(await file("id,n\n" + values.map(({ id, n }) => `${id},${n}`).join("\n")), { schema: Row })
     const report = <E, R>(input: Frame<typeof Row.Type, E, R>) => Frame.concat(input, input).pipe(
       Frame.distinct(), Frame.groupBy($ => ({ id: $.id })),
-      Frame.summarize($ => ({ sum: Agg.sum($.n), count: Agg.count() })), Rows.orderBy($ => [$.id.asc()]),
+      Frame.summarize($ => ({ sum: Frame.sum($.n), count: Frame.count() })), Frame.orderBy($ => [$.id.asc()]),
     )
     expect(await run(Frame.collect(report(input)))).toEqual(await run(Frame.collect(report(Frame.fromRows(values)))))
-    expect(await run(Frame.preview(input.pipe(Rows.where($ => $.n.gt(5))), { rows: 1 }))).toEqual([values[1]])
+    expect(await run(Frame.preview(input.pipe(Frame.where($ => $.n.gt(5))), { rows: 1 }))).toEqual([values[1]])
     expect(await failure(Frame.collect(input, { maxRows: 3 }))).toMatchObject({ _tag: "OutputLimitExceeded" })
   })
 
@@ -110,7 +110,7 @@ describe("Source.csv", () => {
     for (const content of ["id\ndiscarded", "id,n\ndiscarded,bad"]) {
       const path = await file(content)
       const input = Source.csv(path, { schema: Row })
-      for (const query of [input.pipe(Columns.select($ => ({ id: $.id }))), input.pipe(Rows.where($ => $.id.eq("keep")))]) {
+      for (const query of [input.pipe(Frame.select($ => ({ id: $.id }))), input.pipe(Frame.where($ => $.id.eq("keep")))]) {
         expect(await failure(Frame.collect(query))).toMatchObject({
           _tag: "RecordError", reason: "schema", address: { file: path, record: 2, line: 2 },
         })

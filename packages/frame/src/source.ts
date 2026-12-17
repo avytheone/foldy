@@ -1,5 +1,5 @@
 import { Effect, Schema, type SchemaAST, Stream } from "effect"
-import type { Frame } from "./frame.ts"
+import type { Frame } from "./index.ts"
 import type { ExternalSource } from "./internal/plan.ts"
 import { Query } from "./internal/query.ts"
 

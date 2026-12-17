@@ -4,7 +4,9 @@ It’s five minutes to closing at Side B. The distributor wants tonight’s orde
 
 ## Run the example
 
-Until the first npm release, run the example from the repository. You’ll need Git and [Bun](https://bun.sh/). Open a terminal and run these commands.
+> **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
+
+The `@foldy` packages aren’t on npm yet. To run the example from the repository, install Git and [Bun](https://bun.sh/), then run these commands in a terminal.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git
@@ -32,7 +34,7 @@ Look for the [`@foldy` prefix on npm](https://www.npmjs.com/org/foldy). The pack
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shelf = Frame.fromRows([
   { title: "Orbit", copies: 2 },
@@ -42,8 +44,8 @@ const shelf = Frame.fromRows([
 ])
 
 const query = shelf.pipe(
-  Rows.where($ => $.copies.lt(3)),
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.where($ => $.copies.lt(3)),
+  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
 )
 
 const program = Frame.collect(query).pipe(Effect.provide(Frame.local))
@@ -52,9 +54,11 @@ console.table(await Effect.runPromise(program))
 
 A **row** describes one album. A **column** is a field like `copies` across all albums. A **frame** describes how to turn the input rows into the table you want.
 
-1. `fromRows` gives the table a row type. Try misspelling `copies` in the query. Your editor can catch that before the program runs.
-2. `pipe` passes the result of each step to the next. `Rows.where` keeps rows where `copies < 3`. The `$` argument gives you expressions for the current columns. You can rename it to `row`.
-3. `Rows.orderBy` puts the scarcest title first. If two albums have the same count, the title breaks the tie.
+1. `Frame.fromRows` gives the table a row type. Try misspelling `copies` in the query. Your editor can catch that before the program runs.
+2. `pipe` passes the result of each step to the next. `Frame.where` keeps rows where `copies < 3`. The `$` argument gives you expressions for the current columns. You can rename it to `row`.
+3. `Frame.orderBy` puts the scarcest title first. If two albums have the same count, the title breaks the tie.
+
+The same `Frame` import lets you [add a column](order.md) with `Frame.derive`, [group receipts](aggregation.md) with `Frame.groupBy` and inspect the row type with `Frame.Row<typeof query>`.
 
 ## When does it run?
 

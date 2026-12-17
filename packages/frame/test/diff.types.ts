@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect"
-import { type DiffRow, type Executor, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expectTypeOf } from "vitest"
 
 class Morning extends Context.Service<Morning, string>()("test/diff/Morning") { }
@@ -11,9 +11,9 @@ interface Second { route: "T7" | undefined; delay: "confirmed";[metadata]: numbe
 export function diffContract(first: Frame<First, "morning-error", Morning>, second: Frame<Second, "evening-error", Evening>) {
   const changes = Frame.diff(first, second, { key: ["route"], compare: ["delay"] })
   expectTypeOf(first.pipe(Frame.diff(second, { key: ["route"], compare: ["delay"] }))).toEqualTypeOf<typeof changes>()
-  type Row = DiffRow<{ route: "M2" } | { route: "T7" }, { delay?: number | null }, { delay: "confirmed" }>
-  type Errors = "morning-error" | "evening-error" | FrameError
-  type Services = Morning | Evening | Executor
+  type Row = Frame.DiffRow<{ route: "M2" } | { route: "T7" }, { delay?: number | null }, { delay: "confirmed" }>
+  type Errors = "morning-error" | "evening-error" | Frame.Failure
+  type Services = Morning | Evening | Frame.Executor
   const read = Frame.collect(changes)
   type Read = Effect.Effect<ReadonlyArray<Row>, Errors, Services>
   expectTypeOf(read).toExtend<Read>()

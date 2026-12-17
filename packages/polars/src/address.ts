@@ -1,4 +1,4 @@
-import { DataViolation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import type { Address, IndexAtom } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
 import { numberTypes, unsupported, type Apply } from "./shared.ts"
@@ -38,7 +38,7 @@ async function takeAt(frame: pl.LazyDataFrame, positions: readonly number[]) {
   const indices = positions.map(position => {
     const index = position < 0 ? length + position : position
     if (index < 0 || index >= length) {
-      throw new DataViolation({ rule: "position-out-of-bounds", message: `Rows.takeAt position ${position} is out of bounds` })
+      throw new Frame.DataViolation({ rule: "position-out-of-bounds", message: `Frame.takeAt position ${position} is out of bounds` })
     }
     if (index > last) last = index
     return index
@@ -94,7 +94,7 @@ async function loc(
           requests.push(pl.Series(alias, values(() => null), pl.Float64))
           break
         default:
-          unsupported(`Index.loc on physical ${kind} column ${JSON.stringify(field)}`)
+          unsupported(`Frame.indexBy(...).loc on physical ${kind} column ${JSON.stringify(field)}`)
       }
     }
     sourceKeys.push(source.alias(alias))
@@ -106,7 +106,7 @@ async function loc(
   // The probe only sees key columns, and only the presence of an unmatched key crosses the JS boundary.
   const missing = await labels.join(frame.select(sourceKeys), { ...options, how: "anti" }).limit(1).collect()
   if (missing.height > 0) {
-    throw new DataViolation({ rule: "missing-index-key", message: "Index.loc label does not exist" })
+    throw new Frame.DataViolation({ rule: "missing-index-key", message: "Frame.indexBy(...).loc label does not exist" })
   }
   return labels.join(frame.withColumns(...sourceKeys), { ...options, how: "inner", maintainOrder: "left_right" })
     .select([...names])

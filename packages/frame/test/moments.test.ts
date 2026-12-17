@@ -1,16 +1,16 @@
 import { expect, layer } from "@effect/vitest"
-import { Agg, Columns, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Float64Moments } from "@foldy/frame/adapter"
 import { Effect, Schema, Stream } from "effect"
 import { test } from "vitest"
 
 type Row = { x: number | null; y: number | null }
 const plan = <E, R>(input: Frame<Row, E, R>) => input.pipe(Frame.summarize($ => ({
-  variance: Agg.variance($.x),
-  population: Agg.variance($.x, { ddof: 0 }),
-  sd: Agg.stdDev($.x),
-  cov: Agg.covariance($.x, $.y),
-  r: Agg.correlation($.x, $.y),
+  variance: Frame.variance($.x),
+  population: Frame.variance($.x, { ddof: 0 }),
+  sd: Frame.stdDev($.x),
+  cov: Frame.covariance($.x, $.y),
+  r: Frame.correlation($.x, $.y),
 })))
 const exact = Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" })
 
@@ -46,9 +46,9 @@ layer(Frame.local)("Second moments", it => {
       { y: 3 }, { x: 0, y: 1 }, { x: null, y: 5 }, { x: undefined, y: 6 }, { x: 4, y: 3 },
     ])
     const query = data.pipe(Frame.summarize($ => ({
-      mean: Agg.mean($.x), adjusted: Agg.mean($.x.fillNull(0)),
-      root: Agg.mean($.x.sqrt()), sd: Agg.stdDev($.x), r: Agg.correlation($.x, $.y),
-      cov: Agg.covariance($.x, $.y), median: Agg.quantile($.x, 0.5, { method: "linear" }),
+      mean: Frame.mean($.x), adjusted: Frame.mean($.x.fillNull(0)),
+      root: Frame.mean($.x.sqrt()), sd: Frame.stdDev($.x), r: Frame.correlation($.x, $.y),
+      cov: Frame.covariance($.x, $.y), median: Frame.quantile($.x, 0.5, { method: "linear" }),
     })))
     for (const plan of [query, query.pipe(exact)]) {
       expect(yield* Frame.collect(plan)).toEqual([{ mean: 2, adjusted: 0.8, root: 1, sd: Math.sqrt(8), r: 1, cov: 4, median: 2 }])
@@ -57,12 +57,12 @@ layer(Frame.local)("Second moments", it => {
 
   it.effect("transforms measurements in row and group expressions with explicit domains", () => Effect.gen(function*() {
     const data = Frame.fromRows([{ x: 4 }, { x: null }])
-    const features = data.pipe(Columns.select($ => ({ root: $.x.sqrt(), original: $.x.log().exp() })))
+    const features = data.pipe(Frame.select($ => ({ root: $.x.sqrt(), original: $.x.log().exp() })))
     expect(yield* Frame.collect(features)).toEqual([{ root: 2, original: 4 }, { root: null, original: null }])
-    const aggregate = data.pipe(Frame.summarize($ => ({ rms: Agg.mean($.x.mul($.x)).sqrt() })))
+    const aggregate = data.pipe(Frame.summarize($ => ({ rms: Frame.mean($.x.mul($.x)).sqrt() })))
     expect(yield* Frame.collect(aggregate.pipe(exact))).toEqual([{ rms: 4 }])
     for (const op of ["log", "sqrt", "exp"] as const) {
-      const bad = Frame.fromRows([{ x: op === "exp" ? 1000 : -1 }]).pipe(Columns.select($ => ({ value: $.x[op]() })))
+      const bad = Frame.fromRows([{ x: op === "exp" ? 1000 : -1 }]).pipe(Frame.select($ => ({ value: $.x[op]() })))
       expect(yield* Effect.flip(Frame.collect(bad))).toMatchObject({ _tag: "DataViolation" })
     }
   }))
@@ -89,10 +89,10 @@ layer(Frame.local)("Second moments", it => {
 
   it.effect("preserves fractional distinctions in an exact plan up to an explicit root", () => Effect.gen(function*() {
     const query = Frame.fromRows([{ x: 0 }, { x: 1 }, { x: 2 }]).pipe(
-      Columns.derive($ => ({ y: $.x.div(3).add(2 ** 54) })),
+      Frame.derive($ => ({ y: $.x.div(3).add(2 ** 54) })),
       Frame.summarize($ => ({
-        v: Agg.variance($.y).mul(9).eq(1), c: Agg.covariance($.x, $.y).mul(3).eq(1),
-        sd: Agg.stdDev($.y), r: Agg.correlation($.x, $.y),
+        v: Frame.variance($.y).mul(9).eq(1), c: Frame.covariance($.x, $.y).mul(3).eq(1),
+        sd: Frame.stdDev($.y), r: Frame.correlation($.x, $.y),
       })),
     )
     expect(yield* Frame.collect(query.pipe(exact))).toEqual([{ v: true, c: true, sd: 1 / 3, r: 1 }])
@@ -116,7 +116,7 @@ layer(Frame.local)("Second moments", it => {
   it.effect("checks ddof without reading and rejects nonfinite participating observations", () => Effect.gen(function*() {
     for (const ddof of [-1, 1.5, NaN, Infinity, 2 ** 53]) {
       const input = Frame.fromEffect(Effect.fail("opened") as Effect.Effect<readonly Row[], string>)
-      const bad = input.pipe(Frame.summarize($ => ({ v: Agg.covariance($.x, $.y, { ddof }) })))
+      const bad = input.pipe(Frame.summarize($ => ({ v: Frame.covariance($.x, $.y, { ddof }) })))
       expect(yield* Effect.flip(Frame.check(bad))).toMatchObject({ _tag: "InvalidPlan" })
       expect(yield* Effect.flip(Frame.collect(bad))).toMatchObject({ _tag: "InvalidPlan" })
     }

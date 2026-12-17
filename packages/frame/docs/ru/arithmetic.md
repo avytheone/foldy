@@ -14,13 +14,13 @@ bun packages/frame/examples/royalties.ts
 
 ```ts
 import { Effect } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const invoices = Frame.fromRows([{ cents: 1004 }])
 const audit = invoices.pipe(
   Frame.withArithmetic({ mode: "exact-rational", inputs: "binary64-exact" }),
-  Columns.derive($ => ({ share: $.cents.div(7) })),
-  Rows.where($ => $.share.mul(7).eq($.cents).eq(false)),
+  Frame.derive($ => ({ share: $.cents.div(7) })),
+  Frame.where($ => $.share.mul(7).eq($.cents).eq(false)),
 )
 console.log(await Effect.runPromise(Frame.collect(audit).pipe(Effect.provide(Frame.local))))
 ```
@@ -31,13 +31,13 @@ console.log(await Effect.runPromise(Frame.collect(audit).pipe(Effect.provide(Fra
 
 ## Выберите момент преобразования
 
-- Для чисел есть `add`, `sub`, `mul` и `div`. Выражение `Expr.literal(6).sub($.copies)` ставит константу слева. `Expr.ratio(numerator, denominator)` даёт `null` при нулевом знаменателе.
-- `toFloat64()` явно округляет значение внутри запроса. [Снимок](execution.md) сохраняет точные ячейки. `collect`, `preview`, `stream` и `Series.quantile` возвращают обычные числа JavaScript.
-- `asString()` превращает известное значение в текст. Это полезно, когда обе ветви `Expr.ifElse` должны вернуть строки. [Polars](../../../polars/docs/ru/README.md) проверяет типы ветвей во избежание неявного преобразования.
+- Для чисел есть `add`, `sub`, `mul` и `div`. Выражение `Frame.literal(6).sub($.copies)` ставит константу слева. `Frame.ratio(numerator, denominator)` даёт `null` при нулевом знаменателе.
+- `toFloat64()` явно округляет значение внутри запроса. [Снимок](execution.md) сохраняет точные ячейки. `collect`, `preview`, `stream` и `Frame.quantile` возвращают обычные числа JavaScript.
+- `asString()` превращает известное значение в текст. Это полезно, когда обе ветви `Frame.ifElse` должны вернуть строки. [Polars](../../../polars/docs/ru/README.md) проверяет типы ветвей во избежание неявного преобразования.
 
 ## Преобразуйте измерения
 
-`$.sales.sqrt()` принимает неотрицательные числа. `$.minutes.log()` — натуральный логарифм, его аргумент должен быть положительным. `$.score.exp()` возводит e в степень, заданную значением score. Все три операции сохраняют null и требуют конечные вход и результат. Нарушение области определения или выход за диапазон даёт `DataViolation`. Чтобы явно пропускать неположительную длительность, используйте `Expr.ifElse($.minutes.gt(0), $.minutes.log(), null)`.
+`$.sales.sqrt()` принимает неотрицательные числа. `$.minutes.log()` — натуральный логарифм, его аргумент должен быть положительным. `$.score.exp()` возводит e в степень, заданную значением score. Все три операции сохраняют null и требуют конечные вход и результат. Нарушение области определения или выход за диапазон даёт `DataViolation`. Чтобы явно пропускать неположительную длительность, используйте `Frame.ifElse($.minutes.gt(0), $.minutes.log(), null)`.
 
 Необязательный столбец вроде `minutes?: number` можно использовать в расчётах. Если поле отсутствует, равно `undefined` или `null`, выражения `$.minutes.sqrt()` и `$.minutes.add(1)` вернут `null`. Используйте `$.minutes.fillNull(0)`, только если пропуск действительно означает нулевую длительность. При чтении самого поля и вызове `toFloat64()` значение `undefined` сохраняется.
 

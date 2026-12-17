@@ -6,7 +6,7 @@ The distributor’s title “Relay, Live” contains a comma. The stock count ne
 
 ```ts
 import { Effect, Schema, Stream } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 
 const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(
@@ -15,7 +15,7 @@ const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(
 const Stock = Schema.Struct({ title: Schema.String, copies: Count })
 const bytes = Stream.make('title,copies\n"Relay, Live",1\nDunes,6\n').pipe(Stream.encodeText)
 const low = Source.csv({ name: "supplier", bytes }, { schema: Stock }).pipe(
-  Rows.where($ => $.copies.lt(3)),
+  Frame.where($ => $.copies.lt(3)),
   Frame.collect,
 )
 console.table(await Effect.runPromise(low.pipe(Effect.provide(Frame.local))))

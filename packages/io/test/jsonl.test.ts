@@ -3,14 +3,14 @@ import { join } from "node:path"
 import { tmpdir } from "node:os"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { Context, Effect, type FileSystem, Layer, Option, Schema, Stream } from "effect"
-import { Agg, Columns, type Executor, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { NodeFiles } from "@foldy/io/node"
 import { RecordError, Source, SourceError } from "@foldy/io"
 
 const live = Layer.merge(Frame.local, NodeFiles.layerFileSystem)
-const run = <A, E>(effect: Effect.Effect<A, E, Executor | FileSystem.FileSystem>) =>
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor | FileSystem.FileSystem>) =>
   Effect.runPromise(effect.pipe(Effect.provide(live)))
-const failure = (effect: Effect.Effect<unknown, unknown, Executor | FileSystem.FileSystem>) => run(Effect.flip(effect))
+const failure = (effect: Effect.Effect<unknown, unknown, Frame.Executor | FileSystem.FileSystem>) => run(Effect.flip(effect))
 const Row = Schema.Struct({ id: Schema.String, n: Schema.NullOr(Schema.Finite) })
 let dir: string
 let serial = 0
@@ -30,7 +30,7 @@ describe("Source.jsonl", () => {
     expect(await run(Frame.collect(input))).toEqual(rows)
     const report = <E, R>(input: Frame<typeof Row.Type, E, R>) => input.pipe(
       Frame.requireValues("n"), Frame.groupBy($ => ({ id: $.id })),
-      Frame.summarize($ => ({ sum: Agg.sum($.n), count: Agg.count() })), Rows.orderBy($ => [$.id.asc()]),
+      Frame.summarize($ => ({ sum: Frame.sum($.n), count: Frame.count() })), Frame.orderBy($ => [$.id.asc()]),
     )
     expect(await run(Frame.collect(report(input)))).toEqual(await run(Frame.collect(report(Frame.fromRows(rows)))))
     const newline = Source.jsonl(await file('{"id":"z","n":1}\n'), { schema: Row })
@@ -92,7 +92,7 @@ describe("Source.jsonl", () => {
   it("decodes whole consumed records before filters and projections", async () => {
     const path = await file('{"id":"discarded"}\n')
     const input = Source.jsonl(path, { schema: Row })
-    for (const query of [input.pipe(Rows.where($ => $.id.eq("keep"))), input.pipe(Columns.select($ => ({ id: $.id })))]) {
+    for (const query of [input.pipe(Frame.where($ => $.id.eq("keep"))), input.pipe(Frame.select($ => ({ id: $.id })))]) {
       expect(await failure(Frame.collect(query))).toMatchObject({
         _tag: "RecordError", reason: "schema", address: { file: path, record: 1 },
       })
@@ -182,7 +182,7 @@ describe("Source.jsonl", () => {
     const query = Frame.fromRows([{ id: "a" }]).pipe(Frame.join(right, { on: ["id"], how: "left", cardinality: "many-to-one" }))
     await run(Frame.check(query))
     expect(await run(Frame.collect(query))).toEqual([{ id: "a", label: null }])
-    expect(await run(Frame.collect(right.pipe(Frame.summarize(() => ({ rows: Agg.count() })))))).toEqual([{ rows: 0 }])
+    expect(await run(Frame.collect(right.pipe(Frame.summarize(() => ({ rows: Frame.count() })))))).toEqual([{ rows: 0 }])
   })
 
   it("reports open errors as typed SourceError with the original cause", async () => {

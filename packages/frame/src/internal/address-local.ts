@@ -143,7 +143,7 @@ function sliceRows<E, R>(rows: RowData<E, R>, start: number, end: number | undef
 }
 
 function outOfBounds(position: number): never {
-  throw new DataViolation({ rule: "position-out-of-bounds", message: `Rows.takeAt position ${position} is out of bounds` })
+  throw new DataViolation({ rule: "position-out-of-bounds", message: `Frame.takeAt position ${position} is out of bounds` })
 }
 
 function takeArray(rows: ReadonlyArray<object>, positions: ReadonlyArray<number>): Iterable<object> {
@@ -221,7 +221,7 @@ function locateRows<E, R>(rows: RowData<E, R>, fields: ReadonlyArray<string>, ke
       output() {
         for (let i = 0; i < requested.length; i++) {
           if (requested[i]!.matches === undefined) {
-            throw new DataViolation({ rule: "missing-index-key", message: `Index.loc found no match for key at position ${i}` })
+            throw new DataViolation({ rule: "missing-index-key", message: `Frame.indexBy(...).loc found no match for key at position ${i}` })
           }
         }
         return Iterables.flatMap(requested, node => node.matches!)

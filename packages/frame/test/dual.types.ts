@@ -1,5 +1,5 @@
 import { Context } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { expectTypeOf } from "vitest"
 
 class Feed extends Context.Service<Feed, string>()("test/dual/Feed") {}
@@ -8,19 +8,19 @@ type Arrival = { readonly route: string; readonly delay: number | null }
 
 export function direct(input: Report<Arrival>) {
   const clean = Frame.requireValues(input, "delay")
-  const late = Rows.where(clean, $ => $.delay.gt(5))
+  const late = Frame.where(clean, $ => $.delay.gt(5))
   const keys = Frame.distinct(late, "route")
   expectTypeOf(keys).toEqualTypeOf<Report<Pick<Arrival, "route">>>()
   expectTypeOf(Frame.distinct(late)).toEqualTypeOf<typeof clean>()
-  expectTypeOf(Rows.dropDuplicates(late, { by: ["route"] })).toEqualTypeOf<typeof clean>()
-  expectTypeOf(Rows.takeAt(late, [1, 0])).toEqualTypeOf<typeof clean>()
-  const ordered = Rows.orderBy(late, $ => [$.delay.desc()])
-  const derived = Columns.derive(ordered, $ => ({ seconds: $.delay.mul(60) }))
-  const selected = Columns.select(derived, $ => ({ route: $.route, seconds: $.seconds }))
+  expectTypeOf(Frame.dropDuplicates(late, { by: ["route"] })).toEqualTypeOf<typeof clean>()
+  expectTypeOf(Frame.takeAt(late, [1, 0])).toEqualTypeOf<typeof clean>()
+  const ordered = Frame.orderBy(late, $ => [$.delay.desc()])
+  const derived = Frame.derive(ordered, $ => ({ seconds: $.delay.mul(60) }))
+  const selected = Frame.select(derived, $ => ({ route: $.route, seconds: $.seconds }))
   expectTypeOf(selected).toEqualTypeOf<Report<{ readonly route: string; readonly seconds: number }>>()
   const grouped = Frame.groupBy(selected, $ => ({ route: $.route }))
-  const totals = Frame.summarize(grouped, $ => ({ seconds: Agg.mean($.seconds) }))
-  expectTypeOf(Frame.limit(Rows.slice(totals, 1), 2)).toEqualTypeOf<typeof totals>()
+  const totals = Frame.summarize(grouped, $ => ({ seconds: Frame.mean($.seconds) }))
+  expectTypeOf(Frame.limit(Frame.slice(totals, 1), 2)).toEqualTypeOf<typeof totals>()
   expectTypeOf<Frame.Row<typeof totals>["seconds"]>().toEqualTypeOf<number | null>()
   const window = Frame.window(late, {
     partitionBy: $ => [$.route], frame: "whole-partition", derive: ($, w) => ({ latest: w.max($.delay) }),
@@ -34,17 +34,17 @@ export function direct(input: Report<Arrival>) {
   // @ts-expect-error Unknown column.
   Frame.requireValues(input, "time")
   // @ts-expect-error A direct call still requires valid keys.
-  Rows.dropDuplicates(input, { by: ["other"] })
+  Frame.dropDuplicates(input, { by: ["other"] })
   // @ts-expect-error Unknown column.
   Frame.distinct(input, "time")
   // @ts-expect-error The condition must be boolean.
-  Rows.where(input, $ => $.delay)
+  Frame.where(input, $ => $.delay)
   // @ts-expect-error At least one key is required.
-  Rows.orderBy(input, () => [])
+  Frame.orderBy(input, () => [])
   // @ts-expect-error The projection removes delay.
-  Columns.select(selected, $ => ({ delay: $.delay }))
+  Frame.select(selected, $ => ({ delay: $.delay }))
   // @ts-expect-error Rows become available after summarizing a group.
-  Rows.slice(grouped, 0)
+  Frame.slice(grouped, 0)
   // @ts-expect-error A summary requires aggregates.
   Frame.summarize(grouped, $ => ({ seconds: $.seconds }))
   // @ts-expect-error Level names must be strings.

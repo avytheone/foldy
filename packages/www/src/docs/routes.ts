@@ -5,6 +5,10 @@ export const project = {
     en: "An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.",
     ru: "Открытая экосистема для инженерии данных, научных вычислений и принятия решений. На базе Effect, для людей и ИИ-агентов.",
   },
+  stability: {
+    en: "All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.",
+    ru: "До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны. API и поведение могут измениться в любой момент без предупреждения.",
+  },
   scope: "@foldy",
   repo: "avytheone/foldy",
   origin: "https://avytheone.github.io",

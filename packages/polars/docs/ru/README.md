@@ -13,17 +13,17 @@ bun packages/polars/examples/write-parquet.ts
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const totals = (path: string) =>
   Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
-    Rows.where($ => $.units.gt(0)),
+    Frame.where($ => $.units.gt(0)),
     Frame.groupBy($ => ({ title: $.title })),
-    Frame.summarize($ => ({ sold: Agg.sum($.units) })),
-    Rows.orderBy($ => [$.sold.desc(), $.title.asc()]),
+    Frame.summarize($ => ({ sold: Frame.sum($.units) })),
+    Frame.orderBy($ => [$.sold.desc(), $.title.asc()]),
   )
 
 export const read = (path: string) => totals(path).pipe(
@@ -50,9 +50,9 @@ export const read = (path: string) => totals(path).pipe(
 
 | Область | Поддержка |
 | --- | --- |
-| Строки | Фильтры, принадлежность списку, `requireValues`, сортировка, лимиты, срезы, `takeAt` и `Index.by(…).loc(…)`. Для позиций задайте однозначный порядок. |
-| Столбцы | `select`, `derive`, совместимые ветви `Expr.ifElse`, `fillNull` и `asString`. Пропущенное условие выбирает запасную ветвь. |
-| Арифметика | `add`, `sub`, `mul`, `div` на ненулевую числовую константу. Делитель-столбец не поддержан. В сводке `Expr.ratio` при делении на ноль даёт null. |
+| Строки | Фильтры, принадлежность списку, `requireValues`, сортировка, лимиты, срезы, `takeAt` и `Frame.indexBy(…).loc(…)`. Для позиций задайте однозначный порядок. |
+| Столбцы | `select`, `derive`, совместимые ветви `Frame.ifElse`, `fillNull` и `asString`. Пропущенное условие выбирает запасную ветвь. |
+| Арифметика | `add`, `sub`, `mul`, `div` на ненулевую числовую константу. Делитель-столбец не поддержан. В сводке `Frame.ratio` при делении на ноль даёт null. |
 | Преобразования | `sqrt`, `log` и `exp` для числовых выражений строки. Для преобразования сводки добавьте следующую проекцию. |
 | Группы | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` и `correlation` с `groupBy` или без него. |
 | Несколько входов | `concat` и соединения `inner` или `left` для запросов к Parquet, а также `distinct` и `dropDuplicates`. |
@@ -72,7 +72,7 @@ export const read = (path: string) => totals(path).pipe(
 
 Драйвер может округлить соседние знаковые `Int64` до одного числа JavaScript. `collect` и `preview` отклоняют знаковый `Int64` в итоговых столбцах, даже внутри списка, массива или структуры и даже для пустого ответа. Скалярный `UInt64` возвращается как `bigint`. Для поиска по индексу и проверки принадлежности списку в обоих случаях берите bigint.
 
-Выберите безопасные поля или вызовите `$.id.asString()` для точной десятичной записи. Нативная запись из Parquet в Parquet может сохранить знаковые идентификаторы. `Rows.dropDuplicates` сравнивает нативный 64-битный ключ до того, как вы исключите его из результата. Не объявляйте знаковый 64-битный идентификатор как `number`.
+Выберите безопасные поля или вызовите `$.id.asString()` для точной десятичной записи. Нативная запись из Parquet в Parquet может сохранить знаковые идентификаторы. `Frame.dropDuplicates` сравнивает нативный 64-битный ключ до того, как вы исключите его из результата. Не объявляйте знаковый 64-битный идентификатор как `number`.
 
 ## Учтите ограничения типов и соединений
 

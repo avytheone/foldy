@@ -1,7 +1,7 @@
 import { expect, layer } from "@effect/vitest"
 import { Context, Effect, type Schema } from "effect"
 import { expectTypeOf } from "vitest"
-import { Agg, Columns, Expr, Frame, type SortKey } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const readings = [
   { route: "A", minutes: 2 },
@@ -15,10 +15,10 @@ layer(Frame.local)("Building windows", it => {
   it.effect("mutating returned keys or columns does not change the query", () => Effect.gen(function*() {
     let reads = 0
     const source = Frame.fromRows(readings.map(({ route, minutes }) => ({ route, get minutes() { reads++; return minutes } })))
-    const partitions: Array<Expr<string>> = []
-    const sort: { expression: Expr<number>; direction: "asc" | "desc" } = { expression: Expr.literal(0), direction: "asc" }
-    const keys: [SortKey] = [sort]
-    const columns = { previous: Expr.literal<number | null>(null) }
+    const partitions: Array<Frame.Expr<string>> = []
+    const sort: { expression: Frame.Expr<number>; direction: "asc" | "desc" } = { expression: Frame.literal(0), direction: "asc" }
+    const keys: [Frame.SortKey] = [sort]
+    const columns = { previous: Frame.literal<number | null>(null) }
     const report = source.pipe(Frame.window({
       partitionBy: $ => { partitions.push($.route); return partitions },
       orderBy: $ => { sort.expression = $.minutes; return keys },
@@ -27,9 +27,9 @@ layer(Frame.local)("Building windows", it => {
     const read = Frame.collect(report)
 
     partitions.length = 0
-    keys[0] = { expression: Expr.literal(0), direction: "asc" }
+    keys[0] = { expression: Frame.literal(0), direction: "asc" }
     sort.direction = "desc"
-    columns.previous = Expr.literal(100)
+    columns.previous = Frame.literal(100)
     yield* Frame.check(report)
     expect(reads).toBe(0)
     expect((yield* read).map(({ previous }) => previous)).toEqual([1, null, null])
@@ -37,13 +37,13 @@ layer(Frame.local)("Building windows", it => {
 
   it.effect("two branches of one window cannot share prebuilt window expressions", () => Effect.gen(function*() {
     const source = Frame.fromRows(readings)
-    let borrowed: Expr<number | null> | undefined
-    const addPrevious = Frame.window<Reading, { previous: Expr<number | null> }>({
+    let borrowed: Frame.Expr<number | null> | undefined
+    const addPrevious = Frame.window<Reading, { previous: Frame.Expr<number | null> }>({
       partitionBy: $ => [$.route],
       orderBy: $ => [$.minutes.asc()],
       derive: ($, w) => {
         const current = w.lag($.minutes)
-        const previous = Expr.ifElse(Expr.literal(true), current, borrowed ?? current)
+        const previous = Frame.ifElse(Frame.literal(true), current, borrowed ?? current)
         borrowed = current
         return { previous }
       },
@@ -56,7 +56,7 @@ layer(Frame.local)("Building windows", it => {
 
   it.effect("window nodes are only valid in the projection of their own window", () => Effect.gen(function*() {
     const source = Frame.fromRows(readings)
-    let borrowed: Expr<number | null> = Expr.literal(null)
+    let borrowed: Frame.Expr<number | null> = Frame.literal(null)
     const report = source.pipe(Frame.window({
       partitionBy: () => [],
       orderBy: $ => [$.minutes.asc()],
@@ -68,10 +68,10 @@ layer(Frame.local)("Building windows", it => {
     const nested = source.pipe(Frame.window({
       partitionBy: () => [],
       orderBy: $ => [$.minutes.asc()],
-      derive: ($, w) => ({ previous: w.lag(Expr.ifElse(Expr.literal(true), $.minutes, w.lag($.minutes))) }),
+      derive: ($, w) => ({ previous: w.lag(Frame.ifElse(Frame.literal(true), $.minutes, w.lag($.minutes))) }),
     }))
-    const row = report.pipe(Columns.derive(() => ({ wrong: Expr.ifElse(Expr.literal(true), 0, borrowed) })))
-    const aggregate = report.pipe(Frame.summarize(() => ({ wrong: Agg.sum(Expr.ifElse(Expr.literal(true), 0, borrowed)) })))
+    const row = report.pipe(Frame.derive(() => ({ wrong: Frame.ifElse(Frame.literal(true), 0, borrowed) })))
+    const aggregate = report.pipe(Frame.summarize(() => ({ wrong: Frame.sum(Frame.ifElse(Frame.literal(true), 0, borrowed)) })))
     // @ts-expect-error The type system also rejects window nodes in a summary.
     const group = report.pipe(Frame.summarize(() => ({ wrong: borrowed })))
     for (const plan of [nested, row, aggregate, group]) {
@@ -81,12 +81,12 @@ layer(Frame.local)("Building windows", it => {
 
   it.effect("window projections reject fields from a different query", () => Effect.gen(function*() {
     const source = Frame.fromRows(readings)
-    let foreign: Expr<number> = Expr.literal(0)
-    Frame.fromRows(readings).pipe(Columns.derive($ => ({ saved: foreign = $.minutes })))
+    let foreign: Frame.Expr<number> = Frame.literal(0)
+    Frame.fromRows(readings).pipe(Frame.derive($ => ({ saved: foreign = $.minutes })))
     const report = source.pipe(Frame.window({
       frame: "whole-partition",
       partitionBy: $ => [$.route],
-      derive: ($, w) => ({ peak: Expr.ifElse(Expr.literal(true), w.max($.minutes), foreign) }),
+      derive: ($, w) => ({ peak: Frame.ifElse(Frame.literal(true), w.max($.minutes), foreign) }),
     }))
     expect((yield* Effect.flip(Frame.check(report)))._tag).toBe("InvalidPlan")
   }))
@@ -124,8 +124,8 @@ export function windowContract(input: Frame<Arrival, Schema.SchemaError, Feed>) 
   // @ts-expect-error An empty list does not specify an order for lag.
   input.pipe(Frame.window({ partitionBy: () => [], orderBy: () => [], derive: $ => ({ route: $.route }) }))
   const conflicting = {
-    frame: "whole-partition" as const, partitionBy: () => [], orderBy: () => [Expr.literal(0).asc()] as const,
-    derive: () => ({ label: Expr.literal("all rows") }),
+    frame: "whole-partition" as const, partitionBy: () => [], orderBy: () => [Frame.literal(0).asc()] as const,
+    derive: () => ({ label: Frame.literal("all rows") }),
   }
   // @ts-expect-error Whole-partition mode rejects an order even when passed in a separate options object.
   input.pipe(Frame.window(conflicting))
@@ -137,7 +137,7 @@ export function windowContract(input: Frame<Arrival, Schema.SchemaError, Feed>) 
       // @ts-expect-error Ordered mode has no max.
       w.max($.sequence)
       // @ts-expect-error A window argument evaluates one row at a time.
-      w.lag(Agg.count())
+      w.lag(Frame.count())
       // @ts-expect-error The new column becomes available in the next step.
       $.previousArrival
       return { previousArrival: w.lag($.arrived) }
@@ -152,15 +152,15 @@ export function windowContract(input: Frame<Arrival, Schema.SchemaError, Feed>) 
       // @ts-expect-error max requires an orderable type and rejects booleans.
       w.max($.arrived)
       // @ts-expect-error A window argument evaluates one row at a time.
-      w.max(Agg.count())
+      w.max(Frame.count())
       return { peak: w.max($.sequence) }
     },
   }))
 
   // @ts-expect-error A group aggregate cannot act as a window column.
-  input.pipe(Frame.window({ frame: "whole-partition", partitionBy: () => [], derive: () => ({ wrong: Agg.count() }) }))
+  input.pipe(Frame.window({ frame: "whole-partition", partitionBy: () => [], derive: () => ({ wrong: Frame.count() }) }))
   const key = Symbol("column")
-  const columns = { visible: Expr.literal(1), [key]: Expr.literal(2) }
+  const columns = { visible: Frame.literal(1), [key]: Frame.literal(2) }
   // @ts-expect-error Window column names must be strings.
   input.pipe(Frame.window({ frame: "whole-partition", partitionBy: () => [], derive: () => columns }))
 }

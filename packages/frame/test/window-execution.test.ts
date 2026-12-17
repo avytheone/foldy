@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { Columns, Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 layer(Frame.local)("Evaluating windows", it => {
   it.effect("a repeated record occupies two positions and null sorts last on each key", () => Effect.gen(function*() {
@@ -47,13 +47,13 @@ layer(Frame.local)("Evaluating windows", it => {
     const source = Frame.fromRows([{ n: 2, ignored: NaN }, { n: 0, ignored: NaN }])
     const lag = source.pipe(Frame.window({
       partitionBy: () => [], orderBy: $ => [$.n.asc()],
-      derive: ($, w) => ({ value: w.lag($.n), quotient: Expr.literal(8).div($.n) }),
+      derive: ($, w) => ({ value: w.lag($.n), quotient: Frame.literal(8).div($.n) }),
     }))
     const max = source.pipe(Frame.window({
       partitionBy: () => [], frame: "whole-partition",
       derive: ($, w) => {
         w.max($.ignored)
-        return { value: w.max($.n), quotient: Expr.literal(8).div($.n) }
+        return { value: w.max($.n), quotient: Frame.literal(8).div($.n) }
       },
     }))
     expect(yield* Frame.preview(lag, { rows: 1 })).toEqual([{ n: 2, ignored: NaN, value: 0, quotient: 4 }])
@@ -65,14 +65,14 @@ layer(Frame.local)("Evaluating windows", it => {
 
   it.effect("check rejects a window from a sibling branch even on empty input", () => Effect.gen(function*() {
     const source = Frame.fromRows<{ n: number }>([])
-    let previous: Expr<number | null> = Expr.literal(null)
+    let previous: Frame.Expr<number | null> = Frame.literal(null)
     const first = source.pipe(Frame.window({
       partitionBy: () => [], orderBy: $ => [$.n.asc()],
       derive: ($, w) => ({ previous: previous = w.lag($.n) }),
     }))
     const second = source.pipe(Frame.window({
       partitionBy: () => [], orderBy: $ => [$.n.asc()],
-      derive: $ => ({ previous: Expr.ifElse($.n.gt(0), null, previous) }),
+      derive: $ => ({ previous: Frame.ifElse($.n.gt(0), null, previous) }),
     }))
     yield* Frame.check(first)
     expect((yield* Effect.flip(Frame.check(second)))._tag).toBe("InvalidPlan")
@@ -80,8 +80,8 @@ layer(Frame.local)("Evaluating windows", it => {
 
   it.effect("check rejects nested windows and foreign fields in operands even on empty input", () => Effect.gen(function*() {
     const source = Frame.fromRows<{ n: number }>([])
-    let foreign: Expr<number> = Expr.literal(0)
-    Frame.fromRows<{ n: number }>([]).pipe(Columns.select($ => ({ n: foreign = $.n })))
+    let foreign: Frame.Expr<number> = Frame.literal(0)
+    Frame.fromRows<{ n: number }>([]).pipe(Frame.select($ => ({ n: foreign = $.n })))
     const nested = source.pipe(Frame.window({
       partitionBy: () => [], orderBy: $ => [$.n.asc()],
       derive: ($, w) => ({ value: w.lag(w.lag($.n)) }),

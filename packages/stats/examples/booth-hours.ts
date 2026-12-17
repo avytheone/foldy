@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Agg, Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 // The shop starts keeping track of booth hours and staff coverage.
@@ -17,14 +17,14 @@ export class HourlySales extends Stats.Glm("side-b/HourlySales", {
   as: "expected",
   family: "poisson",
   response: $ => $.sales,
-  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  predictors: $ => ({ staffed: Frame.ifElse($.host, 1, 0) }),
   exposure: $ => $.hours,
 }) {}
 
 export const coverage = Effect.gen(function*() {
   const totals = yield* shifts.pipe(
     Frame.groupBy($ => ({ host: $.host })),
-    Frame.summarize($ => ({ hours: Agg.sum($.hours), sales: Agg.sum($.sales) })),
+    Frame.summarize($ => ({ hours: Frame.sum($.hours), sales: Frame.sum($.sales) })),
     Frame.collect,
   )
   const fit = yield* HourlySales.fit(shifts)

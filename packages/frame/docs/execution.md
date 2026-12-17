@@ -12,7 +12,7 @@ Building a frame stores a plan. Running it can open a file, call a service or su
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const Stock = Schema.Struct({ title: Schema.String, copies: Schema.Finite })
 const input = Effect.sync(() => {
@@ -20,7 +20,7 @@ const input = Effect.sync(() => {
   return [{ title: "Orbit", copies: 2 }]
 })
 const plan = Frame.fromEffect(input, { schema: Stock }).pipe(
-  Rows.where($ => $.copies.lt(3)),
+  Frame.where($ => $.copies.lt(3)),
 )
 
 console.log(Frame.explain(plan))
@@ -31,7 +31,7 @@ const program = Effect.gen(function*() {
 console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
 ```
 
-You see `Reading the till` once. `Frame.explain` returns a plain `PlanView` synchronously. Follow `root` through `nodes` and `inputs` to trace a field. `fields` lists known columns. A schema-free array may show none because introspection doesn’t sample records. `requires` lists operations. Node IDs are local to this view.
+You see `Reading the till` once. `Frame.explain` returns a plain `Frame.PlanView` synchronously. Follow `root` through `nodes` and `inputs` to trace a field. `fields` lists known columns. A schema-free array may show none because introspection doesn’t sample records. `requires` lists operations. Node IDs are local to this view.
 
 `Frame.check` asks the chosen executor to validate the plan. It needs no source or decoder services. It can catch a missing declared field or unsupported operation. Duplicate keys, file availability and permission to export need separate checks at execution. The executor validates the plan again when running it, so a separate check is optional.
 
@@ -39,13 +39,13 @@ You see `Reading the till` once. `Frame.explain` returns a plain `PlanView` sync
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const sales = Frame.fromRows([{ id: 1, units: 2 }, { id: 2, units: 3 }])
 const report = Frame.withMaterialized(sales, snapshot => Effect.all({
   receipts: Frame.collect(snapshot),
   totals: snapshot.pipe(
-    Frame.summarize($ => ({ units: Agg.sum($.units) })),
+    Frame.summarize($ => ({ units: Frame.sum($.units) })),
     Frame.collect,
   ),
 }))

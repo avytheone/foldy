@@ -4,7 +4,9 @@
 
 ## Запустите пример
 
-До первого релиза в npm запускайте пример из репозитория. Понадобятся Git и [Bun](https://bun.sh/). Откройте терминал и выполните команды.
+> **До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны.** API и поведение могут измениться в любой момент без предупреждения.
+
+Пакеты `@foldy` пока не опубликованы в npm. Чтобы запустить пример из репозитория, установите Git и [Bun](https://bun.sh/), затем выполните команды в терминале.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git
@@ -32,7 +34,7 @@ bun packages/frame/examples/shelf.ts
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shelf = Frame.fromRows([
   { title: "Orbit", copies: 2 },
@@ -42,8 +44,8 @@ const shelf = Frame.fromRows([
 ])
 
 const query = shelf.pipe(
-  Rows.where($ => $.copies.lt(3)),
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.where($ => $.copies.lt(3)),
+  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
 )
 
 const program = Frame.collect(query).pipe(Effect.provide(Frame.local))
@@ -52,9 +54,11 @@ console.table(await Effect.runPromise(program))
 
 **Строка** описывает один альбом. **Столбец** — это поле всех альбомов, например `copies`. **Фрейм** описывает, как из исходных строк получить нужную таблицу.
 
-1. `fromRows` задаёт тип строки. Попробуйте написать `copies` с опечаткой. Редактор сможет подсветить ошибку ещё до запуска.
-2. `pipe` передаёт результат каждого шага следующему. `Rows.where` оставляет строки, где `copies < 3`. Аргумент `$` даёт доступ к выражениям для столбцов. Его можно назвать `row`.
-3. `Rows.orderBy` ставит на первое место самый дефицитный альбом. При равном количестве решает название.
+1. `Frame.fromRows` задаёт тип строки. Попробуйте написать `copies` с опечаткой. Редактор сможет подсветить ошибку ещё до запуска.
+2. `pipe` передаёт результат каждого шага следующему. `Frame.where` оставляет строки, где `copies < 3`. Аргумент `$` даёт доступ к выражениям для столбцов. Его можно назвать `row`.
+3. `Frame.orderBy` ставит на первое место самый дефицитный альбом. При равном количестве решает название.
+
+С тем же импортом `Frame` можно [добавить столбец](order.md) через `Frame.derive`, [сгруппировать чеки](aggregation.md) через `Frame.groupBy` и узнать тип строки через `Frame.Row<typeof query>`.
 
 ## Когда читаются данные?
 

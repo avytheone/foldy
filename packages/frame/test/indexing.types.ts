@@ -1,4 +1,4 @@
-import { Frame, Index, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Context } from "effect"
 import { expectTypeOf } from "vitest"
 
@@ -19,8 +19,8 @@ export function addressingPreservesFrames(input: Report<Arrival>, scheduled: Fra
   readonly day: number
   readonly platform: string
 }, "schedule-error">) {
-  const byId = Index.by("id")
-  const byRouteDay = Index.by("route", "day")
+  const byId = Frame.indexBy("id")
+  const byRouteDay = Frame.indexBy("route", "day")
   const requestedIds: number[] = [42, 10, 42]
   const requestedPairs: ReadonlyArray<readonly [string, number]> = [["M2", 1]]
   const mutablePairs: Array<[string, number]> = [["M2", 1]]
@@ -32,9 +32,9 @@ export function addressingPreservesFrames(input: Report<Arrival>, scheduled: Fra
   expectTypeOf(input.pipe(locatePairs)).toEqualTypeOf<Report<Arrival>>()
   expectTypeOf(input.pipe(byRouteDay.loc(mutablePairs))).toEqualTypeOf<Report<Arrival>>()
   expectTypeOf(scheduled.pipe(locateIds, locatePairs)).toEqualTypeOf<typeof scheduled>()
-  expectTypeOf(input.pipe(Rows.slice(1, 3), Rows.takeAt(positions))).toEqualTypeOf<Report<Arrival>>()
-  expectTypeOf(input.pipe(Rows.slice(-2), Rows.takeAt([0, -1] as const))).toEqualTypeOf<Report<Arrival>>()
-  expectTypeOf(input.pipe(Index.by("id").loc([]))).toEqualTypeOf<Report<Arrival>>()
+  expectTypeOf(input.pipe(Frame.slice(1, 3), Frame.takeAt(positions))).toEqualTypeOf<Report<Arrival>>()
+  expectTypeOf(input.pipe(Frame.slice(-2), Frame.takeAt([0, -1] as const))).toEqualTypeOf<Report<Arrival>>()
+  expectTypeOf(input.pipe(Frame.indexBy("id").loc([]))).toEqualTypeOf<Report<Arrival>>()
 }
 
 export function addressingRejectsIncompatibleKeys(
@@ -44,8 +44,8 @@ export function addressingRejectsIncompatibleKeys(
   emptyKey: Report<{ readonly key?: null }>,
   literalKey: Report<{ readonly route: "M1" | "M2" }>,
 ) {
-  const byId = Index.by("id")
-  const byRouteDay = Index.by("route", "day")
+  const byId = Frame.indexBy("id")
+  const byRouteDay = Frame.indexBy("route", "day")
 
   // @ts-expect-error Numeric labels cannot be supplied as strings.
   input.pipe(byId.loc(["42"]))
@@ -64,19 +64,19 @@ export function addressingRejectsIncompatibleKeys(
   // @ts-expect-error A composite key cannot contain an extra component.
   byRouteDay.loc([["M2", 1, true]])
   // @ts-expect-error An empty lookup still requires known fields.
-  input.pipe(Index.by("route", "missing").loc([]))
+  input.pipe(Frame.indexBy("route", "missing").loc([]))
   // @ts-expect-error An object column cannot be indexed even for an empty lookup.
-  Index.by("observedAt").loc([])(input)
+  Frame.indexBy("observedAt").loc([])(input)
   // @ts-expect-error Some key values are invalid labels.
-  unsupported.pipe(Index.by("key").loc([1]))
+  unsupported.pipe(Frame.indexBy("key").loc([1]))
   // @ts-expect-error Every variant in a row union must support the key.
-  mixedRows.pipe(Index.by("key").loc([1]))
+  mixedRows.pipe(Frame.indexBy("key").loc([1]))
   // @ts-expect-error The column has no addressable values.
-  emptyKey.pipe(Index.by("key").loc([]))
+  emptyKey.pipe(Frame.indexBy("key").loc([]))
   // @ts-expect-error The column type constrains its labels.
-  literalKey.pipe(Index.by("route").loc(["M3"]))
+  literalKey.pipe(Frame.indexBy("route").loc(["M3"]))
   // @ts-expect-error An index requires at least one field.
-  Index.by()
+  Frame.indexBy()
   // @ts-expect-error Positions must be numbers.
-  Rows.takeAt(["1"])
+  Frame.takeAt(["1"])
 }

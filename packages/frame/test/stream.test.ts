@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Context, Deferred, Effect, Exit, Fiber, Option, Schema, Stream } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const arrival = Schema.Struct({ minutes: Schema.Number })
 
@@ -19,7 +19,7 @@ layer(Frame.local)("Frames from streams", it => {
     })))
     const schema = Schema.Struct({ minutes }).pipe(Schema.encodeKeys({ minutes: "raw_minutes" }))
     const frame = Frame.fromStream(source, { schema })
-    const query = frame.pipe(Columns.select($ => ({ adjusted: $.minutes.add(1) })))
+    const query = frame.pipe(Frame.select($ => ({ adjusted: $.minutes.add(1) })))
     const read = Frame.stream(query).pipe(Stream.runCollect)
     const view = Frame.explain(frame)
 
@@ -69,7 +69,7 @@ layer(Frame.local)("Frames from streams", it => {
     const disconnected = { _tag: "Disconnected", station: "M2" } as const
     const source = Stream.succeed({ minutes: 9 }).pipe(Stream.concat(Stream.fail(disconnected)))
     const frame = Frame.fromStream(source, { schema: arrival })
-    const sorted = frame.pipe(Rows.orderBy($ => [$.minutes.asc()]))
+    const sorted = frame.pipe(Frame.orderBy($ => [$.minutes.asc()]))
     expect(yield* Effect.flip(Frame.collect(frame))).toBe(disconnected)
 
     for (const [query, expected] of [[frame, [9]], [sorted, []]] as const) {
@@ -116,7 +116,7 @@ layer(Frame.local)("Frames from streams", it => {
     const frame = Frame.fromStream(Stream.unwrap(Effect.sync(() => {
       opened++
       return Stream.make({ minutes: 0 }, { minutes: 7 }, { minutes: 9 }, { minutes: "unexpected read" })
-    })), { schema }).pipe(Rows.where($ => $.minutes.gt(0)))
+    })), { schema }).pipe(Frame.where($ => $.minutes.gt(0)))
     const empty = frame.pipe(Frame.limit(0))
 
     expect(yield* Frame.preview(frame, { rows: 0 })).toEqual([])
@@ -146,7 +146,7 @@ layer(Frame.local)("Frames from streams", it => {
 
     const snapshot = yield* Frame.materialize(frame)
     expect(yield* Frame.preview(snapshot, { rows: 1 })).toEqual([{ minutes: 3 }])
-    expect(yield* Frame.stream(snapshot.pipe(Columns.select($ => ({ seconds: $.minutes.mul(60) })))).pipe(Stream.runCollect))
+    expect(yield* Frame.stream(snapshot.pipe(Frame.select($ => ({ seconds: $.minutes.mul(60) })))).pipe(Stream.runCollect))
       .toEqual([{ seconds: 180 }])
     expect({ opened, decoded }).toEqual({ opened: 3, decoded: 3 })
   }))

@@ -12,7 +12,7 @@
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const Stock = Schema.Struct({ title: Schema.String, copies: Schema.Finite })
 const input = Effect.sync(() => {
@@ -20,7 +20,7 @@ const input = Effect.sync(() => {
   return [{ title: "Orbit", copies: 2 }]
 })
 const plan = Frame.fromEffect(input, { schema: Stock }).pipe(
-  Rows.where($ => $.copies.lt(3)),
+  Frame.where($ => $.copies.lt(3)),
 )
 
 console.log(Frame.explain(plan))
@@ -31,7 +31,7 @@ const program = Effect.gen(function*() {
 console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
 ```
 
-Строка `Reading the till` появится один раз. `Frame.explain` синхронно возвращает объект `PlanView`. Идите от `root` по `nodes` и `inputs`, чтобы проследить судьбу поля. В `fields` перечислены известные столбцы. У массива без схемы список может быть пустым, поскольку строки ещё не читались. В `requires` указаны операции. Идентификаторы узлов действуют в пределах этого описания.
+Строка `Reading the till` появится один раз. `Frame.explain` синхронно возвращает объект `Frame.PlanView`. Идите от `root` по `nodes` и `inputs`, чтобы проследить судьбу поля. В `fields` перечислены известные столбцы. У массива без схемы список может быть пустым, поскольку строки ещё не читались. В `requires` указаны операции. Идентификаторы узлов действуют в пределах этого описания.
 
 `Frame.check` просит выбранный движок проверить план. Сервисы источника и декодера для этого не нужны. Так можно заметить неизвестное поле схемы или неподдерживаемую операцию. Дубликаты ключей, доступность файла и разрешение на выгрузку проверяются при выполнении. Исполнитель снова проверит план при запуске, отдельный вызов необязателен.
 
@@ -39,13 +39,13 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const sales = Frame.fromRows([{ id: 1, units: 2 }, { id: 2, units: 3 }])
 const report = Frame.withMaterialized(sales, snapshot => Effect.all({
   receipts: Frame.collect(snapshot),
   totals: snapshot.pipe(
-    Frame.summarize($ => ({ units: Agg.sum($.units) })),
+    Frame.summarize($ => ({ units: Frame.sum($.units) })),
     Frame.collect,
   ),
 }))

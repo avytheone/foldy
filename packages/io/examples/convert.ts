@@ -1,7 +1,7 @@
 import { deepStrictEqual } from "node:assert"
 import { join } from "node:path"
 import { Effect, FileSystem, Layer, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Destination, Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 
@@ -9,7 +9,7 @@ const JsonRow = Schema.Struct({ title: Schema.String, copies: Schema.Finite })
 const CsvRow = Schema.Struct({ title: Schema.String, copies: Schema.FiniteFromString })
 
 export const exportList = (from: string, to: string) => Source.jsonl(from, { schema: JsonRow }).pipe(
-  Rows.where($ => $.copies.lt(3)),
+  Frame.where($ => $.copies.lt(3)),
   Frame.run(Destination.csv(to, { schema: CsvRow, columns: ["title", "copies"] })),
 )
 

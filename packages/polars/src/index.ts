@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect"
-import { ExecutionFailed, Executor, Target } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { external } from "@foldy/frame/adapter"
 import { FileWriter } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
@@ -10,17 +10,17 @@ function scanParquet<A extends object>(path: string, columns: { readonly [K in k
 }
 
 /** Native destination for Frame.write. The result stays in Polars. */
-function sinkParquet(path: string, options?: { readonly mode?: Target["mode"] }) {
-  return Target.file("parquet", path, options)
+function sinkParquet(path: string, options?: { readonly mode?: Frame.Target["mode"] }) {
+  return Frame.fileTarget("parquet", path, options)
 }
 
 // Load the native library only when the execution layer is built.
 const driver = Effect.tryPromise({
   try: () => import("./executor.ts"),
-  catch: cause => new ExecutionFailed({ cause }),
+  catch: cause => new Frame.ExecutionFailed({ cause }),
 })
 
-const layerWithoutDependencies = Layer.effect(Executor, Effect.gen(function*() {
+const layerWithoutDependencies = Layer.effect(Frame.Executor, Effect.gen(function*() {
   const writer = yield* FileWriter
   const { make } = yield* driver
   return make(writer)
@@ -36,5 +36,5 @@ export const Polars = {
   /** Run Parquet queries and publish native writes using NodeFiles.layerWriter. */
   layer: layerWithoutDependencies.pipe(Layer.provide(NodeFiles.layerWriter)),
   /** Run Parquet queries without providing a writer. Native exports fail with ExportDenied. */
-  layerReadOnly: Layer.effect(Executor, Effect.map(driver, backend => backend.make())),
+  layerReadOnly: Layer.effect(Frame.Executor, Effect.map(driver, backend => backend.make())),
 } as const

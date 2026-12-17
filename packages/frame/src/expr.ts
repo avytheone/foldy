@@ -108,7 +108,7 @@ class Expression<out A, out P extends ExprPhase> {
     return binary("mul", this, right)
   }
 
-  /** Divide two numbers. Use `Expr.ratio` if a zero denominator should yield null. */
+  /** Divide two numbers. Use `Frame.ratio` if a zero denominator should yield null. */
   div<L extends Numeric, R extends Numeric>(this: Expr<L, P>, right: Operand<R, P>):
     Expr<number | NullIf<L | R>, P> {
     return binary("div", this, right)
@@ -168,29 +168,29 @@ function binary<A, P extends ExprPhase>(
   return makeExpr({ _tag: "Binary", operator, left: left[expressionNode], right: toNode(right) })
 }
 
-export const Expr = {
-  /** Lift a constant into a row or group expression. */
-  literal<const A extends Literal, P extends ExprPhase = "row">(value: A): Expr<A, P> {
-    return makeExpr({ _tag: "Literal", value })
-  },
-  /** Pick the first branch for true and the fallback for false or null. */
-  ifElse<P extends ExprPhase, const T, const F>(
-    when: Expr<Predicate, P>,
-    then: T & Operand<Cell, NoInfer<P>>,
-    otherwise: F & Operand<Cell, NoInfer<P>>,
-  ): Expr<ExprValue<T> | ExprValue<F>, P> {
-    return makeExpr({
-      _tag: "IfElse",
-      when: when[expressionNode],
-      then: toNode(then),
-      otherwise: toNode(otherwise),
-    })
-  },
-  /** Divide with null for a missing operand or zero denominator. */
-  ratio<P extends ExprPhase>(numerator: Expr<Numeric, P>, denominator: Operand<Numeric, NoInfer<P>>):
-    Expr<number | null, P> {
-    return binary("ratio", numerator, denominator)
-  },
+/** Lift a constant into a row or group expression. */
+export function literal<const A extends Literal, P extends ExprPhase = "row">(value: A): Expr<A, P> {
+  return makeExpr({ _tag: "Literal", value })
+}
+
+/** Pick the first branch for true and the fallback for false or null. */
+export function ifElse<P extends ExprPhase, const T, const F>(
+  when: Expr<Predicate, P>,
+  then: T & Operand<Cell, NoInfer<P>>,
+  otherwise: F & Operand<Cell, NoInfer<P>>,
+): Expr<ExprValue<T> | ExprValue<F>, P> {
+  return makeExpr({
+    _tag: "IfElse",
+    when: when[expressionNode],
+    then: toNode(then),
+    otherwise: toNode(otherwise),
+  })
+}
+
+/** Divide with null for a missing operand or zero denominator. */
+export function ratio<P extends ExprPhase>(numerator: Expr<Numeric, P>, denominator: Operand<Numeric, NoInfer<P>>):
+  Expr<number | null, P> {
+  return binary("ratio", numerator, denominator)
 }
 
 type FieldName<A> = Extract<keyof A, string>

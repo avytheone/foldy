@@ -11,9 +11,9 @@ const flow = (i: number, j: number) => `M174 ${y(i)+23} C238 ${y(i)+23} 220 ${y(
 const outputs = filters.map(rows => rows.map(row => row.title))
 const label = en ? "Fewer than" : "Меньше чем"
 const start = `shelf.pipe(
-  Rows.where($ => $.copies.lt(`
+  Frame.where($ => $.copies.lt(`
 const end = `)),
-  Rows.orderBy($ => [
+  Frame.orderBy($ => [
     $.copies.asc(), $.title.asc()
   ]),
 )`

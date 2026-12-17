@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Columns, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 import { regular } from "./pilot.ts"
 
@@ -24,7 +24,7 @@ if (import.meta.main) {
     const schedule = Frame.fromRows([{ slot: "early", visitors: 25 }, { slot: "late", visitors: 40 }])
     const plan = schedule.pipe(
       fit.predict,
-      Columns.select($ => ({ slot: $.slot, sales: $.sales })),
+      Frame.select($ => ({ slot: $.slot, sales: $.sales })),
     )
     return { slope: fit.coefficients.visitors, rSquared: fit.rSquared, mean, next, schedule: yield* Frame.collect(plan) }
   })

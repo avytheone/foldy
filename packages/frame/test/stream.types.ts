@@ -1,6 +1,6 @@
 import { Context, Effect, type Schema, Stream } from "effect"
 import { expectTypeOf } from "vitest"
-import { Frame, type Executor, type FrameError, type PlanView } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class Feed extends Context.Service<Feed, string>()("test/stream/Feed") { }
 class Decoder extends Context.Service<Decoder, number>()("test/stream/Decoder") { }
@@ -12,15 +12,15 @@ interface Arrival { readonly id: string; readonly delay: number }
 type SourceError = "feed-disconnected"
 type InputErrors = SourceError | Schema.SchemaError
 type InputServices = Feed | Decoder
-type ReadErrors = InputErrors | FrameError
-type ReadServices = InputServices | Executor
+type ReadErrors = InputErrors | Frame.Failure
+type ReadServices = InputServices | Frame.Executor
 
 export function streamContract(source: Stream.Stream<unknown, SourceError, Feed>,
   schema: Schema.ConstraintCodec<Arrival, Encoded, Decoder, Archive>) {
   const input = Frame.fromStream(source, { schema })
   expectTypeOf(input).toEqualTypeOf<Frame<Arrival, InputErrors, InputServices>>()
-  expectTypeOf(Frame.check(input)).toEqualTypeOf<Effect.Effect<void, FrameError, Executor>>()
-  expectTypeOf(Frame.explain(input)).toEqualTypeOf<PlanView>()
+  expectTypeOf(Frame.check(input)).toEqualTypeOf<Effect.Effect<void, Frame.Failure, Frame.Executor>>()
+  expectTypeOf(Frame.explain(input)).toEqualTypeOf<Frame.PlanView>()
   expectTypeOf(Frame.collect(input)).toEqualTypeOf<Effect.Effect<ReadonlyArray<Arrival>, ReadErrors, ReadServices>>()
 
   const rows = Frame.stream(input)
@@ -40,11 +40,11 @@ export function streamContract(source: Stream.Stream<unknown, SourceError, Feed>
   // @ts-expect-error Checking requires only Executor. Reading also requires Feed and Decoder.
   Effect.runPromise(Effect.provide(read, Frame.local))
   // @ts-expect-error The stream preserves the source error.
-  const withoutSourceError: Stream.Stream<Arrival, Schema.SchemaError | FrameError, ReadServices> = rows
+  const withoutSourceError: Stream.Stream<Arrival, Schema.SchemaError | Frame.Failure, ReadServices> = rows
   // @ts-expect-error Reading preserves decoding errors.
-  const withoutSchemaError: Effect.Effect<void, SourceError | FrameError, ReadServices> = read
+  const withoutSchemaError: Effect.Effect<void, SourceError | Frame.Failure, ReadServices> = read
   // @ts-expect-error An encoding service cannot replace a decoding service on read.
-  const withoutDecoder: Effect.Effect<void, ReadErrors, Feed | Archive | Executor> = read
+  const withoutDecoder: Effect.Effect<void, ReadErrors, Feed | Archive | Frame.Executor> = read
   // @ts-expect-error Subscription still requires an executor.
   const withoutExecutor: Stream.Stream<Arrival, ReadErrors, InputServices> = rows
   void [withoutSourceError, withoutSchemaError, withoutDecoder, withoutExecutor]

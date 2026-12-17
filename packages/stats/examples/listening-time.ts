@@ -1,9 +1,9 @@
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 import { sessions } from "./playlists.ts"
 
-const staff = sessions.pipe(Rows.where($ => $.mix.eq("staff")))
+const staff = sessions.pipe(Frame.where($ => $.mix.eq("staff")))
 
 export const timeReport = Frame.withMaterialized(staff, data => Effect.gen(function*() {
   const cases = yield* Effect.forEach(["gamma", "weibull", "logNormal"] as const, family => Effect.gen(function*() {

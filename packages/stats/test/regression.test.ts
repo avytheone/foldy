@@ -1,5 +1,5 @@
 import { expect, layer } from "@effect/vitest"
-import { Columns, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats, type Coefficient } from "@foldy/stats"
 import { Effect } from "effect"
 import { close, reference, rows } from "./fixtures.ts"
@@ -144,10 +144,10 @@ layer(Frame.local)("Regression", it => {
     const future = yield* Frame.collect(table.pipe(Stats.predict(fit, { as: "fitted" })))
     close(future.map(x => x.fitted), reference.regression.ols.fitted)
     // @ts-expect-error Runtime JavaScript can still supply an existing name.
-    const collision = Stats.predict(fit, table.pipe(Columns.select($ => ({ x: $.x, y: $.y, q: $.q, group: $.group, score: $.x }))), { as: "score" })
+    const collision = Stats.predict(fit, table.pipe(Frame.select($ => ({ x: $.x, y: $.y, q: $.q, group: $.group, score: $.x }))), { as: "score" })
     expect(yield* Effect.flip(Frame.check(collision))).toMatchObject({ _tag: "InvalidPlan" })
     // @ts-expect-error Rows with undeclared keys are checked at execution time.
-    const dynamic = Stats.predict(fit, table.pipe(Columns.derive($ => ({ score: $.x }))), { as: "score" })
+    const dynamic = Stats.predict(fit, table.pipe(Frame.derive($ => ({ score: $.x }))), { as: "score" })
     expect(yield* Effect.flip(Frame.collect(dynamic))).toMatchObject({ _tag: "DataViolation", rule: "projection-column-collision" })
     // @ts-expect-error Unbound training features must be supplied.
     const missing = Stats.predict(fit, table, { as: "z", predictors: $ => ({ scaled: $.x }) })

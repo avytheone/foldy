@@ -1,4 +1,4 @@
-import { DataViolation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import type { ScopedColumns } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
 import { addName, invalid, numberTypes, type Prepared, unsupported } from "./shared.ts"
@@ -15,7 +15,7 @@ async function checkFinite(frame: pl.LazyDataFrame, names: readonly string[], ph
     return value.isNull().or(value.isFinite().not())
   })
   if ((await frame.filter(checks.reduce((a, b) => a.or(b))).limit(1).collect()).height > 0) {
-    throw new DataViolation({ rule: `finite-projection-${phase}`, message: `Model ${phase} must be a finite number` })
+    throw new Frame.DataViolation({ rule: `finite-projection-${phase}`, message: `Model ${phase} must be a finite number` })
   }
 }
 

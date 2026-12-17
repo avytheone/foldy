@@ -1,4 +1,4 @@
-import type { Frame } from "./frame.ts"
+import type { Frame } from "./index.ts"
 import type { Literal } from "./internal/expression.ts"
 import { type Merge, type NonEmpty, snapshotNames } from "./internal/options.ts"
 import type { PivotOptions, UnpivotOptions } from "./internal/plan.ts"
@@ -11,6 +11,7 @@ type PivotInput<I extends string, C extends string, V extends string> =
   Record<I | C | V, unknown> & Record<C, string | null>
 type PivotRow<A, I extends keyof A, L extends string, Value> = Merge<Pick<A, I>, Readonly<Record<L, Value>>>
 
+/** Turn the declared levels into columns. Only absent cells get the fill value. Duplicate cells fail. */
 export function pivot<const I extends ReadonlyArray<string>, C extends string, V extends string,
   const L extends NonEmpty<string>, const F extends Literal>(options: Pivot<I, C, V, L, F>):
   <A extends PivotInput<I[number], C, V>, E, R>(self: Frame<A, E, R>) =>
@@ -31,6 +32,7 @@ type Unpivot<C, N, V> = { readonly columns: C; readonly namesTo: N; readonly val
 type UnpivotRow<A, C extends keyof A, N extends string, V extends string> =
   Merge<Omit<A, C>, Readonly<Record<N, C> & Record<V, A[C]>>>
 
+/** Emit one row for each selected column, preserving column order and remaining fields. */
 export function unpivot<const C extends NonEmpty<string>, N extends string, V extends string>(options: Unpivot<C, N, V>):
   <A extends Record<C[number], unknown>, E, R>(self: Frame<A, E, R>) => Frame<UnpivotRow<A, C[number], N, V>, E, R>
 export function unpivot<const C extends NonEmpty<string>, N extends string, V extends string, A extends Record<C[number], unknown>, E, R>(

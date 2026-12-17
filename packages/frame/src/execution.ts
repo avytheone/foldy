@@ -2,7 +2,7 @@ import { Effect, type Scope, type Sink, Stream } from "effect"
 import { dual } from "effect/Function"
 import type { FrameError } from "./errors.ts"
 import { Executor } from "./executor.ts"
-import type { Frame } from "./frame.ts"
+import type { Frame } from "./index.ts"
 import type { Output } from "./internal/plan.ts"
 import { planKey, Query, Snapshot } from "./internal/query.ts"
 import type { Target } from "./target.ts"
@@ -29,7 +29,10 @@ type Collected<Args extends CollectArgs> = Args[0] extends Frame<infer A, infer 
   ? Rows<A, E, R>
   : <A extends object, E, R>(self: Frame<A, E, R>) => Rows<A, E, R>
 
-/** Collect the full result. Exceeding maxRows fails with OutputLimitExceeded. */
+/**
+ * Collect the full result. Exceeding `maxRows` fails with OutputLimitExceeded.
+ * @example `Frame.collect(plan, { maxRows: 100 }).pipe(Effect.provide(Frame.local))`
+ */
 export function collect<Args extends CollectArgs>(...args: Args): Collected<Args>
 export function collect(...args: CollectArgs) {
   const withOptions = (options?: CollectOptions) => {

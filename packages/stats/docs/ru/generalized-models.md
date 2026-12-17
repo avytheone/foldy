@@ -56,7 +56,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 const shifts = Frame.fromRows([
@@ -70,7 +70,7 @@ class HourlySales extends Stats.Glm("side-b/HourlySales", {
   version: 1, family: "poisson", as: "expected",
   requires: { host: Schema.Boolean, hours: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  predictors: $ => ({ staffed: Frame.ifElse($.host, 1, 0) }),
   exposure: $ => $.hours,
 }) {}
 
@@ -89,11 +89,11 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 ## Вероятность для одного посетителя
 
-Используйте `family: "binomial"`, если для каждого испытания известен логический результат или число 0/1. Логит-связь позволяет моделировать логарифм шансов. Логический признак явно закодируйте через `Expr.ifElse`.
+Используйте `family: "binomial"`, если для каждого испытания известен логический результат или число 0/1. Логит-связь позволяет моделировать логарифм шансов. Логический признак явно закодируйте через `Frame.ifElse`.
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 const visits = Frame.fromRows(Array.from({ length: 13 }, (_, i) => ({
@@ -104,7 +104,7 @@ class Purchase extends Stats.Glm("side-b/Purchase", {
   version: 1, family: "binomial", as: "probability",
   requires: { invited: Schema.Boolean }, trainOnly: { bought: Schema.Boolean },
   response: $ => $.bought,
-  predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
+  predictors: $ => ({ invitation: Frame.ifElse($.invited, 1, 0) }),
 }) {}
 
 const report = Effect.gen(function*() {

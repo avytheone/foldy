@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 export const shelf = Frame.fromRows([
   { title: "Orbit", copies: 2 },
@@ -9,8 +9,8 @@ export const shelf = Frame.fromRows([
 ])
 
 export const lowStock = (below: number) => shelf.pipe(
-  Rows.where($ => $.copies.lt(below)),
-  Rows.orderBy($ => [$.copies.asc(), $.title.asc()]),
+  Frame.where($ => $.copies.lt(below)),
+  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
 )
 
 if (import.meta.main) {

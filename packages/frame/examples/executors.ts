@@ -1,9 +1,9 @@
 import { Effect, Layer, Ref } from "effect"
-import { Executor, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { lowStock } from "./shelf.ts"
 
 // Build a decorator from the existing executor. Count rows returned by collect and preview.
-const counted = (counter: Ref.Ref<number>) => Layer.effect(Executor, Executor.useSync(base => Executor.of({
+const counted = (counter: Ref.Ref<number>) => Layer.effect(Frame.Executor, Frame.Executor.useSync(base => Frame.Executor.of({
   ...base,
   execute: (plan, output) => base.execute(plan, output).pipe(
     Effect.tap(rows => Ref.update(counter, n => n + rows.length)),

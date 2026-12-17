@@ -1,4 +1,4 @@
-import { Columns, type Executor, Frame, type FrameError } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Float64Moments } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
@@ -157,7 +157,7 @@ const matrixSample = Effect.fnUntraced(function*<A extends object, E, R, K exten
   const selected = yield* calculation(() => {
     checkSampleOptions(options)
     let keys: K[] = []
-    const query = Columns.select(input, fields => {
+    const query = Frame.select(input, fields => {
       const columns = selecting("columns", () => entries(options.columns(fields)))
       keys = columns.map(([key, expr]) => {
         checkExpression(expr, key)
@@ -179,7 +179,7 @@ export const correlationMatrix: {
     Analysis<Matrix<K, number | null>, E, R>
 } = dual(2, Effect.fn("Stats.correlationMatrix")(function*<A extends object, E, R, K extends string>(
   input: Frame<A, E, R>, options: CorrelationMatrixOptions<A, K>,
-): Effect.fn.Return<Matrix<K, number | null>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<Matrix<K, number | null>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const method = yield* calculation(() => methodOf(options?.method))
   const sample = yield* matrixSample(input, options)
   yield* calculation(() => atLeast(sample.n, 2, "correlationMatrix"))
@@ -205,7 +205,7 @@ export const covarianceMatrix: {
     Analysis<Matrix<K, number>, E, R>
 } = dual(2, Effect.fn("Stats.covarianceMatrix")(function*<A extends object, E, R, K extends string>(
   input: Frame<A, E, R>, options: CovarianceMatrixOptions<A, K>,
-): Effect.fn.Return<Matrix<K, number>, E | FrameError | StatsError, R | Executor> {
+): Effect.fn.Return<Matrix<K, number>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const ddof = options?.ddof ?? 1
   yield* calculation(() => checkDdof(ddof))
   const sample = yield* matrixSample(input, options)

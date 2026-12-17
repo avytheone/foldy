@@ -56,7 +56,7 @@ Use `exposure` for the time each count covers. A Poisson model adds `log(hours)`
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 const shifts = Frame.fromRows([
@@ -70,7 +70,7 @@ class HourlySales extends Stats.Glm("side-b/HourlySales", {
   version: 1, family: "poisson", as: "expected",
   requires: { host: Schema.Boolean, hours: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ staffed: Expr.ifElse($.host, 1, 0) }),
+  predictors: $ => ({ staffed: Frame.ifElse($.host, 1, 0) }),
   exposure: $ => $.hours,
 }) {}
 
@@ -89,11 +89,11 @@ With a host the fitted rate is **3 per hour**, or **9 in three hours**. Without 
 
 ## A probability for one visitor
 
-Use `family: "binomial"` with a boolean or 0/1 response per trial. The logit link models log odds. Code a yes/no predictor explicitly with `Expr.ifElse`.
+Use `family: "binomial"` with a boolean or 0/1 response per trial. The logit link models log odds. Code a yes/no predictor explicitly with `Frame.ifElse`.
 
 ```ts
 import { Effect, Schema } from "effect"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 const visits = Frame.fromRows(Array.from({ length: 13 }, (_, i) => ({
@@ -104,7 +104,7 @@ class Purchase extends Stats.Glm("side-b/Purchase", {
   version: 1, family: "binomial", as: "probability",
   requires: { invited: Schema.Boolean }, trainOnly: { bought: Schema.Boolean },
   response: $ => $.bought,
-  predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
+  predictors: $ => ({ invitation: Frame.ifElse($.invited, 1, 0) }),
 }) {}
 
 const report = Effect.gen(function*() {

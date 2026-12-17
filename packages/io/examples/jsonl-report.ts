@@ -1,14 +1,14 @@
 import { join } from "node:path"
 import { Effect, FileSystem, Layer, Schema } from "effect"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 
 const Sale = Schema.Struct({ title: Schema.String, units: Schema.Finite })
 const daily = (path: string) => Source.jsonl(path, { schema: Sale }).pipe(
   Frame.groupBy($ => ({ title: $.title })),
-  Frame.summarize($ => ({ sold: Agg.sum($.units) })),
-  Rows.orderBy($ => [$.title.asc()]),
+  Frame.summarize($ => ({ sold: Frame.sum($.units) })),
+  Frame.orderBy($ => [$.title.asc()]),
   Frame.collect,
   Effect.catchTag("RecordError", error => Effect.succeed({
     reason: error.reason, line: error.address.record,

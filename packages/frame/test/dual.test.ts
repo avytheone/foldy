@@ -1,8 +1,8 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Filter, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
-class Late extends Filter("test/Late", {
+class Late extends Frame.Filter("test/Late", {
   requires: { delay: Schema.Number }, where: $ => $.delay.gt(5),
 }) {}
 
@@ -16,34 +16,34 @@ const measured = Frame.requireValues(calls, "delay")
 
 layer(Frame.local)("Data-first and data-last calls", it => {
   it.effect("builds the same plan and result for filters, groups, projections and ordering", () => Effect.gen(function*() {
-    const late = Rows.where(measured, Late)
+    const late = Frame.where(measured, Late)
     const groups = Frame.groupBy(late, $ => ({ route: $.route }))
-    const totals = Frame.summarize(groups, $ => ({ mean: Agg.mean($.delay) }))
-    const ordered = Rows.orderBy(totals, $ => [$.route.desc()])
-    const extra = Columns.derive(ordered, $ => ({ above: $.mean.gt(8) }))
-    const direct = Columns.select(extra, $ => ({ route: $.route, above: $.above }))
+    const totals = Frame.summarize(groups, $ => ({ mean: Frame.mean($.delay) }))
+    const ordered = Frame.orderBy(totals, $ => [$.route.desc()])
+    const extra = Frame.derive(ordered, $ => ({ above: $.mean.gt(8) }))
+    const direct = Frame.select(extra, $ => ({ route: $.route, above: $.above }))
     const piped = calls.pipe(
       Frame.requireValues("delay"),
-      Rows.where(Late),
+      Frame.where(Late),
       Frame.groupBy($ => ({ route: $.route })),
-      Frame.summarize($ => ({ mean: Agg.mean($.delay) })),
-      Rows.orderBy($ => [$.route.desc()]),
-      Columns.derive($ => ({ above: $.mean.gt(8) })),
-      Columns.select($ => ({ route: $.route, above: $.above })),
+      Frame.summarize($ => ({ mean: Frame.mean($.delay) })),
+      Frame.orderBy($ => [$.route.desc()]),
+      Frame.derive($ => ({ above: $.mean.gt(8) })),
+      Frame.select($ => ({ route: $.route, above: $.above })),
     )
     expect(Frame.explain(direct)).toEqual(Frame.explain(piped))
     expect(yield* Frame.collect(direct)).toEqual([{ route: "b", above: false }, { route: "a", above: true }])
-    const selected = Rows.where(direct, $ => $.above.eq(true))
+    const selected = Frame.where(direct, $ => $.above.eq(true))
     expect(yield* selected.pipe(Frame.collect)).toEqual([{ route: "a", above: true }])
   }))
 
   it.effect("resolves variadic fields, keys and positional selection without ambiguity", () => Effect.gen(function*() {
     const keys = Frame.distinct(measured, "route")
     expect(yield* Frame.collect(Frame.distinct(keys))).toEqual([{ route: "a" }, { route: "b" }])
-    const last = Rows.dropDuplicates(measured, { by: ["route"], keep: "last" })
-    const picked = Rows.takeAt(last, [1, 0, 1])
-    expect(yield* Frame.collect(Rows.slice(picked, 1))).toEqual(yield* picked.pipe(Rows.slice(1), Frame.collect))
-    expect(yield* Frame.collect(Rows.slice(picked, 0, 1))).toEqual(yield* Frame.collect(Frame.limit(picked, 1)))
+    const last = Frame.dropDuplicates(measured, { by: ["route"], keep: "last" })
+    const picked = Frame.takeAt(last, [1, 0, 1])
+    expect(yield* Frame.collect(Frame.slice(picked, 1))).toEqual(yield* picked.pipe(Frame.slice(1), Frame.collect))
+    expect(yield* Frame.collect(Frame.slice(picked, 0, 1))).toEqual(yield* Frame.collect(Frame.limit(picked, 1)))
     const exact = Frame.withArithmetic(measured, { mode: "exact-rational", inputs: "binary64-exact" })
     expect(Frame.explain(exact).requires).toContain("frame.exact-rational")
   }))

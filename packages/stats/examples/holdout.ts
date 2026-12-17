@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect"
-import { Agg, Columns, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Sales, sales } from "./sales.ts"
 
 type Shift = { visitors: number; listPrice: number; discount: number; copies: number }
@@ -10,10 +10,10 @@ export const holdout = Frame.fromRows([
 
 // Check and score the same rows. Only the error calculation uses realized sales.
 export const evaluate = <E, R>(later: Frame<Shift, E, R>) => later.pipe(
-  Columns.derive($ => ({ price: $.listPrice.sub($.discount) })),
+  Frame.derive($ => ({ price: $.listPrice.sub($.discount) })),
   Frame.withMaterialized(batch => Effect.gen(function*() {
     const [audit] = yield* batch.pipe(
-      Frame.summarize($ => ({ n: Agg.count(), valid: Agg.countWhere($.price.gt(0)) })),
+      Frame.summarize($ => ({ n: Frame.count(), valid: Frame.countWhere($.price.gt(0)) })),
       Frame.collect,
     )
     if (!audit || !audit.n || audit.valid !== audit.n) return { audit, rmse: null }
@@ -21,7 +21,7 @@ export const evaluate = <E, R>(later: Frame<Shift, E, R>) => later.pipe(
     const [metric] = yield* scored.pipe(
       Frame.summarize($ => {
         const error = $.copies.sub($.expectedSales)
-        return { rmse: Agg.mean(error.mul(error)).sqrt() }
+        return { rmse: Frame.mean(error.mul(error)).sqrt() }
       }),
       Frame.collect,
     )

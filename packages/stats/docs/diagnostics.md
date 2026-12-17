@@ -6,7 +6,7 @@ Launch night drew sixty visitors, yet just four copies sold. Fit all thirteen sh
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 const visitors = [18, 32, 28, 40, 22, 42, 29, 25, 45, 21, 34, 27, 60]
@@ -20,7 +20,7 @@ const report = Effect.gen(function*() {
     predictors: $ => ({ traffic: $.visitors }),
   })
   return yield* diagnostics.pipe(
-    Rows.orderBy($ => [$.cooksDistance.desc()]),
+    Frame.orderBy($ => [$.cooksDistance.desc()]),
     Frame.limit(1),
     Frame.collect,
   )

@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { setImmediate } from "node:timers/promises"
-import { Columns, type Executor, Frame, Sink } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 import { Cause, Effect, Exit } from "effect"
 import pl from "nodejs-polars"
@@ -19,7 +19,7 @@ type Row = {
 }
 const values = [9007199254740992n, 9007199254740993n]
 const columns = { note: true, unsigned: true, signed: true, list: true, fixed: true, nested: true, safe: true } as const
-const run = <A, E>(effect: Effect.Effect<A, E, Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
+const run = <A, E>(effect: Effect.Effect<A, E, Frame.Executor>) => Effect.runPromise(effect.pipe(Effect.provide(Polars.layer)))
 const terminals = {
   collect: <A extends object>(query: Frame<A>) => Frame.collect(query),
   preview: <A extends object>(query: Frame<A>) => Frame.preview(query, { rows: 2 }),
@@ -45,7 +45,7 @@ beforeAll(async () => {
 })
 afterAll(async () => { if (dir !== undefined) await rm(dir, { recursive: true, force: true }) })
 
-const failure = (effect: Effect.Effect<unknown, unknown, Executor>, column: string) =>
+const failure = (effect: Effect.Effect<unknown, unknown, Frame.Executor>, column: string) =>
   expect(run(Effect.result(effect))).resolves.toMatchObject({
     _tag: "Failure",
     failure: { _tag: "UnsupportedOperation", operation: `Polars JavaScript output for column ${JSON.stringify(column)} containing signed Int64` },
@@ -58,7 +58,7 @@ it.each([
 })
 
 it.each(["list", "fixed", "nested"] as const)("rejects signed Int64 inside %s", async column => {
-  const projected = source.pipe(Columns.select($ => ({ value: $[column] })))
+  const projected = source.pipe(Frame.select($ => ({ value: $[column] })))
   await failure(Frame.collect(projected), "value")
 })
 
@@ -70,11 +70,11 @@ it.each(["limit", "preview"] as const)("checks the output schema even with a zer
 })
 
 it("observes bounds and preserves UInt64 in a safe final projection", async () => {
-  const projected = Frame.concat(source).pipe(Columns.select($ => ({ note: $.note, unsigned: $.unsigned, safe: $.safe })))
+  const projected = Frame.concat(source).pipe(Frame.select($ => ({ note: $.note, unsigned: $.unsigned, safe: $.safe })))
   const expected = values.map((unsigned, i) => ({ note: i === 0 ? "one" : "two", unsigned, safe: { Int64: [unsigned] } }))
   expect(await run(Frame.collect(projected, { maxRows: 2 }))).toEqual(expected)
   expect(await run(Frame.preview(projected, { rows: 2 }))).toEqual(expected)
-  const scalars = projected.pipe(Columns.select($ => ({ note: $.note, unsigned: $.unsigned })))
+  const scalars = projected.pipe(Frame.select($ => ({ note: $.note, unsigned: $.unsigned })))
   expect(await run(Frame.preview(scalars, { rows: 1 }))).toEqual([{ note: "one", unsigned: values[0] }])
   expect(await run(Frame.collect(projected.pipe(Frame.limit(0)), { maxRows: 0 }))).toEqual([])
   expect(await run(Effect.flip(Frame.collect(projected, { maxRows: 1 })))).toMatchObject({
@@ -84,7 +84,7 @@ it("observes bounds and preserves UInt64 in a safe final projection", async () =
 
 it("writes signed Int64 to Parquet natively without rounding", async () => {
   const dest = join(dir, "signed.parquet")
-  await run(Frame.write(Frame.concat(signed), Sink.file("parquet", dest)))
+  await run(Frame.write(Frame.concat(signed), Frame.fileTarget("parquet", dest)))
   const saved = pl.scanParquet(dest)
   expect((await saved.limit(0).collect()).schema.signed.variant).toBe("Int64")
   expect((await saved.select(pl.col("signed").cast(pl.Utf8)).collect()).toRecords())

@@ -19,14 +19,14 @@ A small example needs only a frame. Opening the view shows Orbit and Relay. Movi
 ```ts
 import { Effect } from "effect"
 import { Atom, AtomRegistry } from "effect/reactivity"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shelf = Frame.fromRows([{ title: "Orbit", copies: 2 }, { title: "Relay", copies: 1 }])
 const below = Atom.make(3)
 const app = Atom.runtime(Frame.local)
 const low = app.atom(get => {
   const cutoff = get(below)
-  return shelf.pipe(Rows.where($ => $.copies.lt(cutoff)), Frame.collect)
+  return shelf.pipe(Frame.where($ => $.copies.lt(cutoff)), Frame.collect)
 })
 
 const demo = Effect.gen(function*() {
@@ -56,12 +56,12 @@ A background process can consume a queue directly. This example receives Relay o
 ```ts
 import { Effect, Queue, Ref } from "effect"
 import { Reactivity } from "effect/reactivity"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const demo = Effect.gen(function*() {
   const items = yield* Ref.make([{ title: "Relay", copies: 1 }])
   const low = Frame.fromEffect(Ref.get(items)).pipe(
-    Rows.where($ => $.copies.lt(3)),
+    Frame.where($ => $.copies.lt(3)),
     Frame.collect,
   )
   const updates = yield* Reactivity.query(low, ["shelf"])

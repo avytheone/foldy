@@ -8,7 +8,7 @@
 
 ```ts
 import { Context, Effect, Layer, Schema } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 class Till extends Context.Service<Till, {
   readonly read: Effect.Effect<unknown>
@@ -18,7 +18,7 @@ const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromStrin
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
 
 const paid = <E, R>(input: Frame<typeof Sale.Type, E, R>) =>
-  input.pipe(Rows.where($ => $.units.gt(0)))
+  input.pipe(Frame.where($ => $.units.gt(0)))
 
 const fixtures = Layer.succeed(Till, {
   read: Effect.succeed([{ title: "Orbit", units: "2" }]),
@@ -29,7 +29,7 @@ const services = Layer.merge(Frame.local, fixtures)
 console.log(await Effect.runPromise(program.pipe(Effect.provide(services))))
 ```
 
-`Till` — это ключ и контракт, `fixtures` — слой с его реализацией. `Frame.local` предоставляет другой сервис, `Executor`. Обе реализации можно менять независимо от `paid`. [Запустите работающую и отключённую кассы](../../examples/layers.ts), чтобы увидеть обработку типизированной ошибки `TillOffline` через `Effect.catchTag`.
+`Till` — это ключ и контракт, `fixtures` — слой с его реализацией. `Frame.local` предоставляет другой сервис, `Frame.Executor`. Обе реализации можно менять независимо от `paid`. [Запустите работающую и отключённую кассы](../../examples/layers.ts), чтобы увидеть обработку типизированной ошибки `TillOffline` через `Effect.catchTag`.
 
 ## Отключите кассу
 
@@ -48,8 +48,8 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(services))))
 | Операция | Что требуется при запуске |
 | --- | --- |
 | `Frame.explain` | Ничего. Результат — обычное значение. |
-| `Frame.check` | Только `Executor`. |
-| `collect`, `preview`, `stream`, `write` | `Executor` и `R` плана. К ошибкам добавляется `FrameError`. |
+| `Frame.check` | Только `Frame.Executor`. |
+| `collect`, `preview`, `stream`, `write` | `Frame.Executor` и `R` плана. К ошибкам добавляется `Frame.Failure`. |
 | `Frame.run` | Дополнительно сервисы приёмника. Его тип результата и ошибки сохраняются. |
 | `Frame.materialize` | Дополнительно `Scope`. `withMaterialized` открывает собственную область. |
 

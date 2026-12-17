@@ -4,6 +4,8 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 
 **Typed. Composable. Reproducible. Reactive.**
 
+> **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
+
 [Website](https://avytheone.github.io/foldy/) · [Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API reference](https://avytheone.github.io/foldy/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
 
 | Explore | Guide | Runnable example |
@@ -17,6 +19,32 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 | [Effect](#effect) | [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) | [Update a forecast without refitting](https://avytheone.github.io/foldy/docs/examples/stats/what-if/) |
 
 ## [`@foldy/frame`](packages/frame/)
+
+One import from the package covers the whole query. [`Frame.derive`](https://avytheone.github.io/foldy/docs/api/#Frame.derive) computes each receipt’s total. [`Frame.groupBy`](https://avytheone.github.io/foldy/docs/api/#Frame.groupBy) groups sales by title so `Frame.summarize` can total them.
+
+```ts
+import { Frame } from "@foldy/frame"
+import { Effect } from "effect"
+
+const sales = Frame.fromRows([
+  { title: "Relay", units: 2, cents: 1200 },
+  { title: "Orbit", units: 1, cents: 1400 },
+  { title: "Relay", units: 1, cents: 1200 },
+])
+
+const totals = sales.pipe(
+  Frame.where($ => $.units.gt(0)),
+  Frame.derive($ => ({ revenue: $.units.mul($.cents) })),
+  Frame.groupBy($ => ({ title: $.title })),
+  Frame.summarize($ => ({ cents: Frame.sum($.revenue) })),
+  Frame.orderBy($ => [$.cents.desc()]),
+  Frame.collect,
+)
+
+console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
+```
+
+Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns available at each step.
 
 | Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) | Examples |
 | --- | --- | --- |

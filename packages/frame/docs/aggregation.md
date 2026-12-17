@@ -6,7 +6,7 @@ Relay appeared on three receipts. Four copies changed hands. One receipt belonge
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const sales = Frame.fromRows([
   { title: "Relay", units: 2, member: true },
@@ -17,10 +17,10 @@ const sales = Frame.fromRows([
 const report = sales.pipe(
   Frame.groupBy($ => ({ title: $.title })),
   Frame.summarize($ => ({
-    receipts: Agg.count(),
-    copies: Agg.sum($.units),
-    amongKnown: Agg.share($.member),
-    amongAll: Expr.ratio(Agg.countWhere($.member), Agg.count()),
+    receipts: Frame.count(),
+    copies: Frame.sum($.units),
+    amongKnown: Frame.share($.member),
+    amongAll: Frame.ratio(Frame.countWhere($.member), Frame.count()),
   })),
 )
 console.table(await Effect.runPromise(Frame.collect(report).pipe(Effect.provide(Frame.local))))
@@ -39,9 +39,9 @@ Both shares count receipts. To answer a question about **copies**, sum units ins
 
 ## Missing values and empty groups
 
-- `Agg.countWhere` counts true predicates. `Agg.nUnique` counts distinct values and skips nulls unless `includeNull: true`.
+- `Frame.countWhere` counts true predicates. `Frame.nUnique` counts distinct values and skips nulls unless `includeNull: true`.
 - `sum`, `mean`, `min`, `max` and `quantile` skip nulls, include zero and return `null` if no value is known. A global summary over empty input produces one row with a count of zero. Grouped empty input produces no rows.
-- `Agg.weightedMean($.price, { weight: $.units })` gives each copy equal weight. Missing pairs and zero weights contribute nothing. A negative weight with a known value fails. No positive weight gives `null`.
+- `Frame.weightedMean($.price, { weight: $.units })` gives each copy equal weight. Missing pairs and zero weights contribute nothing. A negative weight with a known value fails. No positive weight gives `null`.
 
 Sums and means require finite inputs. Minima, maxima and quantiles reject `NaN`. Linear interpolation across opposite infinities fails with `DataViolation`. Bad quantile options fail at [plan validation](execution.md) even for an empty table.
 
@@ -51,7 +51,7 @@ How much do listening counts vary? Are shifts with more plays also the ones with
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const shifts = Frame.fromRows([
   { room: "A", plays: 1, sales: 6 },
@@ -62,10 +62,10 @@ const shifts = Frame.fromRows([
 const report = shifts.pipe(
   Frame.groupBy($ => ({ room: $.room })),
   Frame.summarize($ => ({
-    variance: Agg.variance($.plays),
-    sd: Agg.stdDev($.plays),
-    covariance: Agg.covariance($.plays, $.sales),
-    r: Agg.correlation($.plays, $.sales),
+    variance: Frame.variance($.plays),
+    sd: Frame.stdDev($.plays),
+    covariance: Frame.covariance($.plays, $.sales),
+    r: Frame.correlation($.plays, $.sales),
   })),
   Frame.collect,
 )
@@ -86,15 +86,15 @@ Four known shipments took 2, 4, 10 and 20 days. A fifth has no arrival date. Whi
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Series } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
-const days = Series.fromValues([2, 4, null, 10, 20])
-const p90 = Series.quantile(days, 0.9, { method: "nearestRank", empty: "null" })
+const days = Frame.fromValues([2, 4, null, 10, 20])
+const p90 = Frame.quantile(days, 0.9, { method: "nearestRank", empty: "null" })
 console.log(await Effect.runPromise(p90.pipe(Effect.provide(Frame.local))))
 ```
 
 [Run both methods](../examples/quantile.ts). `nearestRank` takes the observed value at one-based rank `max(1, ceil(p × n))`. The fourth value is **20**. `linear` uses zero-based position `(n − 1) × p`, here 2.7. Interpolating from 10 to 20 gives **17**, a useful estimate that only three shipments actually met.
 
-Use `Frame.series(shipments, $ => $.days)` for a column and `Agg.quantile($.days, 0.9, { method: "linear" })` inside a summary for each supplier. The probability must be finite and between 0 and 1 inclusive.
+Use `Frame.series(shipments, $ => $.days)` for a column and `Frame.quantile($.days, 0.9, { method: "linear" })` inside a summary for each supplier. The probability must be finite and between 0 and 1 inclusive.
 
 In ordinary Float64 mode, nearest rank compares on the CDF scale. For example, 0.28 selects observation 7 of 25 even though multiplying first would give 7.000000000000001. [Exact mode](arithmetic.md) uses the precise binary value of the probability.

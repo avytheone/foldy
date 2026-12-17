@@ -8,7 +8,7 @@
 
 ```ts
 import { Effect } from "effect"
-import { Columns, Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const low = Frame.fromRows([
   { title: "Relay", copies: 1 },
@@ -22,8 +22,8 @@ const order = low.pipe(
   Frame.join(prices, {
     on: ["title"], how: "inner", cardinality: "many-to-one",
   }),
-  Columns.derive($ => ({ buy: Expr.literal(6).sub($.copies) })),
-  Columns.select($ => ({ title: $.title, buy: $.buy, cost: $.buy.mul($.cents) })),
+  Frame.derive($ => ({ buy: Frame.literal(6).sub($.copies) })),
+  Frame.select($ => ({ title: $.title, buy: $.buy, cost: $.buy.mul($.cents) })),
 )
 console.table(await Effect.runPromise(Frame.collect(order).pipe(Effect.provide(Frame.local))))
 ```
@@ -47,7 +47,7 @@ console.table(await Effect.runPromise(Frame.collect(order).pipe(Effect.provide(F
 bun packages/frame/examples/restock.ts
 ```
 
-Итого **девять пластинок на 116 долларов**. Остаётся четыре доллара. Замените шесть на семь в `Expr.literal(6)`. Две дополнительные копии прибавят к счёту 26 долларов, и бюджет будет превышен.
+Итого **девять пластинок на 116 долларов**. Остаётся четыре доллара. Замените шесть на семь в `Frame.literal(6)`. Две дополнительные копии прибавят к счёту 26 долларов, и бюджет будет превышен.
 
 Когда придут коробки, сравните остатки до и после поставки. В [delivery.ts](../../examples/delivery.ts) один альбом неожиданно появляется, а другой пропадает. Какие названия покажет сравнение?
 

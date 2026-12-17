@@ -13,17 +13,17 @@ bun packages/polars/examples/write-parquet.ts
 
 ```ts
 import { Effect } from "effect"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Polars } from "@foldy/polars"
 
 type Sale = { title: string; units: number }
 
 export const totals = (path: string) =>
   Polars.scanParquet<Sale>(path, { title: true, units: true }).pipe(
-    Rows.where($ => $.units.gt(0)),
+    Frame.where($ => $.units.gt(0)),
     Frame.groupBy($ => ({ title: $.title })),
-    Frame.summarize($ => ({ sold: Agg.sum($.units) })),
-    Rows.orderBy($ => [$.sold.desc(), $.title.asc()]),
+    Frame.summarize($ => ({ sold: Frame.sum($.units) })),
+    Frame.orderBy($ => [$.sold.desc(), $.title.asc()]),
   )
 
 export const read = (path: string) => totals(path).pipe(
@@ -50,9 +50,9 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 
 | Area | Support |
 | --- | --- |
-| Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Index.by(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
-| Columns | `select`, `derive`, compatible branches of `Expr.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
-| Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Expr.ratio` in summaries returns null for zero. |
+| Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Frame.indexBy(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
+| Columns | `select`, `derive`, compatible branches of `Frame.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
+| Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Frame.ratio` in summaries returns null for zero. |
 | Transformations | `sqrt`, `log` and `exp` on numeric row expressions. To transform a summary, add a subsequent projection. |
 | Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` and `correlation` with or without `groupBy`. |
 | Multiple inputs | `concat` and `inner` or `left` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
@@ -72,7 +72,7 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 
 The binding can round adjacent signed `Int64` values to the same JavaScript number. `collect` and `preview` reject signed `Int64` in final columns, even nested inside a list, array or struct, and even with zero output rows. Scalar `UInt64` is returned as `bigint`. Use bigint labels for membership and indexed lookup on either type.
 
-Select safe fields or apply `$.id.asString()` for an exact decimal string. A native Parquet-to-Parquet write can retain signed IDs. `Rows.dropDuplicates` can compare a native 64-bit key before you project it away. Never promise a `number` to TypeScript for a signed 64-bit ID.
+Select safe fields or apply `$.id.asString()` for an exact decimal string. A native Parquet-to-Parquet write can retain signed IDs. `Frame.dropDuplicates` can compare a native 64-bit key before you project it away. Never promise a `number` to TypeScript for a signed 64-bit ID.
 
 ## Understand joins and numeric limits
 

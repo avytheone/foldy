@@ -1,4 +1,4 @@
-import { InvalidPlan, UnsupportedOperation } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import type { Plan } from "@foldy/frame/adapter"
 import type pl from "nodejs-polars"
 import type { DataType } from "nodejs-polars"
@@ -43,11 +43,11 @@ export function canBeNaN(value: Scalar, types: PhysicalTypes): boolean {
 }
 
 export function invalid(message: string): never {
-  throw new InvalidPlan({ message })
+  throw new Frame.InvalidPlan({ message })
 }
 
 export function unsupported(operation: string): never {
-  throw new UnsupportedOperation({ operation })
+  throw new Frame.UnsupportedOperation({ operation })
 }
 
 export function addName(names: Set<string>, name: string, operation: string): void {

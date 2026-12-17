@@ -1,5 +1,5 @@
 import { Effect, Schema, Sink, Stream } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Destination, Source } from "@foldy/io"
 
 // The network split one title across two chunks.
@@ -10,7 +10,7 @@ const csv = Destination.csv({ name: "response", sink: Sink.collect<Uint8Array>()
   columns: ["title", "copies"],
 })
 const report = Source.jsonl({ name: "stock", bytes }, { schema: album }).pipe(
-  Rows.where($ => $.copies.lt(3)),
+  Frame.where($ => $.copies.lt(3)),
   Frame.run(csv),
   Effect.flatMap(chunks => Stream.fromIterable(chunks).pipe(Stream.decodeText(), Stream.mkString)),
 )

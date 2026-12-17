@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Agg, Expr, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 // One row per sale. A null means the register lost the member flag.
 const sales = Frame.fromRows([
@@ -12,12 +12,12 @@ const sales = Frame.fromRows([
 export const byTitle = sales.pipe(
   Frame.groupBy($ => ({ title: $.title })),
   Frame.summarize($ => ({
-    sales: Agg.count(),
-    copies: Agg.sum($.units),
-    amongKnown: Agg.share($.member),
-    amongAll: Expr.ratio(Agg.countWhere($.member), Agg.count()),
+    sales: Frame.count(),
+    copies: Frame.sum($.units),
+    amongKnown: Frame.share($.member),
+    amongAll: Frame.ratio(Frame.countWhere($.member), Frame.count()),
   })),
-  Rows.orderBy($ => [$.copies.desc(), $.title.asc()]),
+  Frame.orderBy($ => [$.copies.desc(), $.title.asc()]),
 )
 
 if (import.meta.main) console.table(await Effect.runPromise(Frame.collect(byTitle).pipe(Effect.provide(Frame.local))))

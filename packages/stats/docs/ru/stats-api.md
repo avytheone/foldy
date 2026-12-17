@@ -29,7 +29,7 @@
 
 ## Выполнение и ошибки
 
-Методы анализа фреймов принимают `Stats.describe(frame, options)` и `frame.pipe(Stats.describe(options))`. Тип `Analysis<B, E, R>` сохраняет ошибки источника `E` и сервисы `R`. Полная сигнатура — `Effect.Effect<B, E | FrameError | StatsError, R | Executor>`. Подключайте [исполнителя](../../../frame/docs/ru/layers.md) на границе приложения. Сервис с обученной моделью нужен только для вызовов через `Current`. Тип `Stats.Engine<"describe" | "fit">` позволяет передать функции анализа только нужные методы.
+Методы анализа фреймов принимают `Stats.describe(frame, options)` и `frame.pipe(Stats.describe(options))`. Тип `Analysis<B, E, R>` сохраняет ошибки источника `E` и сервисы `R`. Полная сигнатура — `Effect.Effect<B, E | Frame.Failure | StatsError, R | Frame.Executor>`. Подключайте [исполнителя](../../../frame/docs/ru/layers.md) на границе приложения. Сервис с обученной моделью нужен только для вызовов через `Current`. Тип `Stats.Engine<"describe" | "fit">` позволяет передать функции анализа только нужные методы.
 
 ```ts
 import { Effect } from "effect"
@@ -47,7 +47,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 В `SampleOptions` входят `maxRows` и `missing`. Каждый анализ выбирает нужные столбцы и собирает наблюдения в памяти. `maxRows` ограничивает число строк проекции **до** удаления пропусков. По умолчанию ограничения нет. При превышении возвращается `OutputLimitExceeded`. Режим `missing: "drop"` по умолчанию исключает строку целиком при null или undefined в выбранных значениях. В режиме `"fail"` такое наблюдение приводит к ошибке. Проверяйте `n` и `dropped` в результате. Для PCA и временных рядов нужны полные данные.
 
-`Selector<A, V>` строит по `Fields<A>` выражение строки, которое допускает пропуск. Числовые наблюдения должны быть конечными. `Category` — строка, логическое значение, bigint или конечное число. Ошибки фрейма и источника остаются отдельными от `StatsError`.
+`Selector<A, V>` строит по `Frame.Fields<A>` выражение строки, которое допускает пропуск. Числовые наблюдения должны быть конечными. `Category` — строка, логическое значение, bigint или конечное число. Ошибки фрейма и источника остаются отдельными от `StatsError`.
 
 | Ошибка или причина | Что проверить |
 | --- | --- |
@@ -133,7 +133,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 | `Stats.correlationMatrix` | `columns`, `method` | Имена `columns` и `values[a][b]`, null для постоянного столбца. Нужно n ≥ 2. |
 | `Stats.covarianceMatrix` | `columns`, `ddof = 1` | `columns` и `values[a][b]` на общей выборке. Нужно n > ddof. |
 
-Для расчёта по группам используйте [Agg.variance, Agg.stdDev, Agg.covariance и Agg.correlation](../../../frame/docs/ru/aggregation.md) в запросе.
+Для расчёта по группам используйте [Frame.variance, Frame.stdDev, Frame.covariance и Frame.correlation](../../../frame/docs/ru/aggregation.md) в запросе.
 
 ## Тесты и интервалы
 

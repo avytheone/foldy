@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect"
-import { type ExecutionFailed, type Executor, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { type FileWriter } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { expect, expectTypeOf, test, vi } from "vitest"
@@ -18,7 +18,7 @@ test("defers loading the Parquet driver and reports load errors during layer con
 })
 
 test("only the ready-to-use layer supplies all write dependencies", () => {
-  expectTypeOf(Polars.layer).toEqualTypeOf<Layer.Layer<Executor, ExecutionFailed>>()
-  expectTypeOf(Polars.layerReadOnly).toEqualTypeOf<Layer.Layer<Executor, ExecutionFailed>>()
-  expectTypeOf(Polars.layerWithoutDependencies).toEqualTypeOf<Layer.Layer<Executor, ExecutionFailed, FileWriter>>()
+  expectTypeOf(Polars.layer).toEqualTypeOf<Layer.Layer<Frame.Executor, Frame.ExecutionFailed>>()
+  expectTypeOf(Polars.layerReadOnly).toEqualTypeOf<Layer.Layer<Frame.Executor, Frame.ExecutionFailed>>()
+  expectTypeOf(Polars.layerWithoutDependencies).toEqualTypeOf<Layer.Layer<Frame.Executor, Frame.ExecutionFailed, FileWriter>>()
 })

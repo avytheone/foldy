@@ -1,10 +1,11 @@
 import { expect, test } from "@effect/vitest"
+import { Frame } from "@foldy/frame"
 import { DataViolation, InvalidPlan } from "../src/errors.ts"
-import { Expr, makeFields, type Fields } from "../src/expr.ts"
+import { makeFields } from "../src/expr.ts"
 import { compileExpr } from "../src/internal/scalar.ts"
 
 const scope = Symbol()
-const evaluate = (expression: Expr<unknown>, row: object) => compileExpr(expression, scope)(row)
+const evaluate = (expression: Frame.Expr<unknown>, row: object) => compileExpr(expression, scope)(row)
 
 test("compares without coercing strings or losing bigint precision", () => {
   const $ = makeFields<{ left: string; right: string; count: bigint; previous: bigint }>(scope)
@@ -12,7 +13,7 @@ test("compares without coercing strings or losing bigint precision", () => {
 
   expect(evaluate($.left.gt($.right), row)).toBe(true)
   expect(evaluate($.right.lt("2"), row)).toBe(true)
-  expect(evaluate($.count.gte(Expr.literal(9007199254740993n)), row)).toBe(true)
+  expect(evaluate($.count.gte(Frame.literal(9007199254740993n)), row)).toBe(true)
   expect(evaluate($.count.lte($.previous), row)).toBe(false)
   expect(evaluate($.count.eq($.previous), row)).toBe(false)
 })
@@ -30,7 +31,7 @@ test("evaluates both arithmetic operands against the same row", () => {
 test("div fails on zero while ratio returns null", () => {
   const $ = makeFields<{ amount: number | null; total: number | null }>(scope)
   const divide = compileExpr($.amount.div($.total), scope)
-  const ratio = compileExpr(Expr.ratio($.amount, $.total), scope)
+  const ratio = compileExpr(Frame.ratio($.amount, $.total), scope)
   const row = { amount: 6, total: 4 }
 
   expect(divide(row)).toBe(1.5)
@@ -65,8 +66,8 @@ test("implements three-valued logic for and and or", () => {
 
 test("ifElse skips the unused branch and treats null as otherwise", () => {
   const $ = makeFields<{ useRecorded: boolean | null; recorded: number; total: number }>(scope)
-  const recorded = Expr.ifElse($.useRecorded, $.recorded, $.recorded.div($.total))
-  const estimated = Expr.ifElse($.useRecorded, $.recorded.div($.total), 0)
+  const recorded = Frame.ifElse($.useRecorded, $.recorded, $.recorded.div($.total))
+  const estimated = Frame.ifElse($.useRecorded, $.recorded.div($.total), 0)
   const row = { useRecorded: true, recorded: 12, total: 0 }
 
   expect(evaluate(recorded, row)).toBe(12)
@@ -78,7 +79,7 @@ test("ifElse skips the unused branch and treats null as otherwise", () => {
 test("validates references in the unused branch during compilation", () => {
   const own = makeFields<{ amount: number }>(scope)
   const foreign = makeFields<{ amount: number }>(Symbol())
-  expect(() => compileExpr(Expr.ifElse(Expr.literal(true), own.amount, foreign.amount), scope))
+  expect(() => compileExpr(Frame.ifElse(Frame.literal(true), own.amount, foreign.amount), scope))
     .toThrow(InvalidPlan)
 })
 
@@ -109,18 +110,18 @@ test("reads own fields with prototype names and ignores inherited values", () =>
 })
 
 // These invalid expressions are type checks only.
-function typecheck($: Fields<{
+function typecheck($: Frame.Fields<{
   minutes: number
   details: { minutes: number } | null
   name: string
   count: bigint
   flag: boolean
 }>) {
-  $.minutes.gte(Expr.literal(10)) satisfies Expr<boolean>
-  $.details.minutes.toFloat64() satisfies Expr<number | null>
-  Expr.ifElse($.flag, Expr.literal("closed"), 0) satisfies Expr<"closed" | 0>
+  $.minutes.gte(Frame.literal(10)) satisfies Frame.Expr<boolean>
+  $.details.minutes.toFloat64() satisfies Frame.Expr<number | null>
+  Frame.ifElse($.flag, Frame.literal("closed"), 0) satisfies Frame.Expr<"closed" | 0>
   // @ts-expect-error a nullable parent makes the comparison nullable
-  $.details.minutes.eq(0) satisfies Expr<boolean>
+  $.details.minutes.eq(0) satisfies Frame.Expr<boolean>
   // @ts-expect-error a string cannot be compared to a number for equality
   $.name.eq($.minutes)
   // @ts-expect-error bigint requires a bigint operand
@@ -132,7 +133,7 @@ function typecheck($: Fields<{
   // @ts-expect-error conversion expects number or null
   $.count.toFloat64()
   // @ts-expect-error a numeric expression cannot serve as a predicate
-  Expr.ifElse($.minutes, "yes", "no")
+  Frame.ifElse($.minutes, "yes", "no")
   // @ts-expect-error the denominator must be number or null
-  Expr.ratio($.minutes, $.flag)
+  Frame.ratio($.minutes, $.flag)
 }

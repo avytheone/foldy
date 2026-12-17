@@ -29,5 +29,6 @@ export class ExpiredMaterialization extends Data.TaggedError("ExpiredMaterializa
   override get message() { return "The scope of this materialized frame has closed" }
 }
 
+/** Failures added by Frame execution. Source errors keep their own types and tags. */
 export type FrameError = InvalidPlan | DataViolation | UnsupportedOperation | ExportDenied
   | OutputLimitExceeded | ExecutionFailed | ExpiredMaterialization | TargetExists

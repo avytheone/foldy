@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Expr, Frame } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Stats } from "@foldy/stats"
 
 // In a separate trial 8 of 13 visitors received a randomly assigned booth invitation.
@@ -15,7 +15,7 @@ export class Purchase extends Stats.Glm("side-b/Purchase", {
   family: "binomial",
   as: "probability",
   response: $ => $.bought,
-  predictors: $ => ({ invitation: Expr.ifElse($.invited, 1, 0) }),
+  predictors: $ => ({ invitation: Frame.ifElse($.invited, 1, 0) }),
 }) {}
 
 export const trial = Frame.withMaterialized(invitations, data => Effect.gen(function*() {

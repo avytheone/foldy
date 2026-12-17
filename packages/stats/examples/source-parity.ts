@@ -1,5 +1,5 @@
 import { join } from "node:path"
-import { Agg, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 import { Destination, Source } from "@foldy/io"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
@@ -18,10 +18,10 @@ export const assessShop = Effect.fn("assessShop")(function*<E, R>(
   input: Frame<Observation, E, R>, shop: string, maxDays: number,
 ) {
   const days = yield* input.pipe(
-    Rows.where($ => $.shop.eq(shop)),
+    Frame.where($ => $.shop.eq(shop)),
     Frame.groupBy($ => ({ week: $.week, day: $.day })),
-    Frame.summarize($ => ({ bulkShare: Agg.share($.units.gt(5)) })),
-    Rows.orderBy($ => [$.day.asc(), $.week.asc()]),
+    Frame.summarize($ => ({ bulkShare: Frame.share($.units.gt(5)) })),
+    Frame.orderBy($ => [$.day.asc(), $.week.asc()]),
     Frame.collect({ maxRows: maxDays }),
   )
   const measured = days.filter((d): d is typeof d & { bulkShare: number } => d.bulkShare !== null)

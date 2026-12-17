@@ -6,7 +6,7 @@ On Monday the shelf held five copies of Relay. On Wednesday it held one. Nobody 
 
 ```ts
 import { Effect } from "effect"
-import { Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 const counts = Frame.fromRows([
   { title: "Relay", day: 1, copies: 5 },
@@ -20,7 +20,7 @@ const daily = counts.pipe(
     orderBy: $ => [$.day.asc()],
     derive: ($, w) => ({ prior: w.lag($.copies) }),
   }),
-  Rows.where($ => $.day.eq(3)),
+  Frame.where($ => $.day.eq(3)),
 )
 console.table(await Effect.runPromise(Frame.collect(daily).pipe(Effect.provide(Frame.local))))
 ```
@@ -31,7 +31,7 @@ console.table(await Effect.runPromise(Frame.collect(daily).pipe(Effect.provide(F
 
 [Run both versions](../examples/window.ts). Put `Frame.requireValues("copies")` **before** the window and Wednesday follows Monday. We can now report a drop of four **since the last count**. We still don’t know on which day the stock changed or whether any copies were returned.
 
-Use a unique tie-breaker if several counts share a day. Window order defines neighbors. Add `Rows.orderBy` separately to present the final rows in a particular order. A second window can use the fields added by the first.
+Use a unique tie-breaker if several counts share a day. Window order defines neighbors. Add `Frame.orderBy` separately to present the final rows in a particular order. A second window can use the fields added by the first.
 
 ## Keep the maximum on every row
 

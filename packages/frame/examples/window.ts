@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 // On Tuesday nobody counted Relay. Which days can we actually compare?
 const counts = Frame.fromRows([
@@ -16,9 +16,9 @@ const compare = (input: typeof counts) => input.pipe(
     orderBy: $ => [$.day.asc()],
     derive: ($, w) => ({ prior: w.lag($.copies) }),
   }),
-  Rows.where($ => $.day.eq(3)),
-  Columns.select($ => ({ title: $.title, drop: $.prior.sub($.copies) })),
-  Rows.orderBy($ => [$.title.asc()]),
+  Frame.where($ => $.day.eq(3)),
+  Frame.select($ => ({ title: $.title, drop: $.prior.sub($.copies) })),
+  Frame.orderBy($ => [$.title.asc()]),
   Frame.collect,
 )
 

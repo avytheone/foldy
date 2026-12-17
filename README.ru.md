@@ -4,6 +4,8 @@
 
 **Типы. Композиция. Воспроизводимость. Реактивность.**
 
+> **До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны.** API и поведение могут измениться в любой момент без предупреждения.
+
 [Сайт](https://avytheone.github.io/foldy/ru/) · [Документация](https://avytheone.github.io/foldy/ru/docs/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [Справочник API](https://avytheone.github.io/foldy/ru/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [English](README.md)
 
 | Раздел | Руководство | Пример |
@@ -17,6 +19,32 @@
 | [Effect](#effect) | [Effect Atom и Reactivity](https://avytheone.github.io/foldy/ru/docs/reactivity/) | [Обновить прогноз без переобучения](https://avytheone.github.io/foldy/ru/docs/examples/stats/what-if/) |
 
 ## [`@foldy/frame`](packages/frame/README.ru.md)
+
+Для всего запроса достаточно одного импорта из пакета. [`Frame.derive`](https://avytheone.github.io/foldy/ru/docs/api/#Frame.derive) считает сумму чека, а [`Frame.groupBy`](https://avytheone.github.io/foldy/ru/docs/api/#Frame.groupBy) группирует продажи по альбомам.
+
+```ts
+import { Frame } from "@foldy/frame"
+import { Effect } from "effect"
+
+const sales = Frame.fromRows([
+  { title: "Relay", units: 2, cents: 1200 },
+  { title: "Orbit", units: 1, cents: 1400 },
+  { title: "Relay", units: 1, cents: 1200 },
+])
+
+const totals = sales.pipe(
+  Frame.where($ => $.units.gt(0)),
+  Frame.derive($ => ({ revenue: $.units.mul($.cents) })),
+  Frame.groupBy($ => ({ title: $.title })),
+  Frame.summarize($ => ({ cents: Frame.sum($.revenue) })),
+  Frame.orderBy($ => [$.cents.desc()]),
+  Frame.collect,
+)
+
+console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
+```
+
+Выручка за Relay составила 3600 центов, за Orbit — 1400. На каждом шаге TypeScript знает, какие столбцы доступны в запросе.
 
 | Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/api/#Frame.fromRows) | Примеры |
 | --- | --- | --- |

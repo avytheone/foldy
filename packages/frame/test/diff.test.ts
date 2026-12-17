@@ -1,6 +1,6 @@
 import { expect, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
-import { Agg, Columns, Frame, Rows } from "@foldy/frame"
+import { Frame } from "@foldy/frame"
 
 layer(Frame.local)("Comparing report versions", it => {
   it.effect("matches reordered rows on composite keys and returns only changes", () => Effect.gen(function*() {
@@ -16,7 +16,7 @@ layer(Frame.local)("Comparing report versions", it => {
     ])
     const changes = Frame.diff(first, second, { key: ["route", "run"], compare: ["stamps", "delay"] })
     const stamps = { minutes: [1, 3], source: "dispatcher" }
-    const rows = yield* Frame.collect(changes.pipe(Rows.orderBy($ => [$.kind.asc()])))
+    const rows = yield* Frame.collect(changes.pipe(Frame.orderBy($ => [$.kind.asc()])))
     expect(rows).toEqual([
       { kind: "added", key: { route: "", run: 1 }, before: null, after: { delay: 2, stamps } },
       { kind: "changed", key: { route: "", run: 0 }, before: { delay: null, stamps }, after: { delay: 8, stamps } },
@@ -56,17 +56,17 @@ layer(Frame.local)("Comparing report versions", it => {
     const second = Frame.fromRows([{ id: "a", delay: 5 }, { id: "c", delay: 15 }])
     const byId = { key: ["id"], compare: [] } as const
     expect(yield* Frame.collect(Frame.diff(empty, empty, byId))).toEqual([])
-    const added = Frame.diff(empty, first, { key: ["id"], compare: ["delay"] }).pipe(Rows.orderBy($ => [$.key.id.asc()]))
+    const added = Frame.diff(empty, first, { key: ["id"], compare: ["delay"] }).pipe(Frame.orderBy($ => [$.key.id.asc()]))
     expect(yield* Frame.collect(added)).toEqual([
       { kind: "added", key: { id: "a" }, before: null, after: { delay: 4 } },
       { kind: "added", key: { id: "b" }, before: null, after: { delay: 12 } },
     ])
-    const removed = Frame.diff(first, empty, byId).pipe(Rows.orderBy($ => [$.key.id.asc()]))
+    const removed = Frame.diff(first, empty, byId).pipe(Frame.orderBy($ => [$.key.id.asc()]))
     expect(yield* Frame.collect(removed)).toEqual([
       { kind: "removed", key: { id: "a" }, before: {}, after: null },
       { kind: "removed", key: { id: "b" }, before: {}, after: null },
     ])
-    const membership = Frame.diff(first, second, byId).pipe(Rows.orderBy($ => [$.kind.asc()]))
+    const membership = Frame.diff(first, second, byId).pipe(Frame.orderBy($ => [$.kind.asc()]))
     expect(yield* Frame.collect(membership)).toEqual([
       { kind: "added", key: { id: "c" }, before: null, after: {} },
       { kind: "removed", key: { id: "b" }, before: {}, after: null },
@@ -104,7 +104,7 @@ layer(Frame.local)("Comparing report versions", it => {
 
   it.effect("validates field lists and declared columns before reading rows", () => Effect.gen(function*() {
     const declared = Frame.fromRows([], { schema: Schema.Struct({ id: Schema.String, delay: Schema.Number }) })
-    const projected = declared.pipe(Columns.select($ => ({ id: $.id }))) as unknown as typeof declared
+    const projected = declared.pipe(Frame.select($ => ({ id: $.id }))) as unknown as typeof declared
     const known = { key: ["id"], compare: ["delay"] } as const
     for (const options of [
       { key: [], compare: [] }, { key: [""], compare: [] }, { key: ["id", "id"], compare: [] },
@@ -125,10 +125,10 @@ layer(Frame.local)("Comparing report versions", it => {
     const first = Frame.fromRows([{ route: "M2" }, { route: "T7" }])
     const second = Frame.fromRows([{ route: "M2" }, { route: "M2" }, { route: "T7" }])
     const report = (trips: typeof first) => trips.pipe(Frame.groupBy($ => ({ route: $.route })),
-      Frame.summarize(() => ({ calls: Agg.count() })))
+      Frame.summarize(() => ({ calls: Frame.count() })))
     const changes = Frame.diff(report(first), report(second), { key: ["route"], compare: ["calls"] })
-    const bulletin = changes.pipe(Rows.where($ => $.kind.eq("changed")),
-      Columns.select($ => ({ route: $.key.route, increase: $.after.calls.sub($.before.calls) })))
+    const bulletin = changes.pipe(Frame.where($ => $.kind.eq("changed")),
+      Frame.select($ => ({ route: $.key.route, increase: $.after.calls.sub($.before.calls) })))
     yield* Frame.check(bulletin)
     expect(yield* Frame.collect(bulletin)).toEqual([{ route: "M2", increase: 1 }])
   }))

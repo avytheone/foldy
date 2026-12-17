@@ -1,7 +1,8 @@
 import { expect, it } from "@effect/vitest"
+import { Frame } from "@foldy/frame"
 import { Context, Effect } from "effect"
 import { executeLocal, checkLocal } from "../src/internal/local.ts"
-import { Expr, makeFields } from "../src/expr.ts"
+import { makeFields } from "../src/expr.ts"
 import type { Operation, Plan } from "../src/internal/plan.ts"
 
 const source = <E, R>(read: Effect.Effect<ReadonlyArray<object>, E, R>): Plan<E, R> =>
@@ -90,7 +91,7 @@ it.effect("handles __proto__ as a column without altering the prototype or inher
   const required = step(input, { _tag: "RequireValues", fields: ["__proto__"] })
   const $ = makeFields<typeof row>(required.scope)
   const derived = step(required, {
-    _tag: "Derive", columns: [["__proto__", Expr.literal("new")], ["before", $.__proto__]],
+    _tag: "Derive", columns: [["__proto__", Frame.literal("new")], ["before", $.__proto__]],
   })
   const fields = makeFields<{ __proto__: string; before: string }>(derived.scope)
   const selected = step(derived, {
@@ -111,7 +112,7 @@ it.effect("preserves source errors and separates invalid data from property read
   const divide = (row: { n: number }) => {
     const input = source(Effect.succeed([row]))
     const n = makeFields<typeof row>(input.scope).n
-    return executeLocal(step(input, { _tag: "Select", columns: [["quotient", Expr.literal(1).div(n)]] }), collect)
+    return executeLocal(step(input, { _tag: "Select", columns: [["quotient", Frame.literal(1).div(n)]] }), collect)
   }
   const invalid = yield* Effect.flip(divide({ n: 0 }))
   expect(invalid._tag).toBe("DataViolation")
