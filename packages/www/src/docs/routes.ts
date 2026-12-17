@@ -55,6 +55,7 @@ export const guides = [
   guide("learn", "start"),
   guide("learn", "order"),
   guide("query", "queries"),
+  guide("query", "optics"),
   guide("query", "aggregation"),
   guide("query", "combine"),
   guide("query", "window"),

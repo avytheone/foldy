@@ -1,6 +1,16 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { feed, filters, joins, order, separate, shared, stock, tills } from "../src/demos/data.ts"
+import { feed, filters, joins, markdowns, offers, order, separate, shared, stock, tills } from "../src/demos/data.ts"
+
+test("the price and stock thresholds filter tags but preserve the entire catalog on update", () => {
+  assert.deepEqual(markdowns[0]!.map(step => step.selected.length), [3, 2, 2, 1, 1, 0])
+  assert.deepEqual(markdowns.map(steps => steps.find(step => step.minPrice === 20)!.selected.length), [2, 1, 1, 0])
+  for (const { minPrice, minCopies, selected, revised } of markdowns.flat()) {
+    const matches = (row: typeof offers[number]) => row.price !== null && row.price >= minPrice && row.copies >= minCopies
+    assert.deepEqual(selected, offers.filter(matches).map(({ title, price }) => ({ title, price })))
+    assert.deepEqual(revised, offers.map(row => matches(row) ? { ...row, price: row.price! - 2 } : row))
+  }
+})
 
 test("the shelf and the quote match the guide's stated order", () => {
   assert.equal(stock.length, 4)

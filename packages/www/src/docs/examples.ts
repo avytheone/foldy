@@ -34,6 +34,9 @@ export const chapters = [
       example("frame", "catalog", "queries", "Clean up the catalog", "Привести каталог в порядок",
         "Three titles are available. One known label covers two of them. The third gets an explicit fallback for display.",
         "В продаже три альбома. У двух общий лейбл, у третьего вместо отсутствующего названия выводится подсказка."),
+      example("frame", "optics", "optics", "Which price tags need changing?", "Какие ценники заменить?",
+        "Two titles qualify. The revised catalog keeps all four. Read the last and first tags, then try three prices for Relay.",
+        "Скидка действует на два альбома. В каталоге остаются все четыре. Прочитайте последний и первый ценники и сравните три цены для Relay."),
     ],
   },
   {

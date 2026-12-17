@@ -11,6 +11,17 @@ const sample = Frame.fromRows(rows.map((row, i) => ({ ...row, q: reference.queue
 const future = Frame.fromRows([{ x: 13, q: 2, hours: 3 }])
 
 layer(Frame.local)("Named models", it => {
+  it.effect("varies one input of a fitted model while holding the others fixed", () => Effect.gen(function*() {
+    const Shift = Schema.Struct({ visitors: Schema.Number, price: Schema.Number })
+    const price = Frame.field(Shift, "price")
+    const alternatives = Frame.vary({ visitors: 35, price: 20 }, price.lens, [18, 20, 22])
+    const model = yield* Sales.fit(sales)
+    const curve = yield* Frame.collect(model.predict(alternatives))
+    expect(curve.map(price.read)).toEqual([18, 20, 22])
+    expect(curve.map(row => row.visitors)).toEqual([35, 35, 35])
+    close(curve.map(row => row.expectedSales), [235 / 24, 199 / 24, 163 / 24])
+  }))
+
   it.effect("fits once, serves a schedule without labels and restores all inference from the v1 snapshot", () => Effect.gen(function*() {
     const fit = yield* sales.pipe(Stats.fit(Sales))
     const json = yield* Schema.encodeEffect(SalesJson)(fit)

@@ -18,6 +18,8 @@ export const GET: APIRoute = () => {
     "",
     'With TypeScript and Effect 4, use `import { Frame } from "@foldy/frame"` for all query operations and types.',
     "Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for arrays, effects and streams).",
+    'Use `import { Selection } from "@foldy/frame/selection"` for standalone rules. With Offer = Schema.Struct(fields).pipe(Selection.withOptics), Offer.optic("price") and Offer.optic($ => $.price) return a typed field. Frame.field also accepts a plain struct.',
+    "Use Selection.where(Offer, predicate).select(price) to choose one field on matching rows. Frame.select(choice) reads it. Frame.update(choice, change) retains all other cells. Selection.slice and Selection.takeAt support positional reads. Use field.read in selectors and field.lens with Frame.vary for in-memory scenarios.",
     'Use `import { Parquet } from "@foldy/io"` for trusted local files. `Parquet.scan<Row>(path, columns)` declares a `file.parquet` source. Provide Polars.layerReadOnly to read or Polars.layer for `Frame.write(plan, Parquet.target(output))`.',
     "Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.",
     "",

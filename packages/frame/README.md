@@ -26,6 +26,8 @@ console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
 
 Relay comes first. The same query can start with `Frame.fromEffect` or `Frame.fromStream`. Pass a row schema to decode untrusted input.
 
+Use [field optics](https://avytheone.github.io/foldy/docs/optics/) to share a column between queries and records. Import `{ Selection }` from `@foldy/frame/selection` to define rules separately. Apply `Selection.withOptics` to an Effect struct, then pick a field with `Offer.optic($ => $.price)`. [Read prices and update matching offers](https://avytheone.github.io/foldy/docs/examples/frame/optics/).
+
 ## Choose a result
 
 - `Frame.collect` returns every row. `maxRows` fails if the answer exceeds the limit. [Preview or collect](https://avytheone.github.io/foldy/docs/results/).

@@ -1,4 +1,4 @@
-import { Effect, Schema, type SchemaAST, Stream } from "effect"
+import { Effect, type Optic, Schema, type SchemaAST, Stream } from "effect"
 import type { Frame } from "./index.ts"
 import type { ExternalSource } from "./internal/plan.ts"
 import { Query } from "./internal/query.ts"
@@ -22,6 +22,11 @@ export function fromRows(...args:
   const [rows, options] = args
   const decode = Schema.decodeUnknownEffect(Schema.Array(options.schema))
   return rowsPlan("fromRows", Effect.suspend(() => decode(rows)), options.schema.ast)
+}
+
+/** Make one row in memory per value, replacing the same focus in the original record each time. */
+export function vary<S extends object, V>(base: S, lens: Optic.Lens<S, V>, values: ReadonlyArray<NoInfer<V>>): Frame<S> {
+  return fromRows(values.map(value => lens.replace(value, base)))
 }
 
 /** Read the array on each run. Supply a row schema for untrusted input. */

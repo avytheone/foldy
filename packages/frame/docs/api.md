@@ -107,6 +107,7 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 | `Frame.fromRows` | `rows, { schema }?` | Typed array. A row schema decodes the whole array at execution. |
 | `Frame.fromEffect` | `read, { schema }?` | Repeat the read on each run. Provide a row schema for unknown input. |
 | `Frame.fromStream` | `stream, { schema }?` | Subscribe at execution. Decode requested records individually. |
+| `Frame.vary` | `base, lens, values` | Build one local row per value immediately, in order. Each starts from the original record. Accepts any total Effect lens. [Scenarios](optics.md) |
 | `Frame.Row` | `T` | Row type of frame `T`. |
 | `Frame.Error` | `T` | Source failures before execution. |
 | `Frame.Services` | `T` | Services required by the source. |
@@ -118,7 +119,7 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Frame.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter. |
+| `Frame.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter, field condition or `Selection.where` rule. |
 | `Frame.Filter` | `name, { requires, where }` | Class for a reusable rule on already decoded columns. |
 | `Frame.requireValues` | `...keys` | Drop rows with any missing key value and narrow the types. |
 | `Frame.orderBy` | `$ => [$.id.asc()]` | Sort by one or more `Frame.SortKey` values. |
@@ -128,8 +129,9 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 | `Frame.dropDuplicates` | `{ by, keep? }` | Keep full rows. Choose `"first"` (default), `"last"` or `"none"`. |
 | `Frame.distinct` | `...keys` | Project unique keys. Omit keys for unique whole rows. |
 | `Frame.limit` | `n` | Restrict the plan to its first `n` rows. |
-| `Frame.select` | `build` | Project the named expressions only. |
-| `Frame.derive` | `build` | Add or replace columns, keeping the others. |
+| `Frame.select` | `build`, `...fields` or `selection` | Project expressions or fields. A selection chooses rows first. Repeating a field keeps it once. |
+| `Frame.update` | `selection, change` | Update one field on matching rows. Accepts `field.when(test)` or `condition.select(field)`. False and null preserve the old value. |
+| `Frame.derive` | `build` or `field.over(change)` | Add or replace columns, keeping all rows and other fields. |
 | `Frame.Fields` | `A` | Type of the selector argument `$` for a row of type `A`. |
 | `Frame.Expr` | `A, P` | An expression of type `A` in phase `P`. Defaults to a row expression. |
 | `Frame.ExprPhase` | — | Either `"row"` for one input row or `"group"` for an aggregate. |
@@ -138,6 +140,32 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 | `Frame.ifElse` | `when, then, otherwise` | Select `then` for true and `otherwise` for false or missing. |
 | `Frame.ratio` | `numerator, denominator` | Divide, returning `null` on zero denominator or missing input. |
 | `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Use exact rational arithmetic on finite binary64 inputs locally. |
+
+### Field optics
+
+[Choose rows or change prices](optics.md) · [optics.ts](../examples/optics.ts)
+
+Import `{ Selection }` from `@foldy/frame/selection` to define rules separately from queries. The names `Offer` and `condition` below stand for a struct with optics and a row predicate.
+
+| Member | Contract |
+| --- | --- |
+| `Selection.withOptics` | `Schema.Struct(fields).pipe(Selection.withOptics)` returns a new struct with the same codecs and checks. The original stays unchanged. |
+| `Offer.optic` | `("price")` or `($ => $.price)` picks a required scalar key with type checking and completion. The callback receives field names. |
+| `Selection.where` | `(schema, test)` requires the decoded schema shape. `(field.when(test))` requires only one field. Both return a predicate usable in `Frame.where`. |
+| `condition.select` | `(...fields)` pairs the predicate with a fixed list of columns. Pass it to `Frame.select` to read or, for one field, to `Frame.update`. |
+| `Selection.slice` | `(start, end?).select(...fields)` reads a half-open range of rows with the same bounds as `Frame.slice`. |
+| `Selection.takeAt` | `(positions).select(...fields)` reads positions in the requested order, including negative positions and repeats. |
+| `Selection` | `<Row, Fields>` describes rows and columns independently of a data source. Positional selections are read-only. |
+| `Frame.field` | `(struct, name)` focuses on one required scalar field of a decoded `Schema.Struct`. A nullable field is allowed. |
+| `Frame.Field` | `<Row, Key>` describes a field before a source is chosen. Also accepted by `Frame.select` and `Frame.series`. |
+| `field.name` | Literal column name for keys, comparisons and other name-based operations. |
+| `field.read` | `(row)` reads a value. `($)` builds a row expression in the current scope. Only this field is required. |
+| `field.lens` | An Effect `Optic.Lens` on plain records. Compose it or use `get`, `replace` and `modify` in memory. Replacements skip schema validation. |
+| `field.over` | `(change)` builds an update from a row expression of the same field type. |
+| `field.when` | `(test)` builds a selection. The test receives the field expression and returns a boolean or nullable boolean expression. |
+| `Frame.FieldSelection` | `<Key, Value>` works in `Frame.where`, `Frame.update` and `Selection.where`. Call it as a predicate in expressions such as `Frame.countWhere(selection($))`. |
+| `selection.over` | `(change)` changes only cells for which the test is true. False and null preserve the old value. |
+| `Frame.FieldUpdate` | `<Key, Value, Out = Value>` is a projection for `Frame.derive`. An unconditional update may narrow the type, for example with `fillNull`. Its `field` property identifies the column. |
 
 ### Expression methods
 
@@ -192,7 +220,7 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 | `Frame.covariance` | `x, y, { ddof? }?` | Covariance on complete pairs. Default `ddof = 1`. |
 | `Frame.correlation` | `x, y` | Pearson correlation on complete pairs. Zero spread gives `null`. |
 | `Frame.VarianceOptions` | `{ ddof? }` | Options for variance, standard deviation and covariance. |
-| `Frame.series` | `frame, column` | Turn one column expression into a lazy series. |
+| `Frame.series` | `frame, column` | Turn a field or column expression builder into a lazy series. |
 | `Frame.fromValues` | `values` | Lazy series from an array. |
 | `Frame.Series` | `A, E, R` | A lazy sequence of values of type `A`. Preserves source errors and services. |
 | `Frame.quantile` | `input, p, options` | An expression such as `$.days` gives a group quantile for `Frame.summarize`. A series gives an Effect of one number or `null`. Also accepts `series.pipe(Frame.quantile(p, options))`. |

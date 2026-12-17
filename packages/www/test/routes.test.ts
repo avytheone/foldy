@@ -4,6 +4,7 @@ import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
 import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
 import * as io from "@foldy/io"
 import * as files from "@foldy/io/files"
 import { NodeFiles } from "@foldy/io/node"
@@ -45,12 +46,14 @@ test("both translations keep the same section structure, demos and code", async 
 
 test("the references index public package members once in both languages", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
-  const members = Object.entries({ Frame, ...io, ...files, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
+  const members = Object.entries({ Frame, Selection, ...io, ...files, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
     typeof value === "object" ? Object.keys(value).map(key => name + "." + key) : [name],
   )
   const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(Frame.literal(1)))
     .filter(key => key !== "constructor").map(key => "expr." + key)
   const required = [...members, ...methods, "FileWriter.layer", "FileWriter.sink", "Frame.Executor.make", "Frame.Executor.of",
+    "Frame.Field", "Frame.FieldSelection", "Frame.FieldUpdate", "field.name", "field.read", "field.lens",
+    "field.over", "field.when", "selection.over", "Selection", "Offer.optic", "condition.select",
     "Sales.fit", "Sales.predict", "Sales.Current", "Sales.Fitted", "model.predict", "Profile.project", "model.project",
     "Demand.fit", "Demand.predict", "Demand.total", "Demand.backtest", "Demand.Current", "Demand.Fitted", "model.total",
     "Atom.runtime", "Atom.withReactivity", "Reactivity.mutation", "Reactivity.query"]

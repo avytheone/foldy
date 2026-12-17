@@ -1,14 +1,14 @@
 ---
 import type { Language } from "../docs/routes.ts"
-interface Props { lang: Language; label: string; min: number; max: number; value: number }
-const { lang, label, min, max, value } = Astro.props
+interface Props { lang: Language; label: string; min: number; max: number; value: number; id?: string }
+const { lang, label, min, max, value, id = "stat-step" } = Astro.props
 const en = lang === "en"
 ---
 <div class="scrubber" data-needs-js>
-  <label for="stat-step">{label} <output for="stat-step" aria-live="off">{value}</output></label>
+  <label for={id}>{label} <output for={id} aria-live="off">{value}</output></label>
   <div>
     <button type="button" aria-label={en ? "Decrease by one" : "Уменьшить на один"} data-step="-1">−</button>
-    <input id="stat-step" type="range" min={min} max={max} value={value} aria-label={label} />
+    <input id={id} type="range" min={min} max={max} value={value} aria-label={label} />
     <button type="button" aria-label={en ? "Increase by one" : "Увеличить на один"} data-step="1">+</button>
   </div>
 </div>

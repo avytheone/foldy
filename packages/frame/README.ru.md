@@ -26,6 +26,8 @@ console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
 
 Первым идёт Relay. Источником для такого запроса могут быть `Frame.fromEffect` и `Frame.fromStream`. Для данных извне передайте схему декодирования строки.
 
+[Оптики полей](https://avytheone.github.io/foldy/ru/docs/optics/) позволяют использовать одно поле в запросах и на отдельных записях. Для отдельного модуля с правилами импортируйте `{ Selection }` из `@foldy/frame/selection`. Примените `Selection.withOptics` к схеме Effect и выберите поле через `Offer.optic($ => $.price)`. [Выбор и обновление цен](https://avytheone.github.io/foldy/ru/docs/examples/frame/optics/).
+
 ## Выберите результат
 
 - `Frame.collect` возвращает все строки. Если ответ длиннее `maxRows`, вы получите ошибку. [Предпросмотр и сбор целиком](https://avytheone.github.io/foldy/ru/docs/results/).

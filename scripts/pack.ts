@@ -88,6 +88,12 @@ try {
     },
   }))
   execFileSync("tsc", ["--project", config], { stdio: "inherit" })
+  // Loading the root entry point also exposes adapter types to the compiler.
+  // A standalone schema module must be able to name all its types on its own.
+  await copyFile("packages/frame/test/selection-api.types.ts", join(staging, "selection.ts"))
+  const selectionConfig = join(staging, "tsconfig.selection.json")
+  await writeFile(selectionConfig, JSON.stringify({ extends: "./tsconfig.json", include: ["selection.ts"] }))
+  execFileSync("tsc", ["--project", selectionConfig], { stdio: "inherit" })
   for (const pkg of packages) {
     execFileSync("npm", ["pack", "--ignore-scripts", "--loglevel=error", "--pack-destination", output], {
       cwd: join(modules, pkg), stdio: "inherit",

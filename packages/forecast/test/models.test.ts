@@ -12,6 +12,20 @@ import { options, table } from "./fixtures.ts"
 const forecast = { horizon: 11, confidence: 0.8 }
 
 layer(Frame.local)("Forecast model lifecycle", it => {
+  it.effect("field selectors reuse ordinary bindings without requiring the rest of the record", () => Effect.gen(function*() {
+    const Receipt = Schema.Struct({ day: Schema.Int, copies: Schema.Int, title: Schema.String })
+    const day = Frame.field(Receipt, "day")
+    const copies = Frame.field(Receipt, "copies")
+    const equivalent = Forecast.SeasonalNaive(LastWeek.id, {
+      ...daily, version: 1, period: 7, time: day.read, value: copies.read,
+    })
+    const model = yield* equivalent.fit(history.pipe(Frame.select(day, copies)))
+    const saved = Schema.encodeSync(equivalent.Fitted)(model)
+    const restored = Schema.decodeSync(LastWeek.Fitted)(saved)
+    const baseline = yield* LastWeek.fit(history)
+    expect(yield* restored.total(forecast)).toEqual(yield* baseline.total(forecast))
+  }))
+
   it.effect("round-trips each declaration without a source or training services", () => Effect.gen(function*() {
     const run = Effect.fnUntraced(function*<I extends string, K extends Method>(
       model: ForecastModel<I, 1, { day: number; copies: number }, K>,

@@ -1,12 +1,14 @@
-import type { Schema } from "effect"
+import type { Schema, Types } from "effect"
 import { dual } from "effect/Function"
-import { type Expr, type ExprPhase, type ExprValue, type Fields, makeExpr, makeFields, type SortKey } from "./expr.ts"
+import { type Expr, type ExprPhase, type ExprValue, type Fields, ifElse, makeExpr, makeFields, type SortKey } from "./expr.ts"
+import type { Field, FieldInput, FieldList, FieldRef, FieldSelection, FieldUpdate, FixedFields } from "./field.ts"
 import type { Frame } from "./index.ts"
 import { explainPlan } from "./internal/explain.ts"
 import { expressionNode, type Literal, type Ordered, type WindowNode } from "./internal/expression.ts"
 import { type Merge, type NonEmpty, snapshotNames } from "./internal/options.ts"
 import type { Address, ArithmeticOptions, DropDuplicatesOptions, Float64Extension, Float64Projection, IndexAtom, Operation, Plan, ScopedColumns } from "./internal/plan.ts"
 import { type AnyFrame, type PlanOrTransform, planKey, Query, type Snapshot } from "./internal/query.ts"
+import type { Condition, Matching, Selection } from "./selection.ts"
 import { columnSeries, type Series } from "./series.ts"
 
 const filterKey = Symbol("Frame.Filter")
@@ -148,6 +150,8 @@ export function Filter<const C extends ColumnSchemas>(name: string, options: {
  * @example `shelf.pipe(Frame.where($ => $.copies.lt(3)))`
  */
 export const where: {
+  <K extends string, V>(rule: FieldSelection<K, V>): <A extends Record<K, V>, E, R>(self: Frame<A, E, R>) => Frame<A, E, R>
+  <A extends object>(rule: Condition<A>): <B extends A, E, R>(self: Frame<B, E, R>) => Frame<B, E, R>
   <A extends object>(rule: Predicate<A>): Transform<A>
   <A extends object>(rule: NamedFilter<A>): <B extends A, E, R>(self: Frame<B, E, R>) => Frame<B, E, R>
   <A extends object, E, R>(self: Frame<A, E, R>, rule: Predicate<A>): Frame<A, E, R>
@@ -171,21 +175,76 @@ export const requireValues: {
 
 type Build<A extends object, P> = (fields: Fields<A>) => P
 
-/** Keep exactly the named expressions. Rename a field with `Frame.select($ => ({ album: $.title }))`. */
+type RequiredFields<F extends FieldList> = Types.UnionToIntersection<FieldInput<F[number]>> & object
+type Selected<A, F extends FieldList> = Readonly<Pick<A, Extract<F[number]["name"], keyof A>>>
+
+/** Project fields, apply a reusable selection, or build named expressions. */
 export const select: {
   <A extends object, const P extends Projection>(build: Build<A, P>): Transform<A, Values<P>>
   <A extends object, E, R, const P extends Projection>(self: Frame<A, E, R>, build: Build<A, P>): Frame<Values<P>, E, R>
-} = dual(2, <A extends object, E, R>(self: Frame<A, E, R>, build: Build<A, Projection>) =>
-  transform(self, $ => ({ _tag: "Select", columns: Object.entries(build($)) })))
+  <B extends object, F extends FieldList>(selection: Selection<B, F>):
+    <A extends B & RequiredFields<F>, E, R>(self: Frame<A, E, R>) => Frame<Selected<A, F>, E, R>
+  <B extends object, F extends FieldList, A extends B & RequiredFields<F>, E, R>(
+    self: Frame<A, E, R>, selection: Selection<B, F>
+  ): Frame<Selected<A, F>, E, R>
+  <const F extends FieldList>(...fields: F & FixedFields<F>):
+    <A extends RequiredFields<F>, E, R>(self: Frame<A, E, R>) => Frame<Selected<A, F>, E, R>
+  <const F extends FieldList, A extends RequiredFields<F>, E, R>(
+    self: Frame<A, E, R>, ...fields: F & FixedFields<F>
+  ): Frame<Selected<A, F>, E, R>
+} = dual(args => args[0] instanceof Query, <A extends object, E, R>(
+  self: Frame<A, E, R>, first: Build<A, Projection> | Selection<A, FieldList> | FieldRef, ...rest: FieldRef[]
+) => {
+  if (typeof first === "function") return transform(self, $ => ({ _tag: "Select", columns: Object.entries(first($)) }))
+  let input = self
+  let fields: FieldList
+  if ("_tag" in first) {
+    const { rows } = first
+    input = typeof rows === "function" ? where(self, rows) : applyAddress(self, rows)
+    fields = first.fields
+  } else {
+    fields = [first, ...rest]
+  }
+  const keys = new Set(fields.map(field => field.name))
+  return transform(input, $ => ({ _tag: "Select", columns: Array.from(keys, key => [key, $[key as keyof Fields<A>]]) }))
+})
 
 type Derived<A, P> = Omit<A, keyof P> & Values<P>
 
 /** Add or replace fields. All expressions see the same input. Use another step to reference a new field. */
 export const derive: {
+  <K extends string, V, Out extends V>(build: FieldUpdate<K, V, Out>): <A extends Record<K, V>, E, R>(self: Frame<A, E, R>) =>
+    Frame<Derived<A, Readonly<Record<K, Expr<Out>>>>, E, R>
   <A extends object, const P extends Projection>(build: Build<A, P>): Transform<A, Derived<A, P>>
   <A extends object, E, R, const P extends Projection>(self: Frame<A, E, R>, build: Build<A, P>): Frame<Derived<A, P>, E, R>
 } = dual(2, <A extends object, E, R>(self: Frame<A, E, R>, build: Build<A, Projection>) =>
   transform(self, $ => ({ _tag: "Derive", columns: Object.entries(build($)) })))
+
+type Focus<K extends string, V> = { readonly name: K; readonly over: FieldSelection<K, V>["over"] }
+type UpdateTarget<B extends object, K extends string, V> = FieldSelection<K, V> | Matching<B, readonly [Focus<K, V>]>
+type Change<V> = Parameters<FieldSelection<string, V>["over"]>[0]
+type Updated<A, K extends string, V> = Derived<A, Readonly<Record<K, Expr<V>>>>
+
+/** Change one selected column only where a predicate holds, retaining the entire input row. */
+export const update: {
+  <B extends object, K extends string, V>(target: UpdateTarget<B, K, V>, change: Change<NoInfer<V>>):
+    <A extends B & Record<K, V>, E, R>(self: Frame<A, E, R>) => Frame<Updated<A, K, V>, E, R>
+  <B extends object, K extends string, V, A extends B & Record<K, V>, E, R>(
+    self: Frame<A, E, R>, target: UpdateTarget<B, K, V>, change: Change<NoInfer<V>>
+  ): Frame<Updated<A, K, V>, E, R>
+} = dual(3, <E, R, V extends Literal>(
+  self: Frame<Record<string, V>, E, R>, target: UpdateTarget<Record<string, V>, string, V>, change: Change<V>
+) => {
+  if (typeof target === "function") return derive(self, target.over(change))
+  if (typeof target.rows !== "function" || target.fields.length !== 1) {
+    throw new TypeError("Frame.update requires a predicate and exactly one field")
+  }
+  const key = target.fields[0].name
+  return derive(self, $ => {
+    const value = $[key]!
+    return { [key]: ifElse(target.rows($), change(value), value) }
+  })
+})
 
 /** Choose group keys. Follow with `Frame.summarize` to produce rows. */
 export const groupBy: {
@@ -303,13 +362,19 @@ export function dropDuplicates(...args: [DropBy<readonly string[]>] | [AnyFrame,
   return args.length === 1 ? apply : apply(args[0])
 }
 
-/** Select one expression as a lazy series for `Frame.quantile`. */
+/** Select one field or expression as a lazy series for `Frame.quantile`. */
 export const series: {
   <A extends object, B>(column: (fields: Fields<A>) => Expr<B>): <E, R>(self: Frame<A, E, R>) => Series<B, E, R>
   <A extends object, E, R, B>(self: Frame<A, E, R>, column: (fields: Fields<A>) => Expr<B>): Series<B, E, R>
-} = dual(2, <A extends object, E, R, B>(input: Frame<A, E, R>, column: (fields: Fields<A>) => Expr<B>) => {
+  <S extends object, K extends keyof S & string>(field: Field<S, K>):
+    <A extends Pick<S, K>, E, R>(self: Frame<A, E, R>) => Series<A[K], E, R>
+  <S extends object, K extends keyof S & string, A extends Pick<S, K>, E, R>(
+    self: Frame<A, E, R>, field: Field<S, K>
+  ): Series<A[K], E, R>
+} = dual(2, <A extends object, E, R, B>(input: Frame<A, E, R>, column: ((fields: Fields<A>) => Expr<B>) | FieldRef) => {
   const plan = input[planKey]
-  return columnSeries(plan, column(makeFields<A>(plan.scope)))
+  const fields = makeFields<A>(plan.scope)
+  return columnSeries(plan, typeof column === "function" ? column(fields) : fields[column.name as keyof Fields<A>])
 })
 
 /** Restrict the input to subsequent steps to at most this many rows. This changes the plan. */

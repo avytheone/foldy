@@ -50,13 +50,17 @@ export function unsupported(operation: string): never {
   throw new Frame.UnsupportedOperation({ operation })
 }
 
-export function addName(names: Set<string>, name: string, operation: string): void {
+export function validateName(name: string, operation: string): void {
   if (typeof name !== "string" || name.length === 0) invalid(`${operation} requires non-empty column names`)
-  if (names.has(name)) invalid(`${operation} repeats column ${JSON.stringify(name)}`)
   // col() interprets these names as selectors; toRecords() needs ordinary JS property names.
   if (name === "*" || (name.startsWith("^") && name.endsWith("$")) || name === "__proto__"
     || name.includes("\0") || !name.isWellFormed()) {
     unsupported(`Polars column name ${JSON.stringify(name)}`)
   }
+}
+
+export function addName(names: Set<string>, name: string, operation: string): void {
+  validateName(name, operation)
+  if (names.has(name)) invalid(`${operation} repeats column ${JSON.stringify(name)}`)
   names.add(name)
 }

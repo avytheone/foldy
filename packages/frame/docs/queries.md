@@ -62,6 +62,8 @@ console.log(Frame.explain(records))
 
 Both frames preserve their extra fields. The name appears in the plan. [Run the catalog example](../examples/catalog.ts) to combine a named filter with a display fallback.
 
+To reuse a condition across calculations, try [field optics and selections](optics.md). A rule such as `Selection.where(Offer, $ => $.copies.gt(100)).select(price)` picks prices by stock level. Pass it to `Frame.select` to read them or `Frame.update` to change them while keeping every row.
+
 ## Pick rows by label or position
 
 In [indexing.ts](../examples/indexing.ts), `Frame.indexBy("title").loc(["Mono", "Relay", "Mono"])` requests three labels in that order. A repeated label repeats **all** its matches. A missing label fails the request. For editions, use `Frame.indexBy("title", "year").loc([["Mono", 2024]])`. The index describes lookup keys without creating a physical database index.

@@ -1,0 +1,100 @@
+---
+import Cover from "../components/Cover.astro"
+import type { Language } from "../docs/routes.ts"
+import { markdowns, offers } from "./data.ts"
+import Scrubber from "./Scrubber.astro"
+
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const steps = markdowns.flat().map(({ minPrice, minCopies, selected, revised }) => ({
+  minPrice, minCopies,
+  count: selected.length,
+  rows: offers.map(({ title, price }, i) => ({
+    selected: selected.find(row => row.title === title)?.price ?? "—",
+    revised: revised[i]!.price ?? "null",
+    changed: revised[i]!.price !== price,
+  })),
+}))
+const start = steps.find(step => step.minPrice === 20 && step.minCopies === 1)!
+---
+<figure class="lab stat-lab optics" data-optics={JSON.stringify(steps)}>
+  <Scrubber {lang} id="offer-price" label={en ? "Minimum price" : "Цена от"}
+    min={steps[0]!.minPrice} max={steps.at(-1)!.minPrice} value={start.minPrice}/>
+  <Scrubber {lang} id="offer-copies" label={en ? "Minimum stock" : "Остаток от"}
+    min={steps[0]!.minCopies} max={steps.at(-1)!.minCopies} value={start.minCopies}/>
+  <table>
+    <thead><tr>
+      <th scope="col">{en ? "Album" : "Альбом"}</th>
+      <th scope="col">{en ? "Stock" : "Остаток"}</th>
+      <th scope="col">{en ? "Price" : "Цена"}</th>
+      <th scope="col"><code>select</code></th>
+      <th scope="col"><code>update</code></th>
+    </tr></thead>
+    <tbody>{offers.map((offer, i) => <tr>
+      <th scope="row"><span><Cover title={offer.title} small/>{offer.title}</span></th>
+      <td>{offer.copies}</td>
+      <td>{offer.price ?? "null"}</td>
+      <td data-selected>{start.rows[i]!.selected}</td>
+      <td data-changed={String(start.rows[i]!.changed)}>{start.rows[i]!.revised}</td>
+    </tr>)}</tbody>
+    <tfoot><tr aria-live="polite" aria-atomic="true">
+      <th scope="row" colspan="2">{en ? "Rows" : "Строк"}</th>
+      <td>{offers.length}</td>
+      <td data-count>{start.count}</td>
+      <td>{start.rows.length}</td>
+    </tr></tfoot>
+  </table>
+  <figcaption>{en
+    ? "A dash marks a row left out by select. The price of Dunes is unknown and stays null in the updated catalog."
+    : "Прочерк означает, что select исключил строку. У Dunes цена неизвестна. В обновлённом каталоге она остаётся null."}</figcaption>
+</figure>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>("[data-optics]")) {
+    const steps: {
+      minPrice: number; minCopies: number; count: number
+      rows: { selected: number | string; revised: number | string; changed: boolean }[]
+    }[] = JSON.parse(lab.dataset.optics!)
+    const price = lab.querySelector<HTMLInputElement>("#offer-price")!
+    const copies = lab.querySelector<HTMLInputElement>("#offer-copies")!
+    const rows = lab.querySelectorAll("tbody tr")
+    lab.addEventListener("input", () => {
+      const step = steps.find(s => s.minPrice === price.valueAsNumber && s.minCopies === copies.valueAsNumber)!
+      rows.forEach((row, i) => {
+        const values = step.rows[i]!
+        row.querySelector("[data-selected]")!.textContent = String(values.selected)
+        const cell = row.querySelector<HTMLElement>("[data-changed]")!
+        cell.textContent = String(values.revised)
+        cell.dataset.changed = String(values.changed)
+      })
+      lab.querySelector("[data-count]")!.textContent = String(step.count)
+    })
+  }
+</script>
+<style>
+  .optics :global(.scrubber label) { justify-content: space-between; min-width: 10em }
+  .optics table { display: table; margin: 0; color: var(--ink) }
+  .optics :is(th, td) { min-width: 0; vertical-align: middle; text-align: center; padding: 8px 0; border-color: #cdd1e8 }
+  .optics th:first-child { text-align: left }
+  .optics th span { display: flex; align-items: center; gap: 12px }
+  .optics th :global(svg) { width: 42px; height: 42px }
+  .optics td, .optics code { font: 520 17px/1.5 var(--mono); background: none; padding-inline: 0 }
+  .optics td { width: 17% }
+  .optics code { font-size: 15px }
+  .optics [data-changed="true"] { font-weight: 720; color: var(--blue); background: white }
+  .optics tfoot :is(th, td) { padding-bottom: 0; font-weight: 650; border: 0 }
+  @container (max-width: 455px) {
+    .optics td, .optics th { font-size: 14px }
+    .optics code { font-size: 13px }
+    .optics th span { gap: 6px }
+    .optics th :global(svg) { width: 26px; height: 26px }
+  }
+  @container (max-width: 335px) {
+    .optics th { font-size: 12px }
+    .optics code { font-size: 12px }
+  }
+  @container (max-width: 289px) {
+    .optics th :global(svg) { display: none }
+    .optics td:nth-last-child(-n+2) { width: 20.5% }
+  }
+</style>

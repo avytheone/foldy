@@ -5,6 +5,7 @@ import Feed from "./Feed.astro"
 import Join from "./Join.astro"
 import Layers from "./Layers.astro"
 import Shelf from "./Shelf.astro"
+import Optics from "./Optics.astro"
 import Scenario from "./Scenario.astro"
 import LiveStock from "./LiveStock.astro"
 import Snapshot from "./Snapshot.astro"
@@ -32,6 +33,7 @@ const { slug, lang } = Astro.props
   <code>Frame.collect</code>
 </button>}
 {slug === "start" && <Shelf {lang}/>}
+{slug === "optics" && <Optics {lang}/>}
 {slug === "reactivity" && <Scenario {lang}/>}
 {slug === "live-stock" && <LiveStock {lang}/>}
 {slug === "combine" && <Join {lang}/>}

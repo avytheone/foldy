@@ -1,7 +1,7 @@
 import { Frame } from "@foldy/frame"
 import { expressionNode, Float64Moments, floatUnits, fromUnits, validateMembership, validateMoment, type MomentSpec, type ScalarNode } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
-import { canBeNaN, checkPhysicalTypes, invalid, numberTypes, unsupported, type Checks, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
+import { canBeNaN, checkPhysicalTypes, invalid, numberTypes, unsupported, validateName, type Checks, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
 
 const comparison = { eq: "eq", gt: "gt", gte: "gtEq", lt: "lt", lte: "ltEq" } as const
 
@@ -9,16 +9,19 @@ export function nodeOf(expression: { readonly [expressionNode]: ScalarNode }): S
   return expression?.[expressionNode] ?? invalid("Expected a Frame expression")
 }
 
-function fieldName(node: Extract<ScalarNode, { _tag: "Field" }>, input: Shape): string {
+function column(node: Extract<ScalarNode, { _tag: "Field" }>, input: Shape): Scalar {
+  const path: string[] = []
   let field = node
   while (true) {
     if (field.scope !== input.scope) invalid(`Field ${JSON.stringify(field.key)} belongs to a different frame`)
     if (field.parent === undefined) break
+    validateName(field.key, "struct")
+    path.push(field.key)
     field = field.parent
   }
   if (!input.names.has(field.key)) invalid(`Unknown column ${JSON.stringify(field.key)}`)
-  if (node.parent !== undefined) unsupported("nested fields")
-  return input.bindings?.get(field.key) ?? field.key
+  const root = input.bindings?.get(field.key) ?? field.key
+  return { row: true, make: () => path.reduceRight((expr, key) => expr.struct.field(key), pl.col(root)) }
 }
 
 function nullPredicate(): pl.Expr {
@@ -186,8 +189,7 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
   switch (node?._tag) {
     case "Field": {
       if (phase === "group") invalid(`Field ${JSON.stringify(node.key)} must be aggregated in a group expression`)
-      const name = fieldName(node, input)
-      return { make: () => pl.col(name), row: true }
+      return column(node, input)
     }
     case "Literal": {
       const { value } = node

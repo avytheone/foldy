@@ -63,6 +63,13 @@ it.each(["list", "fixed", "nested"] as const)("rejects signed Int64 inside %s", 
   await failure(Frame.collect(projected), "value")
 })
 
+it("checks the physical type of the leaf after reading a struct field", async () => {
+  const items = source.pipe(Frame.select($ => ({ items: $.nested.items })))
+  await failure(Frame.collect(items), "items")
+  const safe = source.pipe(Frame.select($ => ({ items: $.safe.Int64 })))
+  expect(await run(Frame.collect(safe))).toEqual(values.map(value => ({ items: [value] })))
+})
+
 it.each(["limit", "preview"] as const)("checks the output schema even with a zero-row %s", async bound => {
   const output = bound === "limit"
     ? Frame.collect(signed.pipe(Frame.limit(0)), { maxRows: 0 })

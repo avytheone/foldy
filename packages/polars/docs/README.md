@@ -55,6 +55,7 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 | --- | --- |
 | Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Frame.indexBy(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
 | Columns | `select`, `derive`, compatible branches of `Frame.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
+| Struct fields | Read paths such as `$.offer.price` or [`price.read($.offer)`](../../frame/docs/optics.md). A null parent gives null. Physical paths are resolved at execution. Project a leaf before updating it as a top-level column. |
 | Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Frame.ratio` in summaries returns null for zero. |
 | Transformations | `sqrt`, `log` and `exp` on numeric row expressions. To transform a summary, add a subsequent projection. |
 | Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` and `correlation` with or without `groupBy`. |

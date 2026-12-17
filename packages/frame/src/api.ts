@@ -1,7 +1,8 @@
-export { fromRows, fromEffect, fromStream } from "./source.ts"
+export { fromRows, fromEffect, fromStream, vary } from "./source.ts"
+export { field, type Field, type FieldSelection, type FieldUpdate } from "./field.ts"
 export {
   Filter, where, requireValues, orderBy, slice, takeAt, indexBy, dropDuplicates,
-  select, derive, groupBy, summarize, window, distinct, series, withArithmetic, limit, explain,
+  select, derive, update, groupBy, summarize, window, distinct, series, withArithmetic, limit, explain,
   type Materialized, type Row, type Error, type Services, type Transform, type Grouped,
 } from "./frame.ts"
 export { literal, ifElse, ratio, type Expr, type ExprPhase, type Fields, type SortKey } from "./expr.ts"

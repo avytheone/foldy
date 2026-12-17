@@ -44,9 +44,13 @@ test("fit, score and summarize on Parquet without changing executors", async () 
       expect(descriptive.variance).toBeCloseTo(reference.shape.variance, 10)
       const association = yield* Stats.correlation(source, { x: $ => $.x, y: $ => $.y })
       expect(association.coefficient).toBeCloseTo(reference.association["two-sided"].pearson[0]!, 10)
-      const interval = yield* source.pipe(Stats.bootstrapMean({ value: $ => $.x, clusterBy: $ => $.q }))
-      const expected = yield* Stats.bootstrapMean(data, { value: row => row.x, clusterBy: row => row.q })
+      const Sample = Schema.Struct({ x: Schema.Number, q: Schema.Number })
+      const selectors = { value: Frame.field(Sample, "x").read, clusterBy: Frame.field(Sample, "q").read }
+      const interval = yield* source.pipe(Stats.bootstrapMean(selectors))
+      const expected = yield* Stats.bootstrapMean(data, selectors)
       expect(interval).toMatchObject({ ...expected, clusters: 5, n: 12 })
+      const local = yield* Stats.bootstrapMean(Frame.fromRows(data), selectors).pipe(Effect.provide(Frame.local))
+      expect(local).toEqual(interval)
       class Profile extends Stats.Pca("test/parquet/Profile", {
         version: 1, requires: { x: Schema.Number, y: Schema.Number }, trainOnly: { id: Schema.String },
         rowOrder: ["id"], columns: $ => ({ a: $.x, b: $.y }), axes: ["first"], maxRows: 12,
