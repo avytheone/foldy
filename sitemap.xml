@@ -5,6 +5,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/start/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/order/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/queries/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/optics/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/aggregation/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/combine/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/window/</loc></url>
@@ -18,6 +19,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/io/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/csv/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/destinations/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/polars/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/stats/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/distributions/</loc></url>
@@ -44,6 +46,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/restock/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/delivery/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/catalog/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/examples/frame/optics/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/concat/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/groups/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/indexing/</loc></url>
@@ -58,6 +61,7 @@
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/layers/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/live-stock/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/snapshot/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/docs/examples/io/parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/docs/examples/frame/quantile/</loc></url>
@@ -92,6 +96,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/start/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/order/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/queries/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/optics/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/aggregation/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/combine/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/window/</loc></url>
@@ -105,6 +110,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/io/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/csv/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/destinations/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/polars/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/stats/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/distributions/</loc></url>
@@ -131,6 +137,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/restock/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/delivery/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/catalog/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/optics/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/concat/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/indexing/</loc></url>
@@ -145,6 +152,7 @@
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/layers/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/live-stock/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/snapshot/</loc></url>
+<url><loc>https://avytheone.github.io/foldy/ru/docs/examples/io/parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/</loc></url>
 <url><loc>https://avytheone.github.io/foldy/ru/docs/examples/frame/quantile/</loc></url>

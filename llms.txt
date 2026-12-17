@@ -7,7 +7,10 @@ All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior 
 All Foldy libraries share one version. We use 0.0.* for local builds. The first npm release will be 0.1.0.
 
 With TypeScript and Effect 4, use `import { Frame } from "@foldy/frame"` for all query operations and types.
-Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for in-memory rows).
+Build lazy queries with Frame.where, Frame.derive and Frame.select. Follow Frame.groupBy with Frame.summarize and aggregates such as Frame.sum. Run Frame.collect with an executor (Frame.local for arrays, effects and streams).
+Use `import { Selection } from "@foldy/frame/selection"` for standalone rules. With Offer = Schema.Struct(fields).pipe(Selection.withOptics), Offer.optic("price") and Offer.optic($ => $.price) return a typed field. Frame.field also accepts a plain struct.
+Use Selection.where(Offer, predicate).select(price) to choose one field on matching rows. Frame.select(choice) reads it. Frame.update(choice, change) retains all other cells. Selection.slice and Selection.takeAt support positional reads. Use field.read in selectors and field.lens with Frame.vary for in-memory scenarios.
+Use `import { Parquet } from "@foldy/io"` for trusted local files. `Parquet.scan<Row>(path, columns)` declares a `file.parquet` source. Provide Polars.layerReadOnly to read or Polars.layer for `Frame.write(plan, Parquet.target(output))`.
 Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.
 
 - [Repository and local setup](https://github.com/avytheone/foldy)
@@ -16,8 +19,8 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 ## Packages and integrations
 
 - [@foldy/frame](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) — typed queries, expressions, joins, groups, windows, streaming and snapshots.
-- [@foldy/io](https://avytheone.github.io/foldy/docs/api/#Source.csv) — CSV and JSON Lines with Effect Schema, file paths and byte streams.
-- [@foldy/polars](https://avytheone.github.io/foldy/docs/api/#Polars.scanParquet) — native Parquet scans and writes.
+- [@foldy/io](https://avytheone.github.io/foldy/docs/api/#Source.csv) — CSV and JSON Lines with Effect Schema, byte streams, [Parquet scans](https://avytheone.github.io/foldy/docs/api/#Parquet.scan) and [write targets](https://avytheone.github.io/foldy/docs/api/#Parquet.target).
+- [@foldy/polars](https://avytheone.github.io/foldy/docs/api/#Polars.layer) — native executor for Parquet queries and writes.
 - [@foldy/stats](https://avytheone.github.io/foldy/docs/stats-api/) — distributions, statistical tests, correlations, bootstrap, regression, diagnostics and PCA.
 - [@foldy/forecast](https://avytheone.github.io/foldy/docs/forecast-api/) — regular time series, benchmarks, additive smoothing, ARIMA and rolling-origin backtests. Demand.fit(history) trains a declaration. Use model.predict({ horizon: 7 }) for a local frame or model.total({ horizon: 7 }) for a sum with its own interval.
 - [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/api/#Atom.runtime) — update a query or prediction when inputs change or a write succeeds.
@@ -30,6 +33,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 ## Working with rows
 
 - [Rows and expressions](https://avytheone.github.io/foldy/docs/queries/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/queries.md))
+- [Field optics and selections](https://avytheone.github.io/foldy/docs/optics/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/optics.md))
 - [Groups and quantiles](https://avytheone.github.io/foldy/docs/aggregation/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/aggregation.md))
 - [Join, concat and diff](https://avytheone.github.io/foldy/docs/combine/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/combine.md))
 - [Window functions](https://avytheone.github.io/foldy/docs/window/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/window.md))
@@ -49,6 +53,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Read JSON Lines](https://avytheone.github.io/foldy/docs/io/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/io/docs/README.md))
 - [Read CSV](https://avytheone.github.io/foldy/docs/csv/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/io/docs/csv.md))
 - [Write CSV and JSONL](https://avytheone.github.io/foldy/docs/destinations/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/io/docs/destinations.md))
+- [Plan a Parquet query](https://avytheone.github.io/foldy/docs/parquet/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/io/docs/parquet.md))
 - [Polars and Parquet](https://avytheone.github.io/foldy/docs/polars/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/polars/docs/README.md))
 
 ## Statistics
@@ -89,6 +94,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [How much will the order cost?](https://avytheone.github.io/foldy/docs/examples/frame/restock/) ([frame/examples/restock.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/restock.ts))
 - [Check the delivery](https://avytheone.github.io/foldy/docs/examples/frame/delivery/) ([frame/examples/delivery.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/delivery.ts))
 - [Clean up the catalog](https://avytheone.github.io/foldy/docs/examples/frame/catalog/) ([frame/examples/catalog.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/catalog.ts))
+- [Which price tags need changing?](https://avytheone.github.io/foldy/docs/examples/frame/optics/) ([frame/examples/optics.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/optics.ts))
 - [Reconcile a late upload](https://avytheone.github.io/foldy/docs/examples/frame/concat/) ([frame/examples/concat.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/concat.ts))
 - [What share of sales came from members?](https://avytheone.github.io/foldy/docs/examples/frame/groups/) ([frame/examples/groups.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/groups.ts))
 - [Find a requested title](https://avytheone.github.io/foldy/docs/examples/frame/indexing/) ([frame/examples/indexing.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/indexing.ts))
@@ -103,6 +109,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 - [Run with a disconnected till](https://avytheone.github.io/foldy/docs/examples/frame/layers/) ([frame/examples/layers.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/layers.ts))
 - [Refresh a live stock list](https://avytheone.github.io/foldy/docs/examples/frame/live-stock/) ([frame/examples/live-stock.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/live-stock.ts))
 - [Get two consistent answers](https://avytheone.github.io/foldy/docs/examples/frame/snapshot/) ([frame/examples/snapshot.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/snapshot.ts))
+- [Plan a Parquet report](https://avytheone.github.io/foldy/docs/examples/io/parquet/) ([io/examples/parquet.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/io/examples/parquet.ts))
 - [Move the report to Parquet](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) ([polars/examples/parquet-report.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/polars/examples/parquet-report.ts))
 - [Save totals inside Polars](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) ([polars/examples/write-parquet.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/polars/examples/write-parquet.ts))
 - [How long do deliveries take?](https://avytheone.github.io/foldy/docs/examples/frame/quantile/) ([frame/examples/quantile.ts](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/examples/quantile.ts))
