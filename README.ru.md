@@ -107,6 +107,7 @@ console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
 | Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/forecast-api/) | Примеры |
 | --- | --- | --- |
 | [Заказ на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/) | Среднее, наивный прогноз, дрейф, скользящее среднее и повтор цикла | [relay.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/relay/) |
+| [Оптики во временном ряду](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.series) | Одни и те же поля дня и продаж для выборки, сводки и прогноза | [week-11.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/week-11/) |
 | [Сглаживание](https://avytheone.github.io/foldy/ru/docs/smoothing/) | Уровень, тренд, затухание и сезонность | [components.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/components/) |
 | [Изменения и ошибки](https://avytheone.github.io/foldy/ru/docs/arima/) | Несезонная ARIMA и автокорреляция ошибок | [changes.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/changes/) |
 | [Проверка прогноза](https://avytheone.github.io/foldy/ru/docs/backtesting/) | Ошибки по горизонтам и итогам, MAE, RMSE, MASE и покрытие | [backtest.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |

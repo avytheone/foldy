@@ -54,10 +54,12 @@ export interface Testable<A extends object> {
   readonly backtest: <E, R>(frame: Frame<A, E, R>, options: BacktestOptions) => Analysis<Backtest, E, R>
 }
 
-export const backtest: {
+export interface BacktestMethod {
   <A extends object>(model: Testable<A>, options: BacktestOptions): <E, R>(frame: Frame<A, E, R>) => Analysis<Backtest, E, R>
   <A extends object, E, R>(frame: Frame<A, E, R>, model: Testable<A>, options: BacktestOptions): Analysis<Backtest, E, R>
-} = dual(3, <A extends object, E, R>(frame: Frame<A, E, R>, model: Testable<A>, options: BacktestOptions) =>
+}
+
+export const backtest: BacktestMethod = dual(3, <A extends object, E, R>(frame: Frame<A, E, R>, model: Testable<A>, options: BacktestOptions) =>
   model.backtest(frame, options))
 
 function score() {

@@ -1,20 +1,17 @@
 import type { Frame } from "@foldy/frame"
 import { type ColumnSchemas, rowExpressionScope, type RequiredColumns, selectFloat64 } from "@foldy/frame/adapter"
-import { calculation, fail, fingerprint, orderedSeries, readSample, selecting } from "@foldy/stats/adapter"
+import { calculation, column, fail, fingerprint, orderedSeries, readSample } from "@foldy/stats/adapter"
 import { Effect } from "effect"
-import type { SeriesOptions, Specification } from "../options.ts"
+import type { SeriesInput, Specification } from "../options.ts"
 
 export type History = ReturnType<typeof orderedSeries>
 
-export function prepare<C extends ColumnSchemas>(options: SeriesOptions<C>, spec: Specification) {
+export function prepare<C extends ColumnSchemas>(options: SeriesInput<C>, spec: Specification) {
   const { step = 1, maxRows, requires } = options
   if (!(Number.isFinite(step) && step > 0)) fail("InvalidArgument", "step must be finite and positive")
-  if (typeof options.time !== "function" || typeof options.value !== "function") {
-    fail("InvalidArgument", "Expected time and value selectors")
-  }
   const { scope, fields } = rowExpressionScope<RequiredColumns<C>>()
-  const time = selecting("time", () => options.time(fields))
-  const value = selecting("value", () => options.value(fields))
+  const time = column(options.time, fields, "time")
+  const value = column(options.value, fields, "value")
   const projection = { scope, entries: [["time", time], ["value", value]] } as const
   const bindings = fingerprint(projection, requires, {}, { configuration: spec })
   const limits = { missing: "fail" as const, ...(maxRows === undefined ? {} : { maxRows }) }

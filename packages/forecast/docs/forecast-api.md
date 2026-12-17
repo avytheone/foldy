@@ -6,11 +6,11 @@ Import `Forecast` from `@foldy/forecast` and `StatsError` from `@foldy/stats`. S
 
 ## Declare one regular series
 
-Write `class Demand extends Forecast.HoltWinters(id, options) {}`. Every constructor takes a unique nonempty string ID and an options object with `version` (positive integer), `requires` (schema map of decoded inputs), `time`, `value`, optional `step` (positive number, default 1) and optional `maxRows`. Both selectors return numeric row expressions. A missing cell fails the fit. Use a new version when the units or interpretation change.
+Write `class Demand extends Forecast.HoltWinters(id, options) {}`. Every constructor takes a unique nonempty string ID and an options object with `version` (positive integer), `requires` (schema map of decoded inputs), `time`, `value`, optional `step` (positive number, default 1) and optional `maxRows`. Missing cells stop training and backtesting. Use a new version when the units or interpretation change.
 
 | Constructor | Additional options | Forecast and minimum history |
 | --- | --- | --- |
-| `Forecast.series` | `{ requires, time, value, step?, maxRows? }` | Typed input settings to spread into several declarations. [relay.ts](../examples/relay.ts) |
+| `Forecast.series` | `{ requires, time, value, step?, maxRows? }` | Share numeric field optics and selectors between models. [Fields](../examples/week-11.ts) · [Selectors](../examples/relay.ts) |
 | `Forecast.Mean` | None | Historical mean. At least one row. |
 | `Forecast.Naive` | None | Last observation. At least one row. |
 | `Forecast.Drift` | None | Last observation plus average change times horizon. At least two rows. |
@@ -20,6 +20,14 @@ Write `class Demand extends Forecast.HoltWinters(id, options) {}`. Every constru
 | `Forecast.Holt` | `alpha?, beta?, damping?` | Smoothed level and slope, initialized at the second value with the first difference. At least three rows. |
 | `Forecast.HoltWinters` | `period, alpha?, beta?, gamma?, damping?` | Additive seasonality, level and slope. At least `2 × period + 1` rows. [components.ts](../examples/components.ts) |
 | `Forecast.Arima` | `order: [p, d, q], constant?` | Nonseasonal conditional least squares. At least `d + 2p + q + Number(constant) + 1` rows. [changes.ts](../examples/changes.ts) |
+
+## Fields and selectors
+
+All nine constructors accept the same series inputs as `Forecast.series`. Pass a numeric [field optic](../../frame/docs/optics.md) to either role. For example, `const daily = Forecast.series({ requires: Sale.fields, time: day, value: copies })` keeps both fields available for reuse. Pass `daily.value` to `Stats.describe` or select a training window with `daily.time.when(t => t.lte(70))`. [Week 11 example](../examples/week-11.ts).
+
+Mix fields with expressions such as `time: day, value: $ => $.copies.mul(2)`. Existing callbacks and `copies.read` work as before. Each field must match a decoded column in `requires`. If your source schema also has unrelated columns, list only the required schemas there. Switching between `copies`, `copies.read` and `$ => $.copies` preserves the snapshot binding for that column.
+
+Use `SeriesInput<typeof Sale.fields>` to annotate options that accept either form. With `satisfies SeriesInput<typeof Sale.fields>`, TypeScript retains the individual field types. `SeriesOptions<C>` keeps both selectors callable.
 
 ## Fit, save and predict
 

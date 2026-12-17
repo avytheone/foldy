@@ -84,6 +84,8 @@ On an ordinary record, `price.read(row)` returns the value. On the query's `$`, 
 
 Pass a field directly to `Stats.describe(price)` or `Stats.correlation({ x: price, y: copies })`. Save these analyses alongside the selection and run them after `Frame.select`. [In-stock prices example](../../stats/examples/offer-prices.ts).
 
+For regular sales data, use `Forecast.series({ requires: Sale.fields, time: day, value: copies })`. The [week 11 example](../../forecast/examples/week-11.ts) selects the training period with `day` and uses `copies` for both a summary and a forecast.
+
 Here the same [bootstrap](../../stats/docs/resampling.md) options work on an array and a frame.
 
 ```ts

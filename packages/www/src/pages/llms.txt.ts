@@ -23,6 +23,7 @@ export const GET: APIRoute = () => {
     'Use `import { Parquet } from "@foldy/io"` for trusted local files. `Parquet.scan<Row>(path, columns)` declares a `file.parquet` source. Provide Polars.layerReadOnly to read or Polars.layer for `Frame.write(plan, Parquet.target(output))`.',
     "Pass field optics directly to Stats.describe(price), Stats.correlation({ x: price, y: copies }) and named maps such as predictors: { price }. Use Frame.select(selection) before analysis. Existing selectors and field.read are supported.",
     "Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.",
+    "Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nine forecast constructors accept numeric field optics, selectors or a mix. Use Frame.select before training to set a cutoff. Keep time keys unique and evenly spaced.",
     "",
     `- [Repository and local setup](${github})`,
     `- [Russian guides](${project.origin + url("ru", "docs")})`,

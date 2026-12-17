@@ -107,6 +107,7 @@ Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns a
 | Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/forecast-api/) | Examples |
 | --- | --- | --- |
 | [Order for a week](https://avytheone.github.io/foldy/docs/forecast/) | Mean, naive, drift, moving average and seasonal naive forecasts | [relay.ts](https://avytheone.github.io/foldy/docs/examples/forecast/relay/) |
+| [Fields in a time series](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.series) | Share the same time and sales fields across a selection, a summary and a forecast | [week-11.ts](https://avytheone.github.io/foldy/docs/examples/forecast/week-11/) |
 | [Smoothing](https://avytheone.github.io/foldy/docs/smoothing/) | Level, trend, damping and seasonality | [components.ts](https://avytheone.github.io/foldy/docs/examples/forecast/components/) |
 | [Changes and errors](https://avytheone.github.io/foldy/docs/arima/) | Nonseasonal ARIMA and forecast error autocorrelation | [changes.ts](https://avytheone.github.io/foldy/docs/examples/forecast/changes/) |
 | [Backtesting](https://avytheone.github.io/foldy/docs/backtesting/) | Point and total errors, MAE, RMSE, MASE and interval coverage | [backtest.ts](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |

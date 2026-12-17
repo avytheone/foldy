@@ -64,6 +64,38 @@ Now run the [complete example](../examples/relay.ts) using all 84 days. Week 13 
 bun packages/forecast/examples/relay.ts
 ```
 
+## Stop at the end of week 10
+
+The register already contains week 11. To reproduce the Sunday decision, cut the history off at day 70. Keep days with zero sales so that Saturday stays Saturday. The [same two fields](../../frame/docs/optics.md) can select the rows, describe daily sales and train the model.
+
+```ts
+import { Forecast } from "@foldy/forecast"
+import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
+import { Stats } from "@foldy/stats"
+import { Effect, Schema } from "effect"
+
+const Sale = Schema.Struct({ day: Schema.Int, copies: Schema.Int }).pipe(Selection.withOptics)
+const day = Sale.optic("day")
+const copies = Sale.optic($ => $.copies)
+const daily = Forecast.series({ requires: Sale.fields, time: day, value: copies })
+const throughSunday = Selection.where(day.when(t => t.lte(70))).select(day, copies)
+class Weekly extends Forecast.SeasonalNaive("lesson/Weekly", { ...daily, version: 1, period: 7 }) {}
+
+const sales = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
+const history = Frame.fromRows(sales.map((copies, i) => ({ day: i + 64, copies })))
+const sample = history.pipe(Frame.select(throughSunday))
+const program = Effect.gen(function*() {
+  const summary = yield* sample.pipe(Stats.describe(daily.value))
+  const model = yield* sample.pipe(Forecast.fit(Weekly))
+  const week = yield* model.total({ horizon: 7 })
+  return { days: summary.n, expected: week.prediction }
+})
+console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+```
+
+Only the **seven days** of week 10 enter the calculation. The forecast for week 11 is **33 copies**. The store actually sold 35. [Run the same selection on all 12 weeks](../examples/week-11.ts) to train on 70 days and share one snapshot between the summary and forecast.
+
 ## Keep the calendar intact
 
 - `time` and `value` select numeric expressions. Foldy sorts the rows and checks that every key is unique and evenly spaced. With consecutive day numbers, `step` defaults to 1. Use 7 for observations seven days apart, or encode calendar months as consecutive month numbers.

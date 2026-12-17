@@ -8,7 +8,7 @@ import { prepare } from "./internal/series.ts"
 import { forecastCodec, type ForecastSnapshot } from "./internal/snapshot.ts"
 import type { Parameters, Trained } from "./internal/state.ts"
 import { train } from "./internal/train.ts"
-import { type Method, type Methods, type PredictOptions, type SeriesOptions, type Specification, specification } from "./options.ts"
+import { type Method, type Methods, type PredictOptions, type SeriesInput, type Specification, specification } from "./options.ts"
 import { type ForecastTotal, predict, type Prediction, total } from "./predict.ts"
 
 export interface FittedForecast<I extends string, V extends number, K extends Method> extends Trained {
@@ -26,20 +26,20 @@ export interface ForecastModel<I extends string, V extends number, A extends obj
   readonly total: (options: PredictOptions) => Effect.Effect<ForecastTotal, StatsError, Current<FittedForecast<I, V, K>>>
 }
 
-export interface Constructor<K extends Method> {
+export interface ForecastConstructor<K extends Method> {
   <const I extends string, const V extends number, const C extends ColumnSchemas>(
-    id: I, options: SeriesOptions<C> & Methods[K] & { readonly version: V },
+    id: I, options: SeriesInput<C> & Methods[K] & { readonly version: V },
   ): ForecastModel<I, V, RequiredColumns<C>, K>
 }
 
-export function model<K extends Method>(method: K): Constructor<K> {
+export function model<K extends Method>(method: K): ForecastConstructor<K> {
   return function<const I extends string, const V extends number, const C extends ColumnSchemas>(
-    id: I, options: SeriesOptions<C> & Methods[K] & { readonly version: V },
+    id: I, options: SeriesInput<C> & Methods[K] & { readonly version: V },
   ): ForecastModel<I, V, RequiredColumns<C>, K> {
     type A = RequiredColumns<C>
     type M = FittedForecast<I, V, K>
     const identity = [id, options.version] as const
-    const settings = { ...options, method } as Specification & SeriesOptions<C>
+    const settings = { ...options, method } as Specification & SeriesInput<C>
     const input = settings.method === "arima" && Array.isArray(settings.order)
       ? { ...settings, order: [...settings.order] as typeof settings.order } : settings
     const build = () => {

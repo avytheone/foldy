@@ -84,6 +84,8 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 Передайте поле прямо в `Stats.describe(price)` или `Stats.correlation({ x: price, y: copies })`. Такие расчёты можно сохранить рядом с выборкой и применять после `Frame.select`. [Пример с ценами в наличии](../../../stats/examples/offer-prices.ts).
 
+Для регулярного ряда продаж задайте `Forecast.series({ requires: Sale.fields, time: day, value: copies })`. В [примере с 11-й неделей](../../../forecast/examples/week-11.ts) поле `day` ограничивает период обучения, а `copies` используется и для сводки, и для прогноза.
+
 Один набор параметров [бутстрепа](../../../stats/docs/ru/resampling.md) подходит для массива и фрейма.
 
 ```ts

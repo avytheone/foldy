@@ -28,7 +28,7 @@ type Order<Keys, O> = O extends { readonly columns: (fields: infer A) => unknown
 export type WithFields<O> = {
   [K in keyof O]: K extends "columns" | "predictors" ? O[K] | Named<O[K]>
     : K extends "rowOrder" ? Order<O[K], O>
-    : K extends "value" | "clusterBy" | "response" | "exposure" | "key" ? Input<O[K]>
+    : K extends "time" | "value" | "clusterBy" | "response" | "exposure" | "key" ? Input<O[K]>
     : O[K]
 }
 export type Columns<A extends object, K extends string, V = number | null | undefined> =

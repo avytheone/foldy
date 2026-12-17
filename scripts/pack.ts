@@ -72,11 +72,12 @@ try {
   // compiled package exports with Node resolution before writing any tarballs.
   await copyFile("packages/frame/test/public-api.types.ts", join(staging, "frame.ts"))
   await copyFile("packages/stats/test/public-api.types.ts", join(staging, "stats.ts"))
+  await copyFile("packages/forecast/test/public-api.types.ts", join(staging, "forecast.ts"))
   await copyFile("packages/io/examples/parquet.ts", join(staging, "parquet.ts"))
   for (const file of ["sales", "booth-hours", "invitations", "release-profile", "what-if", "holdout", "offer-prices"]) {
     await copyFile(`packages/stats/examples/${file}.ts`, join(staging, file + ".ts"))
   }
-  for (const file of ["relay", "next-week", "backtest", "changes", "components"]) {
+  for (const file of ["relay", "week-11", "next-week", "backtest", "changes", "components"]) {
     await copyFile(`packages/forecast/examples/${file}.ts`, join(staging, file + ".ts"))
   }
   const config = join(staging, "tsconfig.json")
@@ -95,6 +96,15 @@ try {
   const selectionConfig = join(staging, "tsconfig.selection.json")
   await writeFile(selectionConfig, JSON.stringify({ extends: "./tsconfig.json", include: ["selection.ts"] }))
   execFileSync("tsc", ["--project", selectionConfig], { stdio: "inherit" })
+  // Recheck the emitted consumer declarations. An import can resolve to a
+  // package entry point even when the inferred member is not exported there.
+  const declarations = join(staging, "tsconfig.declarations.json")
+  await writeFile(declarations, JSON.stringify({
+    extends: "./tsconfig.json", include: ["types/*.d.ts"], exclude: [],
+    // Effect's RPC declarations reference globalThis.Transferable.
+    compilerOptions: { noEmit: true, emitDeclarationOnly: false, skipLibCheck: false, lib: ["ESNext", "DOM"] },
+  }))
+  execFileSync("tsc", ["--project", declarations], { stdio: "inherit" })
   for (const pkg of packages) {
     execFileSync("npm", ["pack", "--ignore-scripts", "--loglevel=error", "--pack-destination", output], {
       cwd: join(modules, pkg), stdio: "inherit",

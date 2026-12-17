@@ -1,5 +1,5 @@
 import type { ColumnSchemas, RequiredColumns } from "@foldy/frame/adapter"
-import type { Selector } from "@foldy/stats"
+import type { Column, Selector } from "@foldy/stats"
 import { fail } from "@foldy/stats/adapter"
 
 export interface SeriesOptions<C extends ColumnSchemas> {
@@ -13,10 +13,22 @@ export interface SeriesOptions<C extends ColumnSchemas> {
   readonly maxRows?: number
 }
 
-/** Capture the column types once when comparing several methods on one series. */
-export function series<const C extends ColumnSchemas>(options: SeriesOptions<C>): SeriesOptions<C> {
-  return options
+type Measurement<C extends ColumnSchemas> = Column<RequiredColumns<C>, number>
+
+/** Either role may be a numeric field or a selector over the declared columns. */
+export type SeriesInput<
+  C extends ColumnSchemas, Time extends Measurement<C> = Measurement<C>, Value extends Measurement<C> = Measurement<C>,
+> = Omit<SeriesOptions<C>, "time" | "value"> & { readonly time: Time; readonly value: Value }
+
+/** Keep callbacks callable and preserve individual fields for reuse outside the model. */
+export interface SeriesBuilder {
+  <const C extends ColumnSchemas>(options: SeriesOptions<C>): SeriesOptions<C>
+  <const C extends ColumnSchemas, Time extends Measurement<C> = Measurement<C>, Value extends Measurement<C> = Measurement<C>>(
+    options: SeriesInput<C, Time, Value>,
+  ): SeriesInput<C, Time, Value>
 }
+
+export const series: SeriesBuilder = <S>(options: S) => options
 
 export interface PredictOptions {
   /** Number of future rows. The first is one step after the last observation. */

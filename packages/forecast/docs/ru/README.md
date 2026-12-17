@@ -64,6 +64,38 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
 bun packages/forecast/examples/relay.ts
 ```
 
+## Остановитесь в конце десятой недели
+
+В кассе уже есть продажи за 11-ю неделю. Чтобы повторить решение воскресного вечера, ограничьте историю 70-м днём. Сохраните дни с нулевыми продажами, иначе собьётся порядок дней недели. [Одни и те же поля](../../../frame/docs/ru/optics.md) пригодятся для выборки, сводки продаж и обучения модели.
+
+```ts
+import { Forecast } from "@foldy/forecast"
+import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
+import { Stats } from "@foldy/stats"
+import { Effect, Schema } from "effect"
+
+const Sale = Schema.Struct({ day: Schema.Int, copies: Schema.Int }).pipe(Selection.withOptics)
+const day = Sale.optic("day")
+const copies = Sale.optic($ => $.copies)
+const daily = Forecast.series({ requires: Sale.fields, time: day, value: copies })
+const throughSunday = Selection.where(day.when(t => t.lte(70))).select(day, copies)
+class Weekly extends Forecast.SeasonalNaive("lesson/Weekly", { ...daily, version: 1, period: 7 }) {}
+
+const sales = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
+const history = Frame.fromRows(sales.map((copies, i) => ({ day: i + 64, copies })))
+const sample = history.pipe(Frame.select(throughSunday))
+const program = Effect.gen(function*() {
+  const summary = yield* sample.pipe(Stats.describe(daily.value))
+  const model = yield* sample.pipe(Forecast.fit(Weekly))
+  const week = yield* model.total({ horizon: 7 })
+  return { days: summary.n, expected: week.prediction }
+})
+console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+```
+
+В расчёт попали только **семь дней** десятой недели. На 11-ю неделю модель предсказала **33 копии**, продали 35. [Примените ту же выборку ко всем 12 неделям](../../examples/week-11.ts), чтобы обучить модель на 70 днях и получить сводку и прогноз из одного снимка данных.
+
 ## Сохраните календарь
 
 - `time` и `value` выбирают числовые выражения. Foldy сортирует строки, проверяет уникальность ключей и равный шаг между ними. Для порядковых номеров дней подойдёт стандартный `step`, равный 1. Если записываете одно наблюдение каждые семь дней, укажите 7. Для календарных месяцев удобно завести сквозную нумерацию.
