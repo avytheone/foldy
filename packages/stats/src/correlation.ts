@@ -5,9 +5,9 @@ import { dual } from "effect/Function"
 import { calculation, fail, result, type StatsError } from "./error.ts"
 import { type Alternative, type ConfidenceInterval, type ConfidenceOptions, confidenceOptions, pValue } from "./internal/inference.ts"
 import { checkDdof, pairedMoments, ranks, sum } from "./internal/numbers.ts"
+import { columns, type FieldRow, type Measures, type NumericColumns, type WithFields } from "./internal/columns.ts"
 import {
-  type Analysis, atLeast, checkExpression, checkSampleOptions, entries, type NumericColumns, pair, readSample,
-  type SampleOptions, type SampleSize, selecting, statistic,
+  type Analysis, atLeast, checkSampleOptions, pair, readSample, type SampleOptions, type SampleSize, statistic,
 } from "./internal/sample.ts"
 import { normalCdf, normalQuantile, tCdf } from "./internal/special.ts"
 
@@ -152,18 +152,15 @@ const crossProducts = Effect.fnUntraced(function*(columns: readonly number[][], 
 })
 
 const matrixSample = Effect.fnUntraced(function*<A extends object, E, R, K extends string>(
-  input: Frame<A, E, R>, options: MatrixOptions<A, K>,
+  input: Frame<A, E, R>, options: WithFields<MatrixOptions<A, K>>,
 ) {
   const selected = yield* calculation(() => {
     checkSampleOptions(options)
     let keys: K[] = []
     const query = Frame.select(input, fields => {
-      const columns = selecting("columns", () => entries(options.columns(fields)))
-      keys = columns.map(([key, expr]) => {
-        checkExpression(expr, key)
-        return key
-      })
-      return Object.fromEntries(columns)
+      const projected = columns(options.columns, fields, "columns")
+      keys = projected.map(([key]) => key)
+      return Object.fromEntries(projected)
     })
     return { query, keys }
   })
@@ -173,12 +170,14 @@ const matrixSample = Effect.fnUntraced(function*<A extends object, E, R, K exten
 })
 
 export const correlationMatrix: {
-  <A extends object, const K extends string>(options: CorrelationMatrixOptions<A, K>):
+  <A extends object, const K extends string>(options: WithFields<CorrelationMatrixOptions<A, K>>):
     <E, R>(input: Frame<A, E, R>) => Analysis<Matrix<K, number | null>, E, R>
-  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: CorrelationMatrixOptions<NoInfer<A>, K>):
+  <const C extends Measures>(options: SampleOptions & { readonly columns: C; readonly method?: CorrelationMethod }):
+    <E, R>(input: Frame<FieldRow<C[keyof C]>, E, R>) => Analysis<Matrix<keyof C & string, number | null>, E, R>
+  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: WithFields<CorrelationMatrixOptions<NoInfer<A>, K>>):
     Analysis<Matrix<K, number | null>, E, R>
 } = dual(2, Effect.fn("Stats.correlationMatrix")(function*<A extends object, E, R, K extends string>(
-  input: Frame<A, E, R>, options: CorrelationMatrixOptions<A, K>,
+  input: Frame<A, E, R>, options: WithFields<CorrelationMatrixOptions<A, K>>,
 ): Effect.fn.Return<Matrix<K, number | null>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const method = yield* calculation(() => methodOf(options?.method))
   const sample = yield* matrixSample(input, options)
@@ -199,12 +198,14 @@ export const correlationMatrix: {
 }))
 
 export const covarianceMatrix: {
-  <A extends object, const K extends string>(options: CovarianceMatrixOptions<A, K>):
+  <A extends object, const K extends string>(options: WithFields<CovarianceMatrixOptions<A, K>>):
     <E, R>(input: Frame<A, E, R>) => Analysis<Matrix<K, number>, E, R>
-  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: CovarianceMatrixOptions<NoInfer<A>, K>):
+  <const C extends Measures>(options: SampleOptions & { readonly columns: C; readonly ddof?: number }):
+    <E, R>(input: Frame<FieldRow<C[keyof C]>, E, R>) => Analysis<Matrix<keyof C & string, number>, E, R>
+  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: WithFields<CovarianceMatrixOptions<NoInfer<A>, K>>):
     Analysis<Matrix<K, number>, E, R>
 } = dual(2, Effect.fn("Stats.covarianceMatrix")(function*<A extends object, E, R, K extends string>(
-  input: Frame<A, E, R>, options: CovarianceMatrixOptions<A, K>,
+  input: Frame<A, E, R>, options: WithFields<CovarianceMatrixOptions<A, K>>,
 ): Effect.fn.Return<Matrix<K, number>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const ddof = options?.ddof ?? 1
   yield* calculation(() => checkDdof(ddof))

@@ -4,8 +4,9 @@ import { dual } from "effect/Function"
 import { calculation, fail, result, type StatsError } from "./error.ts"
 import { training } from "./internal/design.ts"
 import { quadratic } from "./internal/qr.ts"
-import type { Analysis, Category, Selector } from "./internal/sample.ts"
-import { covarianceOf, linear, type OlsFit, type OlsOptions } from "./regression.ts"
+import { type FieldRow, type Focus, isField, type Measures, type Selector, type WithFields } from "./internal/columns.ts"
+import type { Analysis, Category } from "./internal/sample.ts"
+import { covarianceOf, linear, type OlsFields, type OlsFit, type OlsOptions } from "./regression.ts"
 
 export interface InfluenceOptions<A extends object, K extends string, Id extends Category> extends OlsOptions<A, K> {
   /** Stable row identity. Keys must be unique among complete cases. */
@@ -33,15 +34,19 @@ export interface OlsInfluence<A extends object, K extends string, Id extends Cat
 /** Compute diagnostics while the original design is still available. A new
  * batch of rows must never be treated as observations of the fitted sample. */
 export const olsInfluence: {
-  <A extends object, const K extends string, Id extends Category>(options: InfluenceOptions<A, K, Id>):
+  <A extends object, const K extends string, Id extends Category>(options: WithFields<InfluenceOptions<A, K, Id>>):
     <E, R>(input: Frame<A, E, R>) => Analysis<OlsInfluence<A, K, Id>, E, R>
-  <A extends object, E, R, const K extends string, Id extends Category>(input: Frame<A, E, R>, options: InfluenceOptions<NoInfer<A>, K, Id>):
+  <V extends Focus<number | null>, const P extends Measures, I extends Focus<Category | null>>(
+    options: OlsFields<V, P> & { readonly key: I },
+  ): <A extends FieldRow<V | P[keyof P] | I>, E, R>(input: Frame<A, E, R>) =>
+    Analysis<OlsInfluence<A, keyof P & string, NonNullable<ReturnType<I["lens"]["get"]>>>, E, R>
+  <A extends object, E, R, const K extends string, Id extends Category>(input: Frame<A, E, R>, options: WithFields<InfluenceOptions<NoInfer<A>, K, Id>>):
     Analysis<OlsInfluence<A, K, Id>, E, R>
 } = dual(2, Effect.fn("Stats.olsInfluence")(function*<A extends object, E, R, K extends string, Id extends Category>(
-  input: Frame<A, E, R>, options: InfluenceOptions<A, K, Id>,
+  input: Frame<A, E, R>, options: WithFields<InfluenceOptions<A, K, Id>>,
 ): Effect.fn.Return<OlsInfluence<A, K, Id>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const covariance = yield* calculation(() => {
-    if (typeof options?.key !== "function") fail("InvalidArgument", "olsInfluence requires a key selector")
+    if (typeof options?.key !== "function" && !isField(options?.key)) fail("InvalidArgument", "olsInfluence requires a key selector")
     return covarianceOf(options.covariance)
   })
   const design = yield* training(input, "gaussian", options, options.key)

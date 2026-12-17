@@ -37,7 +37,8 @@ export type { WaldResult } from "./wald.ts"
 export type { Estimate, EstimateOptions } from "./prediction.ts"
 export type { Autocorrelation, AutocorrelationOptions, LagDiagnostic, KolmogorovSmirnovOptions, KolmogorovSmirnovResult } from "./diagnostics.ts"
 export type { Alternative, ConfidenceInterval, ConfidenceOptions, TestOptions, TestResult } from "./internal/inference.ts"
-export type { Analysis, Category, NumericColumns, SampleOptions, SampleSize, Scored, Selector, Statistic } from "./internal/sample.ts"
+export type { Column, Columns, NumericColumns, Selector, WithFields } from "./adapter.ts"
+export type { Analysis, Category, SampleOptions, SampleSize, Scored, Statistic } from "./internal/sample.ts"
 
 export const Stats = {
   /** Summarize a measurement with linear quartiles, dispersion and adjusted shape statistics. */

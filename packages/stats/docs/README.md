@@ -52,6 +52,40 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 Both traffic groups average two more copies. The standard deviation of the gain is about **2.92** on busy shifts and **1.83** on quieter shifts. It describes variation across weeks. The standard error of the overall mean, **0.64**, describes uncertainty about the mean under independent sampling.
 
+## Reuse an analysis across samples
+
+What is the average price of records in stock? How does price relate to the number of copies left? Define both analyses with [field optics](../../frame/docs/optics.md). You can export them from a separate module and apply them to any frame with the required columns.
+
+```ts
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
+import { Stats } from "@foldy/stats"
+
+const Offer = Schema.Struct({
+  price: Schema.NullOr(Schema.Number), copies: Schema.Int,
+}).pipe(Selection.withOptics)
+const price = Offer.optic($ => $.price)
+const copies = Offer.optic("copies")
+
+const available = Selection.where(copies.when(n => n.gt(0))).select(price, copies)
+const prices = Stats.describe(price)
+const relation = Stats.correlation({ x: price, y: copies })
+
+const catalog = Frame.fromRows([
+  { price: 18, copies: 2 }, { price: 20, copies: 1 }, { price: 22, copies: 3 },
+  { price: null, copies: 6 }, { price: 40, copies: 0 },
+])
+const sample = catalog.pipe(Frame.select(available))
+const result = Effect.all({ summary: sample.pipe(prices), pair: sample.pipe(relation) })
+const { summary, pair } = await Effect.runPromise(result.pipe(Effect.provide(Frame.local)))
+console.log(summary.n, summary.dropped, summary.mean, pair.coefficient)
+```
+
+The output is `3 1 20 0.5`. Four offers are in stock. One price is missing, so three rows enter the analysis. `dropped` counts only missing observations **after** selection.
+
+For additional options use `Stats.describe({ value: price, missing: "fail" })`. Mix a field with a calculated expression in a pipeline, as in `sample.pipe(Stats.correlation({ x: price, y: $ => $.copies.mul(2) }))`. The [full example](../examples/offer-prices.ts) also uses fields to bootstrap by shop.
+
 ## Choose a question
 
 | What do you want to decide? | Start here |

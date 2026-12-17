@@ -27,6 +27,17 @@
 
 [Методы класса и обученной модели](../../../frame/docs/ru/api.md#классы-моделей) · [Обучение и сохранение](../../examples/sales.ts) · [Оценка ошибки](../../examples/holdout.ts) · [Реактивный прогноз](../../examples/what-if.ts)
 
+## Оптики в аргументах
+
+[Оптику поля](../../../frame/docs/ru/optics.md) из `Offer.optic("price")` или `Frame.field(Offer, "price")` можно передавать наравне с функцией чтения. Вызовы `Stats.describe(price)`, `Stats.describe({ value: price })` и `Stats.describe({ value: $ => $.price })` читают один столбец. Поддерживается и форма `Stats.describe(frame, price)`. Для `missing`, `maxRows` и настроек метода используйте объект параметров.
+
+- **Одно измерение.** В `describe`, `empirical`, `tTest` и `jarqueBera` достаточно передать числовое поле, если подходят настройки по умолчанию. Если тест требует эталонное распределение или вероятность, укажите их явно.
+- **Несколько входов.** Сохраните `const pair = Stats.correlation({ x: price, y: copies })` и передавайте его любому совместимому фрейму. Чтобы ограничить выборку, вызовите `catalog.pipe(Frame.select(available), pair)`. Каждое поле читает только свой столбец. Для любого аргумента можно задать функцию, например `group: $ => $.copies.gt(2)`.
+- **Именованные признаки.** В `predictors: { ask: price, visitors }` или `columns: { price, double: $ => $.copies.mul(2) }` ключи задают имена признаков. Работает и форма `predictors: $ => ({ ask: $.price })`. При смене источника в `predict` и `project` сохраняйте имена признаков обученной модели. Для сортировки в PCA массив `rowOrder` принимает имена и поля.
+- **Выражения и значения.** Внутри `Frame.summarize` передайте выражение в `Stats.histogram(price.read($), options)`. Для `Stats.estimate` нужны конкретные значения признаков. Сценарии в памяти удобно строить через `Frame.vary` и `price.lens`.
+
+Тип `Column<Row, number>` описывает числовое поле или селектор, а `Columns<Row, "ask" | "visitors">` — набор числовых признаков. Для явной типизации параметров подходит `WithFields<OlsOptions<Row, "ask">>`. Функции типов `Selector` и `NumericColumns` по-прежнему можно вызывать напрямую. [Пример для запуска](../../examples/offer-prices.ts)
+
 ## Выполнение и ошибки
 
 Методы анализа фреймов принимают `Stats.describe(frame, options)` и `frame.pipe(Stats.describe(options))`. Тип `Analysis<B, E, R>` сохраняет ошибки источника `E` и сервисы `R`. Полная сигнатура — `Effect.Effect<B, E | Frame.Failure | StatsError, R | Frame.Executor>`. Подключайте [исполнителя](../../../frame/docs/ru/layers.md) на границе приложения. Сервис с обученной моделью нужен только для вызовов через `Current`. Тип `Stats.Engine<"describe" | "fit">` позволяет передать функции анализа только нужные методы.
@@ -111,8 +122,8 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 | Метод | Селекторы и настройки | Результат |
 | --- | --- | --- |
-| `Stats.describe` | `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
-| `Stats.empirical` | `value` | Ступенчатые `cdf`, `survival` и `quantile` в виде Effect, возвращающий наблюдаемое значение |
+| `Stats.describe` | Поле или `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
+| `Stats.empirical` | Поле или `value` | Ступенчатые `cdf`, `survival` и `quantile` в виде Effect, возвращающий наблюдаемое значение |
 | `Stats.fitDistribution` | `value`, `family` | `parameters`, `distribution`, `logLikelihood`, `aic`, `bic` |
 | `Stats.histogram` | Выражение группы с `breaks`, `closed: "left"`, `tails: "keep"` | Счётчики с обоими хвостами. Применяется внутри `Frame.summarize` с `Frame.local`. |
 | `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Среднее по строкам `mean`, процентильные границы `lower` и `upper`, для фреймов также `clusters` и размер выборки |
@@ -121,7 +132,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 `fitDistribution` использует явные оценки максимального правдоподобия для `normal`, `logNormal` (положительные значения), `exponential` (неотрицательные), `poisson` (неотрицательные целые в безопасном диапазоне) и `bernoulli` (логические значения или 0/1). У логнормального и экспоненциального распределений сдвиг равен нулю. Для нормального масштаба делитель равен `n`. Для `gamma` и `weibull` нужны положительные значения, для `beta` — непрерывные доли строго между нулём и единицей. В трёх последних семействах параметры [оцениваются численно](distributions.md), для этого нужен разброс значений.
 
-`bootstrapMean` выбирает целые кластеры с возвращением. `sampling.count` по умолчанию равно числу кластеров. Порядок задаётся первым появлением. Детерминированный генератор xorshift32 использует ненулевой беззнаковый 32-битный seed независимо от `Random.withSeed`. [Вариант для массива](source-parity.md) принимает обычные функции от строк и возвращает Effect без исполнителя.
+`bootstrapMean` выбирает целые кластеры с возвращением. `sampling.count` по умолчанию равно числу кластеров. Порядок задаётся первым появлением. Детерминированный генератор xorshift32 использует ненулевой беззнаковый 32-битный seed независимо от `Random.withSeed`. [Вариант для массива](source-parity.md) принимает поля или функции от строк и возвращает Effect без исполнителя. В массиве нужны конечные числа, а в ключах кластеров — строки или конечные числа. Для обработки пропусков используйте фрейм.
 
 ## Связи и матрицы
 
@@ -143,7 +154,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Stats.tTest` | `value` | Одновыборочный t-тест, n ≥ 2 |
+| `Stats.tTest` | Поле или `value` | Одновыборочный t-тест, n ≥ 2 |
 | `Stats.pairedTTest` | `x`, `y` | t-тест по разностям x − y, хотя бы две пары |
 | `Stats.independentTTest` | `value`, `group`, `variance` | `"welch"` по умолчанию или `"pooled"`. От двух на группу. Также `nTrue`, `nFalse`, `meanTrue`, `meanFalse`. |
 | `Stats.binomialTest` | `success`, `probability` | Точный тест для логических значений. `successes`, `proportion` и интервал Клоппера — Пирсона. |
@@ -183,7 +194,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Stats.jarqueBera` | `value` | Нескорректированные `skewness` и `excessKurtosis`. От четырёх строк с положительным разбросом. Асимптотика хи-квадрат с двумя степенями свободы. |
+| `Stats.jarqueBera` | Поле или `value` | Нескорректированные `skewness` и `excessKurtosis`. От четырёх строк с положительным разбросом. Асимптотика хи-квадрат с двумя степенями свободы. |
 | `Stats.kolmogorovSmirnov` | `value`, `distribution` | Одновыборочный двусторонний асимптотический тест для заданного непрерывного закона. Также `location`, `sign` и `ties`. |
 | `Stats.autocorrelation` | `value`, `time`, `lags` | Последовательные числовые метки времени, по умолчанию `step = 1` и `modelDf = 0`. Для лагов от 1 до `lags < n` возвращаются `acf`, `pacf`, `ljungBox`, `df` и допускающее null `pValue`. |
 | `Stats.pca` | `columns`, `rowOrder`, `axes`, `maxRows?` | PCA со стандартизацией. По умолчанию `scale.ddof = 1`, `orient.tolerance = 1e-8`. Первая значимая нагрузка положительна. `spectrum` и именованные оси с `eigenvalue` и `loadings`. |

@@ -6,6 +6,7 @@ Analyze a typed Foldy frame with Effect. Select columns using the same expressio
 
 | Guide | API | Example |
 | --- | --- | --- |
+| [Analyze with field optics](https://avytheone.github.io/foldy/docs/optics/) | [`Stats.describe(price)`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.describe) | [offer-prices.ts](https://avytheone.github.io/foldy/docs/examples/stats/offer-prices/) |
 | [Declare and save a model](https://avytheone.github.io/foldy/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/sales/) |
 | [Describe a sample](https://avytheone.github.io/foldy/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/docs/examples/stats/pilot/) |
 | [Estimate tail risk](https://avytheone.github.io/foldy/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |

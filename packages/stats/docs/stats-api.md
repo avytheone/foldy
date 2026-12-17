@@ -27,6 +27,17 @@ Use `typeof Sales` for the declaration, `typeof Sales.Fitted.Type` for the train
 
 [Class and fitted model methods](../../frame/docs/api.md#model-classes) · [Train and save](../examples/sales.ts) · [Evaluate a fit](../examples/holdout.ts) · [Reactive forecast](../examples/what-if.ts)
 
+## Field optics as arguments
+
+An [optic](../../frame/docs/optics.md) from `Offer.optic("price")` or `Frame.field(Offer, "price")` can stand in for its reader. `Stats.describe(price)`, `Stats.describe({ value: price })` and `Stats.describe({ value: $ => $.price })` all read the same column. The direct form `Stats.describe(frame, price)` also works. Use the options object to set `missing`, `maxRows` or method-specific parameters.
+
+- **One measurement.** `describe`, `empirical`, `tTest` and `jarqueBera` accept a bare numeric field with default settings. A test that needs a reference distribution or probability still requires that option.
+- **Several inputs.** Save `const pair = Stats.correlation({ x: price, y: copies })` and pass it to any compatible frame. Apply a selection first with `catalog.pipe(Frame.select(available), pair)`. Each field reads only its own column. Any role can also take a callback, such as `group: $ => $.copies.gt(2)`.
+- **Named features.** Use `predictors: { ask: price, visitors }` or `columns: { price, double: $ => $.copies.mul(2) }`. The keys name the features. The callback form `predictors: $ => ({ ask: $.price })` remains available. When rebinding `predict` or `project`, keep the fitted feature names. PCA accepts names and fields in `rowOrder`.
+- **Scope.** `Stats.histogram(price.read($), options)` takes an expression inside `Frame.summarize`. `Stats.estimate` takes concrete feature values. Use `price.lens` with `Frame.vary` to build scenarios in memory.
+
+Use `Column<Row, number>` for a numeric field or selector and `Columns<Row, "ask" | "visitors">` for named numeric inputs. For explicit options, `WithFields<OlsOptions<Row, "ask">>` accepts both forms. The original `Selector`, `NumericColumns` and callbacks in option types stay callable. [Runnable example](../examples/offer-prices.ts)
+
 ## Execution and errors
 
 A frame analysis accepts `Stats.describe(frame, options)` or `frame.pipe(Stats.describe(options))`. The type `Analysis<B, E, R>` keeps source errors `E` and services `R`. Its full signature is `Effect.Effect<B, E | Frame.Failure | StatsError, R | Frame.Executor>`. Supply [the executor](../../frame/docs/layers.md) at the boundary. Only applications that use a current model need to supply that model. Use `Stats.Engine<"describe" | "fit">` to pass a subset of methods to an analysis function.
@@ -111,8 +122,8 @@ Log zero is `-Infinity`. Continuous densities can diverge at the support boundar
 
 | Method | Selectors and options | Result |
 | --- | --- | --- |
-| `Stats.describe` | `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
-| `Stats.empirical` | `value` | Step `cdf`, `survival` and effectful `quantile` returning an observed value |
+| `Stats.describe` | Field or `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
+| `Stats.empirical` | Field or `value` | Step `cdf`, `survival` and effectful `quantile` returning an observed value |
 | `Stats.fitDistribution` | `value`, `family` | `parameters`, `distribution`, `logLikelihood`, `aic`, `bic` |
 | `Stats.histogram` | Group expression with `breaks`, `closed: "left"`, `tails: "keep"` | Counts including both tails. Use inside `Frame.summarize` with `Frame.local`. |
 | `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Per-row `mean`, percentile `lower` and `upper`, plus `clusters` and sample size for frames |
@@ -121,7 +132,7 @@ Log zero is `-Infinity`. Continuous densities can diverge at the support boundar
 
 `fitDistribution` uses closed-form maximum likelihood for `normal`, `logNormal` (positive), `exponential` (nonnegative), `poisson` (nonnegative safe integers) and `bernoulli` (booleans or 0/1). Log-normal and exponential locations are fixed at zero. Normal scales use divisor `n`. For `gamma` and `weibull` supply positive values. For `beta` supply continuous fractions strictly between zero and one. These three fits use [numerical maximum likelihood](distributions.md) and require variation.
 
-`bootstrapMean` samples whole clusters with replacement. `sampling.count` defaults to the number of clusters. Cluster order follows first appearance. The deterministic xorshift32 generator uses a nonzero unsigned 32-bit seed independent of `Random.withSeed`. The [array form](source-parity.md) takes plain row functions and returns an executor-free Effect.
+`bootstrapMean` samples whole clusters with replacement. `sampling.count` defaults to the number of clusters. Cluster order follows first appearance. The deterministic xorshift32 generator uses a nonzero unsigned 32-bit seed independent of `Random.withSeed`. The [array form](source-parity.md) accepts fields or row functions and returns an executor-free Effect. Arrays require finite values and string or finite numeric cluster keys. Apply the frame form to handle missing values.
 
 ## Associations and matrices
 
@@ -143,7 +154,7 @@ For directional tests `alternative` is `"two-sided"` (default), `"greater"` or `
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Stats.tTest` | `value` | One-sample t, n ≥ 2 |
+| `Stats.tTest` | Field or `value` | One-sample t, n ≥ 2 |
 | `Stats.pairedTTest` | `x`, `y` | t on the differences x − y, n ≥ 2 pairs |
 | `Stats.independentTTest` | `value`, `group`, `variance` | `"welch"` by default, or `"pooled"`. At least two per group. Adds `nTrue`, `nFalse`, `meanTrue`, `meanFalse`. |
 | `Stats.binomialTest` | `success`, `probability` | Exact boolean test. `successes`, `proportion` and Clopper–Pearson interval. |
@@ -183,7 +194,7 @@ For [unequal observation times](generalized-models.md), only Poisson models acce
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Stats.jarqueBera` | `value` | Unadjusted `skewness` and `excessKurtosis`. Requires four rows and positive spread. Asymptotic chi-square with two degrees of freedom. |
+| `Stats.jarqueBera` | Field or `value` | Unadjusted `skewness` and `excessKurtosis`. Requires four rows and positive spread. Asymptotic chi-square with two degrees of freedom. |
 | `Stats.kolmogorovSmirnov` | `value`, `distribution` | One-sample, two-sided asymptotic test against a specified continuous law. Adds `location`, `sign` and `ties`. |
 | `Stats.autocorrelation` | `value`, `time`, `lags` | Consecutive numeric times with `step = 1` and `modelDf = 0` by default. Lags 1 through `lags < n` give `acf`, `pacf`, `ljungBox`, `df` and nullable `pValue`. |
 | `Stats.pca` | `columns`, `rowOrder`, `axes`, `maxRows?` | Standardized PCA, default `scale.ddof = 1`, `orient.tolerance = 1e-8`, first significant loading positive. `spectrum` and named axes with `eigenvalue` and `loadings`. |

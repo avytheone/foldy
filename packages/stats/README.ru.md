@@ -6,6 +6,7 @@
 
 | Задача | API | Пример |
 | --- | --- | --- |
+| [Анализ по оптикам полей](https://avytheone.github.io/foldy/ru/docs/optics/) | [`Stats.describe(price)`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.describe) | [offer-prices.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/offer-prices/) |
 | [Обучение и сохранение модели](https://avytheone.github.io/foldy/ru/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/sales/) |
 | [Описание выборки](https://avytheone.github.io/foldy/ru/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/pilot/) |
 | [Вероятность превышения порога](https://avytheone.github.io/foldy/ru/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |

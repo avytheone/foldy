@@ -1,13 +1,10 @@
 import { Frame } from "@foldy/frame"
-import { expressionNode } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, fail, StatsError } from "../error.ts"
+import { type Column, column, type FieldReader, type FieldRow, type Focus, isField, type Selector } from "./columns.ts"
 
 export type Category = string | number | boolean | bigint
-export type Selector<A extends object, V> = (fields: Frame.Fields<A>) => Frame.Expr<V | null | undefined>
-export type NumericColumns<A extends object, K extends string> =
-  (fields: Frame.Fields<A>) => Readonly<Record<K, Frame.Expr<number | null | undefined>>>
 export interface SampleOptions {
   /** Drop incomplete rows together (default), or fail at the first missing cell. */
   readonly missing?: "drop" | "fail"
@@ -34,14 +31,25 @@ interface Values {
   count: number; positive: number; nonnegative: number; fraction: number
 }
 type Kinds = Readonly<Record<string, keyof Values>>
-type Selectors<A extends object, S extends Kinds> = { readonly [K in keyof S]: Selector<A, Values[S[K]]> }
+type Selectors<A extends object, S extends Kinds> = { readonly [K in keyof S]: Column<A, Values[S[K]]> }
+type FieldRoles<S extends Kinds> = { readonly [K in keyof S]: Focus<Values[S[K]] | null> }
+// A field alone supplies one numeric value and no mandatory method options.
+type Shorthand<S, O, F> = [typeof single, {}] extends [S, O] ? F : never
 type Sample<S extends Kinds> = SampleSize & { readonly data: { readonly [K in keyof S]: Array<Values[S[K]]> } }
 type Options<A extends object, S extends Kinds, O> = Selectors<A, S> & SampleOptions & O
+type Argument<A extends object, S extends Kinds, O> =
+  | Options<A, S, O>
+  | Shorthand<S, O, FieldReader<Selector<A, number>>>
+type FieldOptions<S, O, F> = F & SampleOptions & O & Record<Exclude<keyof F, keyof S | keyof SampleOptions | keyof O>, never>
 
 /** The same data-first and pipeable call signature for every statistic with fixed input roles. */
 export interface Statistic<S extends Kinds, O, B> {
-  <A extends object>(options: Options<A, S, O>): <E, R>(input: Frame<A, E, R>) => Analysis<B, E, R>
-  <A extends object, E, R>(input: Frame<A, E, R>, options: Options<NoInfer<A>, S, O>): Analysis<B, E, R>
+  <A extends object>(options: Argument<A, S, O>): <E, R>(input: Frame<A, E, R>) => Analysis<B, E, R>
+  <const F extends FieldRoles<S>>(options: FieldOptions<S, O, F>):
+    <E, R>(input: Frame<FieldRow<F[keyof S]>, E, R>) => Analysis<B, E, R>
+  <const F extends Focus<number | null>>(field: Shorthand<S, O, F>):
+    <E, R>(input: Frame<FieldRow<F>, E, R>) => Analysis<B, E, R>
+  <A extends object, E, R>(input: Frame<A, E, R>, options: Argument<NoInfer<A>, S, O>): Analysis<B, E, R>
 }
 
 export function checkSampleOptions(options: SampleOptions): void {
@@ -53,26 +61,6 @@ export function checkSampleOptions(options: SampleOptions): void {
 
 export function atLeast(n: number, min: number, name: string) {
   if (n < min) fail("InsufficientData", `${name} requires at least ${min} complete ${min === 1 ? "row" : "rows"}; received ${n}`)
-}
-
-export function selecting<B>(name: string, run: () => B): B {
-  try {
-    return run()
-  } catch (cause) {
-    if (cause instanceof StatsError) throw cause
-    throw new StatsError({ reason: "SelectorFailed", message: `${name} selector failed`, cause })
-  }
-}
-
-export function checkExpression(expression: Frame.Expr<unknown>, name: string) {
-  if (!expression?.[expressionNode]) fail("InvalidArgument", `${name} must return a row expression`)
-}
-
-export function entries<K extends string, V>(columns: Readonly<Record<K, V>>): Array<[K, V]> {
-  if (!columns || typeof columns !== "object" || Array.isArray(columns)) fail("InvalidArgument", "Expected named columns")
-  const pairs = Object.entries(columns) as Array<[K, V]>
-  if (pairs.length === 0 || pairs.some(([name]) => name.length === 0)) fail("InvalidArgument", "Expected at least one nonempty column name")
-  return pairs
 }
 
 function valid(value: unknown, kind: keyof Values) {
@@ -137,20 +125,18 @@ export function statistic<const S extends Kinds, O, B>(
 export function effectStatistic<const S extends Kinds, O, B>(
   name: string, spec: S, prepare: (options: O) => (sample: Sample<S>) => Effect.Effect<B, StatsError>,
 ): Statistic<S, O, B> {
+  const keys = Object.keys(spec)
+  const singleValue = keys.length === 1 && spec.value === "number"
   return dual(2, Effect.fn("Stats." + name)(function*<A extends object, E, R>(
-    input: Frame<A, E, R>, options: Options<A, S, O>,
+    input: Frame<A, E, R>, argument: Options<A, S, O>,
   ): Effect.fn.Return<B, E | Frame.Failure | StatsError, R | Frame.Executor> {
-    const { analyze, query } = yield* calculation(() => {
+    const { analyze, query, options } = yield* calculation(() => {
+      const options = singleValue && isField(argument) && !("value" in argument) ? { ...argument, value: argument } : argument
       checkSampleOptions(options)
       const analyze = prepare(options)
-      const query = Frame.select(input, fields => Object.fromEntries(Object.keys(spec).map(key => {
-        const selector = options[key]
-        if (typeof selector !== "function") fail("InvalidArgument", `${name} requires a ${key} selector`)
-        const expression = selecting(key, () => selector(fields))
-        checkExpression(expression, key)
-        return [key, expression] as const
-      })))
-      return { analyze, query }
+      const query = Frame.select(input, fields =>
+        Object.fromEntries(keys.map(key => [key, column(options[key]!, fields, key)] as const)))
+      return { analyze, query, options }
     })
     const sample = yield* readSample(query, spec, options)
     return yield* analyze(sample)

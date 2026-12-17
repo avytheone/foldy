@@ -5,7 +5,8 @@ import { Distribution, type ContinuousDistribution, type DiscreteDistribution } 
 import { calculation, fail, result, StatsError } from "./error.ts"
 import { moments, sum } from "./internal/numbers.ts"
 import { betaParameters, gammaParameters, weibullParameters } from "./internal/shape.ts"
-import { type Analysis, atLeast, effectStatistic, type SampleOptions, type SampleSize, type Selector } from "./internal/sample.ts"
+import type { FieldRow, Focus, Selector, WithFields } from "./internal/columns.ts"
+import { type Analysis, atLeast, effectStatistic, type SampleOptions, type SampleSize } from "./internal/sample.ts"
 
 interface Parameters {
   normal: { readonly mean: number; readonly stdDev: number }
@@ -110,12 +111,15 @@ function fit(family: FitFamily) {
 
 /** Maximum likelihood on the specified support. Reuse the same distribution API after estimation. */
 export const fitDistribution: {
-  <A extends object, F extends FitFamily>(options: FitDistributionOptions<A, F>):
+  <A extends object, F extends FitFamily>(options: WithFields<FitDistributionOptions<A, F>>):
     <E, R>(input: Frame<A, E, R>) => Analysis<DistributionFit<F>, E, R>
-  <A extends object, E, R, F extends FitFamily>(input: Frame<A, E, R>, options: FitDistributionOptions<NoInfer<A>, F>):
+  <F extends FitFamily, V extends Focus<number | null | (NoInfer<F> extends "bernoulli" ? boolean : never)>>(
+    options: SampleOptions & { readonly family: F; readonly value: V },
+  ): <E, R>(input: Frame<FieldRow<V>, E, R>) => Analysis<DistributionFit<F>, E, R>
+  <A extends object, E, R, F extends FitFamily>(input: Frame<A, E, R>, options: WithFields<FitDistributionOptions<NoInfer<A>, F>>):
     Analysis<DistributionFit<F>, E, R>
 } = dual(2, <A extends object, E, R>(
-  input: Frame<A, E, R>, options: FitDistributionOptions<A, FitFamily>,
+  input: Frame<A, E, R>, options: WithFields<FitDistributionOptions<A, FitFamily>>,
 ) => {
   const family = options?.family
   if (!Object.hasOwn(kinds, family)) return Effect.fail(new StatsError({ reason: "InvalidArgument", message: "Unknown distribution family" }))

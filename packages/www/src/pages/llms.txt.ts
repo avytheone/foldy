@@ -21,6 +21,7 @@ export const GET: APIRoute = () => {
     'Use `import { Selection } from "@foldy/frame/selection"` for standalone rules. With Offer = Schema.Struct(fields).pipe(Selection.withOptics), Offer.optic("price") and Offer.optic($ => $.price) return a typed field. Frame.field also accepts a plain struct.',
     "Use Selection.where(Offer, predicate).select(price) to choose one field on matching rows. Frame.select(choice) reads it. Frame.update(choice, change) retains all other cells. Selection.slice and Selection.takeAt support positional reads. Use field.read in selectors and field.lens with Frame.vary for in-memory scenarios.",
     'Use `import { Parquet } from "@foldy/io"` for trusted local files. `Parquet.scan<Row>(path, columns)` declares a `file.parquet` source. Provide Polars.layerReadOnly to read or Polars.layer for `Frame.write(plan, Parquet.target(output))`.',
+    "Pass field optics directly to Stats.describe(price), Stats.correlation({ x: price, y: copies }) and named maps such as predictors: { price }. Use Frame.select(selection) before analysis. Existing selectors and field.read are supported.",
     "Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) returns a fitted value in Effect. Use model.predict(rows) directly or provide Sales.Current for Sales.predict(rows). PCA uses project.",
     "",
     `- [Repository and local setup](${github})`,

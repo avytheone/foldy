@@ -7,7 +7,8 @@ import { type Alternative, type ConfidenceInterval, type ConfidenceOptions, conf
 import { irls } from "./internal/irls.ts"
 import { center, dot } from "./internal/numbers.ts"
 import { type Columns, fitted, hc3, leastSquares, quadratic } from "./internal/qr.ts"
-import type { Analysis, SampleSize, Selector } from "./internal/sample.ts"
+import type { FieldRow, Focus, Measures, Selector, WithFields } from "./internal/columns.ts"
+import type { Analysis, SampleSize } from "./internal/sample.ts"
 import { fRatio, normalCdf, normalQuantile, tCdf, tQuantile } from "./internal/special.ts"
 
 export interface OlsOptions<A extends object, K extends string> extends ModelOptions<A, K> {
@@ -16,19 +17,40 @@ export interface OlsOptions<A extends object, K extends string> extends ModelOpt
   readonly covariance?: "classical" | "HC3"
 }
 export type GlmFamily = Exclude<Family, "gaussian">
-export type GlmOptions<A extends object, K extends string, F extends GlmFamily = GlmFamily> = ModelOptions<A, K> & {
+type GlmSettings<F extends GlmFamily> = {
   readonly family: F
   readonly maxIterations?: number
   readonly tolerance?: number
-} & (
-  | { readonly family: "binomial"; readonly response: Selector<A, number | boolean>; readonly exposure?: never }
-  | {
+}
+type Outcome<A extends object> = {
+  readonly binomial: { readonly family: "binomial"; readonly response: Selector<A, number | boolean>; readonly exposure?: never }
+  readonly poisson: {
     readonly family: "poisson"
     readonly response: Selector<A, number>
     /** Positive observation time or population at risk. Adds log(exposure) with a fixed coefficient of one. */
     readonly exposure?: Selector<A, number>
   }
-)
+}
+
+export type GlmOptions<A extends object, K extends string, F extends GlmFamily = GlmFamily> =
+  ModelOptions<A, K> & GlmSettings<F> & Outcome<A>[F]
+// Keep the family and predictor keys available for inference before distributing the outcome union.
+type GlmInput<A extends object, K extends string, F extends GlmFamily = GlmFamily> =
+  WithFields<ModelOptions<A, K>> & GlmSettings<F> & WithFields<Outcome<A>[F]>
+// An already typed generic options object must also preserve its unresolved family.
+type GlmArgument<A extends object, K extends string, F extends GlmFamily> =
+  GlmOptions<A, K, F> | WithFields<GlmOptions<A, K, F>>
+
+export type OlsFields<V, P> = Omit<OlsOptions<object, string>, "response" | "predictors"> & {
+  readonly response: V
+  readonly predictors: P
+}
+
+type GlmFields<F extends GlmFamily, V, P, X> = Omit<ModelOptions<object, string>, "predictors"> & GlmSettings<F> & {
+  readonly response: V
+  readonly predictors: P
+  readonly exposure?: [F] extends ["poisson"] ? X : never
+}
 
 export interface Coefficient {
   readonly estimate: number
@@ -203,12 +225,14 @@ export function covarianceOf(value: OlsOptions<object, string>["covariance"] = "
 }
 
 export const ols: {
-  <A extends object, const K extends string>(options: OlsOptions<A, K>):
+  <A extends object, const K extends string>(options: WithFields<OlsOptions<A, K>>):
     <E, R>(input: Frame<A, E, R>) => Analysis<OlsFit<A, K>, E, R>
-  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: OlsOptions<NoInfer<A>, K>):
+  <V extends Focus<number | null>, const P extends Measures>(options: OlsFields<V, P>):
+    <A extends FieldRow<V | P[keyof P]>, E, R>(input: Frame<A, E, R>) => Analysis<OlsFit<A, keyof P & string>, E, R>
+  <A extends object, E, R, const K extends string>(input: Frame<A, E, R>, options: WithFields<OlsOptions<NoInfer<A>, K>>):
     Analysis<OlsFit<A, K>, E, R>
 } = dual(2, Effect.fn("Stats.ols")(function*<A extends object, E, R, K extends string>(
-  input: Frame<A, E, R>, options: OlsOptions<A, K>,
+  input: Frame<A, E, R>, options: WithFields<OlsOptions<A, K>>,
 ): Effect.fn.Return<OlsFit<A, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const covariance = yield* calculation(() => covarianceOf(options?.covariance))
   const design = yield* training(input, "gaussian", options)
@@ -216,12 +240,19 @@ export const ols: {
 }))
 
 export const glm: {
-  <A extends object, const K extends string, F extends GlmFamily>(options: GlmOptions<A, K, F>):
+  <A extends object, const K extends string, F extends GlmFamily>(options: GlmInput<A, K, F>):
     <E, R>(input: Frame<A, E, R>) => Analysis<GlmFit<A, K, F>, E, R>
-  <A extends object, E, R, const K extends string, F extends GlmFamily>(input: Frame<A, E, R>, options: GlmOptions<NoInfer<A>, K, F>):
+  <A extends object, E, R, const K extends string, F extends GlmFamily>(input: Frame<A, E, R>, options: GlmInput<NoInfer<A>, K, F>):
+    Analysis<GlmFit<A, K, F>, E, R>
+  <A extends object, const K extends string, F extends GlmFamily>(options: GlmArgument<A, K, F>):
+    <E, R>(input: Frame<A, E, R>) => Analysis<GlmFit<A, K, F>, E, R>
+  <F extends GlmFamily, V extends Focus<number | null | (NoInfer<F> extends "binomial" ? boolean : never)>,
+    const P extends Measures, X extends Focus<number | null> = never>(options: GlmFields<F, V, P, X>):
+    <A extends FieldRow<V | P[keyof P] | X>, E, R>(input: Frame<A, E, R>) => Analysis<GlmFit<A, keyof P & string, F>, E, R>
+  <A extends object, E, R, const K extends string, F extends GlmFamily>(input: Frame<A, E, R>, options: GlmArgument<NoInfer<A>, K, F>):
     Analysis<GlmFit<A, K, F>, E, R>
 } = dual(2, Effect.fn("Stats.glm")(function*<A extends object, E, R, K extends string>(
-  input: Frame<A, E, R>, options: GlmOptions<A, K>,
+  input: Frame<A, E, R>, options: GlmInput<A, K>,
 ): Effect.fn.Return<GlmFit<A, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const settings = yield* calculation(() => glmSettings(options))
   const design = yield* training(input, settings.family, options)

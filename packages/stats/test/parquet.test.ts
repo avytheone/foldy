@@ -2,14 +2,62 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
 import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
 import { Stats } from "@foldy/stats"
 import { Effect, Schema } from "effect"
 import pl from "nodejs-polars"
 import { expect, test } from "vitest"
+import { association, inStock, interval, Offer, offers, prices } from "../examples/offer-prices.ts"
 import { forecast, load, Sales, train, upcoming } from "../examples/sales.ts"
 import { close, reference, rows } from "./fixtures.ts"
+
+test("reuses the same selections, field arguments and models on local rows and Parquet", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "foldy-offers-"))
+  try {
+    const file = join(dir, "offers.parquet")
+    const data = offers.map((offer, i) => ({ ...offer, id: i, hours: 2 + i % 3 }))
+    pl.DataFrame(data.toReversed()).withColumns(
+      ...["id", "price", "copies", "hours"].map(key => pl.col(key).cast(pl.Float64)),
+    ).writeParquet(file)
+    const Sample = Schema.Struct({ ...Offer.fields, id: Schema.Number, hours: Schema.Number }).pipe(Selection.withOptics)
+    const id = Sample.optic("id"), price = Offer.optic("price"), copies = Offer.optic("copies"), hours = Sample.optic("hours")
+    class Rates extends Stats.Glm("test/FieldRates", {
+      family: "poisson", version: 1, requires: { price: Schema.Number, hours: Schema.Number },
+      trainOnly: { copies: Schema.Number }, response: copies, exposure: hours, predictors: { ask: price },
+    }) {}
+    class Profile extends Stats.Pca("test/FieldProfile", {
+      version: 1, requires: { price: Schema.Number, copies: Schema.Number }, trainOnly: { id: Schema.Number },
+      columns: { ask: price, stock: copies }, rowOrder: [id], axes: ["volume"],
+    }) {}
+    const report = (input: Frame<typeof Sample.Type>) => Effect.gen(function*() {
+      const sorted = input.pipe(Frame.orderBy($ => [id.read($).asc()]))
+      const selected = sorted.pipe(Frame.select(inStock))
+      const complete = sorted.pipe(Frame.where(copies.when(n => n.gt(0))), Frame.requireValues("price"))
+      const rates = yield* Rates.fit(complete)
+      const profile = yield* Profile.fit(complete)
+      const scored = complete.pipe(Stats.predict(rates, { as: "sales", predictors: { ask: price }, exposure: hours }), profile.project)
+      return {
+        summary: yield* selected.pipe(prices),
+        pair: yield* selected.pipe(association),
+        interval: yield* selected.pipe(interval),
+        adjusted: yield* selected.pipe(Frame.update(price.when(p => p.gte(20)), p => p.sub(2)), prices),
+        scores: yield* Frame.collect(scored),
+      }
+    })
+    const source = Parquet.scan<typeof Sample.Type>(file, { id: true, shop: true, price: true, copies: true, hours: true })
+    const local = await Effect.runPromise(report(Frame.fromRows(data)).pipe(Effect.provide(Frame.local)))
+    const native = await Effect.runPromise(report(source).pipe(Effect.provide(Polars.layerReadOnly)))
+    expect(native.summary).toMatchObject({ n: 6, dropped: 1, mean: 21 })
+    expect(native.interval).toMatchObject({ clusters: 3, lower: 18, upper: 25 })
+    expect(native.adjusted.mean).toBeCloseTo(118 / 6)
+    expect(native.scores).toHaveLength(6)
+    expect(native).toEqual({ ...local, scores: local.scores.map(row => ({
+      ...row, sales: expect.closeTo(row.sales, 10), volume: expect.closeTo(row.volume, 10),
+    })) })
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
 
 test("a locally trained Sales layer scores an unlabeled Parquet schedule", async () => {
   const dir = await mkdtemp(join(tmpdir(), "foldy-schedule-"))

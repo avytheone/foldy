@@ -82,6 +82,8 @@ For a single expression, `$ => $.price` is enough. Create a field when several c
 
 On an ordinary record, `price.read(row)` returns the value. On the query's `$`, it builds a fresh expression. Save the **reader** for reuse. An expression captured from a different step will fail validation with `InvalidPlan`.
 
+Pass a field directly to `Stats.describe(price)` or `Stats.correlation({ x: price, y: copies })`. Save these analyses alongside the selection and run them after `Frame.select`. [In-stock prices example](../../stats/examples/offer-prices.ts).
+
 Here the same [bootstrap](../../stats/docs/resampling.md) options work on an array and a frame.
 
 ```ts
@@ -95,7 +97,7 @@ const week = Frame.field(Quote, "week")
 const rows = [18, 19, 21, 20, 22, 21, 19, 20].map((price, i) => ({
   price, week: 1 + Math.floor(i / 2),
 }))
-const sample = { value: price.read, clusterBy: week.read, random: { seed: 64723 }, resamples: 1000 }
+const sample = { value: price, clusterBy: week, random: { seed: 64723 }, resamples: 1000 }
 const estimates = Effect.all([
   Stats.bootstrapMean(rows, sample),
   Stats.bootstrapMean(Frame.fromRows(rows), sample),

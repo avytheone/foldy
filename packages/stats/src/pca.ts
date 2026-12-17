@@ -3,10 +3,11 @@ import { extendFloat64, type RowExpressionScope, rowExpressionScope, selectFloat
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, StatsError, type StatsErrorReason } from "./error.ts"
-import { type Analysis, type Fresh, type Scored as Projected, selecting } from "./internal/sample.ts"
+import { columns as bindColumns, type Columns, type FieldRow, type Focus, isField, type WithFields } from "./internal/columns.ts"
+import type { Analysis, Fresh, Scored as Projected } from "./internal/sample.ts"
 
 type NonEmpty<T> = readonly [T, ...ReadonlyArray<T>]
-type Columns<A extends object, C extends string> = (fields: Frame.Fields<A>) => Readonly<Record<C, Frame.Expr<number>>>
+type PcaColumns<A extends object, C extends string> = Columns<A, C, number>
 type Ordered = string | number | bigint | boolean
 type OrderKey<A> = Extract<{
   [K in keyof A]-?: A[K] extends Ordered ? K : never
@@ -15,7 +16,7 @@ type OrderKey<A> = Extract<{
 type Row = Readonly<Record<string, unknown>>
 
 export interface PcaOptions<A extends object, C extends string, K extends string> {
-  readonly columns: Columns<A, C>
+  readonly columns: (fields: Frame.Fields<A>) => Readonly<Record<C, Frame.Expr<number>>>
   readonly rowOrder: NonEmpty<OrderKey<A>>
   readonly scale?: { readonly method: "z-score"; readonly ddof: number }
   readonly axes: NonEmpty<K>
@@ -23,6 +24,8 @@ export interface PcaOptions<A extends object, C extends string, K extends string
   readonly onConstant?: "reject"
   readonly maxRows?: number
 }
+
+export type PcaInput<A extends object, C extends string, K extends string> = WithFields<PcaOptions<A, C, K>>
 
 export interface PcaAxis<C extends string> {
   readonly eigenvalue: number
@@ -55,27 +58,31 @@ const hasUniqueNames = (names: ReadonlyArray<string>) =>
   names.length > 0 && names.every(name => typeof name === "string" && name.length > 0) && new Set(names).size === names.length
 
 function captureColumns<A extends object, C extends string>(
-  selector: Columns<A, C>, { scope, fields }: RowExpressionScope<A>,
+  selector: PcaColumns<A, C>, { scope, fields }: RowExpressionScope<A>,
 ): ScopedColumns<number, C> {
-  return { scope, entries: Object.entries(selector(fields)) as Array<[C, Frame.Expr<number>]> }
+  return { scope, entries: bindColumns(selector, fields, "Stats.pca columns") }
 }
 
 export const pca: {
   <A extends object, const C extends string, const K extends string>(
-    options: PcaOptions<A, C, K>,
+    options: PcaInput<A, C, K>,
   ): <E, R>(input: Frame<A, E, R>) => Analysis<PcaFit<A, C, K>, E, R>
+  <const C extends Readonly<Record<string, Focus<number>>>, const O extends string | Focus<Ordered>, const K extends string>(
+    options: Omit<PcaOptions<object, string, K>, "columns" | "rowOrder"> & { readonly columns: C; readonly rowOrder: NonEmpty<O> },
+  ): <A extends FieldRow<C[keyof C] | O> & Record<Extract<O, string>, Ordered>, E, R>(input: Frame<A, E, R>) =>
+    Analysis<PcaFit<A, keyof C & string, K>, E, R>
   <A extends object, E, R, const C extends string, const K extends string>(
-    input: Frame<A, E, R>, options: PcaOptions<NoInfer<A>, C, K>,
+    input: Frame<A, E, R>, options: PcaInput<NoInfer<A>, C, K>,
   ): Analysis<PcaFit<A, C, K>, E, R>
 } = dual(2, Effect.fn("Stats.pca")(function*<A extends object, E, R, C extends string, K extends string>(
-  input: Frame<A, E, R>, options: PcaOptions<A, C, K>,
+  input: Frame<A, E, R>, options: PcaInput<A, C, K>,
 ): Effect.fn.Return<PcaFit<A, C, K>, E | Frame.Failure | StatsError, R | Frame.Executor> {
   const prepared = yield* calculation(() => preparePca(options))
   return yield* fitPca(input, prepared, options)
 }))
 
-export function preparePca<A extends object, C extends string, K extends string>(options: PcaOptions<A, C, K>) {
-  if (!Array.isArray(options?.axes) || !Array.isArray(options.rowOrder) || typeof options.columns !== "function") {
+export function preparePca<A extends object, C extends string, K extends string>(options: PcaInput<A, C, K>) {
+  if (!Array.isArray(options?.axes) || !Array.isArray(options.rowOrder) || !options.columns) {
     throw issue("Stats.pca requires axes, rowOrder and columns")
   }
   const { columns, scale = { method: "z-score", ddof: 1 },
@@ -83,7 +90,7 @@ export function preparePca<A extends object, C extends string, K extends string>
   if (!scale || !orient) throw issue("Stats.pca requires scale and orient option objects")
   const { method, ddof } = scale, { rule, tolerance } = orient
   const axes: NonEmpty<K> = [options.axes[0], ...options.axes.slice(1)]
-  const rowOrder: string[] = [...options.rowOrder]
+  const rowOrder = options.rowOrder.map(key => isField(key) ? key.name : key)
   if (!hasUniqueNames(axes)) throw issue("Stats.pca requires unique, non-empty axis names")
   if (!hasUniqueNames(rowOrder)) throw issue("Stats.pca requires unique, non-empty rowOrder column names")
   if (method !== "z-score" || !Number.isSafeInteger(ddof) || ddof < 0) {
@@ -95,7 +102,7 @@ export function preparePca<A extends object, C extends string, K extends string>
   if (onConstant !== "reject") throw issue("Stats.pca supports only onConstant: reject")
 
   const scope = rowExpressionScope<A>()
-  const expressions = selecting("Stats.pca columns", () => captureColumns(columns, scope))
+  const expressions = captureColumns(columns, scope)
   const names = expressions.entries.map(([name]) => name)
   if (!hasUniqueNames(names)) throw issue("Stats.pca requires non-empty feature names")
   if (axes.length > names.length) throw issue("Stats.pca cannot fit more axes than features")
@@ -295,7 +302,7 @@ function diagonalize(matrix: Float64Array, size: number): Float64Array {
 type NoCollision<B, Axes extends NonEmpty<string>> = Fresh<B, Axes[number]>
 type ProjectOptions<B extends object, C extends string, Axes extends NonEmpty<string>> = {
   readonly axes: Axes
-  readonly columns?: Columns<B, C>
+  readonly columns?: PcaColumns<B, C>
 }
 
 export function project<A extends object, C extends string, K extends string, B extends A, E, R, const Axes extends NonEmpty<NoInfer<K>>>(
@@ -306,7 +313,7 @@ export function project<A extends object, C extends string, K extends string, B 
 export function project<A extends object, C extends string, K extends string, B extends object, E, R, const Axes extends NonEmpty<NoInfer<K>>>(
   fit: PcaFit<A, C, K>,
   input: Frame<B, E, R>,
-  options: { readonly axes: Axes; readonly columns: Columns<NoInfer<B>, NoInfer<C>> } & NoCollision<B, Axes>,
+  options: { readonly axes: Axes; readonly columns: PcaColumns<NoInfer<B>, NoInfer<C>> } & NoCollision<B, Axes>,
 ): Frame<Projected<B, Axes[number]>, E, R>
 export function project<A extends object, C extends string, K extends string, const Axes extends NonEmpty<NoInfer<K>>>(
   fit: PcaFit<A, C, K>,
@@ -314,8 +321,15 @@ export function project<A extends object, C extends string, K extends string, co
 ): <B extends A, E, R>(input: Frame<B, E, R> & NoCollision<B, Axes>) => Frame<Projected<B, Axes[number]>, E, R>
 export function project<A extends object, C extends string, K extends string, B extends object, const Axes extends NonEmpty<NoInfer<K>>>(
   fit: PcaFit<A, C, K>,
-  options: { readonly axes: Axes; readonly columns: Columns<B, NoInfer<C>> },
+  options: { readonly axes: Axes; readonly columns: PcaColumns<B, NoInfer<C>> },
 ): <E, R>(input: Frame<B, E, R> & NoCollision<B, Axes>) => Frame<Projected<B, Axes[number]>, E, R>
+export function project<
+  A extends object, C extends string, K extends string, const Axes extends NonEmpty<NoInfer<K>>,
+  const P extends Readonly<Record<NoInfer<C>, Focus<number>>>,
+>(
+  fit: PcaFit<A, C, K>,
+  options: { readonly axes: Axes; readonly columns: P & Record<Exclude<keyof P, C>, never> },
+): <B extends FieldRow<P[keyof P]>, E, R>(input: Frame<B, E, R> & NoCollision<B, Axes>) => Frame<Projected<B, Axes[number]>, E, R>
 export function project<A extends object, C extends string, K extends string, B extends object, E, R, const Axes extends NonEmpty<K>>(
   fit: PcaFit<A, C, K>,
   inputOrOptions: Frame<B, E, R> | ProjectOptions<B, C, Axes>,
@@ -329,7 +343,7 @@ export function project<A extends object, C extends string, K extends string, B 
 }
 
 function projectFrame<A extends object, C extends string, K extends string, B extends object, E, R, N extends K>(
-  fit: PcaFit<A, C, K>, input: Frame<B, E, R>, axes: ReadonlyArray<N>, columns: Columns<B, C> | undefined,
+  fit: PcaFit<A, C, K>, input: Frame<B, E, R>, axes: ReadonlyArray<N>, columns: PcaColumns<B, C> | undefined,
 ): Frame<Projected<B, N>, E, R> {
   const invalid = (message: string) => extendFloat64<B, E, R, N>(input, { _tag: "Invalid", message: `Stats.project ${message}` })
   if (!hasUniqueNames(axes) || axes.some(axis => !Object.hasOwn(fit.axes, axis))) {
@@ -338,8 +352,11 @@ function projectFrame<A extends object, C extends string, K extends string, B ex
   const { features } = fit[model]
   let { expressions } = fit[model]
   if (columns !== undefined) {
-    if (typeof columns !== "function") return invalid("requires a columns selector")
-    expressions = captureColumns(columns, rowExpressionScope<B>())
+    try {
+      expressions = captureColumns(columns, rowExpressionScope<B>())
+    } catch {
+      return invalid("requires a valid columns selector")
+    }
     const names = new Set(expressions.entries.map(([name]) => name))
     if (names.size !== features.length || features.some(({ name }) => !names.has(name))) {
       return invalid("requires columns for exactly the fitted feature names")

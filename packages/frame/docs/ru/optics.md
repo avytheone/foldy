@@ -82,6 +82,8 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 На обычной записи `price.read(row)` возвращает значение. На `$` текущего шага строит новое выражение. Для повторного использования сохраняйте **саму функцию чтения**. Выражение из другой области видимости не пройдёт проверку и даст `InvalidPlan`.
 
+Передайте поле прямо в `Stats.describe(price)` или `Stats.correlation({ x: price, y: copies })`. Такие расчёты можно сохранить рядом с выборкой и применять после `Frame.select`. [Пример с ценами в наличии](../../../stats/examples/offer-prices.ts).
+
 Один набор параметров [бутстрепа](../../../stats/docs/ru/resampling.md) подходит для массива и фрейма.
 
 ```ts
@@ -95,7 +97,7 @@ const week = Frame.field(Quote, "week")
 const rows = [18, 19, 21, 20, 22, 21, 19, 20].map((price, i) => ({
   price, week: 1 + Math.floor(i / 2),
 }))
-const sample = { value: price.read, clusterBy: week.read, random: { seed: 64723 }, resamples: 1000 }
+const sample = { value: price, clusterBy: week, random: { seed: 64723 }, resamples: 1000 }
 const estimates = Effect.all([
   Stats.bootstrapMean(rows, sample),
   Stats.bootstrapMean(Frame.fromRows(rows), sample),

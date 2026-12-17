@@ -82,6 +82,7 @@ console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
 | Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/stats-api/) | Примеры |
 | --- | --- | --- |
 | [Описательная статистика](https://avytheone.github.io/foldy/ru/docs/stats/) | Квартили, разброс, асимметрия и эксцесс | [pilot.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/pilot/) |
+| [Один расчёт для нескольких выборок](https://avytheone.github.io/foldy/ru/docs/stats/#один-расчёт-для-нескольких-выборок) | Оптики полей в сводке, корреляции и бутстрепе | [offer-prices.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/offer-prices/) |
 | [Распределения](https://avytheone.github.io/foldy/ru/docs/distributions/) | 15 распределений, эмпирическая функция, хвосты и квантили | [stock-risk.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
 | [Подбор распределения](https://avytheone.github.io/foldy/ru/docs/distributions/#сколько-времени-займёт-прослушивание) | Максимальное правдоподобие, AIC и BIC | [listening-time.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/listening-time/) |
 | [Гистограммы](https://avytheone.github.io/foldy/ru/docs/resampling/#посчитайте-доставки-по-интервалам) | Границы интервалов и оба хвоста распределения | [lead-times.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/lead-times/) |

@@ -3,10 +3,8 @@ import { rowExpressionScope, selectFloat64, type ScopedColumns } from "@foldy/fr
 import { Effect } from "effect"
 import { calculation, fail, probability } from "../error.ts"
 import { center, dot } from "./numbers.ts"
-import {
-  atLeast, type Category, checkExpression, checkSampleOptions, entries, type NumericColumns, readSample, type SampleOptions,
-  type SampleSize, selecting, type Selector,
-} from "./sample.ts"
+import { column, columns, type Column, type NumericColumns, type WithFields } from "./columns.ts"
+import { atLeast, type Category, checkSampleOptions, readSample, type SampleOptions, type SampleSize } from "./sample.ts"
 
 export type Family = "gaussian" | "binomial" | "poisson"
 
@@ -38,24 +36,22 @@ export interface Design<K extends string> extends SampleSize {
   readonly confidence: number
 }
 
-type TrainingOptions<A extends object, K extends string> = ModelOptions<A, K> & {
-  readonly response: Selector<A, number | boolean>
-  readonly exposure?: Selector<A, number>
+type TrainingOptions<A extends object, K extends string> = WithFields<ModelOptions<A, K>> & {
+  readonly response: Column<A, number | boolean>
+  readonly exposure?: Column<A, number>
 }
 
 // A declaration captures expressions exactly once. No frame or source is retained.
 export function prepareDesign<A extends object, K extends string>(
-  family: Family, options: TrainingOptions<A, K>, key?: Selector<A, Category>,
+  family: Family, options: TrainingOptions<A, K>, key?: Column<A, Category>,
 ) {
   checkSampleOptions(options)
   const { intercept = true, confidence = 0.95 } = options
   if (typeof intercept !== "boolean") fail("InvalidArgument", "intercept must be boolean")
   probability(confidence, "confidence", true)
   const { scope, fields } = rowExpressionScope<A>()
-  const predictors = selecting("predictors", () => entries(options.predictors(fields)))
-  const response = selecting("response", () => options.response(fields))
-  checkExpression(response, "response")
-  for (const [key, expr] of predictors) checkExpression(expr, key)
+  const predictors = columns(options.predictors, fields, "predictors")
+  const response = column(options.response, fields, "response")
   const spec: Record<string, "number" | "binary" | "count" | "category" | "positive"> =
     Object.fromEntries(predictors.map(([name]) => [name, "number"]))
   const fresh = (name: string) => {
@@ -67,8 +63,7 @@ export function prepareDesign<A extends object, K extends string>(
   const selected: Array<readonly [string, Frame.Expr<unknown>]> = [...predictors, [label, response]]
   let keyLabel: string | undefined
   if (key !== undefined) {
-    const id = selecting("key", () => key(fields))
-    checkExpression(id, "key")
+    const id = column(key, fields, "key")
     keyLabel = fresh("key")
     spec[keyLabel] = "category"
     selected.push([keyLabel, id])
@@ -76,9 +71,8 @@ export function prepareDesign<A extends object, K extends string>(
   let exposureLabel: string | undefined, exposureExpression: Frame.Expr<number | null | undefined> | undefined
   const exposure = options.exposure
   if (exposure !== undefined) {
-    if (family !== "poisson" || typeof exposure !== "function") fail("InvalidArgument", "Only Poisson regression accepts an exposure selector")
-    exposureExpression = selecting("exposure", () => exposure(fields))
-    checkExpression(exposureExpression, "exposure")
+    if (family !== "poisson") fail("InvalidArgument", "Only Poisson regression accepts an exposure selector")
+    exposureExpression = column(exposure, fields, "exposure")
     exposureLabel = fresh("exposure")
     spec[exposureLabel] = "positive"
     selected.push([exposureLabel, exposureExpression])
@@ -90,7 +84,7 @@ export function prepareDesign<A extends object, K extends string>(
 }
 
 export const training = Effect.fnUntraced(function*<A extends object, K extends string, E, R>(
-  input: Frame<A, E, R>, family: Family, options: TrainingOptions<A, K>, key?: Selector<A, Category>,
+  input: Frame<A, E, R>, family: Family, options: TrainingOptions<A, K>, key?: Column<A, Category>,
 ) {
   const capture = yield* calculation(() => prepareDesign(family, options, key))
   return yield* readDesign(input, capture, options)

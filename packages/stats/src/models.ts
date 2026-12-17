@@ -7,8 +7,9 @@ import { type Current, declaration, type Definition, fingerprint, type Identity,
 import { type ModelOptions, prepareDesign, readDesign } from "./internal/design.ts"
 import { pcaCodec, type PcaSnapshot } from "./internal/pca-snapshot.ts"
 import { glmCodec, type GlmSnapshot, olsCodec, type OlsSnapshot } from "./internal/regression-snapshot.ts"
-import type { Analysis, Fresh, Scored, Selector } from "./internal/sample.ts"
-import { fitPca, type PcaFit, type PcaOptions, preparePca, project } from "./pca.ts"
+import type { Column, WithFields } from "./internal/columns.ts"
+import type { Analysis, Fresh, Scored } from "./internal/sample.ts"
+import { fitPca, type PcaFit, type PcaInput, preparePca, project } from "./pca.ts"
 import { predict } from "./prediction.ts"
 import { covarianceOf, generalized, type GlmFamily, type GlmFit, glmSettings, linear, type OlsFit } from "./regression.ts"
 
@@ -57,7 +58,7 @@ function outputName<N extends string>(as: N | undefined): N {
 }
 
 type Predictors<V extends number, C extends ColumnSchemas, T extends ColumnSchemas, K extends string, N extends string> =
-  Inputs<V, C, T> & ModelOptions<Row<C>, K> & {
+  Inputs<V, C, T> & WithFields<ModelOptions<Row<C>, K>> & {
     /** Name of the added prediction column. Defaults to "prediction". */
     readonly as?: N
   }
@@ -76,7 +77,7 @@ export function Ols<
   const K extends string, const N extends string = "prediction",
 >(
   id: I, options: Predictors<V, C, T, K, N> & {
-    readonly response: Selector<Row<C> & Row<T>, number>
+    readonly response: Column<Row<C> & Row<T>, number>
     readonly covariance?: "classical" | "HC3"
   },
 ): OlsModel<I, V, Row<C>, Row<T>, K, N> {
@@ -117,8 +118,8 @@ export function Glm<
     readonly maxIterations?: number
     readonly tolerance?: number
   } & (
-    | { readonly family: "binomial"; readonly response: Selector<Row<C> & Row<T>, number | boolean>; readonly exposure?: never }
-    | { readonly family: "poisson"; readonly response: Selector<Row<C> & Row<T>, number>; readonly exposure?: Selector<Row<C>, number> }
+    | { readonly family: "binomial"; readonly response: Column<Row<C> & Row<T>, number | boolean>; readonly exposure?: never }
+    | { readonly family: "poisson"; readonly response: Column<Row<C> & Row<T>, number>; readonly exposure?: Column<Row<C>, number> }
   ),
 ): GlmModel<I, V, Row<C>, Row<T>, K, N, F> {
   type X = Row<C>
@@ -158,8 +159,8 @@ export function Pca<
   const I extends string, const V extends number, const C extends ColumnSchemas, const T extends ColumnSchemas,
   const P extends string, const K extends string,
 >(
-  id: I, options: Inputs<V, C, T> & Omit<PcaOptions<Row<C> & Row<T>, P, K>, "columns"> & {
-    readonly columns: PcaOptions<Row<C>, P, K>["columns"]
+  id: I, options: Inputs<V, C, T> & Omit<PcaInput<Row<C> & Row<T>, P, K>, "columns"> & {
+    readonly columns: PcaInput<Row<C>, P, K>["columns"]
   },
 ): PcaModel<I, V, Row<C>, Row<T>, P, K> {
   type X = Row<C>

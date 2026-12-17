@@ -3,7 +3,8 @@ import { floatUnits, fromUnits, interpolateFinite } from "@foldy/frame/adapter"
 import { Effect } from "effect"
 import { dual } from "effect/Function"
 import { calculation, fail, StatsError, type StatsErrorReason } from "./error.ts"
-import { effectStatistic, type Analysis, type Category, type SampleOptions, type SampleSize, type Selector } from "./internal/sample.ts"
+import { type FieldRow, type Focus, reader, type Selector, type WithFields } from "./internal/columns.ts"
+import { effectStatistic, type Analysis, type Category, type SampleOptions, type SampleSize } from "./internal/sample.ts"
 
 interface Resampling {
   readonly sampling?: {
@@ -216,14 +217,12 @@ const bootstrapFrame = effectStatistic("bootstrapMean", { value: "number", clust
 })
 
 const bootstrapRows = Effect.fn("Stats.bootstrapMean")(function*<Row extends object>(
-  rows: readonly Row[], options: BootstrapMeanOptions<Row>,
+  rows: readonly Row[], options: WithFields<BootstrapMeanOptions<Row>>,
 ): Effect.fn.Return<BootstrapMeanResult, StatsError> {
   if (!Array.isArray(rows) || rows.length === 0) return yield* issue("bootstrapMean requires a nonempty array of rows", "InsufficientData")
-  if (typeof options?.value !== "function" || typeof options.clusterBy !== "function") {
-    return yield* issue("bootstrapMean requires value and clusterBy selectors")
-  }
-  const config = yield* calculation(() => settings(options))
-  const { value, clusterBy } = options
+  const { value, clusterBy, config } = yield* calculation(() => ({
+    value: reader(options?.value, "value"), clusterBy: reader(options?.clusterBy, "clusterBy"), config: settings(options),
+  }))
   const { mean, lower, upper } = yield* resample(rows.length, i => {
     const row = rows[i]!
     if (typeof row !== "object" || row === null || Array.isArray(row)) {
@@ -240,19 +239,26 @@ const bootstrapRows = Effect.fn("Stats.bootstrapMean")(function*<Row extends obj
 })
 
 type Input = Frame<object, unknown, unknown> | readonly object[]
-type Options<I extends Input> = I extends readonly (infer Row extends object)[] ? BootstrapMeanOptions<Row> : FrameBootstrapMeanOptions<Frame.Row<I>>
+type Options<I extends Input> = I extends readonly (infer Row extends object)[]
+  ? WithFields<BootstrapMeanOptions<Row>> : WithFields<FrameBootstrapMeanOptions<Frame.Row<I>>>
 type Output<I extends Input> = I extends Frame<object, infer E, infer R>
   ? Analysis<FrameBootstrapMeanResult, E, R> : Effect.Effect<BootstrapMeanResult, StatsError>
+type FieldInput<V extends Focus<number | null>, G extends Focus<Category | null>> =
+  | Frame<FieldRow<V | G>, unknown, unknown>
+  | readonly (FieldRow<V | G> & Record<V["name"], number> & Record<G["name"], string | number>)[]
 
 /** Bootstrap a row-weighted mean by drawing whole clusters with replacement. */
 export const bootstrapMean: {
   <I extends Input>(options: Options<I>): (input: I) => Output<I>
-  <Row extends object>(options: BootstrapMeanOptions<Row>): (rows: readonly Row[]) => Effect.Effect<BootstrapMeanResult, StatsError>
-  <Row extends object>(rows: readonly Row[], options: BootstrapMeanOptions<Row>): Effect.Effect<BootstrapMeanResult, StatsError>
-  <A extends object, E, R>(input: Frame<A, E, R>, options: FrameBootstrapMeanOptions<NoInfer<A>>):
+  <V extends Focus<number | null>, G extends Focus<Category | null>>(
+    options: Omit<FrameBootstrapMeanOptions<object>, "value" | "clusterBy"> & { readonly value: V; readonly clusterBy: G },
+  ): <I extends FieldInput<V, G>>(input: I) => Output<I>
+  <Row extends object>(options: WithFields<BootstrapMeanOptions<Row>>): (rows: readonly Row[]) => Effect.Effect<BootstrapMeanResult, StatsError>
+  <Row extends object>(rows: readonly Row[], options: WithFields<BootstrapMeanOptions<Row>>): Effect.Effect<BootstrapMeanResult, StatsError>
+  <A extends object, E, R>(input: Frame<A, E, R>, options: WithFields<FrameBootstrapMeanOptions<NoInfer<A>>>):
     Analysis<FrameBootstrapMeanResult, E, R>
 } = dual(2, <A extends object, E, R>(
-  input: readonly A[] | Frame<A, E, R>, options: BootstrapMeanOptions<A> | FrameBootstrapMeanOptions<A>,
+  input: readonly A[] | Frame<A, E, R>, options: WithFields<BootstrapMeanOptions<A>> | WithFields<FrameBootstrapMeanOptions<A>>,
 ) => Array.isArray(input)
-  ? bootstrapRows(input, options as BootstrapMeanOptions<A>)
-  : bootstrapFrame(input as Frame<A, E, R>, options as FrameBootstrapMeanOptions<A>))
+  ? bootstrapRows(input, options as WithFields<BootstrapMeanOptions<A>>)
+  : bootstrapFrame(input as Frame<A, E, R>, options as WithFields<FrameBootstrapMeanOptions<A>>))

@@ -82,6 +82,7 @@ Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns a
 | Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/stats-api/) | Examples |
 | --- | --- | --- |
 | [Descriptive statistics](https://avytheone.github.io/foldy/docs/stats/) | Quartiles, spread, skewness and kurtosis | [pilot.ts](https://avytheone.github.io/foldy/docs/examples/stats/pilot/) |
+| [Reusable analyses](https://avytheone.github.io/foldy/docs/stats/#reuse-an-analysis-across-samples) | Pass field optics to summaries, correlations and bootstrap | [offer-prices.ts](https://avytheone.github.io/foldy/docs/examples/stats/offer-prices/) |
 | [Distributions](https://avytheone.github.io/foldy/docs/distributions/) | 15 distributions, empirical CDFs, tail risk and sampling | [stock-risk.ts](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
 | [Fitting](https://avytheone.github.io/foldy/docs/distributions/#how-long-will-a-listener-stay) | Maximum likelihood, AIC and BIC | [listening-time.ts](https://avytheone.github.io/foldy/docs/examples/stats/listening-time/) |
 | [Histograms](https://avytheone.github.io/foldy/docs/resampling/#count-deliveries-in-a-range) | Choose bin boundaries and keep both tails | [lead-times.ts](https://avytheone.github.io/foldy/docs/examples/stats/lead-times/) |

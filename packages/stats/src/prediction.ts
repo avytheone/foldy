@@ -5,7 +5,8 @@ import { type Family, linkInverse } from "./internal/design.ts"
 import type { ConfidenceInterval } from "./internal/inference.ts"
 import { dot } from "./internal/numbers.ts"
 import { quadratic } from "./internal/qr.ts"
-import { checkExpression, entries, type Fresh, type NumericColumns, type Scored, type Selector } from "./internal/sample.ts"
+import { column, columns, type Column, type Columns, type FieldRow, type Focus } from "./internal/columns.ts"
+import type { Fresh, Scored } from "./internal/sample.ts"
 import { criticalValue, model, type RegressionFit } from "./regression.ts"
 
 export interface EstimateOptions<K extends string, F extends Family = Family> {
@@ -60,9 +61,9 @@ export function estimate<A extends object, K extends string, F extends Family>(
 
 type Rebind<B extends object, K extends string, N extends string, F extends Family = Family> = {
   readonly as: N
-  readonly predictors: NumericColumns<B, K>
+  readonly predictors: Columns<B, K>
   /** Rebinding starts with one unit of exposure. Supply the new duration to predict counts. */
-  readonly exposure?: "poisson" extends F ? Selector<B, number> : never
+  readonly exposure?: "poisson" extends F ? Column<B, number> : never
 }
 type Reuse<N extends string> = { readonly as: N; readonly predictors?: never; readonly exposure?: never }
 
@@ -79,6 +80,13 @@ export function predict<A extends object, K extends string, const N extends stri
 export function predict<A extends object, K extends string, B extends object, const N extends string, F extends Family>(
   fit: RegressionFit<A, K> & { readonly family: F }, options: Rebind<B, NoInfer<K>, N, NoInfer<F>>,
 ): <E, R>(input: Frame<B, E, R> & Fresh<B, N>) => Frame<Scored<B, N>, E, R>
+export function predict<
+  A extends object, K extends string, const N extends string, F extends Family,
+  const P extends Readonly<Record<NoInfer<K>, Focus<number | null>>>, X extends Focus<number | null> = never,
+>(
+  fit: RegressionFit<A, K> & { readonly family: F },
+  options: { readonly as: N; readonly predictors: P & Record<Exclude<keyof P, K>, never>; readonly exposure?: "poisson" extends NoInfer<F> ? X : never },
+): <B extends FieldRow<P[keyof P] | X>, E, R>(input: Frame<B, E, R> & Fresh<B, N>) => Frame<Scored<B, N>, E, R>
 export function predict<A extends object, K extends string, B extends object, E, R, const N extends string>(
   fit: RegressionFit<A, K>, inputOrOptions: Frame<B, E, R> | Reuse<N> | Rebind<B, K, N>,
   options?: Reuse<N> | Rebind<B, K, N>,
@@ -96,10 +104,8 @@ export function predict<A extends object, K extends string, B extends object, E,
     if (predictors !== undefined) {
       const bound = rowExpressionScope<B>()
       try {
-        bindings = { scope: bound.scope, entries: entries(predictors(bound.fields)) }
-        for (const [name, expression] of bindings.entries) checkExpression(expression, name)
-        duration = exposure === undefined ? undefined : exposure(bound.fields)
-        if (exposure !== undefined) checkExpression(duration!, "exposure")
+        bindings = { scope: bound.scope, entries: columns(predictors, bound.fields, "predictors") }
+        duration = exposure === undefined ? undefined : column(exposure, bound.fields, "exposure")
       } catch {
         return invalid("requires a valid predictors selector")
       }

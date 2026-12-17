@@ -52,6 +52,40 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 При любой посещаемости средняя прибавка равна двум пластинкам. Стандартное отклонение прибавки в людные смены около **2,92**, в тихие — **1,83**. Оно описывает разброс по неделям. Стандартная ошибка общей средней равна **0,64** и характеризует неопределённость оценки среднего при независимых наблюдениях.
 
+## Один расчёт для нескольких выборок
+
+Какая средняя цена у пластинок в наличии? Связана ли она с остатком? Опишите два расчёта один раз через [оптики полей](../../../frame/docs/ru/optics.md). Их можно вынести в отдельный модуль и применить к любому фрейму с нужными столбцами.
+
+```ts
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Selection } from "@foldy/frame/selection"
+import { Stats } from "@foldy/stats"
+
+const Offer = Schema.Struct({
+  price: Schema.NullOr(Schema.Number), copies: Schema.Int,
+}).pipe(Selection.withOptics)
+const price = Offer.optic($ => $.price)
+const copies = Offer.optic("copies")
+
+const available = Selection.where(copies.when(n => n.gt(0))).select(price, copies)
+const prices = Stats.describe(price)
+const relation = Stats.correlation({ x: price, y: copies })
+
+const catalog = Frame.fromRows([
+  { price: 18, copies: 2 }, { price: 20, copies: 1 }, { price: 22, copies: 3 },
+  { price: null, copies: 6 }, { price: 40, copies: 0 },
+])
+const sample = catalog.pipe(Frame.select(available))
+const result = Effect.all({ summary: sample.pipe(prices), pair: sample.pipe(relation) })
+const { summary, pair } = await Effect.runPromise(result.pipe(Effect.provide(Frame.local)))
+console.log(summary.n, summary.dropped, summary.mean, pair.coefficient)
+```
+
+Получится `3 1 20 0.5`. Выборка оставила четыре предложения в наличии. Цена одного из них неизвестна, поэтому в расчёт вошли три строки. `dropped` учитывает только пропуски **после** применения выборки.
+
+Для дополнительных настроек передайте объект, например `Stats.describe({ value: price, missing: "fail" })`. Для вычислений можно сочетать поле с выражением, например `Stats.correlation({ x: price, y: $ => $.copies.mul(2) })` внутри `sample.pipe(...)`. В [полном примере](../../examples/offer-prices.ts) те же поля участвуют в бутстрепе по магазинам.
+
 ## Выберите вопрос
 
 | Что нужно решить? | С чего начать |
