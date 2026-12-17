@@ -16,6 +16,7 @@ Declare models with Stats.Ols, Stats.Glm or Stats.Pca. Sales.fit(history) return
 Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nine forecast constructors accept numeric field optics, selectors or a mix. Use Frame.select before training to set a cutoff. Keep time keys unique and evenly spaced.
 
 - [Repository and local setup](https://github.com/avytheone/foldy)
+- [The Side B course and method chooser](https://avytheone.github.io/foldy/docs/side-b/) — Side B is a fictional record shop. The guides introduce each method with a separate everyday example before applying it to the shop.
 - [Russian guides](https://avytheone.github.io/foldy/ru/docs/)
 
 ## Packages and integrations
@@ -29,6 +30,7 @@ Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nin
 
 ## First steps
 
+- [Why a record shop called Side B?](https://avytheone.github.io/foldy/docs/side-b/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/side-b.md))
 - [Your first query](https://avytheone.github.io/foldy/docs/start/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/start.md))
 - [Price the order](https://avytheone.github.io/foldy/docs/order/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/frame/docs/order.md))
 
@@ -80,7 +82,7 @@ Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nin
 
 - [How many copies of Relay?](https://avytheone.github.io/foldy/docs/forecast/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/README.md))
 - [Why Saturday stands out](https://avytheone.github.io/foldy/docs/smoothing/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/smoothing.md))
-- [Learning from yesterday’s error](https://avytheone.github.io/foldy/docs/arima/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/arima.md))
+- [How autoregression uses the past](https://avytheone.github.io/foldy/docs/arima/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/arima.md))
 - [Replay seven Sunday orders](https://avytheone.github.io/foldy/docs/backtesting/) ([Markdown](https://raw.githubusercontent.com/avytheone/foldy/main/packages/forecast/docs/backtesting.md))
 
 ## Reference
