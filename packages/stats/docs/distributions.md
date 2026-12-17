@@ -1,5 +1,9 @@
 # Demand and distributions
 
+A **distribution** describes which values a quantity can take and how likely they are. It helps when you need to size a queue or set a limit. Start with past counts over equal periods and ask how often demand might exceed capacity.
+
+<!-- idea:distribution -->
+
 Side B expects six orders per shift. The distributor can send eight copies. How often would the shop have to turn someone away?
 
 ## Find the risk of a shortfall
@@ -25,6 +29,10 @@ At eight copies the risk is about **15.28%**. To cover at least 90% of shifts, o
 
 ## Read the two tails
 
+The **right tail** is the part beyond a threshold. If the threshold is fixed, ask what fraction goes over it. If you have an error budget instead, ask what threshold would contain the desired fraction. That second answer is a **quantile**.
+
+<!-- idea:tail -->
+
 | Question | Query |
 | --- | --- |
 | Exactly eight orders? | `pmf(8)` |
@@ -38,6 +46,10 @@ Use `survival` directly for rare events. Subtracting a rounded CDF from one can 
 A count quantile stays on the lower step at an exact boundary. Suppose four visitors each buy one copy independently with probability 0.5. With `Distribution.binomial({ trials: 4, probability: 0.5 })`, two copies cover 11 of the 16 equally likely outcomes. At `11 / 16` the quantile is **two**. At 0.69 it is **three**.
 
 ## Response time
+
+A **normal distribution** is a symmetric, bell-shaped model. Values close to the mean are common, and the two tails thin out equally. The **standard deviation** sets the width of the bell. If delays stretch much farther to the right than to the left, check the shape against a histogram before trusting this model.
+
+<!-- idea:normal -->
 
 What fraction of requests take longer than 225 ms? The homepage uses a normal distribution with mean 200 ms and standard deviation 30 ms. The shading on the front curve marks the upper tail. The calculation includes times beyond the right edge of the chart.
 
@@ -79,6 +91,10 @@ The fitted rate is **8.42** and eight copies would fall short around **46.5%** o
 Even a well-estimated common rate ignores foot traffic. [Let the rate depend on visitors](generalized-models.md) before placing the order.
 
 ## Simulate a shift
+
+A **simulation** runs a rule many times with random inputs. Give it a model of arrivals, count how often the queue overflows, and compare different limits. The result is only as realistic as the assumptions about arrivals.
+
+<!-- idea:simulation -->
 
 ```ts
 import { Effect, Random } from "effect"
@@ -126,6 +142,8 @@ const timeReport = Frame.withMaterialized(staff, data => Effect.gen(function*() 
 console.log(await Effect.runPromise(timeReport.pipe(Effect.provide(Frame.local))))
 ```
 
+**AIC** helps compare models on the same observations. It rewards a close fit and charges a penalty for each extra parameter. A lower value is preferable. A small difference leaves the choice open.
+
 | Family | AIC | 90th percentile | Over 10 min |
 | --- | ---: | ---: | ---: |
 | Gamma | 35.64 | 10.84 min | 19.2% |
@@ -143,3 +161,5 @@ The last calculation asks about a **continuous fraction**. The beta model gives 
 The continuous and count laws use Float64. The implementation uses series and continued fractions for the [incomplete gamma](https://dlmf.nist.gov/8.9) and [incomplete beta](https://dlmf.nist.gov/8.17) functions. Extreme tails can still underflow. Use `logPdf` or `logPmf` when adding log likelihoods. An inverse at probability zero or one can return an infinite support endpoint.
 
 For [maximum likelihood fits](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html), the location of gamma and Weibull is fixed at zero. Beta has fixed support [0, 1]. Foldy solves the gamma and beta score equations using the [digamma recurrence](https://dlmf.nist.gov/5.5) and a [large-argument expansion](https://dlmf.nist.gov/5.11). A bracketed Newton iteration solves the Weibull shape equation. If the optimum lies outside the supported shape range, the fit fails with `NumericRange`.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

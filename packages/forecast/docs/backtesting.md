@@ -1,5 +1,9 @@
 # Replay seven Sunday orders
 
+A **backtest** replays decisions you could have made in the past. Hide the future, fit on earlier observations and predict the next period. Reveal the actual values and repeat at several dates. Use the same dates and forecast horizon for every method.
+
+<!-- idea:backtest -->
+
 The supplier needs an order for the **whole week**. The shift manager needs to know how busy the shop will be **each day**. Here we use sales of one album as a stand-in for workload. A real roster would also need foot traffic and service times. Pick an error measure for each decision in advance. Keep the final week aside until you’ve chosen the models.
 
 ## Stand at the counter on Sunday
@@ -22,6 +26,10 @@ For weekly totals **ARIMA** comes first with a mean absolute error of **0.87 cop
 The seven-day average and the previous-week forecast tie on weekly totals because each repeats the same total. Their daily errors are 1.54 and 0.88 copies respectively.
 
 ## Check the arithmetic
+
+Choose an **error metric** that matches your decision. For staffing each day, count the size of each day’s miss regardless of sign. For one order covering a whole week, compare weekly totals. Early and late errors can cancel in the total.
+
+<!-- idea:totals -->
 
 Take only weeks 9 through 11. The totals are 32, 33 and 35. Repeating the previous week misses by one copy, then two. Weekly MAE is `(1 + 2) / 2 = 1.5`.
 
@@ -59,12 +67,22 @@ The absolute daily errors add up to 13 across 14 days. The daily MAE is about 0.
 
 ## Read the report
 
+**MAE** tells you how far off a prediction is on average, ignoring the sign. **RMSE** gives extra weight to large misses. **Bias** keeps the signs and shows whether you tend to predict too much or too little. In Foldy a positive bias means you expected too little.
+
+<!-- idea:metrics -->
+
+To compare series measured in different units, try [MASE](https://otexts.com/fpp3/toolbox.html#scaled-errors). It expresses errors in units of a simple rule’s average miss on the training data. If that rule missed by four tickets on average during training and your model misses by two on the test period, the scaled error is 0.5. To compare two forecasts directly, still test both on the same dates.
+
 - `metrics` scores the individual predictions. `byHorizon` separates the first day ahead from the second and so on. With Sunday orders the sixth step always lands on Saturday. The Saturday MAE is 0.91 copies for Holt–Winters and 3.95 for ARIMA.
 - `totalMetrics` scores one sum per order. An error is actual minus forecast, so positive `bias` means the shop tends to order too little. RMSE gives more weight to large misses. MASE divides absolute errors by the average absolute change a chosen lag apart in each training window.
 - `predictions` and `totals` are local frames. Inspect individual misses, or group them by origin. If `stride` is shorter than `horizon`, the same day can be evaluated from several origins.
 - `coverage` measures how often the observed value fell inside an available interval. Count hits for the 80% intervals in weeks 5–11.
 
 ## Find the missing weekday
+
+A **prediction interval** is a range for a future observation. To check a model aiming for 80% **coverage**, count how often the actual values fell inside the ranges it issued in advance. Also check how wide they were and when the model missed.
+
+<!-- idea:coverage -->
 
 ARIMA covered 40 out of 49 observations with its 80% intervals. That’s about 82%. Can the shop rely on the Saturday forecast? Read down the Saturday column, then switch models.
 
@@ -98,3 +116,5 @@ The central 80% ARIMA prediction interval for the sum is about **26.62 to 51.49*
 That rule carries no service-level guarantee. If turning away a customer is more expensive than keeping a record on the shelf, compare the cost of shortages and leftovers on past orders. The normal intervals here are approximations for continuous values and can include negative counts.
 
 [All settings and error types](forecast-api.md) · [Stockout risk with a count distribution](../../stats/docs/distributions.md)
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

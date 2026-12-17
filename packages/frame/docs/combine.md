@@ -1,5 +1,9 @@
 # Join, concat and diff
 
+A **join** looks up related rows in another table by a shared key. Decide whether to keep records with no match. Check for duplicate keys too, since two matches can turn one input row into two.
+
+<!-- idea:join -->
+
 Five copies of Relay are on the order. The distributor sends two prices for the same edition. A careless join could put ten copies on the invoice.
 
 ## Check the price list
@@ -38,6 +42,10 @@ For a composite key, list all fields in `on`. A missing, `null` or `undefined` c
 
 ## Append another batch
 
+**Concatenation** stacks batches with the same columns. It’s a good way to read a month of daily exports. If one batch overlaps another, decide what counts as a duplicate before computing totals.
+
+<!-- idea:concat -->
+
 `Frame.concat(shop, web)` appends rows in input order and preserves repeats. Use [the late upload example](../examples/concat.ts) to rename fields before concatenation, then pick the latest revision of each receipt.
 
 Column names must agree. Their order can differ. Concat performs no coercion. `Frame.check` can compare declared names before reading. For streams with unknown columns, an extra field can fail immediately. A missing field might only be discovered at the end of a nonempty stream. Declare optional fields in the schema when an entire batch may omit them.
@@ -47,3 +55,5 @@ Column names must agree. Their order can differ. Concat performs no coercion. `F
 [delivery.ts](../examples/delivery.ts) calls `before.pipe(Frame.diff(after, { key: ["title"], compare: ["copies"] }))`. Orbit and Relay have `kind: "changed"`. Signals is `added` with `before: null`. Mono is `removed` with `after: null`. Dunes is unchanged and absent from the result.
 
 Keys must be present and unique on both sides. A zero key works. A null key fails. An empty diff only promises equality on the selected fields. The error and service types of both inputs survive all three operations.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

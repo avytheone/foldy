@@ -1,12 +1,24 @@
 # Is the gain large enough?
 
+A **paired t-test** compares the average change with a target. Run both versions on the same inputs and keep the differences, one per independent pair. Decide how much improvement would justify the change before seeing the results.
+
+<!-- idea:paired -->
+
 Selling more records is a good start. To keep the booth, Side B needs to sell more than the two copies the old shelf would have sold.
 
 ## Compare matched shifts
 
+A **confidence interval** shows which sizes of the average effect are compatible with your data under the assumptions of the test. If the interval spans the minimum useful gain, you still have a decision to make. More independent pairs can narrow it.
+
+<!-- idea:uncertainty -->
+
 Pick a target on the plot. Each dot is a week. The line shows the 95% confidence interval for the mean difference. Only the comparison changes when you move the target.
 
 <!-- interactive -->
+
+A **p-value** answers a question like “If there is no average gain, how often would a repeat experiment produce a test result this extreme or more extreme?” The assumption we check against the data is called the **null hypothesis**. To test whether the booth pays for itself, we can use two extra sales as the benchmark.
+
+<!-- idea:p-value -->
 
 With the target at zero, the two-sided p-value is about **0.0096**. If the true mean gain were zero and the model assumptions held, a t statistic at least this extreme in either direction would be unusual. The p-value does not give the probability that the booth works.
 
@@ -55,3 +67,5 @@ For very large readings, pass both columns to `pairedTTest`. Foldy accumulates p
 A paired t-test assumes independent pairs and, for exact small-sample inference, normally distributed differences. Inspect the weekly gains and the assignment process. A busy Saturday paired with a quiet Monday every week could confound the estimate if the booth always went to Saturday.
 
 For independent groups the default is [Welch’s test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html). Use `variance: "pooled"` only if a common variance is justified. When signs and ranks are more meaningful, read [groups and ranks](groups-and-ranks.md). [paired-sales.ts](../examples/paired-sales.ts) computes both targets and a signed-rank comparison from one snapshot.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

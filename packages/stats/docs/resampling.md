@@ -1,10 +1,14 @@
 # Histograms, bootstrap and PCA
 
-Half of the measured deliveries took ten days or more. Can we see that in the median? Try a histogram first, then use sales and listening data to explore uncertainty and relationships.
+A **histogram** shows where observations pile up. Start with individual measurements, split the scale into ranges and count how many fall into each. It can reveal a group of slow requests hidden behind an ordinary average.
+
+<!-- idea:histogram -->
+
+Choose the boundaries to suit the question. To check a timeout, put a boundary there. To compare two services, keep the same boundaries. Very wide bins can hide a spike. Very narrow bins may give you mostly empty bars. [How to read histogram shapes (NIST)](https://www.itl.nist.gov/div898/handbook/eda/section3/eda33e.htm).
 
 ## Count deliveries in a range
 
-[lead-times.ts](../examples/lead-times.ts) uses `[2, 4, null, 10, 20]` days. The median is seven. Here is how to recover the shape behind that number.
+Side B knows how long four deliveries took. In [lead-times.ts](../examples/lead-times.ts) the times are `[2, 4, null, 10, 20]` days. The median is seven days. No order actually arrived in seven days. How many took ten or more?
 
 ```ts
 import { Effect } from "effect"
@@ -36,20 +40,34 @@ The left boundary belongs to its bin. A shipment of exactly ten days goes into t
 
 ## Keep related days together
 
+A **bootstrap** estimates how much an answer could vary across samples. Draw as many independent units as you started with, allowing repeats. Recalculate the mean and repeat the draw many times. A wide spread of means warns you against relying on a single number.
+
+<!-- idea:bootstrap -->
+
+**What should we draw together?** Choose units that can reasonably be treated as independent. Even with a hundred timings on each machine, you still have four machines. To study differences between machines, keep all timings from a machine together. Such a group is called a **cluster**. At the shop, days of one promotion have a similar connection.
+
 In [weekly-interval.ts](../examples/weekly-interval.ts), eleven weeks contributed one day each with zero bulk orders. The promotion week contributed three days where every order was large. The mean daily share is **3/14**, about 21%. Giving each week equal weight would answer a different question.
 
 `Stats.bootstrapMean` selects the daily value with `value` and the week with `clusterBy`. Each resample draws whole weeks with replacement, keeping every day of each drawn week. A week drawn twice supplies its days twice. Each included day gets the same weight.
 
-On a frame, pass expression selectors and a row limit. The result includes `n`, `dropped` and `clusters`. On an array, pass plain row functions. The array form returns just `mean`, `lower` and `upper` without needing an executor. [Compare the array form across four sources](source-parity.md).
+On a frame, pass field optics or expression selectors and a row limit. The result includes `n`, `dropped` and `clusters`. On an array, pass field optics or row functions. The array form returns just `mean`, `lower` and `upper` without needing an executor. [Compare the array form across four sources](source-parity.md).
 
-The example uses a fixed seed, 5,000 resamples and a 95% percentile interval. The result runs from **0 to 0.5**. A 10% target lies inside. One promotion is weak evidence for predicting the next. Keep the row order and seed fixed to reproduce the interval, because clusters are numbered by first appearance. More resamples cannot supply more independent weeks.
+How do you read a **95% percentile interval**? Sort the resampled means and leave about 2.5% outside each end. After 5,000 resamples the interval here runs from **0 to 50%**. The target of 10% is inside. One promotion is weak evidence for predicting the next.
+
+More draws cannot supply more independent weeks or bring missing days back. Keep the row order and `seed` fixed to reproduce the interval, because clusters are numbered by first appearance. [Resampling with replacement (NIST)](https://www.itl.nist.gov/div898/handbook/eda/section3/eda334.htm).
 
 ## Compare several features
+
+**Principal component analysis (PCA)** gives you a few directions along which objects differ the most. Start with several numeric measurements per object. A score places one object along a direction. Look at which measurements move together before giving the direction a name.
+
+<!-- idea:pca -->
 
 [release-profile.ts](../examples/release-profile.ts) fits a principal component to in-store listens and web orders. A high score puts Relay near the listening end. Mono sits near the online end. The sample illustrates the calculation and cannot establish why people bought a record.
 
 1. [Declare](models.md) `Profile` with `Stats.Pca`, finite numeric features, a unique `rowOrder` and names for the axes. Put `title` in `trainOnly` so only `Profile.fit(releases)` needs the order key. Defaults use z-scores with `ddof: 1` and reject constant columns. Set `maxRows` to limit training. For a changing local source, use `Frame.withMaterialized` to fit and score the same rows.
-2. Loadings describe the direction of an axis. The first significant loading is positive by convention. Repeated eigenvalues do not determine individual axes uniquely.
+2. **Loadings** tell you how each feature contributes to an axis. With matching signs, increasing either feature moves a point the same way. Opposite signs can reveal contrasting profiles. The first significant loading is positive by convention. Repeated eigenvalues do not determine individual axes uniquely.
 3. `fit.project(input)` adds scores without refitting. Use `Stats.project(fit, input, { axes: ["PC1"] })` for selected axes. Supply `columns` to map a different input layout onto **all original feature names** in the same units. The model captures feature expressions and can outlive the snapshot. Collect projections of that snapshot before it expires.
 
 Training and projection evaluate features as Float64. Unknown axes, feature-name mismatches and declared column collisions give `InvalidPlan`. A collision visible only when reading a row gives `DataViolation`. The library preserves thrown feature or bootstrap selector errors in `StatsError.cause`. [Use a bounded report for the array step](source-parity.md).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

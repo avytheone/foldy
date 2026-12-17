@@ -1,5 +1,9 @@
 # Plans and snapshots
 
+A **plan** records the work to do. Running it twice may read the source twice. If a count and a list must agree, keep a **snapshot** of the rows and run both calculations on it. That consistency costs memory.
+
+<!-- idea:snapshot -->
+
 The closing report lists one receipt for two records. Its total says four. The till accepted a second sale between two reads of the same query.
 
 ## Separate construction from execution
@@ -59,3 +63,5 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 The local executor keeps the rows in memory. Filter early when it preserves your question. Treat row objects and their nested values as immutable. A snapshot fixes the set of rows without deep-cloning every object. Two snapshots of separate sources cannot guarantee the same instant across files. Use versioned inputs or a transaction if you need that.
 
 Sharing a [Layer](layers.md) reuses the service instance within a dependency graph. A snapshot shares the data returned by a read.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

@@ -4,6 +4,8 @@ Import `Forecast` from `@foldy/forecast` and `StatsError` from `@foldy/stats`. S
 
 <!-- interactive:api-search -->
 
+**Which model should I try?** You need a history of one quantity recorded at regular intervals. First [repeat the latest value or last week](README.md). For isolated spikes, try a [moving average](README.md#start-with-a-benchmark). For growth and a weekly rhythm, try [smoothing with trend and seasonality](smoothing.md). If a spike tends to fade gradually, try [autoregression](arima.md). Compare errors [on the same dates](backtesting.md).
+
 ## Declare one regular series
 
 Write `class Demand extends Forecast.HoltWinters(id, options) {}`. Every constructor takes a unique nonempty string ID and an options object with `version` (positive integer), `requires` (schema map of decoded inputs), `time`, `value`, optional `step` (positive number, default 1) and optional `maxRows`. Missing cells stop training and backtesting. Use a new version when the units or interpretation change.
@@ -14,12 +16,12 @@ Write `class Demand extends Forecast.HoltWinters(id, options) {}`. Every constru
 | `Forecast.Mean` | None | Historical mean. At least one row. |
 | `Forecast.Naive` | None | Last observation. At least one row. |
 | `Forecast.Drift` | None | Last observation plus average change times horizon. At least two rows. |
-| `Forecast.MovingAverage` | `window` | Fixed mean of the last `window` rows. Positive integer, at least that many rows. |
+| `Forecast.MovingAverage` | `window` | Fixed mean of the last `window` rows. Positive integer, at least that many rows. · [Choosing a window](README.md#start-with-a-benchmark) |
 | `Forecast.SeasonalNaive` | `period` | Repeat the last cycle. Integer period of at least two, at least one full cycle. |
-| `Forecast.Ses` | `alpha?` | Simple exponential smoothing, initialized with the first value. At least two rows. |
+| `Forecast.Ses` | `alpha?` | Simple exponential smoothing, initialized with the first value. At least two rows. · [Weight of a new reading](smoothing.md) |
 | `Forecast.Holt` | `alpha?, beta?, damping?` | Smoothed level and slope, initialized at the second value with the first difference. At least three rows. |
-| `Forecast.HoltWinters` | `period, alpha?, beta?, gamma?, damping?` | Additive seasonality, level and slope. At least `2 × period + 1` rows. [components.ts](../examples/components.ts) |
-| `Forecast.Arima` | `order: [p, d, q], constant?` | Nonseasonal conditional least squares. At least `d + 2p + q + Number(constant) + 1` rows. [changes.ts](../examples/changes.ts) |
+| `Forecast.HoltWinters` | `period, alpha?, beta?, gamma?, damping?` | Additive seasonality, level and slope. At least `2 × period + 1` rows. [components.ts](../examples/components.ts) · [When cycles matter](smoothing.md#add-a-repeating-cycle) |
+| `Forecast.Arima` | `order: [p, d, q], constant?` | Nonseasonal conditional least squares. At least `d + 2p + q + Number(constant) + 1` rows. [changes.ts](../examples/changes.ts) · [What the three numbers mean](arima.md#read-the-three-numbers) |
 
 ## Fields and selectors
 
@@ -64,3 +66,5 @@ The `foldy/forecast/1` snapshot contains the fitted state, ID, version, spacing 
 - [ARIMA](arima.md) supports nonnegative integer orders with `p + q ≤ 12` and `d` from 0 to 2. A constant defaults on for `d = 0`, is optional for `d = 1` and excluded for `d = 2`. The recursion adds MA terms. Pure AR uses a stationary least-squares solution when available. Otherwise the search uses reflection coefficients. Local optima are possible. There is no automatic order selection.
 - Intervals assume independent normal innovations of constant variance. The mean, recent mean and drift include uncertainty in their estimated mean or slope. Smoothing uses the root mean squared innovation after initialization. ARIMA uses residual degrees of freedom after conditioning and fitting. Both treat fitted parameters as fixed. For sums, Foldy accumulates each shock’s effects before squaring. With no residual degrees of freedom the scale and limits are `null`. No rounding or clipping is applied.
 - The executor evaluates only selected expressions with Float64 arithmetic. Training and evaluation hold the selected rows in memory. Backtesting also stores `folds × horizon` points. Exceeding `maxRows` gives `OutputLimitExceeded`. Exceeding `maxPredictions` fails before fitting folds. Invalid parameters, observations, insufficient data, numerical limits and fit failures use `StatsError`. Source errors and requirements stay in the Effect type. See [execution](../../frame/docs/results.md).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

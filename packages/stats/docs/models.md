@@ -1,5 +1,11 @@
 # Declare a model once
 
+A **model** is a rule learned from examples. Training needs past inputs and their known outcomes. Later, give the fitted rule only what you know at the moment of the decision. It will estimate the outcome you don’t know yet.
+
+<!-- idea:model -->
+
+The known conditions are called **features** or predictors. They are your inputs. The quantity to predict is the **response**. You already know it for training rows. Use `fit` to learn the rule and `predict` to apply it to new rows.
+
 For tomorrow’s shift you know the price and the expected visitors. You will only know how many copies sold after closing. Put that distinction in the type of the model.
 
 ## Train on history and predict on a schedule
@@ -56,6 +62,10 @@ Run [sales.ts](../examples/sales.ts) to separate training and serving into two p
 
 ## Set the input boundary
 
+A **holdout** is a set of examples kept out of training. Hide their answers, predict them, then compare with reality. When predicting the future, reserve a later period and keep those answers out of model selection too.
+
+<!-- idea:holdout -->
+
 - `requires` lists the decoded fields available at prediction time. The `predictors` selector sees only these fields. Its keys give the coefficient names, here `traffic` and `price`.
 - `trainOnly` adds fields that only `response` can read. The response can be an expression. A shift without `copies` can be scored but cannot train this model. Use disjoint keys and put decoding at the [source](../../frame/docs/results.md).
 - `as` defaults to `prediction`. Choose a fresh name. The input may contain extra columns. TypeScript preserves them along with the source errors and services.
@@ -89,3 +99,5 @@ Keep a unique ID per model and a positive integer `version`. Change it when unit
 - [Linear regression](regression.md) uses `Stats.Ols`. Use `Stats.estimate` for intervals and `Stats.contrast` or `Stats.wald` for restrictions on fitted coefficients.
 - [Counts and probabilities](generalized-models.md) use `Stats.Glm`. Declare a Poisson exposure in `requires` so prediction can use the new duration.
 - [Principal components](resampling.md) use `Stats.Pca`. Put the order key in `trainOnly`. Call `model.project(frame)` or `yield* Profile.project(frame)` for the declared axes.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

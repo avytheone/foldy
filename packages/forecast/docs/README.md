@@ -1,5 +1,9 @@
 # How many copies of Relay?
 
+A **time series** is the same measurement taken at regular intervals. For a first forecast, repeat the latest value. If Mondays look like other Mondays, try repeating last week instead. This simple **seasonal forecast** gives more elaborate models a result to beat.
+
+<!-- idea:seasonal -->
+
 It’s Sunday evening at Side B. A single copy of Relay is left on the shelf. The supplier delivers on Monday and won’t be back for a week. How many records should the shop order?
 
 ## Try the order before seeing the sales
@@ -15,6 +19,14 @@ The table below the chart shows errors as actual sales minus forecasts. A positi
 Week 11 sold **4, 3, 3, 4, 6, 10, 5** copies. A naive forecast repeats Sunday’s five copies every day. It gets the weekly total of **35** exactly right and misses half the Saturday sales. Repeating the previous Saturday gives eight, only two short.
 
 ## Start with a benchmark
+
+A **moving average** calms short spikes by averaging the last few measurements. Choose the size of that window. Each new value pushes the oldest one out. A wide window smooths more noise but reacts more slowly to a lasting change.
+
+<!-- idea:moving-average -->
+
+For `Forecast.MovingAverage`, one complete window is enough. A seven-day window needs seven consecutive daily totals. One call to `predict` returns the same average for every future day. Once another daily total arrives, fit again with the updated history to slide the window forward.
+
+Which rule should you try first? For steady traffic, try the mean over the entire history. If behavior recently changed, shorten the window. If the latest state matters most, carry it forward. For gradual growth, **drift** continues the average increase. If weekdays differ from weekends, first try repeating last week.
 
 A **horizon** counts steps into the future. A **period** counts steps in one seasonal cycle. Here both are seven. To forecast the next fortnight keep the period at seven and change the horizon to fourteen.
 
@@ -105,3 +117,5 @@ Only the **seven days** of week 10 enter the calculation. The forecast for week 
 If you expect 30 visitors tomorrow, you could [use regression](../../stats/docs/regression.md). For Relay we only have sales history. Weekly totals have been rising. [Can we keep the Saturday peak and follow the growth?](smoothing.md)
 
 [Benchmark methods and prediction intervals in Forecasting: Principles and Practice](https://otexts.com/fpp3/toolbox.html) · [Forecast API](forecast-api.md)
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

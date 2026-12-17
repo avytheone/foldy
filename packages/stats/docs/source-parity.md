@@ -1,5 +1,9 @@
 # One report, four sources
 
+A migration can preserve row counts and still change a report. **Source parity** means running the same question on the same records from both systems. Compare keys, units, missing values and the actual answers before switching over.
+
+<!-- idea:parity -->
+
 Before retiring the old till, compare its export with the new Parquet archive. The question is the same everywhere. On a typical day, what share of receipts contain more than five records?
 
 ## Run the comparison
@@ -35,3 +39,5 @@ The table shows input units next to the daily output. Exactly five misses the cu
 A CSV stream can join a JSONL stream locally. Decode matching key types first. Text `"7"` does not equal the number `7`. A plan combining CSV and a native Parquet scan fails with `UnsupportedOperation` because neither executor can read both.
 
 If permitted, project a small lookup table in Polars, collect it with a hard row cap, supply its output schema to `Frame.fromRows` and join locally. For larger sources, prepare inputs in one supported backend.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

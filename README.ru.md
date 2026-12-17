@@ -148,6 +148,8 @@ bun packages/frame/examples/live-stock.ts
 
 ## Практикум в магазине пластинок
 
-Вместе с магазином Side B [проверьте остатки](https://avytheone.github.io/foldy/ru/docs/start/), [рассчитайте стоимость заказа](https://avytheone.github.io/foldy/ru/docs/order/), [оцените результаты эксперимента](https://avytheone.github.io/foldy/ru/docs/stats/) и [спрогнозируйте продажи на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/).
+[Познакомьтесь с Side B и выберите задачу](https://avytheone.github.io/foldy/ru/docs/side-b/). В начале каждой главы можно разобраться в методе на коротком примере из работы программиста, а затем применить его в магазине.
+
+[Проверьте остатки](https://avytheone.github.io/foldy/ru/docs/start/), [рассчитайте стоимость заказа](https://avytheone.github.io/foldy/ru/docs/order/), [оцените результаты эксперимента](https://avytheone.github.io/foldy/ru/docs/stats/) и [спрогнозируйте продажи на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/).
 
 [Как участвовать в разработке](CONTRIBUTING.ru.md) · [Сборка сайта](packages/www/README.ru.md) · [Лицензия MIT](LICENSE)

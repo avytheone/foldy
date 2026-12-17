@@ -1,5 +1,9 @@
 # Plays and sales
 
+**Correlation** tells you how two measurements tend to move together. Record both on the same objects, then look at the pairs. A strong relationship can flag a useful clue. A third factor could still explain both changes.
+
+<!-- idea:correlation -->
+
 On ordinary shifts, more plays tend to go with more sales. Then comes a launch with 24 plays and just four sales. What changed?
 
 ## Add the thirteenth night
@@ -11,6 +15,10 @@ A dot represents one shift with the booth. Include the launch and watch all thre
 The launch sold out. Four records were available, so observed sales put a lower bound on demand. Removing this observation just because it weakens a correlation would hide a real operating condition. Show the two analyses and label the populations they describe.
 
 ## Choose a relationship
+
+Do the points follow a straight line, or do larger inputs usually lead to larger outputs in some other pattern? **Pearson** measures a straight-line relationship. **Spearman** compares positions in sorted lists. **Kendall** checks how often pairs appear in the same order.
+
+<!-- idea:association -->
 
 | Method | What does it measure? | Regular shifts | Including launch |
 | --- | --- | ---: | ---: |
@@ -63,3 +71,5 @@ A matrix drops a row if **any** selected feature is missing. This makes its cell
 [Run the full comparison](../examples/audience.ts) or [model sales for a shift you haven't observed yet](regression.md).
 
 Choose the columns before calling a matrix method. A matrix with `k` columns returns `k²` entries. Pearson and Spearman calculate each pair once, reusing column sums and ranks across the matrix. Foldy processes the cross-products in batches and yields to Effect between them. The selected rows still need to fit in memory.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

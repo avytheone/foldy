@@ -26,6 +26,7 @@ export const GET: APIRoute = () => {
     "Forecast.series({ requires: Sale.fields, time: day, value: copies }) and all nine forecast constructors accept numeric field optics, selectors or a mix. Use Frame.select before training to set a cutoff. Keep time keys unique and evenly spaced.",
     "",
     `- [Repository and local setup](${github})`,
+    `- [The Side B course and method chooser](${docs("docs/side-b")}) — Side B is a fictional record shop. The guides introduce each method with a separate everyday example before applying it to the shop.`,
     `- [Russian guides](${project.origin + url("ru", "docs")})`,
     "",
     "## Packages and integrations",

@@ -1,0 +1,95 @@
+---
+import { plots, machines, readings, queues } from "./concept-data.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { name: string; lang: Language; index: number }
+const { name, lang, index } = Astro.props
+const en = lang === "en"
+const histogram = name === "histogram" ? plots.services[index] : name === "bootstrap" && index === 2 ? plots.bootstrap : undefined
+const machine = name === "bootstrap" && machines[index]
+const moving = name === "moving-average" && plots.windows[index]
+const queue = name === "autoregression" && queues[index]
+const duration = en ? "ms" : "мс"
+const steps = en ? ["Now", "+1 min", "+2 min", "+3 min"] : ["Сейчас", "+1 мин", "+2 мин", "+3 мин"]
+const height = (value: number, max: number) => value / max * 100 + "%"
+---
+{histogram && <figure>
+  <figcaption>{name === "histogram"
+    ? en ? "Requests by response time (ms)" : "Число запросов по времени ответа (мс)"
+    : en ? "Resamples by mean duration (ms)" : "Число повторов по среднему времени (мс)"}</figcaption>
+  <div class="bars histogram">
+    {histogram.values.map((count, i) => <div class="column">
+      <div class="bar" style={{ height: height(count, name === "histogram" ? 8 : 90) }}>
+        <span class="sr-only">{histogram.edges[i]}–{histogram.edges[i + 1]} {duration}, </span>
+        <span class="amount">{count}</span>
+      </div>
+    </div>)}
+  </div>
+  <div class="ticks" aria-hidden="true">
+    {histogram.edges.map(edge => <span>{edge}</span>)}
+  </div>
+</figure>}
+{machine && <figure>
+  <figcaption>{en ? "Time per machine (ms)" : "Время на каждой машине (мс)"}</figcaption>
+  <div class="bars">
+    {machine.values.map((value, i) => <div class="column">
+      <div class="bar" style={{ height: height(value, 190) }}><span class="amount">{value}</span></div>
+      <span class="tick">{machine.labels[i]}</span>
+    </div>)}
+  </div>
+</figure>}
+{moving && <figure>
+  <figcaption>{en ? "Time (ms) · window in blue, mean dashed" : "Время (мс) · синим выделено окно, пунктиром среднее"}</figcaption>
+  <div class="bars moving">
+    {readings.map((value, i) => <div class="column">
+      <div class:list={["bar", { muted: i < readings.length - moving.window }]} style={{ height: height(value, 122) }}>
+        <span class="amount">{value}</span>
+      </div>
+      <span class="tick">{i + 1}</span>
+    </div>)}
+    <div class="rule" style={{ bottom: height(moving.prediction, 122) }}></div>
+  </div>
+</figure>}
+{queue && <figure>
+  <figcaption>{en ? "Jobs in queue · dashed line at the usual level of 20" : "Задачи в очереди · пунктиром отмечен обычный уровень 20"}</figcaption>
+  <div class="line-plot">
+    <div class="rule" style="bottom: 50%"></div>
+    <svg viewBox="0 0 3 40" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={queue.map((v, i) => [i, 40 - v].join(",")).join(" ")}
+        fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+    </svg>
+    {queue.map((value, i) => <div class:list={["point", { measured: i === 0, below: value < 20 && i > 0 }]} style={{ left: height(i, 3) }}>
+      <span class="tick">{steps[i]}</span>
+      <span class="dot" style={{ bottom: height(value, 40) }}><span class="amount">{value}</span></span>
+    </div>)}
+  </div>
+</figure>}
+<style>
+  figure { color: var(--secondary); font: 480 13px/1.35 var(--mono); letter-spacing: -.025em; padding: 2px 6px 2px }
+  figcaption { margin: 0 -6px 21px; font: 450 13px/1.4 "Inter Variable", sans-serif; letter-spacing: -.01em }
+  .bars, .line-plot { display: flex; position: relative; height: 96px; border-bottom: 1px solid #999cba; margin-bottom: 26px }
+  .column { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center }
+  .bar { width: min(60%, 52px); position: relative; background: var(--blue); border-radius: 2px 2px 0 0 }
+  .histogram .bar { width: calc(100% - 1px); border-radius: 0 }
+  .muted { background: #bec3d9 }
+  .moving .bar { min-width: 24px }
+  .moving .amount { bottom: 5px; color: white }
+  .muted .amount { color: var(--ink) }
+  .rule { position: absolute; width: 100%; border-top: 1.5px dashed var(--red); box-shadow: 0 1px white }
+  .tick, .amount { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap }
+  .amount { bottom: calc(100% + 3px); color: var(--ink); font-weight: 580 }
+  .tick { top: calc(100% + 6px) }
+  .histogram { margin: 0 6px }
+  .ticks { display: flex; justify-content: space-between; margin: 6px 6px 0 }
+  .ticks span { display: flex; justify-content: center; width: 0; white-space: nowrap }
+  .line-plot { margin-inline: 24px; height: 104px }
+  svg { position: absolute; color: var(--blue); width: 100%; height: 100%; overflow: visible }
+  .point { position: absolute; height: 100% }
+  .dot { position: absolute; width: 12px; height: 12px; border-radius: 100%; transform: translate(-50%, 50%); background: white; border: 3px solid var(--blue) }
+  .measured .dot { background: var(--blue) }
+  .dot .amount { bottom: calc(100% + 6px) }
+  .below .amount { top: calc(100% + 6px); bottom: auto }
+  @container (max-width: 380px) {
+    figure { font-size: 11px }
+    .line-plot { margin-inline: 16px }
+  }
+</style>

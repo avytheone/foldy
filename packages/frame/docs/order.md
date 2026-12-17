@@ -1,5 +1,9 @@
 # Price the order
 
+If the price varies by item, calculate each line’s cost before adding anything up. A **computed column** keeps that intermediate answer next to its inputs so you can check each line of the bill.
+
+<!-- idea:derive -->
+
 We want six copies of every low-stock title by Saturday. The distributor charges $12 for Relay and $14 for Orbit. Is $120 enough?
 
 ## Match a price to each title
@@ -52,3 +56,5 @@ The answer is **nine records for $116**, leaving $4. Change the target in `Frame
 When the boxes arrive, compare the shelf before and after the delivery. In [delivery.ts](../examples/delivery.ts), one unexpected title appears and another goes missing. Can you spot them in the diff?
 
 Once you have enough receipts, return to Relay and [plan the next order from a sales forecast](../../forecast/docs/README.md).
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

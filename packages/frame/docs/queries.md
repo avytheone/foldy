@@ -1,5 +1,9 @@
 # Rows and expressions
 
+Decide which rows to keep and which fields to show. A **filter** handles the first question. A **projection** builds the result columns. Keep any fields needed for filtering until the filter has run.
+
+<!-- idea:query -->
+
 A customer asks which records they can take home today. Some stock counts are missing, another title is a test pressing, and the catalog contains more fields than a price tag needs.
 
 ## Filter the shelf
@@ -66,6 +70,10 @@ To reuse a condition across calculations, try [field optics and selections](opti
 
 ## Pick rows by label or position
 
+A **label** travels with a row. A **position** counts from the start or end of the current ordering. Look up a ticket by its ID to follow the same ticket. Ask for the first row to follow whoever is next in line.
+
+<!-- idea:index -->
+
 In [indexing.ts](../examples/indexing.ts), `Frame.indexBy("title").loc(["Mono", "Relay", "Mono"])` requests three labels in that order. A repeated label repeats **all** its matches. A missing label fails the request. For editions, use `Frame.indexBy("title", "year").loc([["Mono", 2024]])`. The index describes lookup keys without creating a physical database index.
 
 Positions start at zero. `Frame.slice(1, 3)` takes positions 1 and 2, clipping out-of-range bounds. `Frame.takeAt([-1, 0, -1])` requests the last, first and last rows, and fails if a position is missing. Sort with a unique tie-breaker before relying on position.
@@ -73,3 +81,5 @@ Positions start at zero. `Frame.slice(1, 3)` takes positions 1 and 2, clipping o
 ## Remove repeats
 
 `Frame.distinct("title")` returns one column of unique titles. `Frame.distinct()` compares whole rows. To keep a complete receipt after a correction, order revisions and use `Frame.dropDuplicates({ by: ["id"], keep: "last" })`. The default keeps the first row in the current order. [Try the late upload](../examples/concat.ts).
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

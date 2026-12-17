@@ -6,6 +6,10 @@ Import `Stats`, `Distribution` and `StatsError` from `@foldy/stats`. The [full A
 
 [Models](#model-declarations) · [Distributions](#distribution-constructors) · [Summaries](#descriptions-and-fits) · [Matrices](#associations-and-matrices) · [Tests](#tests-and-intervals) · [Regression](#regression-and-prediction) · [Diagnostics and PCA](#diagnostics-and-principal-components)
 
+Start with a question. What usually happens, and where are the delays? Compare the [mean and median](README.md), then look at a [histogram](resampling.md). How reliable is the mean? For measurements collected in groups, try [bootstrapping whole groups](resampling.md#keep-related-days-together).
+
+To assess a change, decide what you want to compare. For two versions timed on the same inputs, use a [paired test](mean-tests.md). For successes out of all attempts, [compare proportions](proportions.md). To predict an outcome given known conditions, start with [regression](regression.md).
+
 Use [`@foldy/forecast`](../../forecast/docs/forecast-api.md) to predict future observations from a regular time series. The `@foldy/stats/adapter` entry point lets Foldy packages share sample validation, model declarations, codecs and numerical routines.
 
 ## Model declarations
@@ -14,9 +18,9 @@ Use [`@foldy/forecast`](../../forecast/docs/forecast-api.md) to predict future o
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Linear model with `fit`, `predict`, `Current` and `Fitted`. The fitted value is a `NamedOls`. |
-| `Stats.Glm` | Same inputs with `family` and optional Poisson `exposure` instead of `covariance` | A declaration returning `NamedGlm`. Predictors and exposure can only use `requires`. |
-| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | A declaration returning `NamedPca`. `model.project(frame)` adds all axes. `yield* Profile.project(frame)` uses `Profile.Current`. |
+| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Linear model with `fit`, `predict`, `Current` and `Fitted`. The fitted value is a `NamedOls`. · [What a line predicts](regression.md) |
+| `Stats.Glm` | Same inputs with `family` and optional Poisson `exposure` instead of `covariance` | A declaration returning `NamedGlm`. Predictors and exposure can only use `requires`. · [Counts or probabilities](generalized-models.md) |
+| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | A declaration returning `NamedPca`. `model.project(frame)` adds all axes. `yield* Profile.project(frame)` uses `Profile.Current`. · [Why reduce dimensions?](resampling.md#compare-several-features) |
 | `Stats.fit` | `frame, Sales` or `Sales` in a pipeline | Same Effect as `Sales.fit(frame)`. Keeps source errors and requirements. |
 
 The declarations accept the solver and sample options of the corresponding functions below. `model.predict(frame)` adds the column named by `as` (default `prediction`). `yield* Sales.predict(frame)` obtains the fitted value from `Sales.Current`. Both plans stay lazy. Use `Stats.predict` to change the output name or bindings and `Stats.project` to select individual axes.
@@ -74,28 +78,30 @@ A `Selector<A, V>` maps `Frame.Fields<A>` to a row expression that may be missin
 
 ## Distribution constructors
 
+Start with the possible outcomes. A count takes distinct values such as 0, 1 and 2. Use a **discrete** distribution for it. The time between requests can take any value within a range. A **continuous** model can describe it. Compare the shape with [your observations](distributions.md) or see the [NIST gallery of distributions](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm).
+
 `yield* Distribution.normal()` returns an immutable continuous distribution. `yield* Distribution.poisson({ rate: 6 })` returns a discrete one. Each constructor is an Effect with `StatsError` and no executor requirement. Pass one object with the named parameters.
 
-| Continuous | Parameters and convention |
-| --- | --- |
-| `Distribution.normal` | `mean = 0`, `stdDev = 1` |
-| `Distribution.logNormal` | `meanLog = 0`, `stdDevLog = 1` on the natural log scale |
-| `Distribution.uniform` | `min = 0`, `max = 1`, strictly increasing |
-| `Distribution.exponential` | `rate`, mean `1 / rate` |
-| `Distribution.gamma` | `shape` and `rate`, mean `shape / rate` |
-| `Distribution.beta` | `alpha`, `beta` on [0, 1] |
-| `Distribution.weibull` | `shape`, `scale` |
-| `Distribution.studentT` | `df`, centered at zero with unit scale |
-| `Distribution.chiSquare` | `df` |
-| `Distribution.f` | `df1` numerator, `df2` denominator |
+| Continuous | Parameters and convention | When to use it |
+| --- | --- | --- |
+| `Distribution.normal` | `mean = 0`, `stdDev = 1` | Roughly symmetric measurement noise around a typical value. |
+| `Distribution.logNormal` | `meanLog = 0`, `stdDevLog = 1` on the natural log scale | A positive duration with occasional long delays. Its logarithm looks bell-shaped. |
+| `Distribution.uniform` | `min = 0`, `max = 1`, strictly increasing | Draw a random delay with equal chances for intervals of the same length. |
+| `Distribution.exponential` | `rate`, mean `1 / rate` | How long until the next independent arrival at a steady rate? |
+| `Distribution.gamma` | `shape` and `rate`, mean `shape / rate` | How long until several such arrivals? Use the number of arrivals as the shape. |
+| `Distribution.beta` | `alpha`, `beta` on [0, 1] | Model a continuously varying fraction such as CPU utilization over a minute. |
+| `Distribution.weibull` | `shape`, `scale` | Model time to failure when the risk changes with age. |
+| `Distribution.studentT` | `df`, centered at zero with unit scale | Check a mean when the spread has to be estimated from the sample. |
+| `Distribution.chiSquare` | `df` | Check how far actual counts depart from expected counts. |
+| `Distribution.f` | `df1` numerator, `df2` denominator | Compare variation between groups with variation within groups in ANOVA. |
 
-| Discrete | Parameters and support |
-| --- | --- |
-| `Distribution.bernoulli` | `probability`, 0 or 1 |
-| `Distribution.binomial` | Integer `trials` in [0, 10⁸], `probability`, counts successes |
-| `Distribution.poisson` | `rate` in [0, 10⁸], counts starting at 0 |
-| `Distribution.geometric` | `probability > 0`, trials through first success starting at 1 |
-| `Distribution.negativeBinomial` | Integer `successes` in [1, 10⁸], `probability > 0`, failures before that many successes |
+| Discrete | Parameters and support | When to use it |
+| --- | --- | --- |
+| `Distribution.bernoulli` | `probability`, 0 or 1 | Will a single request succeed? |
+| `Distribution.binomial` | Integer `trials` in [0, 10⁸], `probability`, counts successes | How many of ten independent retries with the same success probability will work? |
+| `Distribution.poisson` | `rate` in [0, 10⁸], counts starting at 0 | How many independent arrivals will we see in an hour at a steady rate? |
+| `Distribution.geometric` | `probability > 0`, trials through first success starting at 1 | How many attempts until the first success? |
+| `Distribution.negativeBinomial` | Integer `successes` in [1, 10⁸], `probability > 0`, failures before that many successes | How many failures before the third success? |
 
 Probabilities are in [0, 1]. Scales, standard deviations and continuous rates must be positive. Shape parameters (including alpha and beta) and degrees of freedom are in [10⁻⁸, 10⁸]. Undefined theoretical moments give `null`. A defined moment outside finite Float64 fails construction.
 
@@ -120,13 +126,15 @@ Log zero is `-Infinity`. Continuous densities can diverge at the support boundar
 
 ## Descriptions and fits
 
+Reading `Stats.describe`? Check how many measurements were used (`n`) and dropped (`dropped`). Compare the mean with the median. Look at `stdDev` for the spread of **individual measurements**. Use the standard error (`standardError`) for the precision of the **estimated mean** from independent observations.
+
 | Method | Selectors and options | Result |
 | --- | --- | --- |
 | `Stats.describe` | Field or `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
 | `Stats.empirical` | Field or `value` | Step `cdf`, `survival` and effectful `quantile` returning an observed value |
 | `Stats.fitDistribution` | `value`, `family` | `parameters`, `distribution`, `logLikelihood`, `aic`, `bic` |
-| `Stats.histogram` | Group expression with `breaks`, `closed: "left"`, `tails: "keep"` | Counts including both tails. Use inside `Frame.summarize` with `Frame.local`. |
-| `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Per-row `mean`, percentile `lower` and `upper`, plus `clusters` and sample size for frames |
+| `Stats.histogram` | Group expression with `breaks`, `closed: "left"`, `tails: "keep"` | Counts including both tails. Use inside `Frame.summarize` with `Frame.local`. · [Spot occasional slowdowns](resampling.md) |
+| `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Per-row `mean`, percentile `lower` and `upper`, plus `clusters` and sample size for frames · [How to resample groups](resampling.md#keep-related-days-together) |
 
 `describe` uses linear interpolation at `(n - 1) × p`, raw median absolute deviation and bias-corrected shape statistics. Dispersion is null for `n ≤ ddof`. Skewness needs three rows and excess kurtosis four, both with positive spread. `ddof` must be a nonnegative safe integer.
 
@@ -140,7 +148,7 @@ Log zero is `-Infinity`. Continuous densities can diverge at the support boundar
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Stats.correlation` | `x`, `y`, `method` | `coefficient`, `alternative`, `pValue`, `inference`, `confidenceInterval` (only Pearson at n > 3). Requires n ≥ 3. |
+| `Stats.correlation` | `x`, `y`, `method` | `coefficient`, `alternative`, `pValue`, `inference`, `confidenceInterval` (only Pearson at n > 3). Requires n ≥ 3. · [How to choose a measure](correlation.md) |
 | `Stats.correlationMatrix` | `columns`, `method` | Named `columns` and `values[a][b]`, null for a constant column. Requires n ≥ 2. |
 | `Stats.covarianceMatrix` | `columns`, `ddof = 1` | `columns` and `values[a][b]` on one common sample. Requires n > ddof. |
 
@@ -155,14 +163,14 @@ For directional tests `alternative` is `"two-sided"` (default), `"greater"` or `
 | Method | Input | Result |
 | --- | --- | --- |
 | `Stats.tTest` | Field or `value` | One-sample t, n ≥ 2 |
-| `Stats.pairedTTest` | `x`, `y` | t on the differences x − y, n ≥ 2 pairs |
+| `Stats.pairedTTest` | `x`, `y` | t on the differences x − y, n ≥ 2 pairs · [How to measure the gain](mean-tests.md) |
 | `Stats.independentTTest` | `value`, `group`, `variance` | `"welch"` by default, or `"pooled"`. At least two per group. Adds `nTrue`, `nFalse`, `meanTrue`, `meanFalse`. |
 | `Stats.binomialTest` | `success`, `probability` | Exact boolean test. `successes`, `proportion` and Clopper–Pearson interval. |
 | `Stats.fisherExact` | `group`, `success` | Boolean 2 × 2 `observed` in true/false order for both axes. Sample `oddsRatio` may be infinite. |
 | `Stats.chiSquareTest` | `row`, `column` | Categories, `maxCells = 1000000`, `correction = false`. `df`, `observed`, `expected`, `minExpected`, `cramersV`, `corrected`. |
 | `Stats.mannWhitney` | `value`, `group` | U for the true group, `superiority` and group sizes. Exact through 40 total. Continuity correction on by default for large samples. |
 | `Stats.wilcoxon` | `x`, `y` | Signed ranks. Reports `zeros`, rank sums `positive` and `negative`. Exact through 50 nonzero differences. Continuity correction off by default. |
-| `Stats.anova` | `value`, `group` | One-way F. `groups` with labels, sizes and means, `dfBetween`, `dfWithin`, `sumSquaresBetween`, `sumSquaresWithin`, `etaSquared`. |
+| `Stats.anova` | `value`, `group` | One-way F. `groups` with labels, sizes and means, `dfBetween`, `dfWithin`, `sumSquaresBetween`, `sumSquaresWithin`, `etaSquared`. · [When differences stand out](groups-and-ranks.md) |
 | `Stats.kruskalWallis` | `value`, `group` | Tie-corrected H, chi-square reference, `df`. Like ANOVA, accepts category labels. |
 | `Stats.adjustPValues` | Array of probabilities, `{ method }` | Adjusted values for a family of tests. Returns an Effect without a frame. |
 
@@ -196,8 +204,10 @@ For [unequal observation times](generalized-models.md), only Poisson models acce
 | --- | --- | --- |
 | `Stats.jarqueBera` | Field or `value` | Unadjusted `skewness` and `excessKurtosis`. Requires four rows and positive spread. Asymptotic chi-square with two degrees of freedom. |
 | `Stats.kolmogorovSmirnov` | `value`, `distribution` | One-sample, two-sided asymptotic test against a specified continuous law. Adds `location`, `sign` and `ties`. |
-| `Stats.autocorrelation` | `value`, `time`, `lags` | Consecutive numeric times with `step = 1` and `modelDf = 0` by default. Lags 1 through `lags < n` give `acf`, `pacf`, `ljungBox`, `df` and nullable `pValue`. |
+| `Stats.autocorrelation` | `value`, `time`, `lags` | Consecutive numeric times with `step = 1` and `modelDf = 0` by default. Lags 1 through `lags < n` give `acf`, `pacf`, `ljungBox`, `df` and nullable `pValue`. · [Choosing a lag](diagnostics.md) |
 | `Stats.pca` | `columns`, `rowOrder`, `axes`, `maxRows?` | Standardized PCA, default `scale.ddof = 1`, `orient.tolerance = 1e-8`, first significant loading positive. `spectrum` and named axes with `eigenvalue` and `loadings`. |
 | `Stats.project` | `fit`, `frame`, `{ axes, columns? }` | Lazy PCA scores with fresh axis names. Supply all training feature names if rebinding. |
 
 See [residual checks](diagnostics.md) and [PCA conventions](resampling.md). The numerical tests use checked-in examples generated with [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html) and [statsmodels](https://www.statsmodels.org/stable/regression.html). Neither is a runtime dependency.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

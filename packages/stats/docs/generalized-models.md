@@ -1,5 +1,9 @@
 # Counts and probabilities
 
+When the outcome is a count, **Poisson regression** estimates how many events to expect under given conditions. Keep counts, including zeros, alongside those conditions. For a yes-or-no outcome on a single attempt, use a probability model instead.
+
+<!-- idea:poisson -->
+
 Two questions need different predictions. How many records will the shop sell? What is the probability that a visitor buys one? A generalized linear model connects both to the same frame API.
 
 ## A count for the next order
@@ -48,6 +52,10 @@ Poisson assumes the conditional variance equals the conditional mean. Inspect `p
 
 ## Compare shifts of different lengths
 
+**Exposure** is how much opportunity there was for events to happen. Record a positive duration or population size alongside each count. This lets you compare rates across different lengths of observation and predict a count for a new duration.
+
+<!-- idea:exposure -->
+
 A month later, Side B sometimes assigns a host to help listeners. The booth sold **18 records in six hours** with a host and **20 in ten hours** without one. Before deciding which shift to schedule, compare the two over the same number of hours.
 
 <!-- interactive -->
@@ -88,6 +96,10 @@ With a host the fitted rate is **3 per hour**, or **9 in three hours**. Without 
 [Score both schedules](../examples/booth-hours.ts). `fit.predict(schedule)` reuses the fitted exposure expression. When you [supply new predictors](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.predict.html), exposure defaults to one. Supply `exposure: $ => $.hours` alongside `predictors` for the expected count over each new shift. Use the same time units as in training.
 
 ## A probability for one visitor
+
+**Logistic regression** estimates the chance of an event on one attempt. Each training row needs the conditions and a yes-or-no outcome. The result is a probability between zero and one. Choosing when to act on it is a separate decision.
+
+<!-- idea:logistic -->
 
 Use `family: "binomial"` with a boolean or 0/1 response per trial. The logit link models log odds. Code a yes/no predictor explicitly with `Frame.ifElse`.
 
@@ -130,3 +142,5 @@ With just an intercept and an invitation indicator, fitted probabilities reprodu
 The solver uses [iteratively reweighted least squares](https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.fit.html) with a QR solve and step halving. If every invited visitor buys and nobody else does, a logistic slope can grow without bound. Look for separation or a redundant predictor before changing `maxIterations` or `tolerance`. `StatsError` distinguishes `NoConvergence`, `SingularDesign` and a constant outcome with no finite intercept.
 
 With the default intercept, an all-zero Poisson sample or a binomial response with only one outcome gives `ConstantSample`. With `intercept: false` a finite solution can exist for the same response, depending on the predictor values. Omit the intercept only when the model warrants that constraint.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

@@ -1,5 +1,9 @@
 # Read CSV
 
+A **CSV reader** finds cell boundaries even when the data contains commas or line breaks. Then a schema turns the cell text into the values you need. Check the delimiter, header and rules for empty cells before trusting a total.
+
+<!-- idea:csv -->
+
 The distributor’s title “Relay, Live” contains a comma. The stock count next to it looks like a number, but a CSV decoder sees text. Make both rules explicit.
 
 ## Convert cells with Schema
@@ -38,3 +42,5 @@ UTF-8 may begin with a BOM. Records end with LF or CRLF. The final line break is
 ## Set a byte budget
 
 `maxRecordBytes` defaults to 1 MiB per logical record, including the header. It counts delimiters, quotes, embedded line breaks and the CR before a final LF. It excludes that LF and the initial BOM. The reader buffers the header and a record. Early stopping, file layers and failure handling follow the [same rules as JSON Lines](README.md).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

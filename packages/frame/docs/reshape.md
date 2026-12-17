@@ -1,5 +1,9 @@
 # Pivot and unpivot
 
+A **pivot** turns values of one field into column headings. Use it to compare categories side by side. The reverse operation puts each category on its own row for a chart or another calculation.
+
+<!-- idea:pivot -->
+
 The owner wants one row per album with two sales columns. The chart needs a separate row for each channel. Both views can share one calculation.
 
 ## Give each cell one value
@@ -44,3 +48,5 @@ No web sale for Orbit exists in this complete batch. `fill: 0` is appropriate. I
 [The complete example](../examples/pivot.ts) adds `Frame.unpivot({ columns: ["shop", "web"], namesTo: "channel", valuesTo: "copies" })`. Each album now generates two rows, in the order of `columns`. The zero for Orbit survives, as would a null.
 
 The other fields stay on each row. Give `namesTo` and `valuesTo` different names that don’t collide with retained fields. You cannot recover individual receipts once you have [summed them](aggregation.md).
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

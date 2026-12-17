@@ -1,5 +1,9 @@
 # Polars and Parquet
 
+**Polars** is a query engine that can read columnar files, filter and group the data before returning it to your program. It is most useful when the input is large and the answer fits in a small table.
+
+<!-- idea:polars -->
+
 After a year, the till archive lives in Parquet. We still want sales by title, but moving every receipt into an array would waste memory. Give the query to Polars and bring back just the summary.
 
 ## Run a real archive query
@@ -86,3 +90,5 @@ Select safe fields or apply `$.id.asString()` for an exact decimal string. A nat
 - `sum` and `mean` skip nulls and require finite numbers. They accumulate binary units and round after the calculation. Value batches can cross into JavaScript for accumulation even when a native write avoids constructing result row objects. Known Int64 inputs are unsupported here. UInt64 is a bigint and fails numeric validation. Minima and maxima accept infinities but reject NaN.
 
 For repeatable checks, use stable input types and explicit ordering. Arbitrary Unicode ordering and floating-point calculations may differ between engines. [Compare one report on four sources](../../stats/docs/source-parity.md).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

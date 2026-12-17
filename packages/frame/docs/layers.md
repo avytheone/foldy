@@ -1,5 +1,9 @@
 # Services and layers
 
+A **service** describes what your program needs, such as a way to read tickets. A **layer** supplies an implementation and can manage its lifetime. Choose the real client or a local test double when you run the program.
+
+<!-- idea:services -->
+
 The till is offline. Can we still build a report, validate the query and test it against yesterday’s receipts? Yes, if the program asks for the till only when it reads.
 
 ## Start with the service you need
@@ -73,3 +77,5 @@ For local queries, merge `Frame.local` with the appropriate service from `@foldy
 [Effect’s guide to layers](https://effect.website/docs/v4/requirements-management/layers) covers composition. [Layer memoization](https://effect.website/docs/v4/requirements-management/layer-memoization) explains why two consumers can share one client. Use a [snapshot](execution.md) when they also need the same data.
 
 In [reactive queries](reactivity.md), reuse an executor layer and a fitted model across parameter changes.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

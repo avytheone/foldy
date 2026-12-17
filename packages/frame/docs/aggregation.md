@@ -1,5 +1,9 @@
 # Groups and quantiles
 
+A **group** collects rows with the same key. An **aggregate** turns their values into one answer, such as a count, sum or average. First decide what one output row should stand for.
+
+<!-- idea:groups -->
+
 Relay appeared on three receipts. Four copies changed hands. One receipt belonged to a club member and another lost its membership flag. What share did members buy?
 
 ## Choose what to count
@@ -47,6 +51,10 @@ Sums and means require finite inputs. Minima, maxima and quantiles reject `NaN`.
 
 ## Measure spread and association
 
+Two systems can have the same average and very different wait times. **Standard deviation** measures how far values tend to scatter around the mean, in the same units as the measurements. **Variance** measures that spread in squared units and gives large deviations extra weight.
+
+<!-- idea:spread -->
+
 How much do listening counts vary? Are shifts with more plays also the ones with more sales? Put both questions in one summary, even if some observations are incomplete.
 
 ```ts
@@ -82,6 +90,10 @@ The local reducers keep running sums and products without storing the rows. For 
 
 ## Estimate a delivery date
 
+How much time should you allow for 95% of requests to finish? Sort the durations and look up the **95th percentile** (p95). A cutoff for a chosen fraction is called a **quantile**. The median marks the halfway point. A higher percentile tells you more about long waits.
+
+<!-- idea:quantile -->
+
 Four known shipments took 2, 4, 10 and 20 days. A fifth has no arrival date. Which lead time covered at least 90% of the observed shipments?
 
 ```ts
@@ -98,3 +110,5 @@ console.log(await Effect.runPromise(p90.pipe(Effect.provide(Frame.local))))
 Use `Frame.series(shipments, $ => $.days)` for a column and `Frame.quantile($.days, 0.9, { method: "linear" })` inside a summary for each supplier. The probability must be finite and between 0 and 1 inclusive.
 
 In ordinary Float64 mode, nearest rank compares on the CDF scale. For example, 0.28 selects observation 7 of 25 even though multiplying first would give 7.000000000000001. [Exact mode](arithmetic.md) uses the precise binary value of the probability.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

@@ -52,6 +52,7 @@ function guide(section: Section, slug: string, pkg: Library = "frame") {
 }
 
 export const guides = [
+  guide("learn", "side-b"),
   guide("learn", "start"),
   guide("learn", "order"),
   guide("query", "queries"),

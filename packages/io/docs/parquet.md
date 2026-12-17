@@ -1,5 +1,9 @@
 # Plan a Parquet query
 
+**Parquet** stores data by column. When you need a few fields from a wide archive, a reader can often skip most of the data. A scan describes which file and columns to read. A compatible executor does the reading.
+
+<!-- idea:parquet -->
+
 The till keeps a year of receipts in Parquet. The report needs only the title and quantity. Declare those columns with `@foldy/io` and let the application choose an executor when it runs the report.
 
 ## Select trusted columns
@@ -28,3 +32,5 @@ With [Polars](../../polars/docs/README.md), run `await Effect.runPromise(preview
 `Frame.check(paid)` checks the operations and declared columns without reading the file. At execution the driver opens the input and discovers its physical types. `Frame.local` rejects the scan with `UnsupportedOperation` for `file.parquet`.
 
 `Parquet.target(path)` asks the engine to write directly to Parquet. The default `"create"` mode fails with `TargetExists` if the destination exists. To replace it, pass `{ mode: "replace" }`. The [file writer](destinations.md) publishes the completed file. For a row sink such as `Destination.csv`, use `Frame.run` with an executor that can stream rows.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

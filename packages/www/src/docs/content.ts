@@ -3,6 +3,8 @@ import type { MarkdownInstance } from "astro"
 import { guides, sections, url, type Language } from "./routes.ts"
 import { examples, exampleTitle } from "./examples.ts"
 import { apiEntries } from "./api-symbols.ts"
+import { explanations, plainText } from "./ideas.ts"
+import { lesson } from "./lessons.ts"
 
 const markdown = import.meta.glob<MarkdownInstance<Record<string, never>>>(
   "../../../{frame,io,polars,stats,forecast}/docs/{*.md,ru/*.md}", { eager: true },
@@ -15,10 +17,12 @@ export function book(lang: Language) {
     if (!entry) throw new Error("Missing guide " + source)
     const headings = entry.getHeadings()
     const title = headings.find(h => h.depth === 1)?.text
-    const introduction = entry.rawContent().trim().split(/\n\s*\n/)[1]
+    const raw = entry.rawContent()
+    const introduction = raw.trim().split(/\n\s*\n/)[1]
     if (!title || !introduction) throw new Error("Missing title or opening paragraph in " + source)
-    const description = introduction.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ")
-    return { ...guide, source, entry, title, description, headings: headings.filter(h => h.depth === 2) }
+    const description = plainText(introduction)
+    const ideas = explanations(raw)
+    return { ...guide, source, entry, title, description, ideas, headings: headings.filter(h => h.depth === 2) }
   })
 }
 export type Chapter = ReturnType<typeof book>[number]
@@ -37,6 +41,10 @@ export function searchIndex(lang: Language) {
     const group = sections[guide.section][lang]
     return [
       { title: guide.title, group, href, body: intro?.slice(0, 900) },
+      ...guide.ideas.map(({ key, text }) => ({
+        title: lesson(key).title[lang], group: guide.title, href: href + "#idea-" + key,
+        body: text + " " + lesson(key).prompt[lang],
+      })),
       ...guide.headings.flatMap((heading, i) => {
         const section = { title: heading.text, group: guide.title, href: href + "#" + heading.slug, body: body[i] ?? "" }
         return guide.section === "reference"

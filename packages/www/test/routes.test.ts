@@ -12,6 +12,11 @@ import { Polars } from "@foldy/polars"
 import * as stats from "@foldy/stats"
 import * as forecast from "@foldy/forecast"
 import { apiEntries } from "../src/docs/api-symbols.ts"
+import { explanations } from "../src/docs/ideas.ts"
+import { lesson } from "../src/docs/lessons.ts"
+import { rowLessons } from "../src/docs/rows.ts"
+import { statsLessons } from "../src/docs/statistics.ts"
+import { forecastLessons } from "../src/docs/forecasting.ts"
 import { base, examplePath, guides, languages, libraries, project, url } from "../src/docs/routes.ts"
 
 const packages = new URL("../../", import.meta.url)
@@ -38,9 +43,39 @@ test("both translations keep the same section structure, demos and code", async 
     assert.ok(en && ru)
     assert.doesNotMatch(en, /[а-яё]/i, guide.slug)
     assert.match(ru, /[а-яё]/i, guide.slug)
-    const structure = (doc: string) => doc.match(/^#+ |<!-- interactive(?::[a-z-]+)? -->|```[^]*?```/gm)
+    const structure = (doc: string) => doc.match(/^#+ |<!-- (?:interactive(?::[a-z-]+)?|idea:[a-z-]+) -->|```[^]*?```/gm)
     assert.deepEqual(structure(en), structure(ru), guide.slug)
     assert.equal(en.match(/^# /gm)?.length, 1, guide.slug)
+  }
+})
+
+test("concepts have a single home, a readable introduction and localized alternatives", async () => {
+  const keys = [rowLessons, statsLessons, forecastLessons].flatMap(items => Object.keys(items))
+  assert.equal(new Set(keys).size, keys.length)
+  for (const lang of languages) {
+    const used: string[] = []
+    for (const guide of guides) {
+      if (guide.slug === "side-b") continue
+      const source = await readFile(new URL(guide.source(lang), packages), "utf8")
+      assert.match(source, /\]\([^)]*side-b\.md\)/, guide.slug)
+      if (guide.section === "reference") continue
+      const items = explanations(source)
+      assert.ok(items.length, guide.slug)
+      assert.equal(source.trim().split(/\n\s*\n/)[2], "<!-- idea:" + items[0]!.key + " -->", guide.slug)
+      for (const { key, text } of items) {
+        used.push(key)
+        const { title, prompt, options } = lesson(key)
+        assert.doesNotMatch(text, /<!--|\*\*|\]\(/, key)
+        assert.equal(new Set(options.map(item => item.label[lang])).size, options.length, key)
+        const parts = [text, title[lang], prompt[lang], ...options.flatMap(({ label, answer, note }) =>
+          [label[lang], answer[lang], note[lang]])]
+        assert.ok(parts.every(part => part.trim()), key)
+        assert.doesNotMatch(parts.join(" "), /Side B|Relay|Orbit|Dunes|пластинк/, key)
+        if (lang === "en") assert.doesNotMatch(parts.join(" "), /[а-яё]/i, key)
+        else assert.match(prompt[lang], /[а-яё]/i, key)
+      }
+    }
+    assert.deepEqual(used.sort(), keys.sort())
   }
 })
 
@@ -104,6 +139,9 @@ test("guide and README links resolve in the selected locale and cover every exam
       if (guide.slug === "start") assert.ok(source.replaceAll("**", "").includes(project.stability[lang]), fileURL.href)
       const { code } = await renderer.render(source, { fileURL })
       pages.set(url(lang, guide.path), code)
+      for (const { key } of explanations(source)) {
+        assert.equal(code.split('<p id="idea-' + key + '">').length, 2, key)
+      }
     }
     const examples = new Set<string>()
     for (const pkg of libraries) {

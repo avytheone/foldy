@@ -1,5 +1,9 @@
 # Write CSV and JSONL
 
+An **encoder** turns rows into bytes. A **sink** decides where those bytes go. Choose a stream for a client that can consume parts, or publish a complete file when readers must see the whole report at once.
+
+<!-- idea:sink -->
+
 The distributor needs a CSV attachment. The store also wants a JSON Lines archive. Use the same query and choose an encoder and destination for each consumer.
 
 ## Write into an Effect sink
@@ -54,3 +58,5 @@ Before publication, an encoding or write failure leaves the old file in place. T
 `RecordError` identifies a logical output record, including the CSV header. `schema` points to encoding, `shape` to a format mismatch. `WriteError.operation` identifies `stage`, `write`, `publish` or `cleanup`. Invalid options produce `InvalidPlan`.
 
 For an existing byte stream, use `FileWriter.sink({ path, mode: "create" })`. Build `FileWriter.layer` with your own `FileSystem.FileSystem` and `Path.Path` or implement `FileWriterService.publish`. For a [native Parquet export](parquet.md), use `Frame.write(plan, Parquet.target(path))` with a compatible executor.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

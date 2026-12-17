@@ -1,5 +1,11 @@
 # Comparing playlists
 
+When comparing three or more independent groups, **ANOVA** asks whether the differences between their averages stand out against the variation inside each group. You need a group label and a measurement per subject. Finding a difference is only the first step toward picking a winner.
+
+<!-- idea:anova -->
+
+Start by comparing the means and looking at the spread within each group. Then ask how unusual a difference this large would be if the underlying means were equal. That is the question behind the [p-value](mean-tests.md#compare-matched-shifts).
+
 Twenty-four visitors each listen to one randomly assigned mix. Staff want to know whether a new selection keeps people listening longer than the current one.
 
 ## Compare three groups
@@ -29,6 +35,10 @@ The classical F reference assumes independent observations, a common variance an
 
 ## Keep the family of comparisons together
 
+Every extra test is another opportunity to mistake chance for a discovery. For **multiple comparisons**, list the comparisons you plan to report together, then adjust their p-values as a set. Include the disappointing results too.
+
+<!-- idea:multiple -->
+
 [playlists.ts](../examples/playlists.ts) compares each new mix with the current one using Welch’s t-test. Within each pair, the new mix has `group: true`. Adjust the two planned p-values together.
 
 ```ts
@@ -51,8 +61,14 @@ With a 5% family-wise error budget, only the staff comparison clears the thresho
 
 ## When ordering matters more than minutes
 
+A **rank** is a value’s place in the sorted list. Rank tests help when it matters which group tends to score higher and a few very large values distort the mean. Ranks alone cannot tell you how many seconds you saved.
+
+<!-- idea:ranks -->
+
 - **Two independent groups**. `Stats.mannWhitney` reports U for the true group. Its `superiority` is the sample fraction of all cross-group pairs where that group wins, giving half credit to ties. For staff versus current it is **0.898**.
 - **Several independent groups**. `Stats.kruskalWallis` compares mean ranks with a tie correction and a chi-square reference. Small groups make the approximation less reliable.
 - **Matched measurements**. `Stats.wilcoxon` ranks absolute nonzero differences and uses their signs. It assumes independent pairs with symmetric differences under the null. The [booth trial](../examples/paired-sales.ts) has one zero gain, leaving eleven signed differences.
 
 Rank tests address ordering or a shift under additional assumptions. If shapes differ, do not interpret a rejection as a difference in medians alone. Choose the estimand before testing. The [reference](stats-api.md) lists the exact enumeration limits and tie conventions.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

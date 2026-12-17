@@ -1,5 +1,9 @@
 # Your first query
 
+A **frame** is a table with a plan for reading it. A filter is one yes-or-no question per row. Give it a column and a rule, and it keeps the rows where the rule holds. You can try it on an array.
+
+<!-- idea:filter -->
+
 It’s five minutes to closing at Side B. The distributor wants tonight’s order. Which albums have fewer than three copies left?
 
 ## Run the example
@@ -69,3 +73,5 @@ The same `Frame` import lets you [add a column](order.md) with `Frame.derive`, [
 The final `Effect.runPromise` starts the program and returns a promise for the rows. If you already use Effect, keep the query inside your program with `yield* Frame.collect(query)` and supply the [layer at the application boundary](layers.md).
 
 Now we know what’s running low. [How many copies should we order, and what will they cost?](order.md)
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

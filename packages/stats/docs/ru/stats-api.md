@@ -6,6 +6,10 @@
 
 [Модели](#объявления-моделей) · [Распределения](#конструкторы-распределений) · [Сводки](#сводки-и-оценка-параметров) · [Матрицы](#связи-и-матрицы) · [Тесты](#тесты-и-интервалы) · [Регрессия](#регрессия-и-прогноз) · [Диагностика и PCA](#диагностика-и-главные-компоненты)
 
+Сначала выберите вопрос. Что происходит обычно и где есть задержки? Сравните [среднее и медиану](README.md), затем посмотрите [гистограмму](resampling.md). Насколько надёжно среднее? Если наблюдения собраны группами, попробуйте [бутстреп по группам](resampling.md#сохраните-связь-дней-одной-недели).
+
+Для проверки изменения решите, что будете сравнивать. Для времени двух версий на одинаковых входах подойдёт [парный тест](mean-tests.md), для числа успехов из всех попыток — [сравнение долей](proportions.md). Чтобы предсказать новое значение по известным условиям, начните с [регрессии](regression.md).
+
 Для прогноза по регулярному временному ряду используйте [`@foldy/forecast`](../../../forecast/docs/ru/forecast-api.md). Через `@foldy/stats/adapter` пакеты Foldy получают общие функции проверки выборок, объявления моделей, кодирования и численных расчётов.
 
 ## Объявления моделей
@@ -14,9 +18,9 @@
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Линейная модель с `fit`, `predict`, `Current` и `Fitted`. Тип результата обучения — `NamedOls`. |
-| `Stats.Glm` | Те же поля с `family` и необязательной экспозицией Пуассона `exposure` вместо `covariance` | Объявление с результатом `NamedGlm`. Для признаков и экспозиции доступны только поля `requires`. |
-| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | Объявление с результатом `NamedPca`. Вызов `model.project(frame)` добавляет все оси. `yield* Profile.project(frame)` берёт модель из `Profile.Current`. |
+| `Stats.Ols` | `id`, `{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }` | Линейная модель с `fit`, `predict`, `Current` и `Fitted`. Тип результата обучения — `NamedOls`. · [Что предсказывает прямая](regression.md) |
+| `Stats.Glm` | Те же поля с `family` и необязательной экспозицией Пуассона `exposure` вместо `covariance` | Объявление с результатом `NamedGlm`. Для признаков и экспозиции доступны только поля `requires`. · [Число событий или вероятность](generalized-models.md) |
+| `Stats.Pca` | `id`, `{ version, requires, trainOnly, columns, axes, rowOrder, ... }` | Объявление с результатом `NamedPca`. Вызов `model.project(frame)` добавляет все оси. `yield* Profile.project(frame)` берёт модель из `Profile.Current`. · [Зачем сокращать число признаков](resampling.md#сопоставьте-несколько-признаков) |
 | `Stats.fit` | `frame, Sales` или `Sales` в цепочке | Тот же Effect, что и у `Sales.fit(frame)`. Сохраняет ошибки и зависимости источника. |
 
 Объявления принимают параметры обучения и выборки соответствующих функций ниже. Вызов `model.predict(frame)` добавляет столбец с именем из `as` (по умолчанию `prediction`). Вызов `yield* Sales.predict(frame)` получает обученную модель из `Sales.Current`. Оба плана ленивые. Используйте `Stats.predict`, чтобы сменить имя результата или привязку, и `Stats.project`, чтобы выбрать отдельные оси.
@@ -74,28 +78,30 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 ## Конструкторы распределений
 
+Сначала решите, какие ответы возможны. Счётчик результатов принимает отдельные значения, например 0, 1, 2. Для него подойдёт **дискретное** распределение. Время между запросами может принять любое значение в интервале. Его удобно описывать **непрерывным** распределением. Сравните форму модели с [наблюдениями](distributions.md) или загляните в [галерею распределений NIST](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm).
+
 `yield* Distribution.normal()` возвращает неизменяемое непрерывное распределение. `yield* Distribution.poisson({ rate: 6 })` возвращает дискретное. Каждый конструктор — Effect с ошибкой `StatsError`, которому не нужен исполнитель. Параметры передаются одним объектом.
 
-| Непрерывное | Параметры и соглашения |
-| --- | --- |
-| `Distribution.normal` | `mean = 0`, `stdDev = 1` |
-| `Distribution.logNormal` | `meanLog = 0`, `stdDevLog = 1` в шкале натурального логарифма |
-| `Distribution.uniform` | `min = 0`, `max = 1`, строго по возрастанию |
-| `Distribution.exponential` | `rate`, среднее `1 / rate` |
-| `Distribution.gamma` | `shape` и `rate`, среднее `shape / rate` |
-| `Distribution.beta` | `alpha`, `beta` на [0, 1] |
-| `Distribution.weibull` | `shape`, `scale` |
-| `Distribution.studentT` | `df`, центр в нуле, единичный масштаб |
-| `Distribution.chiSquare` | `df` |
-| `Distribution.f` | `df1` для числителя, `df2` для знаменателя |
+| Непрерывное | Параметры и соглашения | Когда пригодится |
+| --- | --- | --- |
+| `Distribution.normal` | `mean = 0`, `stdDev = 1` | Шум измерения примерно симметричен относительно обычного значения. |
+| `Distribution.logNormal` | `meanLog = 0`, `stdDevLog = 1` в шкале натурального логарифма | Время всегда положительное, иногда очень большое. Логарифмы похожи на колокол. |
+| `Distribution.uniform` | `min = 0`, `max = 1`, строго по возрастанию | Выбрать случайную задержку. Отрезки одной длины равновероятны. |
+| `Distribution.exponential` | `rate`, среднее `1 / rate` | Сколько ждать следующей заявки при независимых поступлениях с постоянной частотой? |
+| `Distribution.gamma` | `shape` и `rate`, среднее `shape / rate` | Сколько ждать нескольких таких заявок? Число заявок задаёт форму. |
+| `Distribution.beta` | `alpha`, `beta` на [0, 1] | Описать меняющуюся долю, например долю занятого процессорного времени за минуту. |
+| `Distribution.weibull` | `shape`, `scale` | Описать время до отказа, когда риск меняется с возрастом устройства. |
+| `Distribution.studentT` | `df`, центр в нуле, единичный масштаб | Проверить среднее, когда разброс приходится оценивать по самой выборке. |
+| `Distribution.chiSquare` | `df` | Проверить, насколько фактические количества расходятся с ожидаемыми. |
+| `Distribution.f` | `df1` для числителя, `df2` для знаменателя | Сопоставить разброс между группами с разбросом внутри групп в ANOVA. |
 
-| Дискретное | Параметры и возможные значения |
-| --- | --- |
-| `Distribution.bernoulli` | `probability`, 0 или 1 |
-| `Distribution.binomial` | Целое `trials` в [0, 10⁸], `probability`, число успехов |
-| `Distribution.poisson` | `rate` в [0, 10⁸], количество от 0 |
-| `Distribution.geometric` | `probability > 0`, число испытаний до первого успеха включительно, от 1 |
-| `Distribution.negativeBinomial` | Целое `successes` в [1, 10⁸], `probability > 0`, число неудач до заданного числа успехов |
+| Дискретное | Параметры и возможные значения | Когда пригодится |
+| --- | --- | --- |
+| `Distribution.bernoulli` | `probability`, 0 или 1 | Пройдёт ли один запрос? |
+| `Distribution.binomial` | Целое `trials` в [0, 10⁸], `probability`, число успехов | Сколько из десяти независимых попыток с одинаковым шансом на успех сработают? |
+| `Distribution.poisson` | `rate` в [0, 10⁸], количество от 0 | Сколько заявок придёт за час при независимых поступлениях с постоянной частотой? |
+| `Distribution.geometric` | `probability > 0`, число испытаний до первого успеха включительно, от 1 | Сколько попыток потребуется до первого успеха? |
+| `Distribution.negativeBinomial` | Целое `successes` в [1, 10⁸], `probability > 0`, число неудач до заданного числа успехов | Сколько неудач будет до третьего успеха? |
 
 Вероятности задаются в [0, 1]. Масштабы, стандартные отклонения и интенсивности непрерывных законов положительны. Параметры формы, включая alpha и beta, и степени свободы лежат в [10⁻⁸, 10⁸]. Неопределённые теоретические моменты дают `null`. Если момент определён, но выходит за пределы конечных Float64, конструктор вернёт ошибку.
 
@@ -120,13 +126,15 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 ## Сводки и оценка параметров
 
+Как читать `Stats.describe`? Сначала проверьте, сколько наблюдений вошло в расчёт (`n`) и сколько пропущено (`dropped`). Сравните среднее (`mean`) с медианой (`median`). Для разброса **отдельных замеров** посмотрите на `stdDev`. Для точности **оценки среднего** по независимым замерам смотрите на стандартную ошибку `standardError`.
+
 | Метод | Селекторы и настройки | Результат |
 | --- | --- | --- |
 | `Stats.describe` | Поле или `value`, `ddof = 1` | `mean`, `variance`, `stdDev`, `standardError`, `min`, `q1`, `median`, `q3`, `max`, `iqr`, `mad`, `skewness`, `excessKurtosis` |
 | `Stats.empirical` | Поле или `value` | Ступенчатые `cdf`, `survival` и `quantile` в виде Effect, возвращающий наблюдаемое значение |
 | `Stats.fitDistribution` | `value`, `family` | `parameters`, `distribution`, `logLikelihood`, `aic`, `bic` |
-| `Stats.histogram` | Выражение группы с `breaks`, `closed: "left"`, `tails: "keep"` | Счётчики с обоими хвостами. Применяется внутри `Frame.summarize` с `Frame.local`. |
-| `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Среднее по строкам `mean`, процентильные границы `lower` и `upper`, для фреймов также `clusters` и размер выборки |
+| `Stats.histogram` | Выражение группы с `breaks`, `closed: "left"`, `tails: "keep"` | Счётчики с обоими хвостами. Применяется внутри `Frame.summarize` с `Frame.local`. · [Как увидеть редкие задержки](resampling.md) |
+| `Stats.bootstrapMean` | `value`, `clusterBy`, `resamples = 5000`, `random.seed = 1`, `interval.confidence = 0.95` | Среднее по строкам `mean`, процентильные границы `lower` и `upper`, для фреймов также `clusters` и размер выборки · [Как выбирать группы](resampling.md#сохраните-связь-дней-одной-недели) |
 
 В `describe` применяются линейная интерполяция по позиции `(n - 1) × p`, медиана абсолютных отклонений от медианы без масштабирования и скорректированные оценки формы. При `n ≤ ddof` дисперсия и производные от неё величины равны null. Для асимметрии нужны три строки, для эксцесса четыре, в обоих случаях с положительным разбросом. `ddof` — неотрицательное целое в безопасном диапазоне.
 
@@ -140,7 +148,7 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Stats.correlation` | `x`, `y`, `method` | `coefficient`, `alternative`, `pValue`, `inference`, `confidenceInterval` (только Пирсон при n > 3). Нужно n ≥ 3. |
+| `Stats.correlation` | `x`, `y`, `method` | `coefficient`, `alternative`, `pValue`, `inference`, `confidenceInterval` (только Пирсон при n > 3). Нужно n ≥ 3. · [Как выбрать вид связи](correlation.md#выберите-вид-связи) |
 | `Stats.correlationMatrix` | `columns`, `method` | Имена `columns` и `values[a][b]`, null для постоянного столбца. Нужно n ≥ 2. |
 | `Stats.covarianceMatrix` | `columns`, `ddof = 1` | `columns` и `values[a][b]` на общей выборке. Нужно n > ddof. |
 
@@ -155,14 +163,14 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 | Метод | Вход | Результат |
 | --- | --- | --- |
 | `Stats.tTest` | Поле или `value` | Одновыборочный t-тест, n ≥ 2 |
-| `Stats.pairedTTest` | `x`, `y` | t-тест по разностям x − y, хотя бы две пары |
+| `Stats.pairedTTest` | `x`, `y` | t-тест по разностям x − y, хотя бы две пары · [Как измерить выигрыш](mean-tests.md) |
 | `Stats.independentTTest` | `value`, `group`, `variance` | `"welch"` по умолчанию или `"pooled"`. От двух на группу. Также `nTrue`, `nFalse`, `meanTrue`, `meanFalse`. |
 | `Stats.binomialTest` | `success`, `probability` | Точный тест для логических значений. `successes`, `proportion` и интервал Клоппера — Пирсона. |
 | `Stats.fisherExact` | `group`, `success` | Логические столбцы, таблица `observed` 2 × 2, порядок true/false по обеим осям. Выборочное `oddsRatio` может быть бесконечным. |
 | `Stats.chiSquareTest` | `row`, `column` | Категории, `maxCells = 1000000`, `correction = false`. `df`, `observed`, `expected`, `minExpected`, `cramersV`, `corrected`. |
 | `Stats.mannWhitney` | `value`, `group` | U для группы true, `superiority` и размеры групп. Точный расчёт до 40 наблюдений суммарно. Для больших выборок по умолчанию есть поправка на непрерывность. |
 | `Stats.wilcoxon` | `x`, `y` | Знаковые ранги. Возвращает `zeros`, суммы рангов `positive` и `negative`. Точный расчёт до 50 ненулевых разностей. Поправка на непрерывность по умолчанию выключена. |
-| `Stats.anova` | `value`, `group` | Однофакторный F-тест. `groups` с метками, размерами и средними, `dfBetween`, `dfWithin`, `sumSquaresBetween`, `sumSquaresWithin`, `etaSquared`. |
+| `Stats.anova` | `value`, `group` | Однофакторный F-тест. `groups` с метками, размерами и средними, `dfBetween`, `dfWithin`, `sumSquaresBetween`, `sumSquaresWithin`, `etaSquared`. · [Когда разница видна](groups-and-ranks.md) |
 | `Stats.kruskalWallis` | `value`, `group` | H с поправкой на совпадения, приближение хи-квадрат, `df`. Как и ANOVA, принимает категориальные метки. |
 | `Stats.adjustPValues` | Массив вероятностей, `{ method }` | Скорректированные значения для семейства проверок. Возвращает Effect без фрейма. |
 
@@ -196,8 +204,10 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 | --- | --- | --- |
 | `Stats.jarqueBera` | Поле или `value` | Нескорректированные `skewness` и `excessKurtosis`. От четырёх строк с положительным разбросом. Асимптотика хи-квадрат с двумя степенями свободы. |
 | `Stats.kolmogorovSmirnov` | `value`, `distribution` | Одновыборочный двусторонний асимптотический тест для заданного непрерывного закона. Также `location`, `sign` и `ties`. |
-| `Stats.autocorrelation` | `value`, `time`, `lags` | Последовательные числовые метки времени, по умолчанию `step = 1` и `modelDf = 0`. Для лагов от 1 до `lags < n` возвращаются `acf`, `pacf`, `ljungBox`, `df` и допускающее null `pValue`. |
+| `Stats.autocorrelation` | `value`, `time`, `lags` | Последовательные числовые метки времени, по умолчанию `step = 1` и `modelDf = 0`. Для лагов от 1 до `lags < n` возвращаются `acf`, `pacf`, `ljungBox`, `df` и допускающее null `pValue`. · [Как выбрать лаг](diagnostics.md#проверьте-связь-соседних-недель) |
 | `Stats.pca` | `columns`, `rowOrder`, `axes`, `maxRows?` | PCA со стандартизацией. По умолчанию `scale.ddof = 1`, `orient.tolerance = 1e-8`. Первая значимая нагрузка положительна. `spectrum` и именованные оси с `eigenvalue` и `loadings`. |
 | `Stats.project` | `fit`, `frame`, `{ axes, columns? }` | Ленивый расчёт координат по осям со свободными именами. При новой привязке укажите все имена обучающих признаков. |
 
 См. [проверку остатков](diagnostics.md) и [соглашения PCA](resampling.md). В тестах используются сохранённые результаты расчётов [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html) и [statsmodels](https://www.statsmodels.org/stable/regression.html). При работе библиотеки эти пакеты не требуются.
+
+[Зачем здесь магазин пластинок? Введение в практикум Side B](../../../frame/docs/ru/side-b.md)

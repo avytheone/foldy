@@ -27,7 +27,17 @@ const en = lang === "en"
     <a class="static-contents text-link" href="#sidebar">{en ? "Contents" : "Содержание"}</a>
     <div class="doc-sidebar" id="sidebar"><DocsNav {lang} {path} /></div>
     <main id="main" class="guide">
-      <div class="section-label">{label}</div>
+      <div class="guide-kicker">
+        <div class="section-label">{label}</div>
+        {path !== "docs/side-b" && <a class="course-link" href={url(lang, "docs/side-b")}>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5" stroke-width="1.5"/>
+            <circle cx="10" cy="10" r="3" stroke-width="1.4"/>
+            <path d="M4 10a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6" stroke-linecap="round"/>
+          </svg>
+          {en ? "Why a record shop?" : "Почему здесь пластинки?"}
+        </a>}
+      </div>
       <article class="prose"><slot /></article>
       {source && <a class="source" href={github + "/blob/main/packages/" + source}>
         {en ? "View source on GitHub" : "Исходник на GitHub"} <Icon name="external" size={15}/>

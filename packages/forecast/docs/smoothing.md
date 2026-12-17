@@ -1,8 +1,16 @@
 # Why Saturday stands out
 
+**Exponential smoothing** updates an estimate as new measurements arrive. Recent observations get more weight and earlier ones gradually fade. Use it when the usual level changes over time. How quickly should one new observation change your mind?
+
+<!-- idea:smoothing -->
+
 Saturdays are busy at Side B. Even Mondays sell more copies now than they did two months ago. To forecast the next Saturday, separate the current sales level, the growth per day and the weekday effect.
 
 ## Take a forecast apart
+
+A **trend** is a persistent rise or fall. **Seasonality** is a pattern that repeats on a schedule. Holt’s method follows the level and trend. Holt–Winters adds a separate adjustment for each point in the cycle. You need repeated cycles to learn those adjustments.
+
+<!-- idea:season -->
 
 Use the full twelve weeks to forecast week 13. Select Monday, then Saturday. The shop starts from the same **level** of 5.666 copies per day. Growth adds about 0.051 copies per day. The **seasonal effect** takes away 1.824 on Monday and adds 3.580 on Saturday.
 
@@ -58,3 +66,5 @@ Foldy initializes from two full cycles and needs at least one further observatio
 Try the [first chart](README.md) with Holt and Holt–Winters. Then see [how ARIMA learns from past changes and mistakes](arima.md).
 
 [Exponential smoothing and ETS intervals](https://otexts.com/fpp3/exponential-smoothing.html) · [Weights and initialization](forecast-api.md)
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

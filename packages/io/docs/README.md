@@ -1,5 +1,9 @@
 # Read JSON Lines
 
+**JSON Lines** puts one JSON value on each line. For an event log, read one object at a time and check it against a **schema**, the rules for the fields and types your program expects. You can point straight to a bad line.
+
+<!-- idea:jsonl -->
+
 The online till sends one JSON object per line. The first two sales are fine. The third is missing a quantity. We need an error that tells the cashier which line to fix.
 
 ## Decode a record
@@ -49,3 +53,5 @@ Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `S
 `SourceError` carries `file`, `operation` and `cause` for bad options, opening or reading. `RecordError` carries `address.file` and one-based `address.record`. Its `reason` is `encoding`, `syntax`, `shape`, `schema` or `size`. The cause may contain record data. Avoid copying it into public logs. Errors stop the read.
 
 Both this reader and [CSV](csv.md) produce streams for `Frame.local`. Use a [destination](destinations.md) to encode the result. For a trusted columnar archive, declare a [Parquet scan](parquet.md) and supply a compatible executor.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

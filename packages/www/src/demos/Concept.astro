@@ -1,0 +1,72 @@
+---
+import Icon from "../components/Icon.astro"
+import { lesson } from "../docs/lessons.ts"
+import type { Language } from "../docs/routes.ts"
+import ConceptPlot from "./ConceptPlot.astro"
+
+interface Props { lang: Language; name: string; compact?: boolean }
+const { lang, name, compact = false } = Astro.props
+const { title, prompt, options } = lesson(name)
+const plotted = ["histogram", "bootstrap", "moving-average", "autoregression"].includes(name)
+const group = "case-" + name
+const en = lang === "en"
+---
+<details class="concept" open={plotted && !compact} data-concept={name}>
+  <summary>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M1 4h3m5 0h8M1 14h8m5 0h3"/><circle cx="6.5" cy="4" r="2.5"/><circle cx="11.5" cy="14" r="2.5"/>
+    </svg>
+    <span><span class="try">{en ? "Try it" : "На примере"} · </span>{title[lang]}</span>
+    <Icon name="down" size={16}/>
+  </summary>
+  <div class="question" id={group}>{prompt[lang]}</div>
+  <fieldset aria-labelledby={group}>
+    {options.map((item, i) => <Fragment>
+      <input class="sr-only" type="radio" name={group} id={group + "-" + i} value={i} checked={i === 0} aria-controls={group + "-result"} />
+      <label for={group + "-" + i}>{item.label[lang]}</label>
+    </Fragment>)}
+    <div id={group + "-result"} class="outcome" aria-live="polite" aria-atomic="true">
+      {options.map((item, i) => <div class="scenario">
+        {plotted && <ConceptPlot {lang} {name} index={i} />}
+        <div class="answer">{item.answer[lang]}</div>
+        <div>{item.note[lang]}</div>
+      </div>)}
+    </div>
+  </fieldset>
+</details>
+<style>
+  .concept {
+    --edge: clamp(14px, 3vw, 22px);
+    container-type: inline-size;
+    background: #f0f2ff; border: 1px solid #d6dcff; border-radius: 7px;
+    margin: 20px 0 26px; font-size: 15px; line-height: 1.52; letter-spacing: -.012em;
+  }
+  summary { display: flex; align-items: center; gap: 10px; list-style: none; padding: 14px var(--edge); color: var(--blue); cursor: pointer; font-weight: 610; line-height: 1.4 }
+  summary::-webkit-details-marker { display: none }
+  summary :global(svg) { flex-shrink: 0 }
+  summary :global(svg:last-child) { margin-left: auto }
+  .concept[open] summary :global(svg:last-child) { transform: rotate(180deg) }
+  summary:hover > span { text-decoration: underline; text-underline-offset: .2em }
+  .try { font-weight: 460 }
+  .question { padding: 0 var(--edge); color: var(--ink); font-size: 16px }
+  fieldset { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; border: 0; min-width: 0; padding: 14px var(--edge) 18px; margin: 0 }
+  label { display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 5px;
+    padding: 6px 12px; cursor: pointer; font-weight: 540; font-size: 14px; line-height: 1.35;
+    background: white; color: var(--ink); border: 1px solid #c9cde3; text-align: center; touch-action: manipulation }
+  label:hover { border-color: var(--blue); color: var(--blue) }
+  input:checked + label { background: var(--blue); border-color: var(--blue); color: white }
+  input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px }
+  .outcome { width: 100%; margin-top: 10px }
+  .answer { font-size: 20px; line-height: 1.3; font-weight: 650; color: var(--ink); letter-spacing: -.03em; margin-bottom: 4px }
+  .scenario :global(figure) + .answer { margin-top: 16px }
+  .scenario { display: none }
+  input[value="0"]:checked ~ .outcome .scenario:nth-child(1),
+  input[value="1"]:checked ~ .outcome .scenario:nth-child(2),
+  input[value="2"]:checked ~ .outcome .scenario:nth-child(3) { display: block }
+  @container (max-width: 430px) {
+    label { flex-grow: 1; font-size: 13px; padding: 7px 8px; min-height: 40px }
+  }
+  @media (forced-colors: active) {
+    input:checked + label { outline: 3px solid Highlight; outline-offset: -4px }
+  }
+</style>

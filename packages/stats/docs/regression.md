@@ -1,8 +1,16 @@
 # Forecasting sales
 
+Use **linear regression** when you can name inputs that may help predict a number. Give it past inputs and outcomes in the same rows. It learns how the expected result changes with each input while the others stay fixed. Be careful beyond the range you observed.
+
+<!-- idea:regression -->
+
 The shop expects 30 visitors next Friday. How many records will they buy? Estimating long-run average sales and planning for one particular Friday need different intervals.
 
 ## Choose a forecast
+
+A **confidence interval for the mean** describes uncertainty about the average of many similar cases. A **prediction interval** is for a single new case. It is usually wider because even under identical conditions individual results vary.
+
+<!-- idea:interval -->
 
 Each point represents an ordinary shift. The line estimates mean sales for a given visitor count. Compare the two shaded bands.
 
@@ -79,6 +87,10 @@ The [complete example](../examples/forecast.ts) trains on regular shifts and pre
 
 ## Test several coefficients
 
+A **coefficient** tells you how a prediction changes for one extra unit of an input. A **contrast** combines coefficients to answer a particular question. A joint test checks several conditions at once. Set the units and choose your question first.
+
+<!-- idea:joint -->
+
 In [traffic.ts](../examples/traffic.ts) both visitor count and plays are known after closing. The predictors move together. Each individual interval covers zero, yet the joint test gives **F(2, 9) = 8.28** and **p = 0.0091**. The data say more about the pair than about each predictor in isolation.
 
 - `Stats.contrast(fit, { weights: { visitors: 10, plays: 3 } })` estimates a change of ten visitors and three plays together. The estimate is 2.66 sales with a wide interval. Omitted weights are zero.
@@ -92,3 +104,5 @@ Classical inference assumes a correctly specified linear mean, independent error
 The solver scales predictors and uses pivoted Householder QR. It rejects a rank-deficient design. Inspect [influential rows and residuals](diagnostics.md) before relying on a narrow interval.
 
 When all observations fall on the fitted line to working precision, the reported residual scale is zero. Foldy treats a residual norm no greater than `8 × Number.EPSILON × p` times the response norm as roundoff. Here `p` counts fitted coefficients and the response is centered if there is an intercept. The overall F test, coefficient p-values, log likelihood, AIC and BIC are then `null`. A perfect fit on the training rows says little about a future shift.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

@@ -1,5 +1,9 @@
 # Arithmetic and precision
 
+Small rounding errors can add up across rows. Decide the smallest unit you must preserve, keep the exact values for as long as possible and check whether your rules round each item or the final total.
+
+<!-- idea:rounding -->
+
 A record earned 1,004 cents. Split the amount into seven equal shares and multiply back. Why would an audit flag a difference?
 
 ## Reproduce the rounding error
@@ -42,3 +46,5 @@ Each finite input is interpreted as the **actual binary64 value**. A decimal lit
 An optional column such as `minutes?: number` can participate directly in arithmetic. A missing field, `undefined` or `null` gives `null` in `$.minutes.sqrt()` and `$.minutes.add(1)`. Use `$.minutes.fillNull(0)` only if a missing duration really means zero. Reading the field directly or calling `toFloat64()` preserves `undefined`.
 
 In exact mode, variance and covariance stay rational. Square roots, standard deviations and correlations cross a Float64 boundary. Logarithms and exponentials evaluate after conversion to Float64. [Regression](../../stats/docs/regression.md) also evaluates its feature expressions on exposed Float64 values.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

@@ -1,5 +1,9 @@
 # Field optics and selections
 
+A **field optic** is a reusable way to point to a typed column. Pair it with a condition to make a **selection**. You can inspect the matching cells, change them in a new table or pass the same field to a model.
+
+<!-- idea:optics -->
+
 Side B takes 2 off prices of 20 or more. Staff can also set a minimum stock level. Which tags should they replace? What will the entire catalog look like after the discount?
 
 ## Get an optic from a schema
@@ -138,3 +142,5 @@ All three rows keep Side B and Relay. `Frame.vary` takes any total Effect lens a
 - Both [Polars](../../polars/docs/README.md) and the local executor can read nested struct fields. If `offer` is null, `price.read($.offer)` evaluates to `null` even if `price` is required on each offer. Locally, an absent parent key gives `undefined`. Updates target top-level columns. Arbitrary lens functions run in memory and never enter a Parquet plan.
 
 [Runnable example](../examples/optics.ts) · [API](api.md#Frame.field)
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

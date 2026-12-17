@@ -1,5 +1,9 @@
 # Statistics at Side B
 
+A **sample** is the set of observations you’re using to answer a question. Start by counting them. Compare the average with the middle value, the **median**. A large difference is a reason to look for unusual observations.
+
+<!-- idea:summary -->
+
 A listening booth would take up a shelf that sells two records per shift. How many extra copies would people buy if they could listen first?
 
 ## Start with one number per week
@@ -99,7 +103,9 @@ For additional options use `Stats.describe({ value: price, missing: "fail" })`. 
 | How much should we order for 30 visitors? | [Linear regression](regression.md) and [count models](generalized-models.md) |
 | How much should we order using only past sales? | [Time series with @foldy/forecast](../../forecast/docs/README.md) |
 | Which week changed the fit most? | [Influence and residual checks](diagnostics.md) |
-| What if days in a week are related? | [Cluster bootstrap, histograms and PCA](resampling.md) |
+| How many deliveries took ten days or more? | [Histogram](resampling.md#count-deliveries-in-a-range) |
+| Which albums stand out for in-store listens or online orders? | [Principal component analysis](resampling.md#compare-several-features) |
+| What if days in a week are related? | [Bootstrapping whole weeks](resampling.md#keep-related-days-together) |
 
 ## Know which rows were used
 
@@ -110,3 +116,5 @@ For the frame analyses above, `Stats.describe(frame, options)` and `frame.pipe(S
 - Nonfinite measurements in complete rows give `StatsError`. Its `row`, when present, counts from one in the projected input. Its `column` names a role or predictor. An evenly spaced time series requires complete observations.
 
 See the [statistics reference](stats-api.md) for method-specific assumptions and the [four-source report](source-parity.md) for CSV, JSONL and Parquet boundaries.
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

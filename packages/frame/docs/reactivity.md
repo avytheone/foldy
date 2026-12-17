@@ -1,5 +1,9 @@
 # Reactive queries with Effect Atom
 
+A **reactive query** keeps a displayed answer in sync with its inputs. An atom holds a value that other computations can watch. Connect the filter to the query and arrange a refresh when a write changes the data.
+
+<!-- idea:reactivity -->
+
 A slider changes the question. A delivery changes the data. Use Effect Atom for the first and Reactivity keys for the second. Both work with Foldy through the `effect/reactivity` entry point of Effect 4.2.1.
 
 ## Change a forecast without refitting
@@ -75,3 +79,5 @@ console.log(await Effect.runPromise(demo.pipe(
 ```
 
 Reads and writes must share a Reactivity service. Use `Reactivity.invalidate(["shelf"])` when a notification arrives from outside the application. Each refresh runs the query again. A key does not watch a file or database by itself. Limit large results and share a [snapshot](execution.md) if several values must agree within one refresh.
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

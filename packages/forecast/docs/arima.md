@@ -1,22 +1,34 @@
-# Learning from yesterday’s error
+# How autoregression uses the past
 
-On Saturday of week 11, Side B sold ten copies of Relay. On Sunday the shop sold five. What can a drop of five tell us about Monday?
+Jobs are piling up in a queue. How many will be waiting in a minute? **Autoregression** uses past values of the quantity you want to predict. If a queue usually drains slowly, its length right now tells you something about the next minute.
+
+<!-- idea:autoregression -->
+
+How does the model know how quickly the queue drains? During training it looks at pairs of consecutive readings and learns how much weight to give the previous one. If a spike of 16 jobs typically leaves 8 extra jobs a minute later, that weight will be near one half. Take measurements of **one queue at regular intervals**, say once a minute. Start with a lookback of one step. After training, the latest reading is then enough to make a prediction.
+
+What if there is no pattern after a spike? An [average of recent readings](README.md#start-with-a-benchmark) may do better. If spikes recur every Monday, try [repeating last week](README.md). A [backtest](backtesting.md) will show how the rules compare over the time you care about.
 
 ## Read the three numbers
 
-ARIMA describes a series through its past values and innovations. An **innovation** is the part of a new observation the model could not predict one step earlier. The order `[p, d, q]` tells Foldy what to use.
+Side B sold ten copies of Relay on Saturday and five on Sunday. Which clue is most useful for Monday? The five copies sold? The drop of five? Or how far Sunday fell short of what we expected?
 
-| Term | Setting | Meaning in ARIMA(1,1,1) |
+**ARIMA** can combine three clues. It can use recent values, work with the changes between them, and correct for recent surprises. A one-step forecast error is called an **innovation**. If we expected seven sales on Sunday and saw five, the error is −2.
+
+<!-- idea:innovation -->
+
+In Foldy, `order: [p, d, q]` chooses the clues. For autoregression using just the previous value, set `[1, 0, 0]`. With `d = 0` Foldy includes a constant by default (`constant: true`). For the shop, try all three clues together.
+
+| Term | What to choose | Example for `[1, 1, 1]` |
 | --- | --- | --- |
 | AR, autoregression | `p` previous values | Use yesterday’s change. |
-| I, integration | `d` rounds of differencing | Fit daily changes and add them back to the last sales count. |
-| MA, moving average | `q` previous innovations | Use yesterday’s unexpected change. |
+| I, integration | `d` rounds of subtracting adjacent values | Fit daily changes and add the predicted change to the last sales count. |
+| MA, moving average | `q` previous errors | Use the unexpected part of yesterday’s change. |
 
-The MA term weights **innovations**. The seven-day [moving average](README.md) averaged **sales**. With `d = 0` the AR term uses sales directly. Differencing is useful when changes are more stable than the original levels. Too many differences can create artificial correlations.
+The name **MA** can be confusing. The seven-day [moving average](README.md#start-with-a-benchmark) averaged **sales**. Within ARIMA the model learns weights for previous **forecast errors**. Differencing helps when changes are more stable than the original levels. Too many differences can create artificial correlations.
 
 ## Recover a model you know
 
-Set both lag orders to zero. With one difference and no constant, the best change under this model is zero at each future step. Try to name the equivalent benchmark before running the example.
+Try `[0, 1, 0]` without a constant. The model works with changes and expects zero growth each time. If we sold five copies today, how many will it predict for tomorrow?
 
 ```ts
 import { Effect, Schema } from "effect"
@@ -43,9 +55,16 @@ The three predictions are **5, 5, 5**. This is the naive forecast. Its interval 
 
 ## Forecast a change
 
+The forecast for Monday is **about five copies**. Sunday’s drop was large, but the model already expected a decline. After allowing for past errors, its prediction is close to Sunday’s sales.
+
+<details>
+<summary>How the model arrived at 5.08 copies</summary>
+
 [changes.ts](../examples/changes.ts) fits `[1, 1, 1]` to the first 77 days. On Sunday the last change was −5 and the fitted innovation was about −2.159. The two coefficients were about 0.366 and −0.885. Monday’s estimate is `5 + 0.366 × (−5) − 0.885 × (−2.159)`, about **5.08 copies**. Further steps use predicted changes and zero for future innovations.
 
 Foldy uses nonseasonal conditional least squares, conditioning on the first `p` values after differencing and using zero earlier innovations. It constrains the AR part to be stationary and the MA part to be invertible. A different initialization or full maximum likelihood can give different estimates.
+
+</details>
 
 ## Look for a pattern left behind
 
@@ -56,3 +75,5 @@ Starting after day 28, forecast just tomorrow, then advance one day and refit. T
 At lag seven, ARIMA’s error correlation is about **0.59**. A miss in one direction tends to recur the following week. For Holt–Winters the value is about **−0.24**. This is a clue about weekly structure. It takes [a separate check of weekly orders](backtesting.md) to decide which forecast to use.
 
 [ARIMA models and differencing](https://otexts.com/fpp3/arima.html) · [Conditional sum of squares in R](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.html) · [Supported orders](forecast-api.md)
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

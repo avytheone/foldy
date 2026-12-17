@@ -1,8 +1,16 @@
 # Invitations and purchases
 
+A **proportion** answers “how many out of how many?” To compare two success rates, keep the successes and failures for each group. A bigger count can come from more attempts, and a high rate based on very few attempts can change quickly.
+
+<!-- idea:proportion -->
+
 In a separate trial, staff randomly invited eight of thirteen visitors to try the booth. Six of those eight bought a record. Just one of the other five did.
 
 ## Keep the denominators
+
+A **probability** compares successes with all attempts. **Odds** compare successes with failures. An **odds ratio** compares those odds across groups. Keep the four counts so you can also report the change in ordinary percentages.
+
+<!-- idea:odds -->
 
 | Visitors | Bought | Did not buy | Purchase rate |
 | --- | ---: | ---: | ---: |
@@ -26,7 +34,9 @@ const report = visits.pipe(Stats.fisherExact({
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.fisherExact` conditions on the table margins. Its two-sided p-value sums probabilities of tables no more probable than the observed table under independence. Here **p = 0.103**. A large estimated odds ratio and substantial uncertainty can coexist in a sample of thirteen. [invitations.ts](../examples/invitations.ts) also fits the same comparison with logistic regression.
+**Fisher’s exact test** is useful when there are only a few people in each group. Imagine keeping the same seven buyers and randomly handing out the eight invitations again. How unusual is it for six buyers to be among the invitees?
+
+`Stats.fisherExact` considers tables with the same totals for invitations and purchases. The two-sided [p-value](mean-tests.md#compare-matched-shifts) includes all tables that would be equally or less likely under independence. Here **p = 0.103**. With thirteen visitors a large difference in observed rates still leaves considerable uncertainty. [invitations.ts](../examples/invitations.ts) runs the same comparison with logistic regression.
 
 ## Check the expected counts
 
@@ -51,3 +61,5 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 Six out of eight gives a two-sided exact **p = 0.289** and a wide Clopper–Pearson interval. This answers a different question from the comparison with the five other visitors. If the benchmark was estimated from those five people, keep both groups in the analysis.
 
 For details on two-sided probabilities, see [Fisher’s test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html) and the [exact binomial test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)

@@ -148,6 +148,8 @@ Planned packages include `@foldy/features` for feature engineering, `@foldy/ml` 
 
 ## Learn at a record shop
 
-Follow Side B as you [check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/), [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/) and [forecast next week’s sales](https://avytheone.github.io/foldy/docs/forecast/).
+[Meet Side B and choose a task](https://avytheone.github.io/foldy/docs/side-b/). Each guide introduces the method with a small example from software development before applying it to the record shop.
+
+[Check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/), [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/) and [forecast next week’s sales](https://avytheone.github.io/foldy/docs/forecast/).
 
 [Contributing](CONTRIBUTING.md) · [Building the docs](packages/www/) · [MIT License](LICENSE)

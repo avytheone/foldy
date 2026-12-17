@@ -1,5 +1,9 @@
 # Writing an adapter
 
+An **adapter** connects an external system to Foldy. If the system can supply rows, start with a source. If it can run a query plan itself, an **executor** can move work closer to the data and return a smaller result.
+
+<!-- idea:executor -->
+
 A till SDK returns an array. A shipping client consumes rows. A database can run the entire query. These integrations need different entry points.
 
 ## Choose the smallest contract
@@ -58,3 +62,5 @@ For [Parquet](../../io/docs/parquet.md), reuse the contract from `@foldy/io/file
 4. Distinguish an unavailable operation from a forbidden export. An [archive policy](../examples/executor-errors.ts) can permit a quantile and return `ExportDenied` for raw rows. A native `write` must keep data inside the engine.
 
 Test an empty input, a late failure, early cancellation, repeated reads and the exact boundary of `maxRows`. Compare supported queries with `Frame.local` on shared fixtures. See [Polars](../../polars/docs/README.md) and [the four-source test case](../../stats/docs/source-parity.md).
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

@@ -69,7 +69,7 @@ if (otherLanguage) {
     const id = decodeURIComponentSafe(location.hash.slice(1))
     const index = headings.findIndex(h => h.id === id)
     const translated = document.querySelectorAll<HTMLElement>("[data-toc] a")[index]?.dataset.translation
-    target.hash = document.getElementById(id)?.matches(".prose tr") ? id : translated ?? ""
+    target.hash = document.getElementById(id)?.matches('.prose tr, .prose p[id^="idea-"]') ? id : translated ?? ""
     otherLanguage.href = target.href
   }
   updateLanguage()

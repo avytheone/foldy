@@ -4,6 +4,8 @@ Find a Foldy type, method or error by name. Each section links to a guide and a 
 
 <!-- interactive:api-search -->
 
+Choosing an operation? Look at one row. A [filter](start.md) decides whether to keep it. A [field optic](optics.md) lets you name a field and reuse it across queries. For one result per group of rows, use an [aggregate](aggregation.md). For a group result alongside every original row, try a [window](window.md).
+
 | Import | Explore |
 | --- | --- |
 | [`@foldy/frame`](#frame-inputs) | [Queries](#rows-columns-and-expressions), [aggregates](#groups-and-series), [joins](#combine-and-reshape) and [execution](#execute-and-inspect) |
@@ -290,3 +292,5 @@ Error constructors live on `Frame`. The `_tag` remains the short name, as in `Ef
 | `Frame.Executor.of` | Check the full `Frame.ExecutorService` implementation against the service type. |
 | `external` | `{ kind, location, columns }` describes a trusted source for executors that support its `kind`. |
 | `decodedStream` | `(rows, schema?)` accepts a stream of already decoded rows. The optional schema AST supplies column metadata. |
+
+[Why a record shop? Introduction to the Side B course](side-b.md)

@@ -19,6 +19,15 @@ export function remarkWorkspaceLinks() {
     const page = pages.get(workspacePath(source))
     if (!page) return
 
+    // A concept link lands on the explanation, just above the experiment.
+    visit(tree, "html", (node, index, parent) => {
+      const key = /^<!-- idea:([a-z-]+) -->$/.exec(node.value)?.[1]
+      if (!key || !parent || index === undefined) return
+      const paragraph = parent.children[index - 1]
+      if (paragraph?.type !== "paragraph") throw new Error("Expected an explanation before " + key)
+      paragraph.data = { ...paragraph.data, hProperties: { id: "idea-" + key } }
+    })
+
     if (page.section === "reference") visit(tree, "table", table => {
       table.data = { ...table.data, hProperties: { className: ["api-reference"] } }
       const [header, ...rows] = table.children

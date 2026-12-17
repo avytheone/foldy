@@ -1,5 +1,9 @@
 # Which week moved the line?
 
+**Model diagnostics** help you find where a prediction goes wrong. A **residual** is the observed result minus the fitted value. An **influential observation** is one that can change the fit substantially. Inspect its source before deciding what to do with it.
+
+<!-- idea:influence -->
+
 Launch night drew sixty visitors, yet just four copies sold. Fit all thirteen shifts once to see how strongly this single night affected the sales forecast.
 
 ## Find the influential observation
@@ -39,6 +43,10 @@ The first result is **week 13**. The model predicts 10.15 sales, so the residual
 
 ## Check neighboring weeks
 
+**Autocorrelation** compares a series with its own past. The **lag** is the number of steps between paired values. Repeated errors a week apart may mean that the forecast missed a weekly rhythm. Use equally spaced measurements.
+
+<!-- idea:autocorrelation -->
+
 We know the launch ran out of stock. For the ordinary-shift forecast, refit on the twelve comparable weeks. [weekly-errors.ts](../examples/weekly-errors.ts) passes those residuals directly to `Stats.autocorrelation`.
 
 ```ts
@@ -73,6 +81,10 @@ With only twelve points, use the pattern to plan a longer check. A large p-value
 
 ## Check a distributional assumption
 
+A **goodness-of-fit test** asks whether the observed pattern is plausible under a proposed distribution. For example, compare the observed and predicted fractions of requests below each waiting time. A small discrepancy alone cannot prove the model is right.
+
+<!-- idea:fit-test -->
+
 `Stats.jarqueBera` looks for skewness and excess kurtosis inconsistent with normality. It uses unadjusted central moments and a large-sample chi-square reference. The adjusted shape estimates in `Stats.describe` deliberately differ.
 
 `Stats.kolmogorovSmirnov` compares the empirical CDF with a **continuous law specified independently**. For a small coding example, draw data from a known law and compare with that same fixed law.
@@ -92,3 +104,5 @@ console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
 `location` is the observed value at the largest gap. A positive `sign` means the empirical CDF is above the model there. The p-value is two-sided and asymptotic. Ties undermine its continuous reference. Fitting the parameters to these same observations also changes the null distribution. Do not use this p-value for a fitted normal curve on the sample or for discrete record counts. [One-sample KS assumptions](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_1samp.html).
+
+[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)
