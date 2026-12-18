@@ -1,0 +1,68 @@
+# SesOptions
+
+`@foldy/forecast` · type
+
+Fix `alpha` to control how much a new observation changes the level. With `alpha: 0.25` one quarter of the latest error enters the updated level.
+
+```ts
+import type { SesOptions } from "@foldy/forecast"
+```
+
+## TypeScript
+
+```ts
+interface SesOptions {
+    readonly alpha?: number;
+}
+```
+
+- [`SesOptions.alpha`](/foldy/docs/reference/forecast/SesOptions/#member-alpha) — Level weight in [0, 1]. Omit to estimate it from one-step errors.
+
+## Runnable example
+
+[Set up the workspace](/foldy/docs/start.md). Save as `main.ts` at the root and run `bun main.ts`.
+
+```ts
+import { Effect, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Forecast, type SesOptions } from "@foldy/forecast"
+
+const daily = Forecast.series({
+  requires: { day: Schema.Number, units: Schema.Number },
+  time: $ => $.day, value: $ => $.units,
+})
+const data = Frame.fromRows(
+  [2, 4, 3, 5, 4, 6].map((units, i) => ({ day: i + 1, units })),
+)
+const tuning = { alpha: 0.5 } satisfies SesOptions
+class Demand extends Forecast.Ses("lab/Demand", {
+  ...daily, version: 1, ...tuning,
+}) {}
+
+const read = Effect.gen(function* () {
+  const model = yield* Demand.fit(data)
+  const future = yield* model.predict({ horizon: 2 })
+  const rows = yield* Frame.collect(future)
+  return rows.map(row => Number(row.prediction.toFixed(2)))
+})
+const result = await Effect.runPromise(read.pipe(Effect.provide(Frame.local)))
+console.log(JSON.stringify(result))
+```
+
+Expected output
+
+```json
+[5,5]
+```
+
+## Behavior
+
+Weights lie in [0, 1]. Omitted weights are chosen by a deterministic local search minimizing squared one-step errors after initialization. The intervals treat estimated parameters as fixed. Evaluate your choice on later observations.
+
+## See also
+
+- [Why Saturday stands out](/foldy/docs/smoothing.md)
+
+[`Forecast.Ses`](/foldy/docs/reference/forecast/Forecast.Ses.md) · [`HoltOptions`](/foldy/docs/reference/forecast/HoltOptions.md)
+
+[Source](https://github.com/avytheone/foldy/blob/main/packages/forecast/src/options.ts#L53)

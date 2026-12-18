@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Импортируйте Stats, Distribution и StatsError из @foldy/stats. Общий справочник API описывает фреймы, файлы, вызовы моделей и Effect Atom."><meta name="theme-color" content="#faf9f5"><link rel="icon" href="/foldy/mark.svg" type="image/svg+xml"><link rel="sitemap" href="/foldy/sitemap.xml" type="application/xml"><title>Справочник по статистике · Foldy</title><link rel="canonical" href="https://avytheone.github.io/foldy/ru/docs/stats-api/"><link rel="alternate" hreflang="en" href="https://avytheone.github.io/foldy/docs/stats-api/"><link rel="alternate" hreflang="ru" href="https://avytheone.github.io/foldy/ru/docs/stats-api/"><link rel="alternate" hreflang="x-default" href="https://avytheone.github.io/foldy/docs/stats-api/"><meta property="og:url" content="https://avytheone.github.io/foldy/ru/docs/stats-api/"><meta property="og:type" content="website"><meta property="og:title" content="Справочник по статистике · Foldy"><meta property="og:description" content="Импортируйте Stats, Distribution и StatsError из @foldy/stats. Общий справочник API описывает фреймы, файлы, вызовы моделей и Effect Atom."><meta property="og:site_name" content="Foldy"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="https://avytheone.github.io/foldy/foldy.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Foldy — effective data science"><meta name="twitter:card" content="summary_large_image"><noscript><style>
+<!DOCTYPE html><html lang="ru"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Импортируйте Stats, Distribution и StatsError из @foldy/stats. Общий справочник API описывает фреймы, файлы, вызовы моделей и Effect Atom."><meta name="theme-color" content="#faf9f5"><link rel="icon" href="/foldy/mark.svg" type="image/svg+xml"><link rel="sitemap" href="/foldy/sitemap.xml" type="application/xml"><title>Справочник по статистике · Foldy</title><link rel="canonical" href="https://avytheone.github.io/foldy/ru/docs/stats-api/"><link rel="alternate" type="text/markdown" href="/foldy/ru/docs/stats-api.md" title="Markdown"><link rel="alternate" hreflang="en" href="https://avytheone.github.io/foldy/docs/stats-api/"><link rel="alternate" hreflang="ru" href="https://avytheone.github.io/foldy/ru/docs/stats-api/"><link rel="alternate" hreflang="x-default" href="https://avytheone.github.io/foldy/docs/stats-api/"><meta property="og:url" content="https://avytheone.github.io/foldy/ru/docs/stats-api/"><meta property="og:type" content="website"><meta property="og:title" content="Справочник по статистике · Foldy"><meta property="og:description" content="Импортируйте Stats, Distribution и StatsError из @foldy/stats. Общий справочник API описывает фреймы, файлы, вызовы моделей и Effect Atom."><meta property="og:site_name" content="Foldy"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="https://avytheone.github.io/foldy/foldy.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Foldy. Анализ данных на TypeScript и Effect. Визиты по часам, нормальное распределение, регрессия и прогноз."><meta name="twitter:card" content="summary_large_image"><noscript><style>
         [data-needs-js], [data-record] button, .mobile-toggle { display: none !important }
         @media (max-width: 860px) {
           .doc-grid .doc-sidebar { display: block; order: 2; margin-top: 40px }
@@ -9,9 +9,9 @@
           .site-header .header-row { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 4px }
           .site-header .header-links { display: flex; position: static; order: 3; flex-basis: 100%; padding: 0 }
         }
-      </style></noscript><link rel="stylesheet" href="/foldy/_astro/Site.L1-DVL9D.css"><link rel="stylesheet" href="/foldy/_astro/_..DGDsG4fw.css"></head> <body> <a class="skip" href="#main">К содержанию</a> <header class="site-header"> <div class="wrap header-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" alt="" width="34" height="34">Foldy</a> <nav class="header-links" id="navigation" aria-label="Основная навигация"> <a href="/foldy/ru/docs/">Руководства</a><a href="/foldy/ru/docs/examples/">Примеры</a><a href="/foldy/ru/docs/api/" aria-current="true">API</a> </nav> <button class="search-open plain" data-search-open hidden aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Поиск</span><kbd aria-hidden="true">⌘ K</kbd> </button> <dialog id="search" aria-label="Поиск по документации" data-index="/foldy/search/ru.json" data-empty="Ничего не найдено. Попробуйте имя метода или тег ошибки." data-failure="Поиск не загрузился. Закройте окно и откройте снова."> <form method="dialog"> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg> <input autofocus type="search" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off" spellcheck="false"> <button class="plain" aria-label="Закрыть поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg></button> </form> <div data-results></div> <p class="search-status" role="status"></p> </dialog> <script type="module">const t=document.querySelector("#search"),y=document.querySelector("[data-search-open]"),f=document.querySelector("[data-search-api]"),s=t.querySelector("input"),g=s.placeholder,m=t.querySelector("[data-results]"),h=t.querySelector("[role=status]");let a,k=!1;const p=e=>e.toLowerCase().replaceAll("ё","е");function b(){if(!a)return;const e=s.value.trim().replace(/\(\s*\)$/,""),n=p(e).split(/\s+/),d=(k?a.filter(o=>"symbol"in o):a).map(o=>{const r=p(o.title),u=p(o.group),E=p(o.body??"");let c=o.title===e?3:0;for(const i of n)if(r===i)c+=18;else if(r.startsWith(i))c+=12;else if(r.includes(i))c+=9;else if(u.includes(i))c+=6;else if(E.includes(i))c+=1;else return{entry:o,score:0};return{entry:o,score:c}}).filter(({score:o})=>o>0).sort((o,r)=>r.score-o.score).slice(0,12);h.textContent=d.length?"":t.dataset.empty,m.replaceChildren(...d.map(({entry:o})=>{const r=document.createElement("a");r.href=o.href,r.addEventListener("click",()=>t.close());const u=document.createElement("small");return u.textContent=o.group,r.append(u,o.title),r})),m.scrollTop=0}async function w(e){if(t.open)return;k=!!e;const n=e?.querySelector("span")?.textContent??g;if(s.placeholder=n,s.setAttribute("aria-label",n),t.setAttribute("aria-label",n),s.value="",t.showModal(),s.focus(),!a){h.textContent="…";try{const l=await fetch(t.dataset.index);if(!l.ok)throw new Error("Missing search index");a=await l.json()}catch{h.textContent=t.dataset.failure;return}}b()}/Mac|iPhone|iPad/.test(navigator.platform)||(y.querySelector("kbd").textContent="Ctrl K");y.hidden=!1;y.addEventListener("click",()=>w());f&&(f.hidden=!1,f.addEventListener("click",()=>w(f)));document.addEventListener("keydown",e=>{(e.ctrlKey||e.metaKey)&&(e.code==="KeyK"||e.key.toLowerCase()==="k")&&(e.preventDefault(),t.open?t.close():w())});s.addEventListener("input",b);t.querySelector("form").addEventListener("submit",e=>{document.activeElement===s&&(e.preventDefault(),m.querySelector("a")?.click())});t.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;e.preventDefault();const n=[s,...m.querySelectorAll("a")],l=n.findIndex(d=>d===document.activeElement);n[(l+(e.key==="ArrowDown"?1:-1)+n.length)%n.length]?.focus()});t.addEventListener("click",e=>{if(e.target!==t)return;const n=t.getBoundingClientRect();(e.clientX<n.left||e.clientX>n.right||e.clientY<n.top||e.clientY>n.bottom)&&t.close()});</script> <nav class="language" aria-label="Язык"> <a href="/foldy/docs/stats-api/" hreflang="en" lang="en" aria-label="EN · English">EN</a><a href="/foldy/ru/docs/stats-api/" hreflang="ru" lang="ru" aria-label="RU · Русский" aria-current="page">RU</a> </nav> <a href="https://github.com/avytheone/foldy" aria-label="GitHub" class="gh-link"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C5.92 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.78 1.14 1.76 1.14 2.96 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v2.99c0 .29.2.64.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.08 1 12 1Z"></path></svg></a> <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label="Меню сайта"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg></button> </div> </header>  <div class="wrap doc-grid"> <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false"> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg>Содержание<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"></path></svg> </button> <a class="static-contents text-link" href="#sidebar">Содержание</a> <div class="doc-sidebar" id="sidebar"><nav id="chapters" aria-label="Руководства"> <a class="overview" href="/foldy/ru/docs/">Обзор</a> <section> <h2>Первые шаги</h2> <a href="/foldy/ru/docs/side-b/">Зачем здесь магазин Side B</a><a href="/foldy/ru/docs/start/">Первый запрос</a><a href="/foldy/ru/docs/order/">Стоимость заказа</a>  </section><section> <h2>Работа со строками</h2> <a href="/foldy/ru/docs/queries/">Строки и выражения</a><a href="/foldy/ru/docs/optics/">Оптики и выборки</a><a href="/foldy/ru/docs/aggregation/">Группы и квантили</a><a href="/foldy/ru/docs/combine/">Соединение и сравнение</a><a href="/foldy/ru/docs/window/">Оконные функции</a><a href="/foldy/ru/docs/reshape/">Разворот таблицы</a><a href="/foldy/ru/docs/arithmetic/">Арифметика и точность</a>  </section><section> <h2>Выполнение в Effect</h2> <a href="/foldy/ru/docs/results/">Результаты и ошибки</a><a href="/foldy/ru/docs/execution/">Планы и снимки</a><a href="/foldy/ru/docs/layers/">Сервисы и слои</a><a href="/foldy/ru/docs/reactivity/">Реактивные запросы с Effect Atom</a><a href="/foldy/ru/docs/adapters/">Свой адаптер</a>  </section><section> <h2>Файлы и потоки</h2> <a href="/foldy/ru/docs/io/">Чтение JSON Lines</a><a href="/foldy/ru/docs/csv/">Чтение CSV</a><a href="/foldy/ru/docs/destinations/">Запись CSV и JSONL</a><a href="/foldy/ru/docs/parquet/">Запрос к Parquet</a><a href="/foldy/ru/docs/polars/">Polars и Parquet</a>  </section><section> <h2>Статистика</h2> <a href="/foldy/ru/docs/stats/">Статистика в Side B</a><a href="/foldy/ru/docs/distributions/">Спрос и распределения</a><a href="/foldy/ru/docs/mean-tests/">Достаточен ли прирост?</a><a href="/foldy/ru/docs/groups-and-ranks/">Сравнение плейлистов</a><a href="/foldy/ru/docs/proportions/">Приглашения и покупки</a><a href="/foldy/ru/docs/correlation/">Прослушивания и продажи</a><a href="/foldy/ru/docs/resampling/">Гистограммы, бутстреп и PCA</a><a href="/foldy/ru/docs/source-parity/">Один отчёт, четыре источника</a>  </section><section> <h2>Статистические модели</h2> <a href="/foldy/ru/docs/models/">Объявите модель один раз</a><a href="/foldy/ru/docs/regression/">Прогноз продаж</a><a href="/foldy/ru/docs/generalized-models/">Количество и вероятность</a><a href="/foldy/ru/docs/diagnostics/">Какая неделя изменила прогноз?</a>  </section><section> <h2>Временные ряды</h2> <a href="/foldy/ru/docs/forecast/">Сколько копий Relay заказать?</a><a href="/foldy/ru/docs/smoothing/">Откуда берётся субботний пик</a><a href="/foldy/ru/docs/arima/">Как авторегрессия использует прошлое</a><a href="/foldy/ru/docs/backtesting/">Семь воскресных заказов</a>  </section><section> <h2>Справочник</h2> <a href="/foldy/ru/docs/api/">Справочник API</a><a href="/foldy/ru/docs/stats-api/" aria-current="page">Справочник по статистике</a><a href="/foldy/ru/docs/forecast-api/">Справочник Forecast</a> <a href="/foldy/ru/docs/examples/">Примеры</a> </section> </nav></div> <main id="main" class="guide"> <div class="guide-kicker"> <div class="section-label">Справочник</div> <a class="course-link" href="/foldy/ru/docs/side-b/"> <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"> <circle cx="10" cy="10" r="8.5" stroke-width="1.5"></circle> <circle cx="10" cy="10" r="3" stroke-width="1.4"></circle> <path d="M4 10a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6" stroke-linecap="round"></path> </svg> Почему здесь пластинки? </a> </div> <article class="prose"><h1 id="справочник-по-статистике">Справочник по статистике</h1>
-<p>Импортируйте <code>Stats</code>, <code>Distribution</code> и <code>StatsError</code> из <code>@foldy/stats</code>. <a href="/foldy/ru/docs/api/">Общий справочник API</a> описывает фреймы, файлы, вызовы моделей и Effect Atom.</p>
-<button class="api-search plain" data-search-api hidden aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Поиск по API</span><code>Sales.fit</code><code>Frame.collect</code></button><script type="module">for(const c of document.querySelectorAll("[data-switch]")){const o=c.querySelectorAll("button[data-choice]"),r=c.querySelectorAll("[data-view]");o.forEach((s,a)=>s.addEventListener("click",()=>{o.forEach((e,t)=>e.setAttribute("aria-pressed",String(t===a))),r.forEach(e=>{const t=Number(e.dataset.view)===a;e instanceof SVGElement?e.setAttribute("display",t?"inline":"none"):e.hidden=!t})}))}</script>
+      </style></noscript><link rel="stylesheet" href="/foldy/_astro/Site.BweYalp6.css"><link rel="stylesheet" href="/foldy/_astro/_..Co-W0Z19.css"></head> <body> <a class="skip" href="#main">К содержанию</a> <header class="site-header"> <div class="wrap header-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" alt="" width="34" height="34">Foldy</a> <nav class="header-links" id="navigation" aria-label="Основная навигация"> <a href="/foldy/ru/docs/">Документация</a><a href="/foldy/ru/docs/side-b/">Курс</a><a href="/foldy/ru/docs/examples/">Примеры</a><a href="/foldy/ru/docs/reference/" aria-current="true">API</a> </nav> <button class="search-open plain" data-search-open hidden aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Поиск</span><kbd aria-hidden="true">⌘ K</kbd> </button> <dialog id="search" aria-label="Поиск по документации" data-index="/foldy/search/ru.json" data-empty="Ничего не найдено. Попробуйте имя метода или тег ошибки." data-failure="Поиск не загрузился. Закройте окно и откройте снова."> <form method="dialog"> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg> <input autofocus type="search" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off" spellcheck="false"> <button class="plain" aria-label="Закрыть поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg></button> </form> <div data-results></div> <p class="search-status" role="status"></p> </dialog> <script type="module" src="/foldy/_astro/Search.astro_astro_type_script_index_0_lang.VnkPxedz.js"></script> <nav class="language" aria-label="Язык"> <a href="/foldy/docs/stats-api/" hreflang="en" lang="en" aria-label="EN · English">EN</a><a href="/foldy/ru/docs/stats-api/" hreflang="ru" lang="ru" aria-label="RU · Русский" aria-current="page">RU</a> </nav> <a href="https://github.com/avytheone/foldy" aria-label="GitHub" class="gh-link"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C5.92 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.78 1.14 1.76 1.14 2.96 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v2.99c0 .29.2.64.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.08 1 12 1Z"></path></svg></a> <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label="Меню сайта"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg></button> </div> </header>  <div class="wrap doc-grid"> <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false"> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg>Содержание<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"></path></svg> </button> <a class="static-contents text-link" href="#sidebar">Содержание</a> <div class="doc-sidebar" id="sidebar"><nav id="chapters" aria-label="Документация"> <a class="overview" href="/foldy/ru/docs/">Обзор</a> <div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/start/">Первые шаги</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/concepts/">Концепции</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/guides/">Руководства</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/side-b/">Курс Side B</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/reference/" aria-current="true">Справочник API</a> <a class="nav-leaf" href="/foldy/ru/docs/api/">Frame, IO и Polars</a> <a class="nav-leaf" href="/foldy/ru/docs/stats-api/" aria-current="page">Справочник по статистике</a> <a class="nav-leaf" href="/foldy/ru/docs/forecast-api/">Справочник Forecast</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/examples/">Примеры</a>  </div> </nav></div> <main id="main" class="guide"> <div class="guide-kicker"> <nav class="crumbs" aria-label="Путь к странице"> <a href="/foldy/ru/docs/">Документация</a> <a href="/foldy/ru/docs/reference/">Справочник API</a>  </nav> <div class="guide-tools">  <a type="text/markdown" href="/foldy/ru/docs/stats-api.md">Markdown</a> </div> </div> <article class="prose"><h1 id="справочник-по-статистике">Справочник по статистике</h1>
+<p>Импортируйте <a href="/foldy/ru/docs/reference/stats/Stats/"><code>Stats</code></a>, <a href="/foldy/ru/docs/reference/stats/Distribution/"><code>Distribution</code></a> и <a href="/foldy/ru/docs/reference/stats/StatsError/"><code>StatsError</code></a> из <code>@foldy/stats</code>. <a href="/foldy/ru/docs/api/">Общий справочник API</a> описывает фреймы, файлы, вызовы моделей и Effect Atom.</p>
+<div id="demo-api-search"><button class="api-search plain" data-search-api hidden aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Поиск по API</span><code>Stats.fit</code><code>Frame.collect</code></button><script type="module">for(const c of document.querySelectorAll("[data-switch]")){const o=c.querySelectorAll("button[data-choice]"),r=c.querySelectorAll("[data-view]");o.forEach((s,a)=>s.addEventListener("click",()=>{o.forEach((e,t)=>e.setAttribute("aria-pressed",String(t===a))),r.forEach(e=>{const t=Number(e.dataset.view)===a;e instanceof SVGElement?e.setAttribute("display",t?"inline":"none"):e.hidden=!t})}))}</script></div>
 <p><a href="#%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9">Модели</a> · <a href="#%D0%BA%D0%BE%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D1%8B-%D1%80%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9">Распределения</a> · <a href="#%D1%81%D0%B2%D0%BE%D0%B4%D0%BA%D0%B8-%D0%B8-%D0%BE%D1%86%D0%B5%D0%BD%D0%BA%D0%B0-%D0%BF%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%BE%D0%B2">Сводки</a> · <a href="#%D1%81%D0%B2%D1%8F%D0%B7%D0%B8-%D0%B8-%D0%BC%D0%B0%D1%82%D1%80%D0%B8%D1%86%D1%8B">Матрицы</a> · <a href="#%D1%82%D0%B5%D1%81%D1%82%D1%8B-%D0%B8-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B2%D0%B0%D0%BB%D1%8B">Тесты</a> · <a href="#%D1%80%D0%B5%D0%B3%D1%80%D0%B5%D1%81%D1%81%D0%B8%D1%8F-%D0%B8-%D0%BF%D1%80%D0%BE%D0%B3%D0%BD%D0%BE%D0%B7">Регрессия</a> · <a href="#%D0%B4%D0%B8%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D0%B0-%D0%B8-%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B5-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%BD%D0%B5%D0%BD%D1%82%D1%8B">Диагностика и PCA</a></p>
 <p>Сначала выберите вопрос. Что происходит обычно и где есть задержки? Сравните <a href="/foldy/ru/docs/stats/">среднее и медиану</a>, затем посмотрите <a href="/foldy/ru/docs/resampling/">гистограмму</a>. Насколько надёжно среднее? Если наблюдения собраны группами, попробуйте <a href="/foldy/ru/docs/resampling/#%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D1%82%D0%B5-%D1%81%D0%B2%D1%8F%D0%B7%D1%8C-%D0%B4%D0%BD%D0%B5%D0%B9-%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9-%D0%BD%D0%B5%D0%B4%D0%B5%D0%BB%D0%B8">бутстреп по группам</a>.</p>
 <p>Для проверки изменения решите, что будете сравнивать. Для времени двух версий на одинаковых входах подойдёт <a href="/foldy/ru/docs/mean-tests/">парный тест</a>, для числа успехов из всех попыток — <a href="/foldy/ru/docs/proportions/">сравнение долей</a>. Чтобы предсказать новое значение по известным условиям, начните с <a href="/foldy/ru/docs/regression/">регрессии</a>.</p>
@@ -28,30 +28,30 @@
 </thead>
 <tbody>
 <tr id="Stats.Ols">
-<td><a href="#Stats.Ols"><code>Stats.Ols</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.Ols-model/"><code>Stats.Ols</code></a></td>
 <td data-column="Вход"><code>id</code>, <code>{ version, requires, trainOnly, response, predictors, as?, covariance?, ... }</code></td>
-<td data-column="Результат">Линейная модель с <code>fit</code>, <code>predict</code>, <code>Current</code> и <code>Fitted</code>. Тип результата обучения — <code>NamedOls</code>. · <a href="/foldy/ru/docs/regression/">Что предсказывает прямая</a></td>
+<td data-column="Результат">Линейная модель с <code>fit</code>, <code>predict</code>, <a href="/foldy/ru/docs/reference/stats/Current/"><code>Current</code></a> и <code>Fitted</code>. Тип результата обучения — <a href="/foldy/ru/docs/reference/stats/NamedOls/"><code>NamedOls</code></a>. · <a href="/foldy/ru/docs/regression/">Что предсказывает прямая</a></td>
 </tr>
 <tr id="Stats.Glm">
-<td><a href="#Stats.Glm"><code>Stats.Glm</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.Glm-model/"><code>Stats.Glm</code></a></td>
 <td data-column="Вход">Те же поля с <code>family</code> и необязательной экспозицией Пуассона <code>exposure</code> вместо <code>covariance</code></td>
-<td data-column="Результат">Объявление с результатом <code>NamedGlm</code>. Для признаков и экспозиции доступны только поля <code>requires</code>. · <a href="/foldy/ru/docs/generalized-models/">Число событий или вероятность</a></td>
+<td data-column="Результат">Объявление с результатом <a href="/foldy/ru/docs/reference/stats/NamedGlm/"><code>NamedGlm</code></a>. Для признаков и экспозиции доступны только поля <code>requires</code>. · <a href="/foldy/ru/docs/generalized-models/">Число событий или вероятность</a></td>
 </tr>
 <tr id="Stats.Pca">
-<td><a href="#Stats.Pca"><code>Stats.Pca</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.Pca-model/"><code>Stats.Pca</code></a></td>
 <td data-column="Вход"><code>id</code>, <code>{ version, requires, trainOnly, columns, axes, rowOrder, ... }</code></td>
-<td data-column="Результат">Объявление с результатом <code>NamedPca</code>. Вызов <code>model.project(frame)</code> добавляет все оси. <code>yield* Profile.project(frame)</code> берёт модель из <code>Profile.Current</code>. · <a href="/foldy/ru/docs/resampling/#%D1%81%D0%BE%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%8C%D1%82%D0%B5-%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE-%D0%BF%D1%80%D0%B8%D0%B7%D0%BD%D0%B0%D0%BA%D0%BE%D0%B2">Зачем сокращать число признаков</a></td>
+<td data-column="Результат">Объявление с результатом <a href="/foldy/ru/docs/reference/stats/NamedPca/"><code>NamedPca</code></a>. Вызов <code>model.project(frame)</code> добавляет все оси. <code>yield* Profile.project(frame)</code> берёт модель из <code>Profile.Current</code>. · <a href="/foldy/ru/docs/resampling/#%D1%81%D0%BE%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%8C%D1%82%D0%B5-%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE-%D0%BF%D1%80%D0%B8%D0%B7%D0%BD%D0%B0%D0%BA%D0%BE%D0%B2">Зачем сокращать число признаков</a></td>
 </tr>
 <tr id="Stats.fit">
-<td><a href="#Stats.fit"><code>Stats.fit</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.fit/"><code>Stats.fit</code></a></td>
 <td data-column="Вход"><code>frame, Sales</code> или <code>Sales</code> в цепочке</td>
 <td data-column="Результат">Тот же Effect, что и у <code>Sales.fit(frame)</code>. Сохраняет ошибки и зависимости источника.</td>
 </tr>
 </tbody>
 </table>
-<p>Объявления принимают параметры обучения и выборки соответствующих функций ниже. Вызов <code>model.predict(frame)</code> добавляет столбец с именем из <code>as</code> (по умолчанию <code>prediction</code>). Вызов <code>yield* Sales.predict(frame)</code> получает обученную модель из <code>Sales.Current</code>. Оба плана ленивые. Используйте <code>Stats.predict</code>, чтобы сменить имя результата или привязку, и <code>Stats.project</code>, чтобы выбрать отдельные оси.</p>
-<p>Тип объявления — <code>typeof Sales</code>, обученного значения — <code>typeof Sales.Fitted.Type</code>, снимка — <code>typeof Sales.Fitted.Encoded</code>. Пакет экспортирует типы базовых классов <code>OlsModel</code>, <code>GlmModel</code> и <code>PcaModel</code>. Если столбец прогноза назван <code>expectedSales</code>, тип строки меняется с <code>A</code> на <code>Scored&#x3C;A, "expectedSales"></code>. Имя должно быть свободно во всех вариантах <code>A</code>.</p>
-<p><code>Sales.Fitted</code> — кодек Effect Schema с версией. <code>Schema.fromJsonString(Sales.Fitted)</code> сохраняет результат обучения в JSON и восстанавливает его без чтения источника. Несовместимый снимок даёт <code>SchemaError</code>. Для разового анализа можно вызвать напрямую <code>Stats.ols</code>, <code>Stats.glm</code> и <code>Stats.pca</code>.</p>
+<p>Объявления принимают параметры обучения и выборки соответствующих функций ниже. Вызов <code>model.predict(frame)</code> добавляет столбец с именем из <code>as</code> (по умолчанию <code>prediction</code>). Вызов <code>yield* Sales.predict(frame)</code> получает обученную модель из <a href="/foldy/ru/docs/reference/stats/ModelDefinition/#member-Current"><code>Sales.Current</code></a>. Оба плана ленивые. Используйте <a href="/foldy/ru/docs/reference/stats/Stats.predict/"><code>Stats.predict</code></a>, чтобы сменить имя результата или привязку, и <a href="/foldy/ru/docs/reference/stats/Stats.project/"><code>Stats.project</code></a>, чтобы выбрать отдельные оси.</p>
+<p>Тип объявления — <code>typeof Sales</code>, обученного значения — <code>typeof Sales.Fitted.Type</code>, снимка — <code>typeof Sales.Fitted.Encoded</code>. Пакет экспортирует типы базовых классов <a href="/foldy/ru/docs/reference/stats/OlsModel/"><code>OlsModel</code></a>, <a href="/foldy/ru/docs/reference/stats/GlmModel/"><code>GlmModel</code></a> и <a href="/foldy/ru/docs/reference/stats/PcaModel/"><code>PcaModel</code></a>. Если столбец прогноза назван <code>expectedSales</code>, тип строки меняется с <code>A</code> на <code>Scored&#x3C;A, "expectedSales"></code>. Имя должно быть свободно во всех вариантах <code>A</code>.</p>
+<p><a href="/foldy/ru/docs/reference/stats/ModelDefinition/#member-Fitted"><code>Sales.Fitted</code></a> — кодек Effect Schema с версией. <code>Schema.fromJsonString(Sales.Fitted)</code> сохраняет результат обучения в JSON и восстанавливает его без чтения источника. Несовместимый снимок даёт <code>SchemaError</code>. Для разового анализа можно вызвать напрямую <a href="/foldy/ru/docs/reference/stats/Stats.ols/"><code>Stats.ols</code></a>, <a href="/foldy/ru/docs/reference/stats/Stats.glm/"><code>Stats.glm</code></a> и <a href="/foldy/ru/docs/reference/stats/Stats.pca/"><code>Stats.pca</code></a>.</p>
 <p><a href="/foldy/ru/docs/api/#%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9">Методы класса и обученной модели</a> · <a href="/foldy/ru/docs/examples/stats/sales/">Обучение и сохранение</a> · <a href="/foldy/ru/docs/examples/stats/holdout/">Оценка ошибки</a> · <a href="/foldy/ru/docs/examples/stats/what-if/">Реактивный прогноз</a></p>
 <h2 id="оптики-в-аргументах">Оптики в аргументах</h2>
 <p><a href="/foldy/ru/docs/optics/">Оптику поля</a> из <code>Offer.optic("price")</code> или <code>Frame.field(Offer, "price")</code> можно передавать наравне с функцией чтения. Вызовы <code>Stats.describe(price)</code>, <code>Stats.describe({ value: price })</code> и <code>Stats.describe({ value: $ => $.price })</code> читают один столбец. Поддерживается и форма <code>Stats.describe(frame, price)</code>. Для <code>missing</code>, <code>maxRows</code> и настроек метода используйте объект параметров.</p>
@@ -59,24 +59,24 @@
 <li><strong>Одно измерение.</strong> В <code>describe</code>, <code>empirical</code>, <code>tTest</code> и <code>jarqueBera</code> достаточно передать числовое поле, если подходят настройки по умолчанию. Если тест требует эталонное распределение или вероятность, укажите их явно.</li>
 <li><strong>Несколько входов.</strong> Сохраните <code>const pair = Stats.correlation({ x: price, y: copies })</code> и передавайте его любому совместимому фрейму. Чтобы ограничить выборку, вызовите <code>catalog.pipe(Frame.select(available), pair)</code>. Каждое поле читает только свой столбец. Для любого аргумента можно задать функцию, например <code>group: $ => $.copies.gt(2)</code>.</li>
 <li><strong>Именованные признаки.</strong> В <code>predictors: { ask: price, visitors }</code> или <code>columns: { price, double: $ => $.copies.mul(2) }</code> ключи задают имена признаков. Работает и форма <code>predictors: $ => ({ ask: $.price })</code>. При смене источника в <code>predict</code> и <code>project</code> сохраняйте имена признаков обученной модели. Для сортировки в PCA массив <code>rowOrder</code> принимает имена и поля.</li>
-<li><strong>Выражения и значения.</strong> Внутри <code>Frame.summarize</code> передайте выражение в <code>Stats.histogram(price.read($), options)</code>. Для <code>Stats.estimate</code> нужны конкретные значения признаков. Сценарии в памяти удобно строить через <code>Frame.vary</code> и <code>price.lens</code>.</li>
+<li><strong>Выражения и значения.</strong> Внутри <a href="/foldy/ru/docs/reference/frame/Frame.summarize/"><code>Frame.summarize</code></a> передайте выражение в <code>Stats.histogram(price.read($), options)</code>. Для <a href="/foldy/ru/docs/reference/stats/Stats.estimate/"><code>Stats.estimate</code></a> нужны конкретные значения признаков. Сценарии в памяти удобно строить через <a href="/foldy/ru/docs/reference/frame/Frame.vary/"><code>Frame.vary</code></a> и <code>price.lens</code>.</li>
 </ul>
-<p>Тип <code>Column&#x3C;Row, number></code> описывает числовое поле или селектор, а <code>Columns&#x3C;Row, "ask" | "visitors"></code> — набор числовых признаков. Для явной типизации параметров подходит <code>WithFields&#x3C;OlsOptions&#x3C;Row, "ask">></code>. Функции типов <code>Selector</code> и <code>NumericColumns</code> по-прежнему можно вызывать напрямую. <a href="/foldy/ru/docs/examples/stats/offer-prices/">Пример для запуска</a></p>
+<p>Тип <code>Column&#x3C;Row, number></code> описывает числовое поле или селектор, а <code>Columns&#x3C;Row, "ask" | "visitors"></code> — набор числовых признаков. Для явной типизации параметров подходит <code>WithFields&#x3C;OlsOptions&#x3C;Row, "ask">></code>. Функции типов <a href="/foldy/ru/docs/reference/stats/Selector/"><code>Selector</code></a> и <a href="/foldy/ru/docs/reference/stats/NumericColumns/"><code>NumericColumns</code></a> по-прежнему можно вызывать напрямую. <a href="/foldy/ru/docs/examples/stats/offer-prices/">Пример для запуска</a></p>
 <h2 id="выполнение-и-ошибки">Выполнение и ошибки</h2>
 <p>Методы анализа фреймов принимают <code>Stats.describe(frame, options)</code> и <code>frame.pipe(Stats.describe(options))</code>. Тип <code>Analysis&#x3C;B, E, R></code> сохраняет ошибки источника <code>E</code> и сервисы <code>R</code>. Полная сигнатура — <code>Effect.Effect&#x3C;B, E | Frame.Failure | StatsError, R | Frame.Executor></code>. Подключайте <a href="/foldy/ru/docs/layers/">исполнителя</a> на границе приложения. Сервис с обученной моделью нужен только для вызовов через <code>Current</code>. Тип <code>Stats.Engine&#x3C;"describe" | "fit"></code> позволяет передать функции анализа только нужные методы.</p>
 <pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#0e1116; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Effect } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "effect"</span></span>
 <span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Frame } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/frame"</span></span>
 <span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Stats } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/stats"</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> data</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> Frame.</span><span style="color:#622CBC">fromRows</span><span style="color:#0E1116">([{ sales: </span><span style="color:#023B95">3</span><span style="color:#0E1116"> }])</span></span>
-<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> report</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> data.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(</span></span>
-<span class="line"><span style="color:#0E1116">  Stats.</span><span style="color:#622CBC">tTest</span><span style="color:#0E1116">({ </span><span style="color:#622CBC">value</span><span style="color:#0E1116">: </span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> $.sales }),</span></span>
-<span class="line"><span style="color:#0E1116">  Effect.</span><span style="color:#622CBC">catchTag</span><span style="color:#0E1116">(</span><span style="color:#032563">"StatsError"</span><span style="color:#0E1116">, </span><span style="color:#702C00">error</span><span style="color:#A0111F"> =></span></span>
-<span class="line"><span style="color:#0E1116">    error.reason </span><span style="color:#A0111F">===</span><span style="color:#032563"> "InsufficientData"</span><span style="color:#A0111F"> ?</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">succeed</span><span style="color:#0E1116">(</span><span style="color:#023B95">null</span><span style="color:#0E1116">) </span><span style="color:#A0111F">:</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">fail</span><span style="color:#0E1116">(error)),</span></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> data</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> Frame<wbr>.</span><span style="color:#622CBC">fromRows</span><span style="color:#0E1116">(<wbr>[{ sales: </span><span style="color:#023B95">3</span><span style="color:#0E1116"> }])</span></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> report</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> data<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr></span></span>
+<span class="line"><span style="color:#0E1116">  Stats<wbr>.</span><span style="color:#622CBC">tTest</span><span style="color:#0E1116">(<wbr>{ </span><span style="color:#622CBC">value</span><span style="color:#0E1116">: </span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> $<wbr>.sales }),</span></span>
+<span class="line"><span style="color:#0E1116">  Effect<wbr>.</span><span style="color:#622CBC">catchTag</span><span style="color:#0E1116">(<wbr></span><span style="color:#032563">"StatsError"</span><span style="color:#0E1116">, </span><span style="color:#702C00">error</span><span style="color:#A0111F"> =></span></span>
+<span class="line"><span style="color:#0E1116">    error<wbr>.reason </span><span style="color:#A0111F">===</span><span style="color:#032563"> "InsufficientData"</span><span style="color:#A0111F"> ?</span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">succeed</span><span style="color:#0E1116">(<wbr></span><span style="color:#023B95">null</span><span style="color:#0E1116">) </span><span style="color:#A0111F">:</span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">fail</span><span style="color:#0E1116">(<wbr>error)),</span></span>
 <span class="line"><span style="color:#0E1116">)</span></span>
-<span class="line"><span style="color:#0E1116">console.</span><span style="color:#622CBC">log</span><span style="color:#0E1116">(</span><span style="color:#A0111F">await</span><span style="color:#0E1116"> Effect.</span><span style="color:#622CBC">runPromise</span><span style="color:#0E1116">(report.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(Effect.</span><span style="color:#622CBC">provide</span><span style="color:#0E1116">(Frame.local))))</span></span></code></pre>
-<p>В <code>SampleOptions</code> входят <code>maxRows</code> и <code>missing</code>. Каждый анализ выбирает нужные столбцы и собирает наблюдения в памяти. <code>maxRows</code> ограничивает число строк проекции <strong>до</strong> удаления пропусков. По умолчанию ограничения нет. При превышении возвращается <code>OutputLimitExceeded</code>. Режим <code>missing: "drop"</code> по умолчанию исключает строку целиком при null или undefined в выбранных значениях. В режиме <code>"fail"</code> такое наблюдение приводит к ошибке. Проверяйте <code>n</code> и <code>dropped</code> в результате. Для PCA и временных рядов нужны полные данные.</p>
-<p><code>Selector&#x3C;A, V></code> строит по <code>Frame.Fields&#x3C;A></code> выражение строки, которое допускает пропуск. Числовые наблюдения должны быть конечными. <code>Category</code> — строка, логическое значение, bigint или конечное число. Ошибки фрейма и источника остаются отдельными от <code>StatsError</code>.</p>
+<span class="line"><span style="color:#0E1116">console<wbr>.</span><span style="color:#622CBC">log</span><span style="color:#0E1116">(<wbr></span><span style="color:#A0111F">await</span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">runPromise</span><span style="color:#0E1116">(<wbr>report<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr>Effect<wbr>.</span><span style="color:#622CBC">provide</span><span style="color:#0E1116">(<wbr>Frame<wbr>.local))))</span></span></code></pre>
+<p>В <a href="/foldy/ru/docs/reference/stats/SampleOptions/"><code>SampleOptions</code></a> входят <code>maxRows</code> и <code>missing</code>. Каждый анализ выбирает нужные столбцы и собирает наблюдения в памяти. <code>maxRows</code> ограничивает число строк проекции <strong>до</strong> удаления пропусков. По умолчанию ограничения нет. При превышении возвращается <a href="/foldy/ru/docs/reference/frame/Frame.OutputLimitExceeded/"><code>OutputLimitExceeded</code></a>. Режим <code>missing: "drop"</code> по умолчанию исключает строку целиком при null или undefined в выбранных значениях. В режиме <code>"fail"</code> такое наблюдение приводит к ошибке. Проверяйте <code>n</code> и <code>dropped</code> в результате. Для PCA и временных рядов нужны полные данные.</p>
+<p><code>Selector&#x3C;A, V></code> строит по <code>Frame.Fields&#x3C;A></code> выражение строки, которое допускает пропуск. Числовые наблюдения должны быть конечными. <a href="/foldy/ru/docs/reference/stats/Category/"><code>Category</code></a> — строка, логическое значение, bigint или конечное число. Ошибки фрейма и источника остаются отдельными от <code>StatsError</code>.</p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -86,8 +86,8 @@
 </thead>
 <tbody>
 <tr id="StatsError">
-<td><a href="#StatsError"><code>StatsError</code></a></td>
-<td>Типизированная ошибка анализа. Смотрите <code>reason</code> и при наличии <code>cause</code>, <code>row</code> и <code>column</code>.</td>
+<td><a href="/foldy/ru/docs/reference/stats/StatsError/"><code>StatsError</code></a></td>
+<td>Проверьте <code>reason</code> и необязательные <code>cause</code> и <code>row</code>. Имя роли доступно при <code>typeof error.column === "string"</code>. В Bun вместо отсутствующей роли может оказаться числовая позиция из Error.</td>
 </tr>
 <tr id="InvalidArgument">
 <td><a href="#InvalidArgument"><code>InvalidArgument</code></a></td>
@@ -136,52 +136,52 @@
 </thead>
 <tbody>
 <tr id="Distribution.normal">
-<td><a href="#Distribution.normal"><code>Distribution.normal</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.normal/"><code>Distribution.normal</code></a></td>
 <td data-column="Параметры и соглашения"><code>mean = 0</code>, <code>stdDev = 1</code></td>
 <td data-column="Когда пригодится">Шум измерения примерно симметричен относительно обычного значения.</td>
 </tr>
 <tr id="Distribution.logNormal">
-<td><a href="#Distribution.logNormal"><code>Distribution.logNormal</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.logNormal/"><code>Distribution.logNormal</code></a></td>
 <td data-column="Параметры и соглашения"><code>meanLog = 0</code>, <code>stdDevLog = 1</code> в шкале натурального логарифма</td>
 <td data-column="Когда пригодится">Время всегда положительное, иногда очень большое. Логарифмы похожи на колокол.</td>
 </tr>
 <tr id="Distribution.uniform">
-<td><a href="#Distribution.uniform"><code>Distribution.uniform</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.uniform/"><code>Distribution.uniform</code></a></td>
 <td data-column="Параметры и соглашения"><code>min = 0</code>, <code>max = 1</code>, строго по возрастанию</td>
 <td data-column="Когда пригодится">Выбрать случайную задержку. Отрезки одной длины равновероятны.</td>
 </tr>
 <tr id="Distribution.exponential">
-<td><a href="#Distribution.exponential"><code>Distribution.exponential</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.exponential/"><code>Distribution.exponential</code></a></td>
 <td data-column="Параметры и соглашения"><code>rate</code>, среднее <code>1 / rate</code></td>
 <td data-column="Когда пригодится">Сколько ждать следующей заявки при независимых поступлениях с постоянной частотой?</td>
 </tr>
 <tr id="Distribution.gamma">
-<td><a href="#Distribution.gamma"><code>Distribution.gamma</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.gamma/"><code>Distribution.gamma</code></a></td>
 <td data-column="Параметры и соглашения"><code>shape</code> и <code>rate</code>, среднее <code>shape / rate</code></td>
 <td data-column="Когда пригодится">Сколько ждать нескольких таких заявок? Число заявок задаёт форму.</td>
 </tr>
 <tr id="Distribution.beta">
-<td><a href="#Distribution.beta"><code>Distribution.beta</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.beta/"><code>Distribution.beta</code></a></td>
 <td data-column="Параметры и соглашения"><code>alpha</code>, <code>beta</code> на [0, 1]</td>
 <td data-column="Когда пригодится">Описать меняющуюся долю, например долю занятого процессорного времени за минуту.</td>
 </tr>
 <tr id="Distribution.weibull">
-<td><a href="#Distribution.weibull"><code>Distribution.weibull</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.weibull/"><code>Distribution.weibull</code></a></td>
 <td data-column="Параметры и соглашения"><code>shape</code>, <code>scale</code></td>
 <td data-column="Когда пригодится">Описать время до отказа, когда риск меняется с возрастом устройства.</td>
 </tr>
 <tr id="Distribution.studentT">
-<td><a href="#Distribution.studentT"><code>Distribution.studentT</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.studentT/"><code>Distribution.studentT</code></a></td>
 <td data-column="Параметры и соглашения"><code>df</code>, центр в нуле, единичный масштаб</td>
 <td data-column="Когда пригодится">Проверить среднее, когда разброс приходится оценивать по самой выборке.</td>
 </tr>
 <tr id="Distribution.chiSquare">
-<td><a href="#Distribution.chiSquare"><code>Distribution.chiSquare</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.chiSquare/"><code>Distribution.chiSquare</code></a></td>
 <td data-column="Параметры и соглашения"><code>df</code></td>
 <td data-column="Когда пригодится">Проверить, насколько фактические количества расходятся с ожидаемыми.</td>
 </tr>
 <tr id="Distribution.f">
-<td><a href="#Distribution.f"><code>Distribution.f</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.f/"><code>Distribution.f</code></a></td>
 <td data-column="Параметры и соглашения"><code>df1</code> для числителя, <code>df2</code> для знаменателя</td>
 <td data-column="Когда пригодится">Сопоставить разброс между группами с разбросом внутри групп в ANOVA.</td>
 </tr>
@@ -197,27 +197,27 @@
 </thead>
 <tbody>
 <tr id="Distribution.bernoulli">
-<td><a href="#Distribution.bernoulli"><code>Distribution.bernoulli</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.bernoulli/"><code>Distribution.bernoulli</code></a></td>
 <td data-column="Параметры и возможные значения"><code>probability</code>, 0 или 1</td>
 <td data-column="Когда пригодится">Пройдёт ли один запрос?</td>
 </tr>
 <tr id="Distribution.binomial">
-<td><a href="#Distribution.binomial"><code>Distribution.binomial</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.binomial/"><code>Distribution.binomial</code></a></td>
 <td data-column="Параметры и возможные значения">Целое <code>trials</code> в [0, 10⁸], <code>probability</code>, число успехов</td>
 <td data-column="Когда пригодится">Сколько из десяти независимых попыток с одинаковым шансом на успех сработают?</td>
 </tr>
 <tr id="Distribution.poisson">
-<td><a href="#Distribution.poisson"><code>Distribution.poisson</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.poisson/"><code>Distribution.poisson</code></a></td>
 <td data-column="Параметры и возможные значения"><code>rate</code> в [0, 10⁸], количество от 0</td>
 <td data-column="Когда пригодится">Сколько заявок придёт за час при независимых поступлениях с постоянной частотой?</td>
 </tr>
 <tr id="Distribution.geometric">
-<td><a href="#Distribution.geometric"><code>Distribution.geometric</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.geometric/"><code>Distribution.geometric</code></a></td>
 <td data-column="Параметры и возможные значения"><code>probability > 0</code>, число испытаний до первого успеха включительно, от 1</td>
 <td data-column="Когда пригодится">Сколько попыток потребуется до первого успеха?</td>
 </tr>
 <tr id="Distribution.negativeBinomial">
-<td><a href="#Distribution.negativeBinomial"><code>Distribution.negativeBinomial</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Distribution.negativeBinomial/"><code>Distribution.negativeBinomial</code></a></td>
 <td data-column="Параметры и возможные значения">Целое <code>successes</code> в [1, 10⁸], <code>probability > 0</code>, число неудач до заданного числа успехов</td>
 <td data-column="Когда пригодится">Сколько неудач будет до третьего успеха?</td>
 </tr>
@@ -236,52 +236,52 @@
 </thead>
 <tbody>
 <tr id="law.cdf">
-<td><a href="#law.cdf"><code>law.cdf</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.cdf/"><code>law.cdf</code></a></td>
 <td data-column="Вход"><code>x</code></td>
 <td data-column="Результат">Вероятность X ≤ x.</td>
 </tr>
 <tr id="law.survival">
-<td><a href="#law.survival"><code>law.survival</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.survival/"><code>law.survival</code></a></td>
 <td data-column="Вход"><code>x</code></td>
 <td data-column="Результат">Вероятность X > x. Используйте для малых правых хвостов.</td>
 </tr>
 <tr id="law.pdf">
-<td><a href="#law.pdf"><code>law.pdf</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.pdf/"><code>law.pdf</code></a></td>
 <td data-column="Вход"><code>x</code></td>
 <td data-column="Результат">Плотность непрерывного распределения.</td>
 </tr>
 <tr id="law.logPdf">
-<td><a href="#law.logPdf"><code>law.logPdf</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.logPdf/"><code>law.logPdf</code></a></td>
 <td data-column="Вход"><code>x</code></td>
 <td data-column="Результат">Натуральный логарифм плотности.</td>
 </tr>
 <tr id="law.pmf">
-<td><a href="#law.pmf"><code>law.pmf</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.pmf/"><code>law.pmf</code></a></td>
 <td data-column="Вход"><code>k</code></td>
 <td data-column="Результат">Вероятность дискретного значения. Для нецелого <code>k</code> равна нулю.</td>
 </tr>
 <tr id="law.logPmf">
-<td><a href="#law.logPmf"><code>law.logPmf</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.logPmf/"><code>law.logPmf</code></a></td>
 <td data-column="Вход"><code>k</code></td>
 <td data-column="Результат">Натуральный логарифм вероятности.</td>
 </tr>
 <tr id="law.quantile">
-<td><a href="#law.quantile"><code>law.quantile</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.quantile/"><code>law.quantile</code></a></td>
 <td data-column="Вход"><code>p</code></td>
 <td data-column="Результат">Effect с нижним квантилем. Для счётных данных — наименьшее допустимое значение с CDF ≥ p.</td>
 </tr>
 <tr id="law.inverseSurvival">
-<td><a href="#law.inverseSurvival"><code>law.inverseSurvival</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.inverseSurvival/"><code>law.inverseSurvival</code></a></td>
 <td data-column="Вход"><code>q</code></td>
 <td data-column="Результат">Effect с обратной функцией верхнего хвоста без вычитания из единицы.</td>
 </tr>
 <tr id="law.draw">
-<td><a href="#law.draw"><code>law.draw</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.draw/"><code>law.draw</code></a></td>
 <td data-column="Вход">—</td>
 <td data-column="Результат"><code>yield* law.draw</code> даёт одно значение от сервиса случайных чисел Effect.</td>
 </tr>
 <tr id="law.sample">
-<td><a href="#law.sample"><code>law.sample</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/law.sample/"><code>law.sample</code></a></td>
 <td data-column="Вход"><code>n</code></td>
 <td data-column="Результат">Effect с массивом из <code>n</code> значений. Для воспроизведения используйте <code>Random.withSeed</code>.</td>
 </tr>
@@ -289,7 +289,7 @@
 </table>
 <p>Логарифм нуля равен <code>-Infinity</code>. Плотность может быть бесконечной на границе области значений. Крайние квантили тоже могут быть бесконечными. Для генерации используется метод обратной функции с конечной точностью. Очень малые вероятности могут округляться до нуля.</p>
 <h2 id="сводки-и-оценка-параметров">Сводки и оценка параметров</h2>
-<p>Как читать <code>Stats.describe</code>? Сначала проверьте, сколько наблюдений вошло в расчёт (<code>n</code>) и сколько пропущено (<code>dropped</code>). Сравните среднее (<code>mean</code>) с медианой (<code>median</code>). Для разброса <strong>отдельных замеров</strong> посмотрите на <code>stdDev</code>. Для точности <strong>оценки среднего</strong> по независимым замерам смотрите на стандартную ошибку <code>standardError</code>.</p>
+<p>Как читать <a href="/foldy/ru/docs/reference/stats/Stats.describe/"><code>Stats.describe</code></a>? Сначала проверьте, сколько наблюдений вошло в расчёт (<code>n</code>) и сколько пропущено (<code>dropped</code>). Сравните среднее (<code>mean</code>) с медианой (<code>median</code>). Для разброса <strong>отдельных замеров</strong> посмотрите на <code>stdDev</code>. Для точности <strong>оценки среднего</strong> по независимым замерам смотрите на стандартную ошибку <code>standardError</code>.</p>
 <table class="api-reference">
 <thead>
 <tr>
@@ -300,27 +300,27 @@
 </thead>
 <tbody>
 <tr id="Stats.describe">
-<td><a href="#Stats.describe"><code>Stats.describe</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.describe/"><code>Stats.describe</code></a></td>
 <td data-column="Селекторы и настройки">Поле или <code>value</code>, <code>ddof = 1</code></td>
 <td data-column="Результат"><code>mean</code>, <code>variance</code>, <code>stdDev</code>, <code>standardError</code>, <code>min</code>, <code>q1</code>, <code>median</code>, <code>q3</code>, <code>max</code>, <code>iqr</code>, <code>mad</code>, <code>skewness</code>, <code>excessKurtosis</code></td>
 </tr>
 <tr id="Stats.empirical">
-<td><a href="#Stats.empirical"><code>Stats.empirical</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.empirical/"><code>Stats.empirical</code></a></td>
 <td data-column="Селекторы и настройки">Поле или <code>value</code></td>
 <td data-column="Результат">Ступенчатые <code>cdf</code>, <code>survival</code> и <code>quantile</code> в виде Effect, возвращающий наблюдаемое значение</td>
 </tr>
 <tr id="Stats.fitDistribution">
-<td><a href="#Stats.fitDistribution"><code>Stats.fitDistribution</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.fitDistribution/"><code>Stats.fitDistribution</code></a></td>
 <td data-column="Селекторы и настройки"><code>value</code>, <code>family</code></td>
 <td data-column="Результат"><code>parameters</code>, <code>distribution</code>, <code>logLikelihood</code>, <code>aic</code>, <code>bic</code></td>
 </tr>
 <tr id="Stats.histogram">
-<td><a href="#Stats.histogram"><code>Stats.histogram</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.histogram/"><code>Stats.histogram</code></a></td>
 <td data-column="Селекторы и настройки">Выражение группы с <code>breaks</code>, <code>closed: "left"</code>, <code>tails: "keep"</code></td>
-<td data-column="Результат">Счётчики с обоими хвостами. Применяется внутри <code>Frame.summarize</code> с <code>Frame.local</code>. · <a href="/foldy/ru/docs/resampling/">Как увидеть редкие задержки</a></td>
+<td data-column="Результат">Счётчики с обоими хвостами. Применяется внутри <code>Frame.summarize</code> с <a href="/foldy/ru/docs/reference/frame/Frame.local/"><code>Frame.local</code></a>. · <a href="/foldy/ru/docs/resampling/">Как увидеть редкие задержки</a></td>
 </tr>
 <tr id="Stats.bootstrapMean">
-<td><a href="#Stats.bootstrapMean"><code>Stats.bootstrapMean</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.bootstrapMean/"><code>Stats.bootstrapMean</code></a></td>
 <td data-column="Селекторы и настройки"><code>value</code>, <code>clusterBy</code>, <code>resamples = 5000</code>, <code>random.seed = 1</code>, <code>interval.confidence = 0.95</code></td>
 <td data-column="Результат">Среднее по строкам <code>mean</code>, процентильные границы <code>lower</code> и <code>upper</code>, для фреймов также <code>clusters</code> и размер выборки · <a href="/foldy/ru/docs/resampling/#%D1%81%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D1%82%D0%B5-%D1%81%D0%B2%D1%8F%D0%B7%D1%8C-%D0%B4%D0%BD%D0%B5%D0%B9-%D0%BE%D0%B4%D0%BD%D0%BE%D0%B9-%D0%BD%D0%B5%D0%B4%D0%B5%D0%BB%D0%B8">Как выбирать группы</a></td>
 </tr>
@@ -341,17 +341,17 @@
 </thead>
 <tbody>
 <tr id="Stats.correlation">
-<td><a href="#Stats.correlation"><code>Stats.correlation</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.correlation/"><code>Stats.correlation</code></a></td>
 <td data-column="Вход"><code>x</code>, <code>y</code>, <code>method</code></td>
 <td data-column="Результат"><code>coefficient</code>, <code>alternative</code>, <code>pValue</code>, <code>inference</code>, <code>confidenceInterval</code> (только Пирсон при n > 3). Нужно n ≥ 3. · <a href="/foldy/ru/docs/correlation/#%D0%B2%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5-%D0%B2%D0%B8%D0%B4-%D1%81%D0%B2%D1%8F%D0%B7%D0%B8">Как выбрать вид связи</a></td>
 </tr>
 <tr id="Stats.correlationMatrix">
-<td><a href="#Stats.correlationMatrix"><code>Stats.correlationMatrix</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.correlationMatrix/"><code>Stats.correlationMatrix</code></a></td>
 <td data-column="Вход"><code>columns</code>, <code>method</code></td>
 <td data-column="Результат">Имена <code>columns</code> и <code>values[a][b]</code>, null для постоянного столбца. Нужно n ≥ 2.</td>
 </tr>
 <tr id="Stats.covarianceMatrix">
-<td><a href="#Stats.covarianceMatrix"><code>Stats.covarianceMatrix</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.covarianceMatrix/"><code>Stats.covarianceMatrix</code></a></td>
 <td data-column="Вход"><code>columns</code>, <code>ddof = 1</code></td>
 <td data-column="Результат"><code>columns</code> и <code>values[a][b]</code> на общей выборке. Нужно n > ddof.</td>
 </tr>
@@ -371,57 +371,57 @@
 </thead>
 <tbody>
 <tr id="Stats.tTest">
-<td><a href="#Stats.tTest"><code>Stats.tTest</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.tTest/"><code>Stats.tTest</code></a></td>
 <td data-column="Вход">Поле или <code>value</code></td>
 <td data-column="Результат">Одновыборочный t-тест, n ≥ 2</td>
 </tr>
 <tr id="Stats.pairedTTest">
-<td><a href="#Stats.pairedTTest"><code>Stats.pairedTTest</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.pairedTTest/"><code>Stats.pairedTTest</code></a></td>
 <td data-column="Вход"><code>x</code>, <code>y</code></td>
 <td data-column="Результат">t-тест по разностям x − y, хотя бы две пары · <a href="/foldy/ru/docs/mean-tests/">Как измерить выигрыш</a></td>
 </tr>
 <tr id="Stats.independentTTest">
-<td><a href="#Stats.independentTTest"><code>Stats.independentTTest</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.independentTTest/"><code>Stats.independentTTest</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>group</code>, <code>variance</code></td>
 <td data-column="Результат"><code>"welch"</code> по умолчанию или <code>"pooled"</code>. От двух на группу. Также <code>nTrue</code>, <code>nFalse</code>, <code>meanTrue</code>, <code>meanFalse</code>.</td>
 </tr>
 <tr id="Stats.binomialTest">
-<td><a href="#Stats.binomialTest"><code>Stats.binomialTest</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.binomialTest/"><code>Stats.binomialTest</code></a></td>
 <td data-column="Вход"><code>success</code>, <code>probability</code></td>
 <td data-column="Результат">Точный тест для логических значений. <code>successes</code>, <code>proportion</code> и интервал Клоппера — Пирсона.</td>
 </tr>
 <tr id="Stats.fisherExact">
-<td><a href="#Stats.fisherExact"><code>Stats.fisherExact</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.fisherExact/"><code>Stats.fisherExact</code></a></td>
 <td data-column="Вход"><code>group</code>, <code>success</code></td>
 <td data-column="Результат">Логические столбцы, таблица <code>observed</code> 2 × 2, порядок true/false по обеим осям. Выборочное <code>oddsRatio</code> может быть бесконечным.</td>
 </tr>
 <tr id="Stats.chiSquareTest">
-<td><a href="#Stats.chiSquareTest"><code>Stats.chiSquareTest</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.chiSquareTest/"><code>Stats.chiSquareTest</code></a></td>
 <td data-column="Вход"><code>row</code>, <code>column</code></td>
 <td data-column="Результат">Категории, <code>maxCells = 1000000</code>, <code>correction = false</code>. <code>df</code>, <code>observed</code>, <code>expected</code>, <code>minExpected</code>, <code>cramersV</code>, <code>corrected</code>.</td>
 </tr>
 <tr id="Stats.mannWhitney">
-<td><a href="#Stats.mannWhitney"><code>Stats.mannWhitney</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.mannWhitney/"><code>Stats.mannWhitney</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>group</code></td>
 <td data-column="Результат">U для группы true, <code>superiority</code> и размеры групп. Точный расчёт до 40 наблюдений суммарно. Для больших выборок по умолчанию есть поправка на непрерывность.</td>
 </tr>
 <tr id="Stats.wilcoxon">
-<td><a href="#Stats.wilcoxon"><code>Stats.wilcoxon</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.wilcoxon/"><code>Stats.wilcoxon</code></a></td>
 <td data-column="Вход"><code>x</code>, <code>y</code></td>
 <td data-column="Результат">Знаковые ранги. Возвращает <code>zeros</code>, суммы рангов <code>positive</code> и <code>negative</code>. Точный расчёт до 50 ненулевых разностей. Поправка на непрерывность по умолчанию выключена.</td>
 </tr>
 <tr id="Stats.anova">
-<td><a href="#Stats.anova"><code>Stats.anova</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.anova/"><code>Stats.anova</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>group</code></td>
 <td data-column="Результат">Однофакторный F-тест. <code>groups</code> с метками, размерами и средними, <code>dfBetween</code>, <code>dfWithin</code>, <code>sumSquaresBetween</code>, <code>sumSquaresWithin</code>, <code>etaSquared</code>. · <a href="/foldy/ru/docs/groups-and-ranks/">Когда разница видна</a></td>
 </tr>
 <tr id="Stats.kruskalWallis">
-<td><a href="#Stats.kruskalWallis"><code>Stats.kruskalWallis</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.kruskalWallis/"><code>Stats.kruskalWallis</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>group</code></td>
 <td data-column="Результат">H с поправкой на совпадения, приближение хи-квадрат, <code>df</code>. Как и ANOVA, принимает категориальные метки.</td>
 </tr>
 <tr id="Stats.adjustPValues">
-<td><a href="#Stats.adjustPValues"><code>Stats.adjustPValues</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.adjustPValues/"><code>Stats.adjustPValues</code></a></td>
 <td data-column="Вход">Массив вероятностей, <code>{ method }</code></td>
 <td data-column="Результат">Скорректированные значения для семейства проверок. Возвращает Effect без фрейма.</td>
 </tr>
@@ -441,44 +441,44 @@
 </thead>
 <tbody>
 <tr id="Stats.ols">
-<td><a href="#Stats.ols"><code>Stats.ols</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.ols/"><code>Stats.ols</code></a></td>
 <td data-column="Вход"><code>covariance</code></td>
 <td data-column="Результат"><code>"classical"</code> по умолчанию или <code>"HC3"</code>. <code>rSquared</code>, <code>adjustedRSquared</code>, <code>residualStdError</code>, <code>residualSumSquares</code>, классические <code>fStatistic</code> и <code>fPValue</code> при наличии.</td>
 </tr>
 <tr id="Stats.olsInfluence">
-<td><a href="#Stats.olsInfluence"><code>Stats.olsInfluence</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.olsInfluence/"><code>Stats.olsInfluence</code></a></td>
 <td data-column="Вход">МНК и уникальный <code>key</code></td>
 <td data-column="Результат"><code>fit</code> и локальный фрейм <code>diagnostics</code> с <code>key</code>, <code>fitted</code>, <code>residual</code>, <code>leverage</code>, <code>studentized</code>, <code>pressResidual</code> и <code>cooksDistance</code>. Неопределённые показатели равны null.</td>
 </tr>
 <tr id="Stats.glm">
-<td><a href="#Stats.glm"><code>Stats.glm</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.glm/"><code>Stats.glm</code></a></td>
 <td data-column="Вход"><code>family</code>, <code>exposure?</code></td>
 <td data-column="Результат"><code>"binomial"</code> с логитом для 0/1 и логических значений, <code>"poisson"</code> с логарифмической связью для неотрицательных целых. <code>hasExposure</code>, <code>iterations</code>, <code>deviance</code>, <code>nullDeviance</code>, <code>pearsonChiSquare</code>.</td>
 </tr>
 <tr id="Stats.contrast">
-<td><a href="#Stats.contrast"><code>Stats.contrast</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.contrast/"><code>Stats.contrast</code></a></td>
 <td data-column="Вход"><code>fit</code>, <code>{ weights, intercept?, nullValue? }</code></td>
 <td data-column="Результат">Линейная комбинация в шкале коэффициентов. Неуказанные веса, вес свободного члена и проверяемое значение равны нулю. Допустимы <code>confidence</code> и <code>alternative</code>.</td>
 </tr>
 <tr id="Stats.wald">
-<td><a href="#Stats.wald"><code>Stats.wald</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.wald/"><code>Stats.wald</code></a></td>
 <td data-column="Вход"><code>fit</code>, массив ограничений</td>
 <td data-column="Результат">Общая <code>statistic</code>, <code>reference</code> (F или хи-квадрат), <code>df</code>, <code>dfResidual</code> и <code>pValue</code>. Каждое ограничение задаётся теми же весами и проверяемым значением, что и контраст.</td>
 </tr>
 <tr id="Stats.estimate">
-<td><a href="#Stats.estimate"><code>Stats.estimate</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.estimate/"><code>Stats.estimate</code></a></td>
 <td data-column="Вход"><code>fit</code>, <code>{ predictors, exposure?, confidence?, interval? }</code></td>
 <td data-column="Результат"><code>estimate</code> и <code>confidenceInterval</code> в шкале отклика, <code>linearPredictor</code> и <code>linkStandardError</code>. По умолчанию <code>"mean"</code>. Для <code>"prediction"</code> нужен классический МНК.</td>
 </tr>
 <tr id="Stats.predict">
-<td><a href="#Stats.predict"><code>Stats.predict</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.predict/"><code>Stats.predict</code></a></td>
 <td data-column="Вход"><code>fit</code>, <code>frame</code>, <code>{ as, predictors?, exposure? }</code></td>
 <td data-column="Результат">Ленивый фрейм с новым столбцом прогнозов. Есть форма <code>frame.pipe(Stats.predict(fit, options))</code>. При новой привязке нужны все имена признаков.</td>
 </tr>
 </tbody>
 </table>
 <p>Модели возвращают <code>family</code>, <code>coefficients</code>, <code>intercept</code> (null при отключении), <code>dfResidual</code>, <code>logLikelihood</code>, <code>aic</code> и <code>bic</code>. Последние три равны null при нулевой остаточной дисперсии МНК. У каждого коэффициента есть <code>estimate</code>, <code>standardError</code>, <code>statistic</code>, <code>pValue</code> и <code>confidenceInterval</code>. При нулевой стандартной ошибке статистика и p-значение равны null.</p>
-<p>В <a href="/foldy/ru/docs/regression/">МНК</a> для вывода используется t-распределение. В <a href="/foldy/ru/docs/generalized-models/">обобщённых моделях</a> применяется асимптотическое нормальное приближение в шкале функции связи. Для итеративно перевзвешенного МНК по умолчанию <code>maxIterations = 100</code> и <code>tolerance = 1e-10</code>. Уровень доверия при обучении по умолчанию равен 0,95. Если его изменить, контрасты и прогнозы унаследуют новый уровень.</p>
+<p>В <a href="/foldy/ru/docs/regression/">МНК</a> для вывода используется t-распределение. В <a href="/foldy/ru/docs/generalized-models/">обобщённых моделях</a> применяется асимптотическое нормальное приближение в шкале функции связи. Для итеративно перевзвешенного МНК по умолчанию <code>maxIterations = 100</code> и <code>tolerance = 1e-10</code>. Допуск должен лежать строго между 0 и 1. Уровень доверия при обучении по умолчанию равен 0,95. Если его изменить, контрасты и прогнозы унаследуют новый уровень.</p>
 <p>Если <a href="/foldy/ru/docs/generalized-models/">время наблюдения различается</a>, в пуассоновской модели укажите <code>exposure</code>, столбец с положительными числами. Для отдельного прогноза и при новой привязке признаков по умолчанию берётся единица. Для прогноза общего количества передайте <code>exposure</code> в исходных единицах. При повторном использовании исходной привязки сохраняется и её экспозиция.</p>
 <h2 id="диагностика-и-главные-компоненты">Диагностика и главные компоненты</h2>
 <table class="api-reference">
@@ -491,31 +491,31 @@
 </thead>
 <tbody>
 <tr id="Stats.jarqueBera">
-<td><a href="#Stats.jarqueBera"><code>Stats.jarqueBera</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.jarqueBera/"><code>Stats.jarqueBera</code></a></td>
 <td data-column="Вход">Поле или <code>value</code></td>
 <td data-column="Результат">Нескорректированные <code>skewness</code> и <code>excessKurtosis</code>. От четырёх строк с положительным разбросом. Асимптотика хи-квадрат с двумя степенями свободы.</td>
 </tr>
 <tr id="Stats.kolmogorovSmirnov">
-<td><a href="#Stats.kolmogorovSmirnov"><code>Stats.kolmogorovSmirnov</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.kolmogorovSmirnov/"><code>Stats.kolmogorovSmirnov</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>distribution</code></td>
 <td data-column="Результат">Одновыборочный двусторонний асимптотический тест для заданного непрерывного закона. Также <code>location</code>, <code>sign</code> и <code>ties</code>.</td>
 </tr>
 <tr id="Stats.autocorrelation">
-<td><a href="#Stats.autocorrelation"><code>Stats.autocorrelation</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.autocorrelation/"><code>Stats.autocorrelation</code></a></td>
 <td data-column="Вход"><code>value</code>, <code>time</code>, <code>lags</code></td>
 <td data-column="Результат">Последовательные числовые метки времени, по умолчанию <code>step = 1</code> и <code>modelDf = 0</code>. Для лагов от 1 до <code>lags &#x3C; n</code> возвращаются <code>acf</code>, <code>pacf</code>, <code>ljungBox</code>, <code>df</code> и допускающее null <code>pValue</code>. · <a href="/foldy/ru/docs/diagnostics/#%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D1%8C%D1%82%D0%B5-%D1%81%D0%B2%D1%8F%D0%B7%D1%8C-%D1%81%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D1%85-%D0%BD%D0%B5%D0%B4%D0%B5%D0%BB%D1%8C">Как выбрать лаг</a></td>
 </tr>
 <tr id="Stats.pca">
-<td><a href="#Stats.pca"><code>Stats.pca</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.pca/"><code>Stats.pca</code></a></td>
 <td data-column="Вход"><code>columns</code>, <code>rowOrder</code>, <code>axes</code>, <code>maxRows?</code></td>
 <td data-column="Результат">PCA со стандартизацией. По умолчанию <code>scale.ddof = 1</code>, <code>orient.tolerance = 1e-8</code>. Первая значимая нагрузка положительна. <code>spectrum</code> и именованные оси с <code>eigenvalue</code> и <code>loadings</code>.</td>
 </tr>
 <tr id="Stats.project">
-<td><a href="#Stats.project"><code>Stats.project</code></a></td>
+<td><a href="/foldy/ru/docs/reference/stats/Stats.project/"><code>Stats.project</code></a></td>
 <td data-column="Вход"><code>fit</code>, <code>frame</code>, <code>{ axes, columns? }</code></td>
 <td data-column="Результат">Ленивый расчёт координат по осям со свободными именами. При новой привязке укажите все имена обучающих признаков.</td>
 </tr>
 </tbody>
 </table>
 <p>См. <a href="/foldy/ru/docs/diagnostics/">проверку остатков</a> и <a href="/foldy/ru/docs/resampling/">соглашения PCA</a>. В тестах используются сохранённые результаты расчётов <a href="https://docs.scipy.org/doc/scipy/reference/stats.html">SciPy</a> и <a href="https://www.statsmodels.org/stable/regression.html">statsmodels</a>. При работе библиотеки эти пакеты не требуются.</p>
-<p><a href="/foldy/ru/docs/side-b/">Зачем здесь магазин пластинок? Введение в практикум Side B</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/stats/docs/ru/stats-api.md"> Исходник на GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Навигация по главам"> <a rel="prev" href="/foldy/ru/docs/api/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Назад</span>Справочник API</a> <a rel="next" href="/foldy/ru/docs/forecast-api/"><span>Дальше<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Справочник Forecast</a> </nav> </main> <aside class="margin" aria-label="Навигация по странице"> <nav aria-label="На странице" data-toc> <h2>На странице</h2> <a href="#объявления-моделей" data-translation="model-declarations">Объявления моделей</a><a href="#оптики-в-аргументах" data-translation="field-optics-as-arguments">Оптики в аргументах</a><a href="#выполнение-и-ошибки" data-translation="execution-and-errors">Выполнение и ошибки</a><a href="#конструкторы-распределений" data-translation="distribution-constructors">Конструкторы распределений</a><a href="#запросы-к-распределению" data-translation="distribution-queries">Запросы к распределению</a><a href="#сводки-и-оценка-параметров" data-translation="descriptions-and-fits">Сводки и оценка параметров</a><a href="#связи-и-матрицы" data-translation="associations-and-matrices">Связи и матрицы</a><a href="#тесты-и-интервалы" data-translation="tests-and-intervals">Тесты и интервалы</a><a href="#регрессия-и-прогноз" data-translation="regression-and-prediction">Регрессия и прогноз</a><a href="#диагностика-и-главные-компоненты" data-translation="diagnostics-and-principal-components">Диагностика и главные компоненты</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>На базе <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Шрифты</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Сообщить об ошибке <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const s=document.documentElement.lang==="en",a=document.querySelector(".doc-sidebar"),i=a?.querySelector("[aria-current=page]");a&&i&&a.clientHeight&&i.offsetTop+i.offsetHeight>a.clientHeight&&(a.scrollTop=i.offsetTop-a.clientHeight/3);const l=document.querySelectorAll("[data-toggle]");function g(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t)}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>g(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(g(t,!1),t.focus())})});const m=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>m.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),r=s?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=r,e.before(o),o.append(e,n);let c;n.addEventListener("click",async()=>{clearTimeout(c);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=s?"Copied":"Скопировано"}catch{n.textContent=s?"Select text to copy":"Скопируйте вручную"}c=setTimeout(()=>{n.textContent=r},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{const o=p(location.hash.slice(1)),n=u.findIndex(c=>c.id===o),r=document.querySelectorAll("[data-toc] a")[n]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.prose tr, .prose p[id^="idea-"]')?o:r??"",d.href=e.href};t(),addEventListener("hashchange",t)}function p(e){try{return decodeURIComponent(e)}catch{return""}}const f=[...document.querySelectorAll("[data-toc] a")];if(f.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);f.forEach((n,r)=>{r===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>
+<p><a href="/foldy/ru/docs/side-b/">Зачем здесь магазин пластинок? Введение в практикум Side B</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/stats/docs/ru/stats-api.md"> Исходник на GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Навигация по главам"> <a rel="prev" href="/foldy/ru/docs/api/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Назад</span>Справочник API</a> <a rel="next" href="/foldy/ru/docs/forecast-api/"><span>Дальше<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Справочник Forecast</a> </nav> </main> <aside class="margin" aria-label="Навигация по странице"> <nav aria-label="На странице" data-toc> <h2>На странице</h2> <a href="#объявления-моделей" data-translation="model-declarations">Объявления моделей</a><a href="#оптики-в-аргументах" data-translation="field-optics-as-arguments">Оптики в аргументах</a><a href="#выполнение-и-ошибки" data-translation="execution-and-errors">Выполнение и ошибки</a><a href="#конструкторы-распределений" data-translation="distribution-constructors">Конструкторы распределений</a><a href="#запросы-к-распределению" data-translation="distribution-queries">Запросы к распределению</a><a href="#сводки-и-оценка-параметров" data-translation="descriptions-and-fits">Сводки и оценка параметров</a><a href="#связи-и-матрицы" data-translation="associations-and-matrices">Связи и матрицы</a><a href="#тесты-и-интервалы" data-translation="tests-and-intervals">Тесты и интервалы</a><a href="#регрессия-и-прогноз" data-translation="regression-and-prediction">Регрессия и прогноз</a><a href="#диагностика-и-главные-компоненты" data-translation="diagnostics-and-principal-components">Диагностика и главные компоненты</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>На базе <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Шрифты</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Сообщить об ошибке <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>

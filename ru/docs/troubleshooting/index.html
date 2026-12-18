@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="ru"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Начните с тега ошибки. При Frame.InvalidPlan нужно проверить сам запрос. Ошибка Frame.DataViolation указывает правило, которое нарушили фактические значения. Возможна и ошибка источника до того, как запрос получит первую строку."><meta name="theme-color" content="#faf9f5"><link rel="icon" href="/foldy/mark.svg" type="image/svg+xml"><link rel="sitemap" href="/foldy/sitemap.xml" type="application/xml"><title>Найти причину ошибки запроса · Foldy</title><link rel="canonical" href="https://avytheone.github.io/foldy/ru/docs/troubleshooting/"><link rel="alternate" type="text/markdown" href="/foldy/ru/docs/troubleshooting.md" title="Markdown"><link rel="alternate" hreflang="en" href="https://avytheone.github.io/foldy/docs/troubleshooting/"><link rel="alternate" hreflang="ru" href="https://avytheone.github.io/foldy/ru/docs/troubleshooting/"><link rel="alternate" hreflang="x-default" href="https://avytheone.github.io/foldy/docs/troubleshooting/"><meta property="og:url" content="https://avytheone.github.io/foldy/ru/docs/troubleshooting/"><meta property="og:type" content="website"><meta property="og:title" content="Найти причину ошибки запроса · Foldy"><meta property="og:description" content="Начните с тега ошибки. При Frame.InvalidPlan нужно проверить сам запрос. Ошибка Frame.DataViolation указывает правило, которое нарушили фактические значения. Возможна и ошибка источника до того, как запрос получит первую строку."><meta property="og:site_name" content="Foldy"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="https://avytheone.github.io/foldy/foldy.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Foldy. Анализ данных на TypeScript и Effect. Визиты по часам, нормальное распределение, регрессия и прогноз."><meta name="twitter:card" content="summary_large_image"><noscript><style>
+        [data-needs-js], [data-record] button, .mobile-toggle { display: none !important }
+        @media (max-width: 860px) {
+          .doc-grid .doc-sidebar { display: block; order: 2; margin-top: 40px }
+          .doc-grid .static-contents.text-link { display: block; padding-block: 16px; color: var(--blue) }
+        }
+        @media (max-width: 760px) {
+          body .site-header { position: static }
+          .site-header .header-row { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 4px }
+          .site-header .header-links { display: flex; position: static; order: 3; flex-basis: 100%; padding: 0 }
+        }
+      </style></noscript><link rel="stylesheet" href="/foldy/_astro/Site.BweYalp6.css"><link rel="stylesheet" href="/foldy/_astro/_..Co-W0Z19.css"></head> <body> <a class="skip" href="#main">К содержанию</a> <header class="site-header"> <div class="wrap header-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" alt="" width="34" height="34">Foldy</a> <nav class="header-links" id="navigation" aria-label="Основная навигация"> <a href="/foldy/ru/docs/" aria-current="true">Документация</a><a href="/foldy/ru/docs/side-b/">Курс</a><a href="/foldy/ru/docs/examples/">Примеры</a><a href="/foldy/ru/docs/reference/">API</a> </nav> <button class="search-open plain" data-search-open hidden aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg><span>Поиск</span><kbd aria-hidden="true">⌘ K</kbd> </button> <dialog id="search" aria-label="Поиск по документации" data-index="/foldy/search/ru.json" data-empty="Ничего не найдено. Попробуйте имя метода или тег ошибки." data-failure="Поиск не загрузился. Закройте окно и откройте снова."> <form method="dialog"> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L22 22"></path></svg> <input autofocus type="search" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off" spellcheck="false"> <button class="plain" aria-label="Закрыть поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg></button> </form> <div data-results></div> <p class="search-status" role="status"></p> </dialog> <script type="module" src="/foldy/_astro/Search.astro_astro_type_script_index_0_lang.VnkPxedz.js"></script> <nav class="language" aria-label="Язык"> <a href="/foldy/docs/troubleshooting/" hreflang="en" lang="en" aria-label="EN · English">EN</a><a href="/foldy/ru/docs/troubleshooting/" hreflang="ru" lang="ru" aria-label="RU · Русский" aria-current="page">RU</a> </nav> <a href="https://github.com/avytheone/foldy" aria-label="GitHub" class="gh-link"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C5.92 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .92-.3 3.03 1.13a10.55 10.55 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.78 1.14 1.76 1.14 2.96 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v2.99c0 .29.2.64.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.08 1 12 1Z"></path></svg></a> <button class="mobile-toggle plain" data-toggle="navigation" aria-controls="navigation" aria-expanded="false" aria-label="Меню сайта"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg></button> </div> </header>  <div class="wrap doc-grid"> <button class="chapter-toggle plain mobile-toggle" data-toggle="sidebar" aria-controls="sidebar" aria-expanded="false"> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20M2 17h20"></path></svg>Содержание<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"></path></svg> </button> <a class="static-contents text-link" href="#sidebar">Содержание</a> <div class="doc-sidebar" id="sidebar"><nav id="chapters" aria-label="Документация"> <a class="overview" href="/foldy/ru/docs/">Обзор</a> <div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/start/">Первые шаги</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/concepts/">Концепции</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/guides/" aria-current="true">Руководства</a> <h2>Чтение и проверка</h2><a class="nav-leaf" href="/foldy/ru/docs/csv/">Чтение CSV</a> <a class="nav-leaf" href="/foldy/ru/docs/io/">Чтение JSON Lines</a> <a class="nav-leaf" href="/foldy/ru/docs/validate-input/">Проверить пакет внешних данных</a> <a class="nav-leaf" href="/foldy/ru/docs/missing-values/">Обработать пропущенные значения</a> <h2>Преобразования и сравнение</h2><a class="nav-leaf" href="/foldy/ru/docs/transform-rows/">Отфильтровать строки и вычислить столбец</a> <a class="nav-leaf" href="/foldy/ru/docs/group-report/">Сгруппировать запросы и посчитать долю</a> <a class="nav-leaf" href="/foldy/ru/docs/join-tables/">Соединить две таблицы без размножения строк</a> <a class="nav-leaf" href="/foldy/ru/docs/csv-report/">Из двух CSV в отчёт JSONL</a> <a class="nav-leaf" href="/foldy/ru/docs/compare-snapshots/">Сравнить два снимка</a> <a class="nav-leaf" href="/foldy/ru/docs/reuse-transform/">Повторно использовать типизированное преобразование</a> <h2>Объём данных и выгрузка</h2><a class="nav-leaf" href="/foldy/ru/docs/large-inputs/">Обработать большой вход по частям</a> <a class="nav-leaf" href="/foldy/ru/docs/destinations/">Запись CSV и JSONL</a> <a class="nav-leaf" href="/foldy/ru/docs/parquet/">Запрос к Parquet</a> <a class="nav-leaf" href="/foldy/ru/docs/polars/">Polars и Parquet</a> <a class="nav-leaf" href="/foldy/ru/docs/source-parity/">Один отчёт, четыре источника</a> <h2>Анализ и прогноз</h2><a class="nav-leaf" href="/foldy/ru/docs/describe-sample/">Описать выборку с пропусками</a> <a class="nav-leaf" href="/foldy/ru/docs/fit-and-save/">Обучить, сохранить и загрузить модель</a> <a class="nav-leaf" href="/foldy/ru/docs/evaluate-forecast/">Сравнить прогноз с простым правилом</a> <h2>Интеграция и диагностика</h2><a class="nav-leaf" href="/foldy/ru/docs/layers/">Сервисы и слои</a> <a class="nav-leaf" href="/foldy/ru/docs/reactivity/">Реактивные запросы с Effect Atom</a> <a class="nav-leaf" href="/foldy/ru/docs/adapters/">Свой адаптер</a> <a class="nav-leaf" href="/foldy/ru/docs/troubleshooting/" aria-current="page">Найти причину ошибки запроса</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/side-b/">Курс Side B</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/reference/">Справочник API</a>  </div><div class="nav-group"> <a class="nav-title" href="/foldy/ru/docs/examples/">Примеры</a>  </div> </nav></div> <main id="main" class="guide"> <div class="guide-kicker"> <nav class="crumbs" aria-label="Путь к странице"> <a href="/foldy/ru/docs/">Документация</a> <a href="/foldy/ru/docs/guides/">Руководства</a>  </nav> <div class="guide-tools">  <a type="text/markdown" href="/foldy/ru/docs/troubleshooting.md">Markdown</a> </div> </div> <article class="prose"><h1 id="найти-причину-ошибки-запроса">Найти причину ошибки запроса</h1>
+<p>Начните с тега ошибки. При <a href="/foldy/ru/docs/reference/frame/Frame.InvalidPlan/"><code>Frame.InvalidPlan</code></a> нужно проверить сам запрос. Ошибка <a href="/foldy/ru/docs/reference/frame/Frame.DataViolation/"><code>Frame.DataViolation</code></a> указывает правило, которое нарушили фактические значения. Возможна и ошибка источника до того, как запрос получит первую строку.</p>
+<h2 id="воспроизведите-минимальный-сбой">Воспроизведите минимальный сбой</h2>
+<p>Следующий план проходит <a href="/foldy/ru/docs/reference/frame/Frame.check/"><code>Frame.check</code></a>. На первой же строке возникает ошибка. После <a href="/foldy/ru/docs/start/">подготовки</a> запустите <code>bun failure.ts</code>, чтобы увидеть код правила и другой способ обработки дня без запросов.</p>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#0e1116; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Effect } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "effect"</span></span>
+<span class="line"><span style="color:#A0111F">import</span><span style="color:#0E1116"> { Frame } </span><span style="color:#A0111F">from</span><span style="color:#032563"> "@foldy/frame"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> data</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> Frame<wbr>.</span><span style="color:#622CBC">fromRows</span><span style="color:#0E1116">(<wbr>[{ ok: </span><span style="color:#023B95">0</span><span style="color:#0E1116">, all: </span><span style="color:#023B95">0</span><span style="color:#0E1116"> }])</span></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> strict</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> data<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr>Frame<wbr>.</span><span style="color:#622CBC">select</span><span style="color:#0E1116">(<wbr></span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> (<wbr>{ rate: $<wbr>.ok<wbr>.</span><span style="color:#622CBC">div</span><span style="color:#0E1116">(<wbr>$<wbr>.all) })))</span></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> nullable</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> data<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr>Frame<wbr>.</span><span style="color:#622CBC">select</span><span style="color:#0E1116">(<wbr></span><span style="color:#702C00">$</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> (<wbr>{ rate: Frame<wbr>.</span><span style="color:#622CBC">ratio</span><span style="color:#0E1116">(<wbr>$<wbr>.ok, $<wbr>.all) })))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F">const</span><span style="color:#023B95"> program</span><span style="color:#A0111F"> =</span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">gen</span><span style="color:#0E1116">(<wbr></span><span style="color:#A0111F">function*</span><span style="color:#0E1116"> () {</span></span>
+<span class="line"><span style="color:#A0111F">  yield*</span><span style="color:#0E1116"> Frame<wbr>.</span><span style="color:#622CBC">check</span><span style="color:#0E1116">(<wbr>strict)</span></span>
+<span class="line"><span style="color:#A0111F">  const</span><span style="color:#023B95"> failure</span><span style="color:#A0111F"> =</span><span style="color:#A0111F"> yield*</span><span style="color:#0E1116"> Frame<wbr>.</span><span style="color:#622CBC">collect</span><span style="color:#0E1116">(<wbr>strict)<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr></span></span>
+<span class="line"><span style="color:#0E1116">    Effect<wbr>.</span><span style="color:#622CBC">catchTag</span><span style="color:#0E1116">(<wbr></span><span style="color:#032563">"DataViolation"</span><span style="color:#0E1116">, </span><span style="color:#702C00">e</span><span style="color:#A0111F"> =></span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">succeed</span><span style="color:#0E1116">(<wbr>e<wbr>.rule)),</span></span>
+<span class="line"><span style="color:#0E1116">  )</span></span>
+<span class="line"><span style="color:#A0111F">  return</span><span style="color:#0E1116"> { failure, rows: </span><span style="color:#A0111F">yield*</span><span style="color:#0E1116"> Frame<wbr>.</span><span style="color:#622CBC">collect</span><span style="color:#0E1116">(<wbr>nullable) }</span></span>
+<span class="line"><span style="color:#0E1116">})</span></span>
+<span class="line"><span style="color:#0E1116">console<wbr>.</span><span style="color:#622CBC">log</span><span style="color:#0E1116">(<wbr></span><span style="color:#023B95">JSON</span><span style="color:#0E1116">.</span><span style="color:#622CBC">stringify</span><span style="color:#0E1116">(<wbr></span><span style="color:#A0111F">await</span><span style="color:#0E1116"> Effect<wbr>.</span><span style="color:#622CBC">runPromise</span><span style="color:#0E1116">(<wbr>program<wbr>.</span><span style="color:#622CBC">pipe</span><span style="color:#0E1116">(<wbr>Effect<wbr>.</span><span style="color:#622CBC">provide</span><span style="color:#0E1116">(<wbr>Frame<wbr>.local)))))</span></span></code></pre>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#0e1116; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116">{</span><span style="color:#024C1A">"failure"</span><span style="color:#0E1116">:</span><span style="color:#032563">"division-by-zero"</span><span style="color:#0E1116">,</span><span style="color:#024C1A">"rows"</span><span style="color:#0E1116">:[{</span><span style="color:#024C1A">"rate"</span><span style="color:#0E1116">:</span><span style="color:#023B95">null</span><span style="color:#0E1116">}]}</span></span></code></pre>
+<p>При пустом знаменателе доля успехов неизвестна. Если ноль недопустим по смыслу, оставьте строгое деление и проверьте поставщика данных. Подстановка нулевой доли смешала бы отсутствие запросов с отсутствием успехов.</p>
+<p>Обработайте тег через <code>Effect.catchTag</code> и изучите <code>rule</code>. Предусмотрите ветку для новых правил. В TypeScript у поля тип <code>string</code>. В таблицах собраны коды этой версии.</p>
+<h2 id="ключи-и-идентичность-строк">Ключи и идентичность строк</h2>
+<table class="api-reference">
+<thead>
+<tr>
+<th><code>DataViolation.rule</code></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="duplicate-join-key">
+<td><a href="#duplicate-join-key"><code>duplicate-join-key</code></a></td>
+<td>В <a href="/foldy/ru/docs/reference/frame/Frame.join/"><code>Frame.join</code></a> повторился ключ на стороне с ограничением. Проверьте версии и состав ключа, прежде чем менять кратность.</td>
+</tr>
+<tr id="duplicate-diff-key">
+<td><a href="#duplicate-diff-key"><code>duplicate-diff-key</code></a></td>
+<td>Для <a href="/foldy/ru/docs/reference/frame/Frame.diff/"><code>Frame.diff</code></a> нужна одна строка на ключ в каждом снимке. Уточните ключ или предварительно сверните строки.</td>
+</tr>
+<tr id="missing-diff-key">
+<td><a href="#missing-diff-key"><code>missing-diff-key</code></a></td>
+<td>В ключе сравнения есть пропуск. Исправьте или отклоните неполные идентификаторы до <code>Frame.diff</code>.</td>
+</tr>
+<tr id="missing-index-key">
+<td><a href="#missing-index-key"><code>missing-index-key</code></a></td>
+<td>Для <a href="/foldy/ru/docs/reference/frame/Frame.indexBy/"><code>Frame.indexBy</code></a> не нашлось запрошенного ключа. Проверьте написание, типы значений и режим отсутствующих ключей.</td>
+</tr>
+<tr id="position-out-of-bounds">
+<td><a href="#position-out-of-bounds"><code>position-out-of-bounds</code></a></td>
+<td>Позиция <a href="/foldy/ru/docs/reference/frame/Frame.takeAt/"><code>Frame.takeAt</code></a> вне результата. Проверьте предыдущие фильтры и число строк после сортировки.</td>
+</tr>
+<tr id="unknown-pivot-category">
+<td><a href="#unknown-pivot-category"><code>unknown-pivot-category</code></a></td>
+<td>В <a href="/foldy/ru/docs/reference/frame/Frame.pivot/"><code>Frame.pivot</code></a> встретилась необъявленная категория. Задайте явное соответствие или обновите выходные столбцы.</td>
+</tr>
+<tr id="duplicate-pivot-cell">
+<td><a href="#duplicate-pivot-cell"><code>duplicate-pivot-cell</code></a></td>
+<td>В одну ячейку попало несколько значений. Уточните ключ или агрегируйте их перед <code>Frame.pivot</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="арифметика-и-порядок">Арифметика и порядок</h2>
+<table class="api-reference">
+<thead>
+<tr>
+<th><code>DataViolation.rule</code></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="division-by-zero">
+<td><a href="#division-by-zero"><code>division-by-zero</code></a></td>
+<td>Делитель равен нулю. Используйте <a href="/foldy/ru/docs/reference/frame/Frame.ratio/"><code>Frame.ratio</code></a>, если ожидаете пропуск, либо отклоните наблюдение.</td>
+</tr>
+<tr id="numeric-domain">
+<td><a href="#numeric-domain"><code>numeric-domain</code></a></td>
+<td>Проверьте конечность операндов. Для <a href="/foldy/ru/docs/reference/frame/expr.log/"><code>expr.log</code></a> нужен положительный аргумент, для <a href="/foldy/ru/docs/reference/frame/expr.sqrt/"><code>expr.sqrt</code></a> — неотрицательный. Используйте <a href="/foldy/ru/docs/reference/frame/Frame.ifElse/"><code>Frame.ifElse</code></a>.</td>
+</tr>
+<tr id="numeric-range">
+<td><a href="#numeric-range"><code>numeric-range</code></a></td>
+<td>Численная функция дала неконечное значение. Проверьте порядок величин, единицы и особенно вход <a href="/foldy/ru/docs/reference/frame/expr.exp/"><code>expr.exp</code></a>.</td>
+</tr>
+<tr id="non-numeric-operand">
+<td><a href="#non-numeric-operand"><code>non-numeric-operand</code></a></td>
+<td>В точной арифметике встретился нечисловой операнд. Декодируйте текст с числом на входе.</td>
+</tr>
+<tr id="non-finite-arithmetic-input">
+<td><a href="#non-finite-arithmetic-input"><code>non-finite-arithmetic-input</code></a></td>
+<td>В точную арифметику попала бесконечность или NaN. Убедитесь, что входная схема требует конечных чисел.</td>
+</tr>
+<tr id="incompatible-scalar-types">
+<td><a href="#incompatible-scalar-types"><code>incompatible-scalar-types</code></a></td>
+<td>Рациональное число нельзя упорядочить относительно нечислового значения. Приведите обе стороны к одному числовому типу.</td>
+</tr>
+<tr id="unordered-arithmetic-input">
+<td><a href="#unordered-arithmetic-input"><code>unordered-arithmetic-input</code></a></td>
+<td>При точном сравнении встретилось NaN. Проверьте данные до вычисления условия.</td>
+</tr>
+<tr id="unordered-sort-key">
+<td><a href="#unordered-sort-key"><code>unordered-sort-key</code></a></td>
+<td>Ключ сортировки дал NaN. Проверьте или исправьте выражение перед <a href="/foldy/ru/docs/reference/frame/Frame.orderBy/"><code>Frame.orderBy</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="агрегаты-и-применение-модели">Агрегаты и применение модели</h2>
+<table class="api-reference">
+<thead>
+<tr>
+<th><code>DataViolation.rule</code></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="negative-weight">
+<td><a href="#negative-weight"><code>negative-weight</code></a></td>
+<td>В <a href="/foldy/ru/docs/reference/frame/Frame.weightedMean/"><code>Frame.weightedMean</code></a> встретился отрицательный вес. Проверьте единицы и смысл весов.</td>
+</tr>
+<tr id="non-finite-aggregate-input">
+<td><a href="#non-finite-aggregate-input"><code>non-finite-aggregate-input</code></a></td>
+<td>В агрегат, требующий конечных чисел, попали NaN или бесконечность. Проверьте участвующие ячейки и расчёт признаков.</td>
+</tr>
+<tr id="non-numeric-aggregate-input">
+<td><a href="#non-numeric-aggregate-input"><code>non-numeric-aggregate-input</code></a></td>
+<td>В <a href="/foldy/ru/docs/reference/stats/Stats.histogram/"><code>Stats.histogram</code></a> попало нечисловое значение, отличное от null. Явно нормализуйте необязательные поля.</td>
+</tr>
+<tr id="non-scalar-aggregate-input">
+<td><a href="#non-scalar-aggregate-input"><code>non-scalar-aggregate-input</code></a></td>
+<td>Для <a href="/foldy/ru/docs/reference/frame/Frame.nUnique/"><code>Frame.nUnique</code></a> нужны скалярные значения. Выберите идентификатор внутри объекта.</td>
+</tr>
+<tr id="unordered-aggregate-input">
+<td><a href="#unordered-aggregate-input"><code>unordered-aggregate-input</code></a></td>
+<td>При агрегировании с упорядочением встретилось NaN. Проверьте значения до поиска экстремумов или квантилей.</td>
+</tr>
+<tr id="indeterminate-quantile">
+<td><a href="#indeterminate-quantile"><code>indeterminate-quantile</code></a></td>
+<td>Потребовалась интерполяция от минус до плюс бесконечности. Проверьте наблюдения, прежде чем выбирать правило квантиля.</td>
+</tr>
+<tr id="unsafe-count">
+<td><a href="#unsafe-count"><code>unsafe-count</code></a></td>
+<td>Счётчик превысил <code>Number.MAX_SAFE_INTEGER</code>. Разделите расчёт и объединяйте счётчики в точном представлении.</td>
+</tr>
+<tr id="projection-column-collision">
+<td><a href="#projection-column-collision"><code>projection-column-collision</code></a></td>
+<td>В строке уже есть поле с именем результата модели. Задайте свободное имя в <code>as</code> или имени оси.</td>
+</tr>
+<tr id="finite-projection-binding">
+<td><a href="#finite-projection-binding"><code>finite-projection-binding</code></a></td>
+<td>Признак модели дал пропуск, нечисловое или неконечное значение. Проверьте выражения и данные при применении.</td>
+</tr>
+<tr id="finite-projection-result">
+<td><a href="#finite-projection-result"><code>finite-projection-result</code></a></td>
+<td>Прогноз или координата по оси не конечны. Проверьте масштаб, экспозицию и экстраполяцию.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="выполнение-срок-жизни-и-результат">Выполнение, срок жизни и результат</h2>
+<table class="api-reference">
+<thead>
+<tr>
+<th>Тег</th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Frame.InvalidPlan">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.InvalidPlan/"><code>Frame.InvalidPlan</code></a></td>
+<td>Посмотрите сообщение, параметры, конфликты выходных имён и выражения из чужой области. Попробуйте <code>Frame.check</code>.</td>
+</tr>
+<tr id="Frame.UnsupportedOperation">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.UnsupportedOperation/"><code>Frame.UnsupportedOperation</code></a></td>
+<td>Прочитайте <code>operation</code>. Сверьте источник, шаги плана и итоговую операцию с <a href="/foldy/ru/docs/polars/">возможностями Polars</a>.</td>
+</tr>
+<tr id="Frame.OutputLimitExceeded">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.OutputLimitExceeded/"><code>Frame.OutputLimitExceeded</code></a></td>
+<td>Результат превысил <code>maxRows</code>. Используйте <a href="/foldy/ru/docs/reference/frame/Frame.preview/"><code>Frame.preview</code></a> для первых строк или <a href="/foldy/ru/docs/large-inputs/">обработайте данные по частям</a>.</td>
+</tr>
+<tr id="Frame.ExpiredMaterialization">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.ExpiredMaterialization/"><code>Frame.ExpiredMaterialization</code></a></td>
+<td>Прочитайте зависимый запрос внутри <a href="/foldy/ru/docs/reference/frame/Frame.withMaterialized/"><code>Frame.withMaterialized</code></a>.</td>
+</tr>
+<tr id="Frame.ExportDenied">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.ExportDenied/"><code>Frame.ExportDenied</code></a></td>
+<td>Выбранный исполнитель запрещает запись. Проверьте политику выгрузки приложения.</td>
+</tr>
+<tr id="Frame.TargetExists">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.TargetExists/"><code>Frame.TargetExists</code></a></td>
+<td>Выберите новый путь или явно разрешите замену. Повтор в режиме создания снова приведёт к конфликту.</td>
+</tr>
+<tr id="Frame.ExecutionFailed">
+<td><a href="/foldy/ru/docs/reference/frame/Frame.ExecutionFailed/"><code>Frame.ExecutionFailed</code></a></td>
+<td>Изучите <code>cause</code> в доверенной среде диагностики. Проверьте формат файла и установку исполнителя.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="чтение-кодирование-и-запись">Чтение, кодирование и запись</h2>
+<p>При <code>SchemaError</code> в декодере массива проверьте <a href="/foldy/ru/docs/validate-input/">исходные данные</a>. Для <a href="/foldy/ru/docs/reference/io/SourceError/"><code>SourceError</code></a> изучите <code>file</code>, <code>operation</code> и <code>cause</code>. Для <a href="/foldy/ru/docs/reference/io/RecordError/"><code>RecordError</code></a> смотрите <code>address.record</code> и <code>address.line</code>. Заголовок CSV считается записью 1. Из-за перевода строки внутри кавычек номер логической записи может отличаться от номера физической строки.</p>
+<table class="api-reference">
+<thead>
+<tr>
+<th><a href="/foldy/ru/docs/reference/io/SourceError/#member-operation"><code>SourceError.operation</code></a></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="SourceError.options">
+<td><a href="#SourceError.options"><code>SourceError.options</code></a></td>
+<td>До исправления записей проверьте локальный путь или имя потока, настройки разбора и положительный лимит байтов.</td>
+</tr>
+<tr id="SourceError.open">
+<td><a href="#SourceError.open"><code>SourceError.open</code></a></td>
+<td>Проверьте путь относительно рабочего каталога процесса и право на чтение файла.</td>
+</tr>
+<tr id="SourceError.read">
+<td><a href="#SourceError.read"><code>SourceError.read</code></a></td>
+<td>Посмотрите исходную ошибку файла. Чтение могло прерваться после корректных строк. У потока байтов приложения сохраняются собственные ошибки.</td>
+</tr>
+<tr id="SourceError.close">
+<td><a href="#SourceError.close"><code>SourceError.close</code></a></td>
+<td>Операция есть в типе. При чтении по пути текущий адаптер преобразует ошибки потока в <code>open</code> или <code>read</code>. При сбое финализатора изучите причину завершения Effect.</td>
+</tr>
+</tbody>
+</table>
+<table class="api-reference">
+<thead>
+<tr>
+<th><a href="/foldy/ru/docs/reference/io/RecordError/#member-reason"><code>RecordError.reason</code></a></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RecordError.encoding">
+<td><a href="#RecordError.encoding"><code>RecordError.encoding</code></a></td>
+<td>В записи некорректный UTF-8. Уточните исходную кодировку и преобразуйте байты перед разбором. Номер записи есть в <code>address</code>.</td>
+</tr>
+<tr id="RecordError.syntax">
+<td><a href="#RecordError.syntax"><code>RecordError.syntax</code></a></td>
+<td>Проверьте кавычки в многострочной ячейке CSV или синтаксис JSON в указанной строке. См. <a href="/foldy/ru/docs/csv/#%D0%BD%D0%B0%D0%B9%D0%B4%D0%B8%D1%82%D0%B5-%D0%BE%D1%88%D0%B8%D0%B1%D0%BE%D1%87%D0%BD%D1%83%D1%8E-%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C">пример неверной записи</a>.</td>
+</tr>
+<tr id="RecordError.shape">
+<td><a href="#RecordError.shape"><code>RecordError.shape</code></a></td>
+<td>В CSV сравните число полей и имена после кодирования с заголовком. В JSONL каждая запись должна быть объектом.</td>
+</tr>
+<tr id="RecordError.schema">
+<td><a href="#RecordError.schema"><code>RecordError.schema</code></a></td>
+<td>Посмотрите <code>address</code> и причину в <code>cause</code>. На входе сопоставьте исходные ячейки с <a href="/foldy/ru/docs/csv/#%D0%BF%D1%80%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D1%83%D0%B9%D1%82%D0%B5-%D1%8F%D1%87%D0%B5%D0%B9%D0%BA%D0%B8-%D1%87%D0%B5%D1%80%D0%B5%D0%B7-schema">декодером CSV</a>. На выходе сравните <a href="/foldy/ru/docs/destinations/#%D0%B7%D0%B0%D0%B4%D0%B0%D0%B9%D1%82%D0%B5-%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82">кодировщик</a> с фактической строкой, включая пропуски.</td>
+</tr>
+<tr id="RecordError.size">
+<td><a href="#RecordError.size"><code>RecordError.size</code></a></td>
+<td>Сравните размер одной записи с <code>maxRecordBytes</code>. Из-за пропущенной кавычки несколько строк CSV могут попасть в одну запись.</td>
+</tr>
+</tbody>
+</table>
+<p>При <a href="/foldy/ru/docs/reference/io/WriteError/"><code>WriteError</code></a> проверьте этап в <code>operation</code>. Ошибка очистки возможна уже после публикации. Осмотрите назначение перед повторной попыткой. Подробнее о <a href="/foldy/ru/docs/destinations/">безопасной записи файла</a>.</p>
+<table class="api-reference">
+<thead>
+<tr>
+<th><a href="/foldy/ru/docs/reference/io/WriteError/#member-operation"><code>WriteError.operation</code></a></th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr id="WriteError.stage">
+<td><a href="#WriteError.stage"><code>WriteError.stage</code></a></td>
+<td>Существует ли родительский каталог, может ли процесс создать временный каталог, проверить файл и ограничить права на него.</td>
+</tr>
+<tr id="WriteError.write">
+<td><a href="#WriteError.write"><code>WriteError.write</code></a></td>
+<td>Проверьте запись во временный файл, свободное место и квоту. Ошибка кодирования строки даёт отдельную ошибку <code>RecordError</code>.</td>
+</tr>
+<tr id="WriteError.publish">
+<td><a href="#WriteError.publish"><code>WriteError.publish</code></a></td>
+<td>Проверьте права на каталог и поддержку жёстких ссылок при создании либо переименования при замене. Занятое имя в режиме создания даёт <code>Frame.TargetExists</code>.</td>
+</tr>
+<tr id="WriteError.cleanup">
+<td><a href="#WriteError.cleanup"><code>WriteError.cleanup</code></a></td>
+<td>Сначала проверьте целевой файл. Он мог появиться до того, как процессу не удалось удалить временный каталог.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="статистика-и-прогнозирование">Статистика и прогнозирование</h2>
+<p>Обработайте <a href="/foldy/ru/docs/reference/stats/StatsError/"><code>StatsError</code></a> и выберите ветку по <code>reason</code>. При наличии <code>row</code> номер начинается с единицы. В имени столбца может быть выбранная роль, например <code>value</code>. Перед показом убедитесь, что необязательное поле содержит строку.</p>
+<table class="api-reference">
+<thead>
+<tr>
+<th><a href="/foldy/ru/docs/reference/stats/StatsError/#member-reason"><code>StatsError.reason</code></a></th>
+<th>Первая проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr id="StatsError.InvalidArgument">
+<td><a href="#StatsError.InvalidArgument"><code>StatsError.InvalidArgument</code></a></td>
+<td>Проверьте параметры, включая границы вероятностей, обработку пропусков, лимиты итераций и имена методов.</td>
+</tr>
+<tr id="StatsError.InvalidObservation">
+<td><a href="#StatsError.InvalidObservation"><code>StatsError.InvalidObservation</code></a></td>
+<td>Проверьте выбранное поле, допустимость значения, повторы идентификаторов и пропуски в ряду ключей времени.</td>
+</tr>
+<tr id="StatsError.InsufficientData">
+<td><a href="#StatsError.InsufficientData"><code>StatsError.InsufficientData</code></a></td>
+<td>Посчитайте полные строки в каждой группе или доступные периоды при первом прогнозе.</td>
+</tr>
+<tr id="StatsError.ConstantSample">
+<td><a href="#StatsError.ConstantSample"><code>StatsError.ConstantSample</code></a></td>
+<td>Проверьте разброс после фильтрации, включая разброс внутри групп или разности в парах.</td>
+</tr>
+<tr id="StatsError.SingularDesign">
+<td><a href="#StatsError.SingularDesign"><code>StatsError.SingularDesign</code></a></td>
+<td>Ищите избыточные признаки, одинаковые столбцы, второй свободный член или зависимые ограничения.</td>
+</tr>
+<tr id="StatsError.NoConvergence">
+<td><a href="#StatsError.NoConvergence"><code>StatsError.NoConvergence</code></a></td>
+<td>Проверьте разделимость, масштаб и выбор модели до увеличения числа итераций.</td>
+</tr>
+<tr id="StatsError.NumericRange">
+<td><a href="#StatsError.NumericRange"><code>StatsError.NumericRange</code></a></td>
+<td>Проверьте крайние значения, единицы и представимость шага будущих ключей времени.</td>
+</tr>
+<tr id="StatsError.SelectorFailed">
+<td><a href="#StatsError.SelectorFailed"><code>StatsError.SelectorFailed</code></a></td>
+<td>Посмотрите исходную причину и функцию выбора указанного поля.</td>
+</tr>
+</tbody>
+</table>
+<p>При чтении сохранённой модели также возможна ошибка схемы. Сверьте идентификатор, версию и привязки с кодом, который создал снимок. Подробнее о <a href="/foldy/ru/docs/statistical-models/">жизненном цикле модели</a>.</p>
+<p>Если программа не запускается, разберите <a href="/foldy/ru/docs/type-inference/">вывод типов</a> для отсутствующих полей и несовместимых перегрузок или <a href="/foldy/ru/docs/effect-and-errors/">требования Effect</a> для недостающих сервисов.</p><nav class="used" aria-label="API в коде"><h2>API в коде</h2><a href="/foldy/ru/docs/reference/frame/Frame.fromRows/">Frame.fromRows</a><a href="/foldy/ru/docs/reference/frame/Frame.select/">Frame.select</a><a href="/foldy/ru/docs/reference/frame/expr.div/">expr.div</a><a href="/foldy/ru/docs/reference/frame/Frame.ratio/">Frame.ratio</a><a href="/foldy/ru/docs/reference/frame/Frame.check/">Frame.check</a><a href="/foldy/ru/docs/reference/frame/Frame.collect/">Frame.collect</a><a href="/foldy/ru/docs/reference/frame/Frame.local/">Frame.local</a></nav></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/ru/troubleshooting.md"> Исходник на GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Навигация по главам"> <a rel="prev" href="/foldy/ru/docs/adapters/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Назад</span>Свой адаптер</a> <a rel="next" href="/foldy/ru/docs/"><span>Дальше<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Документация</a> </nav> </main> <aside class="margin" aria-label="Навигация по странице"> <nav aria-label="На странице" data-toc> <h2>На странице</h2> <a href="#воспроизведите-минимальный-сбой" data-translation="reproduce-the-smallest-failure">Воспроизведите минимальный сбой</a><a href="#ключи-и-идентичность-строк" data-translation="keys-and-row-identity">Ключи и идентичность строк</a><a href="#арифметика-и-порядок" data-translation="arithmetic-and-ordering">Арифметика и порядок</a><a href="#агрегаты-и-применение-модели" data-translation="reductions-and-model-outputs">Агрегаты и применение модели</a><a href="#выполнение-срок-жизни-и-результат" data-translation="execution-scope-and-output">Выполнение, срок жизни и результат</a><a href="#чтение-кодирование-и-запись" data-translation="input-encoding-and-publication">Чтение, кодирование и запись</a><a href="#статистика-и-прогнозирование" data-translation="statistics-and-forecasting">Статистика и прогнозирование</a> </nav> <nav class="used" aria-label="API в коде"><h2>API в коде</h2><a href="/foldy/ru/docs/reference/frame/Frame.fromRows/">Frame.fromRows</a><a href="/foldy/ru/docs/reference/frame/Frame.select/">Frame.select</a><a href="/foldy/ru/docs/reference/frame/expr.div/">expr.div</a><a href="/foldy/ru/docs/reference/frame/Frame.ratio/">Frame.ratio</a><a href="/foldy/ru/docs/reference/frame/Frame.check/">Frame.check</a><a href="/foldy/ru/docs/reference/frame/Frame.collect/">Frame.collect</a><a href="/foldy/ru/docs/reference/frame/Frame.local/">Frame.local</a></nav> </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>На базе <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Шрифты</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Сообщить об ошибке <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>

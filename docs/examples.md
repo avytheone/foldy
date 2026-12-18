@@ -1,0 +1,363 @@
+# Examples
+
+Find a runnable TypeScript program by package, method or question.
+
+[Set up the workspace](/foldy/docs/start.md)
+
+## Programs from the guides
+
+- [Read a CSV file](/foldy/docs/csv.md) — Open a file
+- [Read a CSV file](/foldy/docs/csv.md) — Convert cells with Schema
+- [Read a CSV file](/foldy/docs/csv.md) — Read and write missing numbers
+- [Read a CSV file](/foldy/docs/csv.md) — Check the error address
+- [Read JSON Lines](/foldy/docs/io.md) — Decode a record
+- [Validate an external batch](/foldy/docs/validate-input.md) — Keep the payload unknown until it passes
+- [Handle missing values](/foldy/docs/missing-values.md) — Measure the effect of filling gaps
+- [Filter rows and compute a column](/foldy/docs/transform-rows.md) — Build the export in stages
+- [Group requests and calculate a rate](/foldy/docs/group-report.md) — Keep two counts
+- [Join two tables without multiplying rows](/foldy/docs/join-tables.md) — Declare the lookup constraint
+- [Turn two CSV files into a JSONL report](/foldy/docs/csv-report.md) — Run the job
+- [Compare two snapshots](/foldy/docs/compare-snapshots.md) — Separate identity from content
+- [Reuse a typed transformation](/foldy/docs/reuse-transform.md) — Give the transformation its own output
+- [Reuse a typed transformation](/foldy/docs/reuse-transform.md) — Keep the caller’s columns
+- [Process a large input incrementally](/foldy/docs/large-inputs.md) — Keep the consumer small
+- [Write CSV and JSONL](/foldy/docs/destinations.md) — Write into an Effect sink
+- [Write CSV and JSONL](/foldy/docs/destinations.md) — Publish a file
+- [Plan a Parquet query](/foldy/docs/parquet.md) — Select trusted columns
+- [Plan a Parquet query](/foldy/docs/parquet.md) — Convert a small CSV to Parquet
+- [Polars and Parquet](/foldy/docs/polars.md) — Run a real archive query
+- [Describe a sample with missing readings](/foldy/docs/describe-sample.md) — Read the sample size first
+- [Fit, save and load a model](/foldy/docs/fit-and-save.md) — Put a file between training and scoring
+- [Evaluate a forecast against a baseline](/foldy/docs/evaluate-forecast.md) — Keep the test periods identical
+- [Evaluate a forecast against a baseline](/foldy/docs/evaluate-forecast.md) — Diagnose a missing day
+- [Services and layers](/foldy/docs/layers.md) — Start with the service you need
+- [Reactive queries with Effect Atom](/foldy/docs/reactivity.md) — Turn a parameter into a dependency
+- [Reactive queries with Effect Atom](/foldy/docs/reactivity.md) — Refresh after a successful write
+- [Writing an adapter](/foldy/docs/adapters.md) — Decorate an executor
+- [Diagnose a failed query](/foldy/docs/troubleshooting.md) — Reproduce the smallest failure
+
+## Single-file programs with expected output
+
+- [Frame](/foldy/docs/reference/frame/Frame.md) — The type Frame<A, E, R> describes a lazy query. The value Frame groups the functions that build, inspect and execute it. · [`Frame.Row`](/foldy/docs/reference/frame/Frame.Row.md) · [`Frame.local`](/foldy/docs/reference/frame/Frame.local.md)
+- [Frame.fromRows](/foldy/docs/reference/frame/Frame.fromRows.md) — Build a lazy frame from an array. Pass a row schema to decode the array on each read.
+- [Frame.vary](/foldy/docs/reference/frame/Frame.vary.md) — Create a local scenario table by replacing one lens focus with each supplied value. Every replacement starts from the original record.
+- [Frame.Filter](/foldy/docs/reference/frame/Frame.Filter.md) — Return a class naming a reusable predicate on decoded columns. The name appears in the plan.
+- [Frame.where](/foldy/docs/reference/frame/Frame.where.md) — Keep only rows for which a predicate evaluates to true. The row type stays the same.
+- [Frame.select](/foldy/docs/reference/frame/Frame.select.md) — Define the entire output row with a projection, a list of field optics or a reusable selection.
+- [Frame.derive](/foldy/docs/reference/frame/Frame.derive.md) — Add or replace columns while keeping every input row and all other fields.
+- [Frame.update](/foldy/docs/reference/frame/Frame.update.md) — Update exactly one field on matching rows. Use a field predicate or a condition paired with one field.
+- [Frame.requireValues](/foldy/docs/reference/frame/Frame.requireValues.md) — Keep rows with a known value in every listed field. The selected fields become required and non-nullable.
+- [Frame.orderBy](/foldy/docs/reference/frame/Frame.orderBy.md) — Sort rows by one or more expressions in priority order. Add a unique final key before positional access. · [`Frame.SortKey`](/foldy/docs/reference/frame/Frame.SortKey.md)
+- [Frame.limit](/foldy/docs/reference/frame/Frame.limit.md) — Restrict the input of all following steps to at most the first n rows. The result remains a lazy frame.
+- [Frame.slice](/foldy/docs/reference/frame/Frame.slice.md) — Keep rows from start up to, but excluding, end. Offsets start at zero and negative bounds count from the end.
+- [Frame.takeAt](/foldy/docs/reference/frame/Frame.takeAt.md) — Request zero-based positions in any order. Repeated positions repeat rows. A negative position counts from the end.
+- [Frame.indexBy](/foldy/docs/reference/frame/Frame.indexBy.md) — Build a label lookup. Pass .loc(labels) to the pipeline to retain every match in label order.
+- [Frame.distinct](/foldy/docs/reference/frame/Frame.distinct.md) — Return one copy of each unique row or project unique combinations of the specified fields.
+- [Frame.dropDuplicates](/foldy/docs/reference/frame/Frame.dropDuplicates.md) — Keep entire rows by a nonempty key list by. The default keeps the first row for each key in the current order.
+- [Frame.window](/foldy/docs/reference/frame/Frame.window.md) — Add a value from the preceding row or the maximum in a partition. The original rows stay in place.
+- [Frame.join](/foldy/docs/reference/frame/Frame.join.md) — Match rows on shared columns. Specify which keys must be unique so an unexpected duplicate cannot multiply your totals. · [`Frame.JoinCardinality`](/foldy/docs/reference/frame/Frame.JoinCardinality.md)
+- [Frame.concat](/foldy/docs/reference/frame/Frame.concat.md) — Append one or more compatible frames in argument order, keeping repeated rows. Pass all frames to one call.
+- [Frame.diff](/foldy/docs/reference/frame/Frame.diff.md) — Compare two versions using a stable key. Emit additions, removals and changes to the chosen fields. Omit unchanged records.
+- [Frame.pivot](/foldy/docs/reference/frame/Frame.pivot.md) — Turn the declared string categories into columns. Keep one row per observed index, filling only absent cells.
+- [Frame.unpivot](/foldy/docs/reference/frame/Frame.unpivot.md) — Turn selected columns into name and value pairs in the supplied order, retaining the other fields.
+- [Frame.literal](/foldy/docs/reference/frame/Frame.literal.md) — Use a scalar constant where a projection expects an expression. Its literal type is preserved.
+- [Frame.ifElse](/foldy/docs/reference/frame/Frame.ifElse.md) — Choose the first branch when the predicate is true. Both false and missing conditions take the fallback.
+- [Frame.ratio](/foldy/docs/reference/frame/Frame.ratio.md) — Compute a ratio with an explicit null result when the denominator is zero or either value is missing.
+- [Frame.withArithmetic](/foldy/docs/reference/frame/Frame.withArithmetic.md) — Use exact rational intermediates for local arithmetic on finite binary64 inputs. The setting applies to the whole resulting plan.
+- [expr.eq](/foldy/docs/reference/frame/expr.eq.md) — Test equality without converting between strings, numbers, booleans and bigints.
+- [expr.isIn](/foldy/docs/reference/frame/expr.isIn.md) — Test membership in a fixed list of scalar values. The plan copies the list when you build the expression.
+- [expr.fillNull](/foldy/docs/reference/frame/expr.fillNull.md) — Substitute a compatible literal or expression for a missing value. Zero, false and empty strings survive.
+- [expr.gt](/foldy/docs/reference/frame/expr.gt.md) — Select values strictly above a threshold. Equality is false.
+- [expr.gte](/foldy/docs/reference/frame/expr.gte.md) — Test a lower bound including its endpoint.
+- [expr.lt](/foldy/docs/reference/frame/expr.lt.md) — Test an upper bound excluding its endpoint.
+- [expr.lte](/foldy/docs/reference/frame/expr.lte.md) — Test whether a value is less than or equal to the argument.
+- [expr.and](/foldy/docs/reference/frame/expr.and.md) — Combine predicates. False on either side decides the result. Two true answers give true. Every remaining case is null.
+- [expr.or](/foldy/docs/reference/frame/expr.or.md) — Accept either predicate. True on either side decides the result. Two false answers give false. Every remaining case is null.
+- [expr.isNull](/foldy/docs/reference/frame/expr.isNull.md) — Return true for null, undefined or an absent property. Zero, false, an empty string and NaN are present.
+- [expr.isNotNull](/foldy/docs/reference/frame/expr.isNotNull.md) — Return a definite boolean, false for null, undefined or an absent property.
+- [expr.add](/foldy/docs/reference/frame/expr.add.md) — Add a number to the current expression.
+- [expr.sub](/foldy/docs/reference/frame/expr.sub.md) — Subtract the argument from the current expression. For the reverse order use Frame.literal(3).sub($.x).
+- [expr.mul](/foldy/docs/reference/frame/expr.mul.md) — Multiply two numeric values in one row or summary.
+- [expr.div](/foldy/docs/reference/frame/expr.div.md) — Divide by the argument. Use this operation when a zero divisor indicates bad data.
+- [expr.toFloat64](/foldy/docs/reference/frame/expr.toFloat64.md) — Round the current numeric expression to binary64 before further operations. Keeps undefined and null distinct locally.
+- [expr.exp](/foldy/docs/reference/frame/expr.exp.md) — Compute e raised to the given power. A large positive value can overflow.
+- [expr.log](/foldy/docs/reference/frame/expr.log.md) — Take the natural logarithm of a positive number. The example explicitly maps nonpositive values to null.
+- [expr.sqrt](/foldy/docs/reference/frame/expr.sqrt.md) — Compute the nonnegative square root. Zero is allowed.
+- [expr.asString](/foldy/docs/reference/frame/expr.asString.md) — Convert a scalar to text. A missing value stays null.
+- [expr.asc](/foldy/docs/reference/frame/expr.asc.md) — Create an ascending sort key. Smaller values come first.
+- [expr.desc](/foldy/docs/reference/frame/expr.desc.md) — Create a descending sort key. Larger values come first.
+- [Frame.groupBy](/foldy/docs/reference/frame/Frame.groupBy.md) — Choose what identifies a group. Follow the keys with a summary to get one row per observed combination.
+- [Frame.summarize](/foldy/docs/reference/frame/Frame.summarize.md) — Reduce a table to one row, or compute one row for each group. Each output field is a group expression.
+- [Frame.count](/foldy/docs/reference/frame/Frame.count.md) — Count every row, including those with no known values. A global count of an empty table is zero.
+- [Frame.countWhere](/foldy/docs/reference/frame/Frame.countWhere.md) — Count true predicate results in each group. False and missing results contribute zero.
+- [Frame.nUnique](/foldy/docs/reference/frame/Frame.nUnique.md) — Count distinct scalar values in a group. By default null, undefined and absent fields are skipped.
+- [Frame.share](/foldy/docs/reference/frame/Frame.share.md) — Divide the number of true answers by the number of known answers. The result is a fraction between zero and one.
+- [Frame.sum](/foldy/docs/reference/frame/Frame.sum.md) — Add the known numbers in the group. Retain the distinction between no observations and a total of zero.
+- [Frame.mean](/foldy/docs/reference/frame/Frame.mean.md) — Compute the arithmetic mean. Each known observation has the same weight.
+- [Frame.variance](/foldy/docs/reference/frame/Frame.variance.md) — Measure spread by the sum of squared deviations from the mean divided by the available degrees of freedom. The units are squared.
+- [Frame.stdDev](/foldy/docs/reference/frame/Frame.stdDev.md) — Return the square root of the variance, in the same units as the input.
+- [Frame.covariance](/foldy/docs/reference/frame/Frame.covariance.md) — Measure joint variation by averaging products of centered observations with the chosen degrees of freedom.
+- [Frame.correlation](/foldy/docs/reference/frame/Frame.correlation.md) — Compute Pearson’s correlation coefficient over complete pairs. For a test or a rank correlation use Stats.correlation.
+- [Frame.min](/foldy/docs/reference/frame/Frame.min.md) — Keep the least known value in the group.
+- [Frame.max](/foldy/docs/reference/frame/Frame.max.md) — Keep the greatest known value. To repeat it beside each input row, use a whole-partition window.
+- [Frame.weightedMean](/foldy/docs/reference/frame/Frame.weightedMean.md) — Compute the sum of value times weight divided by the total participating weight.
+- [Frame.series](/foldy/docs/reference/frame/Frame.series.md) — Extract a lazy series from a field optic or row expression. The series carries the frame’s source errors and services.
+- [Frame.quantile](/foldy/docs/reference/frame/Frame.quantile.md) — Estimate a quantile within a summary or execute one scalar query on a series. Choose the rank convention explicitly. · [`Frame.QuantileOptions`](/foldy/docs/reference/frame/Frame.QuantileOptions.md) · [`Frame.fromValues`](/foldy/docs/reference/frame/Frame.fromValues.md) · [`Frame.Series`](/foldy/docs/reference/frame/Frame.Series-type.md)
+- [Frame.field](/foldy/docs/reference/frame/Frame.field.md) — Focus on one column before choosing a data source. Use the same field to read records, build expressions or select columns. · [`Frame.Field`](/foldy/docs/reference/frame/Frame.Field-type.md) · [`field.read`](/foldy/docs/reference/frame/field.read.md)
+- [field.name](/foldy/docs/reference/frame/field.name.md) — The literal key of a field optic. Pass it to operations taking names, especially when extracting reusable keys. · [`field.lens`](/foldy/docs/reference/frame/field.lens.md)
+- [field.over](/foldy/docs/reference/frame/field.over.md) — Build an unconditional single-column update for Frame.derive. The rest of the input row survives. · [`Frame.FieldUpdate`](/foldy/docs/reference/frame/Frame.FieldUpdate.md)
+- [field.when](/foldy/docs/reference/frame/field.when.md) — Describe a predicate on the field. The returned function can filter rows or select cells for an update. · [`Frame.FieldSelection`](/foldy/docs/reference/frame/Frame.FieldSelection.md)
+- [selection.over](/foldy/docs/reference/frame/selection.over.md) — Build a conditional update for the same field that supplied the predicate.
+- [Frame.explain](/foldy/docs/reference/frame/Frame.explain.md) — Inspect the logical plan synchronously. No source, decoder, layer or executor is opened. · [`Frame.PlanView`](/foldy/docs/reference/frame/Frame.PlanView.md) · [`Frame.PlanNodeView`](/foldy/docs/reference/frame/Frame.PlanNodeView.md)
+- [Frame.check](/foldy/docs/reference/frame/Frame.check.md) — Ask the selected executor whether it can prepare this plan. No rows are read and no source service is needed.
+- [Frame.collect](/foldy/docs/reference/frame/Frame.collect.md) — Describe an Effect that reads the entire result into a readonly array. Set maxRows to reject an unexpectedly large result. · [`Frame.CollectOptions`](/foldy/docs/reference/frame/Frame.CollectOptions.md) · [`Frame.OutputLimitExceeded`](/foldy/docs/reference/frame/Frame.OutputLimitExceeded.md)
+- [Frame.preview](/foldy/docs/reference/frame/Frame.preview.md) — Read up to the requested number of rows into a readonly array. Longer results are truncated without an overflow error. · [`Frame.PreviewOptions`](/foldy/docs/reference/frame/Frame.PreviewOptions.md)
+- [Frame.stream](/foldy/docs/reference/frame/Frame.stream.md) — Expose the result as an Effect Stream. Subscribe to acquire resources and start reading. · [`Frame.fromStream`](/foldy/docs/reference/frame/Frame.fromStream.md)
+- [Frame.run](/foldy/docs/reference/frame/Frame.run.md) — Consume the row stream using an Effect sink. The sink determines the success value and may stop early.
+- [Frame.write](/foldy/docs/reference/frame/Frame.write.md) — Ask the executor to export the plan directly to a native target. No row array crosses into JavaScript. · [`Frame.TargetExists`](/foldy/docs/reference/frame/Frame.TargetExists.md) · [`Parquet.target`](/foldy/docs/reference/io/Parquet.target.md) · [`Polars.layer`](/foldy/docs/reference/polars/Polars.layer.md)
+- [Frame.fileTarget](/foldy/docs/reference/frame/Frame.fileTarget.md) — Build a frozen file target with a format name, path and publication mode. For Parquet use the specialized Parquet.target. · [`Frame.Target`](/foldy/docs/reference/frame/Frame.Target.md)
+- [Frame.materialize](/foldy/docs/reference/frame/Frame.materialize.md) — Read once into a snapshot owned by the caller’s Effect scope. Finish dependent reads before that scope closes.
+- [Frame.withMaterialized](/foldy/docs/reference/frame/Frame.withMaterialized.md) — Read a plan once, use the same snapshot in several calculations and release it when the callback’s Effect finishes. · [`Frame.Materialized`](/foldy/docs/reference/frame/Frame.Materialized.md) · [`Frame.fromEffect`](/foldy/docs/reference/frame/Frame.fromEffect.md)
+- [Frame.Executor](/foldy/docs/reference/frame/Frame.Executor.md) — Effect service key used when a frame is checked or executed. Supply a layer at the application boundary. · [`Frame.ExecutorService`](/foldy/docs/reference/frame/Frame.ExecutorService.md) · [`Frame.Executor.of`](/foldy/docs/reference/frame/Frame.Executor.of.md)
+- [Frame.Executor.make](/foldy/docs/reference/frame/Frame.Executor.make.md) — Build an executor from required check and execute methods. Omitted stream, write, materialize and quantile fail with Frame.UnsupportedOperation when requested. · [`Frame.ExportDenied`](/foldy/docs/reference/frame/Frame.ExportDenied.md)
+- [Frame.DataViolation](/foldy/docs/reference/frame/Frame.DataViolation.md) — The data violates a rule during execution. Check rule for the failed invariant and message for context. · [`Frame.Failure`](/foldy/docs/reference/frame/Frame.Failure.md)
+- [Frame.ExecutionFailed](/foldy/docs/reference/frame/Frame.ExecutionFailed.md) — A backend or driver failed. Inspect the original cause in a trusted diagnostic context.
+- [Frame.ExpiredMaterialization](/foldy/docs/reference/frame/Frame.ExpiredMaterialization.md) — A read tried to open a snapshot after the owning scope closed. It has no additional payload.
+- [Frame.InvalidPlan](/foldy/docs/reference/frame/Frame.InvalidPlan.md) — The query or its options are invalid. Inspect message and repair the plan before retrying.
+- [Frame.UnsupportedOperation](/foldy/docs/reference/frame/Frame.UnsupportedOperation.md) — The selected executor has no implementation for operation. Foldy does not switch automatically.
+- [Frame.DiffRow](/foldy/docs/reference/frame/Frame.DiffRow.md) — A discriminated union for one changed key. Check kind before reading the matching version.
+- [Frame.Error](/foldy/docs/reference/frame/Frame.Error.md) — Extract source failures from a frame type. Frame.Error<typeof plan> can be never even when executing the plan can fail. · [`Frame.Services`](/foldy/docs/reference/frame/Frame.Services.md)
+- [Frame.Expr](/foldy/docs/reference/frame/Frame.Expr.md) — An expression representing a value A in phase P. The phase defaults to "row". Aggregates use "group". · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md)
+- [Frame.Grouped](/foldy/docs/reference/frame/Frame.Grouped.md) — The intermediate type between grouping and summarizing. A is the original row, K the inferred group key object, E and R the source requirements for errors and services.
+- [Frame.Transform](/foldy/docs/reference/frame/Frame.Transform.md) — A reusable transformation from row type A to B. Both source parameters stay generic so the same function works with different errors and services.
+- [Frame.VarianceOptions](/foldy/docs/reference/frame/Frame.VarianceOptions.md) — Choose the denominator of variance, standard deviation or covariance.
+- [Selection](/foldy/docs/reference/frame/selection/Selection.md) — Build reusable row and column selections. The same name also describes the pair of row rule and fixed field list in TypeScript. · [`Selection.withOptics`](/foldy/docs/reference/frame/selection/Selection.withOptics.md) · [`Selection.where`](/foldy/docs/reference/frame/selection/Selection.where.md) · [`condition.select`](/foldy/docs/reference/frame/selection/condition.select.md)
+- [Selection.slice](/foldy/docs/reference/frame/selection/Selection.slice.md) — Describe a range and then pick its fields. The start is included, the end is excluded and defaults to the end of the input.
+- [Selection.takeAt](/foldy/docs/reference/frame/selection/Selection.takeAt.md) — Capture a list of positions, then choose the fields to read. Repeated and negative positions work as in Frame.takeAt.
+- [PositionSelection](/foldy/docs/reference/frame/selection/PositionSelection.md) — A position request waiting for field optics. Call .select and apply with Frame.select. Positions refer to the current input order.
+- [WithOptics](/foldy/docs/reference/frame/selection/WithOptics.md) — The struct type returned by Selection.withOptics. Schema decoding and checks are retained. The added optic lookup infers a field from a literal name or key selector. · [`Condition`](/foldy/docs/reference/frame/selection/Condition.md) · [`SelectFields`](/foldy/docs/reference/frame/selection/SelectFields.md) · [`Matching`](/foldy/docs/reference/frame/selection/Matching.md)
+- [Source.csv](/foldy/docs/reference/io/Source.csv.md) — Parse UTF-8 CSV and decode each data record into a typed row. Supply one row schema. Cells reach the decoder as strings. · [`Source`](/foldy/docs/reference/io/Source.md) · [`CsvOptions`](/foldy/docs/reference/io/CsvOptions.md) · [`ByteSource`](/foldy/docs/reference/io/ByteSource.md)
+- [Source.jsonl](/foldy/docs/reference/io/Source.jsonl.md) — Read one UTF-8 JSON object per line. Supply a decoder for a single object. Each execution opens the source again. · [`JsonlOptions`](/foldy/docs/reference/io/JsonlOptions.md)
+- [isLocalFilePath](/foldy/docs/reference/io/isLocalFilePath.md) — Test path syntax synchronously. A valid path is a nonempty well-formed string without NUL or a leading URI scheme followed by ://.
+- [Destination.jsonl](/foldy/docs/reference/io/Destination.jsonl.md) — Write one compact JSON object followed by LF for each input row. Empty input contributes no records. · [`JsonlDestinationOptions`](/foldy/docs/reference/io/JsonlDestinationOptions.md)
+- [Destination.csv](/foldy/docs/reference/io/Destination.csv.md) — Build an Effect sink that writes a header and one UTF-8 CSV record per input row. An empty table still writes the header. · [`Destination`](/foldy/docs/reference/io/Destination.md) · [`ByteDestination`](/foldy/docs/reference/io/ByteDestination.md) · [`CsvDestinationOptions`](/foldy/docs/reference/io/CsvDestinationOptions.md)
+- [FileWriter](/foldy/docs/reference/io/FileWriter.md) — Effect service for publishing a staged file. Request it from @foldy/io or @foldy/io/files. · [`FileWriterService`](/foldy/docs/reference/io/FileWriterService.md) · [`StagedFile`](/foldy/docs/reference/io/StagedFile.md)
+- [FileWriter.layer](/foldy/docs/reference/io/FileWriter.layer.md) — Build the standard file publication service from Effect’s FileSystem and Path. For Bun and Node.js, NodeFiles.layerWriter wires both dependencies.
+- [FileWriter.sink](/foldy/docs/reference/io/FileWriter.sink.md) — Consume a byte stream into a staged file, close it and publish it. Provide FileWriter. The sink returns void. · [`FileTarget`](/foldy/docs/reference/io/FileTarget.md) · [`NodeFiles.layerWriter`](/foldy/docs/reference/io/node/NodeFiles.layerWriter.md)
+- [FileWriter.make](/foldy/docs/reference/io/FileWriter.make.md) — An Effect that obtains FileSystem and Path and constructs the standard writer. Use yield FileWriter.make without parentheses. Actual file work starts with publish. · [`FileWriter.of`](/foldy/docs/reference/io/FileWriter.of.md)
+- [Parquet.scan](/foldy/docs/reference/io/Parquet.scan.md) — Build a lazy plan for trusted columns of one local Parquet file. Specify the row type explicitly. · [`Parquet`](/foldy/docs/reference/io/Parquet.md) · [`Polars`](/foldy/docs/reference/polars/Polars.md) · [`Polars.layerReadOnly`](/foldy/docs/reference/polars/Polars.layerReadOnly.md)
+- [RecordError](/foldy/docs/reference/io/RecordError.md) — A single input or output record failed. Inspect address and reason first. The original cause may contain record data. · [`RecordAddress`](/foldy/docs/reference/io/RecordAddress.md)
+- [SourceError](/foldy/docs/reference/io/SourceError.md) — An option or file access failure. Match on operation and inspect file and the underlying cause.
+- [WriteError](/foldy/docs/reference/io/WriteError.md) — A filesystem failure while staging, writing, publishing or cleaning up. Inspect file, operation and cause. · [`FileError`](/foldy/docs/reference/io/FileError.md)
+- [parquetKind](/foldy/docs/reference/io/files/parquetKind.md) — The literal source kind attached to a Parquet scan. Match it on an External plan node when implementing an executor.
+- [NodeFiles.layer](/foldy/docs/reference/io/node/NodeFiles.layer.md) — Provide FileSystem and FileWriter together, using the same file system. Use this layer for conversions that read and write paths in one Effect. · [`NodeFiles`](/foldy/docs/reference/io/node/NodeFiles.md)
+- [NodeFiles.layerFileSystem](/foldy/docs/reference/io/node/NodeFiles.layerFileSystem.md) — Supply Effect’s FileSystem for path-based input. Merge with Frame.local to read CSV and JSON Lines. The layer does not supply FileWriter.
+- [Polars.layerWithoutDependencies](/foldy/docs/reference/polars/Polars.layerWithoutDependencies.md) — Supply your own FileWriter to the Polars layer. The writer is a required dependency when the layer is built, even for a read.
+- [Stats](/foldy/docs/reference/stats/Stats.md) — Functions for analyzing a frame, testing hypotheses and fitting statistical models. Begin with the measurement and the unit of observation. · [`Stats.Engine`](/foldy/docs/reference/stats/Stats.Engine.md) · [`Column`](/foldy/docs/reference/stats/Column.md) · [`Statistic`](/foldy/docs/reference/stats/Statistic.md)
+- [Stats.describe](/foldy/docs/reference/stats/Stats.describe.md) — Describe one numeric measurement with location, spread and shape statistics. Read n and dropped before comparing two summaries. · [`Description`](/foldy/docs/reference/stats/Description.md) · [`DescribeOptions`](/foldy/docs/reference/stats/DescribeOptions.md)
+- [Stats.empirical](/foldy/docs/reference/stats/Stats.empirical.md) — Keep a sorted sample for repeated probability and observed-quantile queries without choosing a parametric family. · [`EmpiricalDistribution`](/foldy/docs/reference/stats/EmpiricalDistribution.md)
+- [Stats.fitDistribution](/foldy/docs/reference/stats/Stats.fitDistribution.md) — Estimate a distribution’s parameters by maximum likelihood and return a ready-to-query law. Keep family literal to infer the parameter names. · [`DistributionFit`](/foldy/docs/reference/stats/DistributionFit.md) · [`FitDistributionOptions`](/foldy/docs/reference/stats/FitDistributionOptions.md) · [`FitFamily`](/foldy/docs/reference/stats/FitFamily.md)
+- [Stats.histogram](/foldy/docs/reference/stats/Stats.histogram.md) — Build a group expression for frequency counts. Pass a numeric expression inside Frame.summarize. With an optic, pass field.read($). · [`HistogramOptions`](/foldy/docs/reference/stats/HistogramOptions.md)
+- [Stats.bootstrapMean](/foldy/docs/reference/stats/Stats.bootstrapMean.md) — Resample whole clusters to estimate a percentile interval for a row-weighted mean. If one device sends ten readings, its ten readings travel together on every draw. · [`FrameBootstrapMeanResult`](/foldy/docs/reference/stats/FrameBootstrapMeanResult.md) · [`FrameBootstrapMeanOptions`](/foldy/docs/reference/stats/FrameBootstrapMeanOptions.md) · [`Category`](/foldy/docs/reference/stats/Category.md)
+- [Stats.correlation](/foldy/docs/reference/stats/Stats.correlation.md) — Estimate the strength of association of x and y and test against zero. Each row supplies a pair. · [`Correlation`](/foldy/docs/reference/stats/Correlation.md) · [`CorrelationOptions`](/foldy/docs/reference/stats/CorrelationOptions.md) · [`CorrelationMethod`](/foldy/docs/reference/stats/CorrelationMethod.md)
+- [Stats.correlationMatrix](/foldy/docs/reference/stats/Stats.correlationMatrix.md) — Compute every pairwise coefficient on one shared sample. Select named measures in columns. Literal names become the keys on both axes. · [`Matrix`](/foldy/docs/reference/stats/Matrix.md) · [`CorrelationMatrixOptions`](/foldy/docs/reference/stats/CorrelationMatrixOptions.md)
+- [Stats.covarianceMatrix](/foldy/docs/reference/stats/Stats.covarianceMatrix.md) — Compute a covariance matrix in the original measurement units. The diagonal contains the variances. · [`CovarianceMatrixOptions`](/foldy/docs/reference/stats/CovarianceMatrixOptions.md) · [`NumericColumns`](/foldy/docs/reference/stats/NumericColumns.md)
+- [Stats.autocorrelation](/foldy/docs/reference/stats/Stats.autocorrelation.md) — Sort numeric time keys and compute autocorrelation, partial autocorrelation and a cumulative Ljung–Box diagnostic for each lag. · [`Autocorrelation`](/foldy/docs/reference/stats/Autocorrelation.md) · [`AutocorrelationOptions`](/foldy/docs/reference/stats/AutocorrelationOptions.md) · [`LagDiagnostic`](/foldy/docs/reference/stats/LagDiagnostic.md)
+- [Stats.tTest](/foldy/docs/reference/stats/Stats.tTest.md) — Compare the mean of one numeric value with a specified baseline. Use at least two independent complete observations. The estimate is the observed mean. · [`TTestResult`](/foldy/docs/reference/stats/TTestResult.md) · [`TTestOptions`](/foldy/docs/reference/stats/TTestOptions.md)
+- [Stats.pairedTTest](/foldy/docs/reference/stats/Stats.pairedTTest.md) — Test the mean within-row difference x - y. Put both measurements for the same unit on a single row. Two complete pairs are the minimum.
+- [Stats.independentTTest](/foldy/docs/reference/stats/Stats.independentTTest.md) — Compare means of two independent groups. group must be boolean. The estimate is the mean of value for true minus the mean for false. · [`IndependentTTestResult`](/foldy/docs/reference/stats/IndependentTTestResult.md) · [`IndependentTTestOptions`](/foldy/docs/reference/stats/IndependentTTestOptions.md)
+- [Stats.binomialTest](/foldy/docs/reference/stats/Stats.binomialTest.md) — Test a success probability against a fixed probability. Supply a boolean success for each independent trial. One complete trial suffices. · [`BinomialTestResult`](/foldy/docs/reference/stats/BinomialTestResult.md) · [`BinomialTestOptions`](/foldy/docs/reference/stats/BinomialTestOptions.md)
+- [Stats.chiSquareTest](/foldy/docs/reference/stats/Stats.chiSquareTest.md) — Test independence of two categorical measurements row and column with Pearson’s chi-square statistic. Each must have at least two observed categories. · [`ChiSquareResult`](/foldy/docs/reference/stats/ChiSquareResult.md) · [`ChiSquareOptions`](/foldy/docs/reference/stats/ChiSquareOptions.md)
+- [Stats.fisherExact](/foldy/docs/reference/stats/Stats.fisherExact.md) — Test association in a 2 × 2 table with fixed margins. Supply two boolean expressions, group and success. Both groups and both outcomes must occur. · [`FisherExactResult`](/foldy/docs/reference/stats/FisherExactResult.md) · [`TestOptions`](/foldy/docs/reference/stats/TestOptions.md)
+- [Stats.mannWhitney](/foldy/docs/reference/stats/Stats.mannWhitney.md) — Compare two independent samples by ranking value across both groups. The boolean group must contain both true and false. · [`MannWhitneyResult`](/foldy/docs/reference/stats/MannWhitneyResult.md) · [`RankTestOptions`](/foldy/docs/reference/stats/RankTestOptions.md) · [`RankMethod`](/foldy/docs/reference/stats/RankMethod.md)
+- [Stats.wilcoxon](/foldy/docs/reference/stats/Stats.wilcoxon.md) — Test signed ranks of paired differences x - y. Rank the absolute nonzero differences and compare the rank sums by sign. · [`WilcoxonResult`](/foldy/docs/reference/stats/WilcoxonResult.md)
+- [Stats.anova](/foldy/docs/reference/stats/Stats.anova.md) — Compare mean value across levels of a categorical group with a one-way F test. Use independent observations with comparable within-group variances. · [`AnovaResult`](/foldy/docs/reference/stats/AnovaResult.md)
+- [Stats.kruskalWallis](/foldy/docs/reference/stats/Stats.kruskalWallis.md) — Compare independent groups by their pooled ranks. Supply a numeric value and at least two observed group labels. · [`KruskalWallisResult`](/foldy/docs/reference/stats/KruskalWallisResult.md)
+- [Stats.jarqueBera](/foldy/docs/reference/stats/Stats.jarqueBera.md) — Check whether skewness and excess kurtosis of value depart from their normal reference values. Use four or more complete observations with nonzero spread. · [`JarqueBeraResult`](/foldy/docs/reference/stats/JarqueBeraResult.md)
+- [Stats.kolmogorovSmirnov](/foldy/docs/reference/stats/Stats.kolmogorovSmirnov.md) — Compare the empirical CDF of value to a specified continuous distribution. The two-sided statistic is their largest vertical separation. · [`KolmogorovSmirnovOptions`](/foldy/docs/reference/stats/KolmogorovSmirnovOptions.md) · [`KolmogorovSmirnovResult`](/foldy/docs/reference/stats/KolmogorovSmirnovResult.md)
+- [Stats.adjustPValues](/foldy/docs/reference/stats/Stats.adjustPValues.md) — Adjust a family of p-values for multiple comparisons, preserving the original order and input array. Include every planned test, even those with a large p-value. · [`AdjustmentOptions`](/foldy/docs/reference/stats/AdjustmentOptions.md)
+- [Stats.Ols](/foldy/docs/reference/stats/Stats.Ols-model.md) — Declare a versioned linear regression class. Put the numeric outcome in trainOnly so future rows can omit it. Predictors see only requires. The covariance defaults to classical, with HC3 available.
+- [Stats.Glm](/foldy/docs/reference/stats/Stats.Glm-model.md) — Declare logistic regression ("binomial" for booleans or 0/1) or Poisson regression ("poisson" for counts). A positive Poisson exposure belongs in requires because scoring needs it too.
+- [Stats.Pca](/foldy/docs/reference/stats/Stats.Pca-model.md) — Declare a reusable principal component analysis. Put identifiers used only for training order in trainOnly and the numeric measures in requires.
+- [Stats.fit](/foldy/docs/reference/stats/Stats.fit.md) — Run the fit method of a declaration in either argument order supported by a frame pipeline. The definition fixes the training row and the inferred model type.
+- [Stats.ols](/foldy/docs/reference/stats/Stats.ols.md) — Fit ordinary least squares to one numeric response. The keys returned by predictors name the coefficients in the result. Use Stats.Ols for a versioned declaration with a persistence codec. · [`OlsFit`](/foldy/docs/reference/stats/OlsFit.md) · [`OlsOptions`](/foldy/docs/reference/stats/OlsOptions.md)
+- [Stats.glm](/foldy/docs/reference/stats/Stats.glm.md) — Fit a generalized linear model for binary events or counts. Keep family literal to constrain the response type and later prediction options. · [`GlmFit`](/foldy/docs/reference/stats/GlmFit.md) · [`GlmOptions`](/foldy/docs/reference/stats/GlmOptions.md) · [`GlmFamily`](/foldy/docs/reference/stats/GlmFamily.md)
+- [Stats.olsInfluence](/foldy/docs/reference/stats/Stats.olsInfluence.md) — Fit OLS once and keep per-row diagnostics for investigating observations that can change the fitted line. Supply a stable, unique key. · [`OlsInfluence`](/foldy/docs/reference/stats/OlsInfluence.md) · [`InfluenceOptions`](/foldy/docs/reference/stats/InfluenceOptions.md) · [`Influence`](/foldy/docs/reference/stats/Influence.md)
+- [Stats.contrast](/foldy/docs/reference/stats/Stats.contrast.md) — Estimate one linear combination of fitted coefficients and test it against a specified value. For example, weights 1 and −1 compare two slopes in compatible units. · [`ContrastOptions`](/foldy/docs/reference/stats/ContrastOptions.md)
+- [Stats.wald](/foldy/docs/reference/stats/Stats.wald.md) — Test one or more linear restrictions jointly, using the covariance stored in the regression fit. Supply a nonempty array of independent constraints. · [`Constraint`](/foldy/docs/reference/stats/Constraint.md) · [`WaldResult`](/foldy/docs/reference/stats/WaldResult.md)
+- [Stats.estimate](/foldy/docs/reference/stats/Stats.estimate.md) — Compute a response and interval for one explicit feature vector. The Effect uses the fitted parameters directly, with no frame or executor. · [`EstimateOptions`](/foldy/docs/reference/stats/EstimateOptions.md) · [`Estimate`](/foldy/docs/reference/stats/Estimate.md)
+- [Stats.predict](/foldy/docs/reference/stats/Stats.predict.md) — Add a predicted response to each row as a lazy frame transformation. fit comes first in both forms. The literal as becomes the new column name. · [`Scored`](/foldy/docs/reference/stats/Scored.md)
+- [Stats.pca](/foldy/docs/reference/stats/Stats.pca.md) — Standardize named features and fit principal axes of their correlation matrix. columns defines the feature names. axes determines the output keys.
+- [Stats.project](/foldy/docs/reference/stats/Stats.project.md) — Add scores along a nonempty subset of fitted principal axes. Use distinct fitted axis names that are absent from the input. The output type retains the requested keys.
+- [Distribution.normal](/foldy/docs/reference/stats/Distribution.normal.md) — Model symmetric variation around a mean. With no arguments this is the standard normal law. · [`Distribution`](/foldy/docs/reference/stats/Distribution.md)
+- [Distribution.logNormal](/foldy/docs/reference/stats/Distribution.logNormal.md) — Model a positive variable whose natural logarithm follows a normal law.
+- [Distribution.uniform](/foldy/docs/reference/stats/Distribution.uniform.md) — Give equal probability to equal-length intervals inside a finite range.
+- [Distribution.exponential](/foldy/docs/reference/stats/Distribution.exponential.md) — Model the waiting time to the next independent event at a constant rate.
+- [Distribution.gamma](/foldy/docs/reference/stats/Distribution.gamma.md) — Model positive measurements such as waiting for several arrivals.
+- [Distribution.beta](/foldy/docs/reference/stats/Distribution.beta.md) — Describe a continuous proportion on [0, 1].
+- [Distribution.weibull](/foldy/docs/reference/stats/Distribution.weibull.md) — Model a lifetime whose failure rate may increase or decrease with age.
+- [Distribution.studentT](/foldy/docs/reference/stats/Distribution.studentT.md) — Construct a Student t law centered at zero with unit scale. Use it for standardized errors with estimated spread.
+- [Distribution.chiSquare](/foldy/docs/reference/stats/Distribution.chiSquare.md) — Construct the nonnegative chi-square distribution used in count and model diagnostics.
+- [Distribution.f](/foldy/docs/reference/stats/Distribution.f.md) — Construct an F law for a ratio of scaled variations, as used in an analysis of variance.
+- [Distribution.bernoulli](/foldy/docs/reference/stats/Distribution.bernoulli.md) — Represent one yes-or-no trial with numeric outcomes 0 and 1.
+- [Distribution.binomial](/foldy/docs/reference/stats/Distribution.binomial.md) — Count successes in a fixed number of independent trials with the same probability.
+- [Distribution.poisson](/foldy/docs/reference/stats/Distribution.poisson.md) — Count independent arrivals within an interval at constant intensity.
+- [Distribution.geometric](/foldy/docs/reference/stats/Distribution.geometric.md) — Count trials through the first success. The smallest possible answer is one.
+- [Distribution.negativeBinomial](/foldy/docs/reference/stats/Distribution.negativeBinomial.md) — Count failures before the specified number of successes. The first possible outcome is zero.
+- [law.cdf](/foldy/docs/reference/stats/law.cdf.md) — Return the probability of a value at or below the threshold. This is a synchronous calculation on an existing law.
+- [law.survival](/foldy/docs/reference/stats/law.survival.md) — Return the probability of exceeding the threshold strictly. This computes the upper tail directly.
+- [law.quantile](/foldy/docs/reference/stats/law.quantile.md) — Find a threshold for a lower-tail probability. For integer laws, choose the smallest supported value whose CDF reaches the requested probability.
+- [law.inverseSurvival](/foldy/docs/reference/stats/law.inverseSurvival.md) — Compute a threshold from the upper-tail probability. Small upper probabilities can be supplied directly without losing precision in 1 - q.
+- [law.draw](/foldy/docs/reference/stats/law.draw.md) — Run the draw Effect to obtain one random value. This member is a property and takes no parentheses.
+- [law.sample](/foldy/docs/reference/stats/law.sample.md) — Draw a readonly array of observations. The size is a required integer from 0 to 4,294,967,295. Zero produces an empty array.
+- [law.pdf](/foldy/docs/reference/stats/law.pdf.md) — Evaluate a continuous density at a point. The result is a number in inverse measurement units.
+- [law.logPdf](/foldy/docs/reference/stats/law.logPdf.md) — Return the natural logarithm of the density directly. Zero density gives -Infinity.
+- [law.pmf](/foldy/docs/reference/stats/law.pmf.md) — Return the probability of a discrete outcome exactly equal to the argument. Noninteger outcomes have zero mass.
+- [law.logPmf](/foldy/docs/reference/stats/law.logPmf.md) — Compute the natural logarithm of a discrete mass. Impossible outcomes give -Infinity.
+- [StatsError](/foldy/docs/reference/stats/StatsError.md) — Match the StatsError tag and inspect reason. Optional row is one-based. For the selected role or feature, check typeof error.column === "string" first. On Bun 1.4.4 an omitted column can expose a numeric Error location despite the declared column?: string. · [`StatsErrorReason`](/foldy/docs/reference/stats/StatsErrorReason.md)
+- [BootstrapMeanOptions](/foldy/docs/reference/stats/BootstrapMeanOptions.md) — Read a finite value and a string or finite numeric cluster key directly from each array row. Missing or invalid observations fail the calculation. · [`BootstrapMeanResult`](/foldy/docs/reference/stats/BootstrapMeanResult.md)
+- [ConfidenceInterval](/foldy/docs/reference/stats/ConfidenceInterval.md) — Limits at the stated coverage level. Usually the target is a parameter. With Stats.estimate and interval: "prediction" the target is one future observation. A null endpoint is unbounded. For parameters with a bounded domain, a one-sided result can end at the domain boundary. · [`ConfidenceOptions`](/foldy/docs/reference/stats/ConfidenceOptions.md) · [`Alternative`](/foldy/docs/reference/stats/Alternative.md) · [`TestResult`](/foldy/docs/reference/stats/TestResult.md)
+- [Current](/foldy/docs/reference/stats/Current.md) — Type of the Effect requirement for an application-selected fit. Provide the concrete class’s Current key with Effect.provideService or a Layer. Use yield Model.Current to obtain the value. No global selection is changed by training. · [`Definition`](/foldy/docs/reference/stats/adapter/Definition.md)
+- [GlmModel](/foldy/docs/reference/stats/GlmModel.md) — Static side of a declared GLM. The family F determines the response domain. Training needs X & T, prediction needs X and a free output name N. · [`NamedGlm`](/foldy/docs/reference/stats/NamedGlm.md)
+- [ModelDefinition](/foldy/docs/reference/stats/ModelDefinition.md) — Static contract of a versioned model. I and V identify it, A describes training rows, M the live fitted value and S its encoded snapshot. Extend the returned class and use the static members directly.
+- [OlsModel](/foldy/docs/reference/stats/OlsModel.md) — Static side of a declared OLS class. X contains the required scoring fields and T the additional training fields. K names predictors and N the output column. · [`NamedOls`](/foldy/docs/reference/stats/NamedOls.md)
+- [PcaModel](/foldy/docs/reference/stats/PcaModel.md) — Static side of a declared PCA. P names the features and K the axes. project reads the fitted model from Effect and leaves frame execution for later. · [`NamedPca`](/foldy/docs/reference/stats/NamedPca.md)
+- [PcaOptions](/foldy/docs/reference/stats/PcaOptions.md) — Set feature expressions, deterministic training order and component names. The only supported constant-column policy is rejection. · [`PcaFit`](/foldy/docs/reference/stats/PcaFit.md) · [`PcaAxis`](/foldy/docs/reference/stats/PcaAxis.md) · [`PcaInput`](/foldy/docs/reference/stats/adapter/PcaInput.md)
+- [ProbabilityDistribution](/foldy/docs/reference/stats/ProbabilityDistribution.md) — The common probability API. It includes a name, moments, both tails, inverse queries and random draws. A nonexistent finite mean or variance is represented by null. · [`ContinuousDistribution`](/foldy/docs/reference/stats/ContinuousDistribution.md) · [`DiscreteDistribution`](/foldy/docs/reference/stats/DiscreteDistribution.md)
+- [RegressionFit](/foldy/docs/reference/stats/RegressionFit.md) — Shared regression report. The row type A records the input accepted for feature reuse, K the names of fitted predictors. intercept is null when the intercept is disabled. dfResidual counts complete rows minus fitted coefficients. · [`Coefficient`](/foldy/docs/reference/stats/Coefficient.md) · [`ModelOptions`](/foldy/docs/reference/stats/adapter/ModelOptions.md)
+- [Selector](/foldy/docs/reference/stats/Selector.md) — A function from a row’s field expressions to a measurement expression. It can return a nullable or optional cell. Use expression methods in the function. · [`Analysis`](/foldy/docs/reference/stats/Analysis.md) · [`SampleOptions`](/foldy/docs/reference/stats/SampleOptions.md) · [`SampleSize`](/foldy/docs/reference/stats/SampleSize.md)
+- [WithFields](/foldy/docs/reference/stats/WithFields.md) — Adapt supported option roles to accept field optics alongside selector functions. Useful for annotating a reusable model or matrix configuration. · [`MatrixOptions`](/foldy/docs/reference/stats/MatrixOptions.md) · [`Columns`](/foldy/docs/reference/stats/Columns.md)
+- [Forecast.series](/foldy/docs/reference/forecast/Forecast.series.md) — Share a typed set of time and value selectors among model declarations. Returns the same options object. It does not read data or verify regularity. · [`SeriesInput`](/foldy/docs/reference/forecast/SeriesInput.md) · [`SeriesBuilder`](/foldy/docs/reference/forecast/SeriesBuilder.md)
+- [Forecast.Mean](/foldy/docs/reference/forecast/Forecast.Mean.md) — Repeat the mean of the entire history at every lead. Use at least one observation. This baseline gives each period the same weight. · [`Forecast`](/foldy/docs/reference/forecast/Forecast.md)
+- [Forecast.Naive](/foldy/docs/reference/forecast/Forecast.Naive.md) — Repeat the last observed value at every lead. One observation suffices for the point forecast.
+- [Forecast.Drift](/foldy/docs/reference/forecast/Forecast.Drift.md) — Continue the average change per step from the last observation. At least two observations are required.
+- [Forecast.MovingAverage](/foldy/docs/reference/forecast/Forecast.MovingAverage.md) — A moving average model. Each fit averages the latest window observations and uses that fixed value at every future step. At least one full window is required.
+- [Forecast.SeasonalNaive](/foldy/docs/reference/forecast/Forecast.SeasonalNaive.md) — Repeat the last complete cycle. The first future point uses the observation one cycle before it. Requires at least period observations. · [`SeasonalOptions`](/foldy/docs/reference/forecast/SeasonalOptions.md)
+- [Forecast.Ses](/foldy/docs/reference/forecast/Forecast.Ses.md) — Use simple exponential smoothing when you want a changing level and a flat future path. Initialize with the first observation. At least two are required. · [`SesOptions`](/foldy/docs/reference/forecast/SesOptions.md)
+- [Forecast.Holt](/foldy/docs/reference/forecast/Forecast.Holt.md) — Smooth a level and an evolving slope. Initialize at the second value with the first difference. A third observation is needed for an error. · [`HoltOptions`](/foldy/docs/reference/forecast/HoltOptions.md)
+- [Forecast.HoltWinters](/foldy/docs/reference/forecast/Forecast.HoltWinters.md) — Smooth a level, a trend and an additive seasonal pattern. Supply at least 2 period + 1 observations. A stable seasonal amplitude in the original units is a useful starting assumption. · [`HoltWintersOptions`](/foldy/docs/reference/forecast/HoltWintersOptions.md)
+- [Forecast.Arima](/foldy/docs/reference/forecast/Forecast.Arima.md) — Fit a nonseasonal autoregressive integrated moving-average model. After d differences, use p past observations and q past innovations. The example models a change with a constant. · [`ArimaOptions`](/foldy/docs/reference/forecast/ArimaOptions.md)
+- [Forecast.fit](/foldy/docs/reference/forecast/Forecast.fit.md) — Train an independent forecast from a class declaration. The model fixes the row type and method-specific parameter type. It can predict after the training source has closed. · [`ForecastTotal`](/foldy/docs/reference/forecast/ForecastTotal.md)
+- [Forecast.backtest](/foldy/docs/reference/forecast/Forecast.backtest.md) — Replay a forecast from successive cutoffs. Read the history once, refit independently at each origin and compare against observations kept out of that fit. Only complete future horizons count. · [`Backtest`](/foldy/docs/reference/forecast/Backtest.md)
+- [Accuracy](/foldy/docs/reference/forecast/Accuracy.md) — Point metrics also include MASE. Each absolute error is divided by the mean absolute change at scalePeriod on that fold’s training data. The resulting ratios are then averaged. · [`ErrorMetrics`](/foldy/docs/reference/forecast/ErrorMetrics.md)
+- [BacktestOptions](/foldy/docs/reference/forecast/BacktestOptions.md) — Choose the first training cutoff and the forecast horizon. At each cutoff, fit on the available history and compare the predictions to the next horizon observations. All counts are integers.
+- [CheckedPrediction](/foldy/docs/reference/forecast/CheckedPrediction.md) — One lead from a historical origin, the last training time. trainSize counts the rows used there. error is actual minus prediction. Divide its magnitude by the fold’s training scale to obtain scaledAbsoluteError or null when the scale is unavailable. · [`CheckedTotal`](/foldy/docs/reference/forecast/CheckedTotal.md)
+- [FitMethod](/foldy/docs/reference/forecast/FitMethod.md) — Type of the two Forecast.fit forms. A is the training row and M the specific trained value. A pipeable call binds a model while preserving the incoming frame’s errors and services. · [`BacktestMethod`](/foldy/docs/reference/forecast/BacktestMethod.md)
+- [FittedForecast](/foldy/docs/reference/forecast/FittedForecast.md) — A fitted value with n, lastTime, step, residualStdError and method-specific parameters. Its prediction and total Effects need no training data or executor. Invalid horizons or confidence levels yield StatsError. · [`Prediction`](/foldy/docs/reference/forecast/Prediction.md) · [`PredictOptions`](/foldy/docs/reference/forecast/PredictOptions.md)
+- [ForecastConstructor](/foldy/docs/reference/forecast/ForecastConstructor.md) — Function returning a class for a specific forecasting method K. I and V retain literal identity. The schema map C determines the required training row. · [`ForecastModel`](/foldy/docs/reference/forecast/ForecastModel.md)
+- [ForecastSnapshot](/foldy/docs/reference/forecast/ForecastSnapshot.md) — Encoded foldy/forecast/1 state for a particular id and version. The class’s Fitted codec checks step, bindings, method compatibility, array dimensions and numeric constraints. A bad encoding can fail with SchemaError. · [`Parameters`](/foldy/docs/reference/forecast/Parameters.md) · [`Method`](/foldy/docs/reference/forecast/Method.md)
+- [SeriesOptions](/foldy/docs/reference/forecast/SeriesOptions.md) — The callback-only series configuration. Use this type when downstream code calls both selectors. maxRows limits the entire history, including in backtests.
+- [decodedStream](/foldy/docs/reference/frame/adapter/decodedStream.md) — Attach a trusted stream of decoded rows. The optional schema AST provides column metadata only.
+- [expressionNode](/foldy/docs/reference/frame/adapter/expressionNode.md) — The symbol key for reading an expression’s tree. Use it when translating operators in a backend. Preserve scope and phase checks. · [`ScalarNode`](/foldy/docs/reference/frame/adapter/ScalarNode.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md)
+- [extendFloat64](/foldy/docs/reference/frame/adapter/extendFloat64.md) — Evaluate finite numeric bindings, then use them to append finite numeric output columns without overwriting existing names.
+- [external](/foldy/docs/reference/frame/adapter/external.md) — Create a lazy scan descriptor for an executor. The caller supplies the row type and a trusted list of columns. · [`ExternalSource`](/foldy/docs/reference/frame/adapter/ExternalSource.md)
+- [Float64Moments.pairwise](/foldy/docs/reference/frame/adapter/Float64Moments.pairwise.md) — Accumulate shared sums and triangular cross-products for width numeric columns on the same complete rows.
+- [floatUnits](/foldy/docs/reference/frame/adapter/floatUnits.md) — Represent a finite Float64 as a signed integer count of the smallest positive subnormal. Both signed zeroes map to 0n. · [`fromUnits`](/foldy/docs/reference/frame/adapter/fromUnits.md)
+- [interpolateFinite](/foldy/docs/reference/frame/adapter/interpolateFinite.md) — Interpolate between finite endpoints using a binary64 fraction in [0, 1]. Integer intermediates avoid overflow in the endpoint difference.
+- [nearestRankIndex](/foldy/docs/reference/frame/adapter/nearestRankIndex.md) — Find the zero-based index of the first empirical CDF step at or above p. Supply a positive sample length n and a probability in [0, 1].
+- [rowExpressionScope](/foldy/docs/reference/frame/adapter/rowExpressionScope.md) — Create a fresh expression context without a source or executor. Each call creates a distinct identity even for identical row types. · [`RowExpressionScope`](/foldy/docs/reference/frame/adapter/RowExpressionScope-type.md) · [`ScopedColumns`](/foldy/docs/reference/frame/adapter/ScopedColumns.md) · [`selectFloat64`](/foldy/docs/reference/frame/adapter/selectFloat64.md)
+- [validateAddress](/foldy/docs/reference/frame/adapter/validateAddress.md) — Check safe integer bounds or positions and validate label arity and scalar types. Missing positions or keys are detected later by the reader. · [`Address`](/foldy/docs/reference/frame/adapter/Address.md)
+- [validateDropDuplicates](/foldy/docs/reference/frame/adapter/validateDropDuplicates.md) — Check distinct, nonempty key names and a normalized keep policy. Pass "first" explicitly when adapting the default.
+- [validateJoin](/foldy/docs/reference/frame/adapter/validateJoin.md) — Validate join mode, cardinality, shared keys and known name collisions. Return the union of declared columns or undefined if one side is unknown.
+- [validateMembership](/foldy/docs/reference/frame/adapter/validateMembership.md) — Require an array of non-null scalar candidates. Numbers must be finite. An empty array is valid. Sparse entries fail.
+- [validateMoment](/foldy/docs/reference/frame/adapter/validateMoment.md) — Require a nonnegative safe integer ddof for variance, standard deviation and covariance. Correlation has no such parameter. · [`MomentSpec`](/foldy/docs/reference/frame/adapter/MomentSpec.md)
+- [Float64Moments](/foldy/docs/reference/frame/adapter/Float64Moments.md) — A mutable accumulator for first and second moments of finite binary64 values. Each instance starts empty. Skip missing cells before calling add.
+- [ColumnSchemas](/foldy/docs/reference/frame/adapter/ColumnSchemas.md) — A map from required column names to Effect schemas. Declarations use their decoded types. They still rely on the source to validate input data. · [`RequiredColumns`](/foldy/docs/reference/frame/adapter/RequiredColumns.md)
+- [IndexAtom](/foldy/docs/reference/frame/adapter/IndexAtom.md) — A scalar component of a lookup label. The executor also requires numbers to be finite. Null and undefined are invalid labels.
+- [LagWindow](/foldy/docs/reference/frame/adapter/LagWindow.md) — The second argument of ordered window builders. lag reads one preceding row within the partition. No predecessor yields null. The expression belongs to this window only. · [`WholePartitionWindow`](/foldy/docs/reference/frame/adapter/WholePartitionWindow.md)
+- [MaterializedPlan](/foldy/docs/reference/frame/adapter/MaterializedPlan.md) — The scoped snapshot node returned by an executor. open yields a stored table while the scope is alive and fails with Frame.ExpiredMaterialization afterward. · [`StoredTable`](/foldy/docs/reference/frame/adapter/StoredTable.md) · [`Operation`](/foldy/docs/reference/frame/adapter/Operation.md)
+- [NamedFilter](/foldy/docs/reference/frame/adapter/NamedFilter.md) — A class-like contract carrying a display name and predicate for decoded rows. Obtain it from Frame.Filter and pass the class to Frame.where.
+- [Plan](/foldy/docs/reference/frame/adapter/Plan.md) — The internal plan protocol consumed by an executor. Each node has a scope and a tag. Follow its inputs and retain the source error and service types. · [`Output`](/foldy/docs/reference/frame/adapter/Output.md)
+- [QuantileSpec](/foldy/docs/reference/frame/adapter/QuantileSpec.md) — Executor-ready quantile settings after overload resolution. Probability, method and empty policy are all present. The only empty policy is null. · [`SeriesPlan`](/foldy/docs/reference/frame/adapter/SeriesPlan.md)
+- [Query](/foldy/docs/reference/frame/adapter/Query.md) — The pipeable type behind frames and grouped queries. K is null for a frame and an object for pending group keys. This import is type-only. Build values through Frame.
+- [binaryUnit](/foldy/docs/reference/stats/adapter/binaryUnit.md) — Take the largest absolute input, round its base-2 exponent down and cap the exponent at 1023. Return the corresponding power of two as a scaling unit. Empty and all-zero arrays give 1. Validate finiteness first.
+- [calculation](/foldy/docs/reference/stats/adapter/calculation.md) — Suspend a synchronous calculation in an Effect. A thrown StatsError goes to the typed error channel. Other thrown values remain defects. No executor or service is required. · [`fail`](/foldy/docs/reference/stats/adapter/fail.md)
+- [codec](/foldy/docs/reference/stats/adapter/codec.md) — Connect an owned fitted value to a wire schema. The encoder extracts portable parameters. The decoder reconstructs local methods and attaches the original identity under owner. · [`Identity`](/foldy/docs/reference/stats/adapter/Identity.md) · [`owner`](/foldy/docs/reference/stats/adapter/owner.md)
+- [column](/foldy/docs/reference/stats/adapter/column.md) — Resolve a selector or field optic against the supplied field expressions. Give the input role a name for error reporting. Invalid inputs and missing expression nodes throw InvalidArgument.
+- [declaration](/foldy/docs/reference/stats/adapter/declaration.md) — Build a versioned class with static fit, Fitted and Current. Choose a distinct kind and identity. The service key includes the kind, identifier and version.
+- [fingerprint](/foldy/docs/reference/stats/adapter/fingerprint.md) — Compute a portable drift check over declared field names, scoped feature expressions and optional response, exposure, order and configuration. It checks names and expression structure. Schema internals and application units are outside this check.
+- [leastSquares](/foldy/docs/reference/stats/adapter/leastSquares.md) — Solve a full-rank least-squares system by pivoted Householder QR. Provide one array per design column, including your own intercept if needed. The response and all columns must have the same length. Apply weights in advance.
+- [orderedSeries](/foldy/docs/reference/stats/adapter/orderedSeries.md) — Sort paired time keys and measurements together without mutating either array. Duplicate or irregular adjacent keys throw InvalidObservation. Empty input yields two empty arrays.
+- [readSample](/foldy/docs/reference/stats/adapter/readSample.md) — Collect a projected frame, validate the roles named in spec and transpose complete rows to aligned arrays. The result includes data, n and dropped. A sample can be empty.
+- [result](/foldy/docs/reference/stats/adapter/result.md) — Return a finite number unchanged. Throw NumericRange for NaN or infinity, naming the intermediate result that overflowed. Apply after numerical work. · [`atLeast`](/foldy/docs/reference/stats/adapter/atLeast.md)
+- [selecting](/foldy/docs/reference/stats/adapter/selecting.md) — Run a synchronous selector. Preserve existing StatsError instances. Wrap other exceptions in SelectorFailed, keeping the cause and naming the role. Use calculation to handle the result through Effect.
+- [spaced](/foldy/docs/reference/stats/adapter/spaced.md) — Check one increasing time step with a rounding tolerance based on the original series start and neighboring keys. Tolerance is capped at one quarter of a step. Repeated keys always return false.
+- [sum](/foldy/docs/reference/stats/adapter/sum.md) — Sum terms at indices 0 through n - 1 with Neumaier compensation. An empty sum is zero. Supply a nonnegative integer count and finite, already scaled terms. Compensation reduces cancellation error but cannot prevent overflow.
+- [FieldReader](/foldy/docs/reference/stats/adapter/FieldReader.md) — Structural type for a named field with a lens and a read function F. Pass a field returned by Frame.field. The signature of read must fit the caller’s input. · [`FieldRow`](/foldy/docs/reference/stats/adapter/FieldRow.md) · [`Focus`](/foldy/docs/reference/stats/adapter/Focus.md) · [`OlsFields`](/foldy/docs/reference/stats/adapter/OlsFields.md)
+- [Fresh](/foldy/docs/reference/stats/adapter/Fresh.md) — A type-level guard intersected with a scoring argument. Returns never if an output name already exists on any input union variant, otherwise unknown. Keep output names literal.
+
+## The first order
+
+- [Which records are running low?](/foldy/docs/examples/frame/shelf.md) — `frame/examples/shelf.ts`
+- [Catch a missing price](/foldy/docs/examples/frame/join.md) — `frame/examples/join.ts`
+- [How much will the order cost?](/foldy/docs/examples/frame/restock.md) — `frame/examples/restock.ts`
+- [Check the delivery](/foldy/docs/examples/frame/delivery.md) — `frame/examples/delivery.ts`
+- [Clean up the catalog](/foldy/docs/examples/frame/catalog.md) — `frame/examples/catalog.ts`
+- [Which price tags need changing?](/foldy/docs/examples/frame/optics.md) — `frame/examples/optics.ts`
+
+## Closing the till
+
+- [Reconcile a late upload](/foldy/docs/examples/frame/concat.md) — `frame/examples/concat.ts`
+- [What share of sales came from members?](/foldy/docs/examples/frame/groups.md) — `frame/examples/groups.ts`
+- [Find a requested title](/foldy/docs/examples/frame/indexing.md) — `frame/examples/indexing.ts`
+- [Did stock fall overnight?](/foldy/docs/examples/frame/window.md) — `frame/examples/window.ts`
+- [Separate web and shop sales](/foldy/docs/examples/frame/pivot.md) — `frame/examples/pivot.ts`
+- [Split a royalty seven ways](/foldy/docs/examples/frame/royalties.md) — `frame/examples/royalties.ts`
+
+## The online store
+
+- [A bad receipt after two good ones](/foldy/docs/examples/frame/stream.md) — `frame/examples/stream.ts`
+- [Locate a broken line](/foldy/docs/examples/io/jsonl-report.md) — `io/examples/jsonl-report.ts`
+- [Read the distributor’s CSV](/foldy/docs/examples/io/csv-report.md) — `io/examples/csv-report.ts`
+- [Send the order as CSV](/foldy/docs/examples/io/convert.md) — `io/examples/convert.ts`
+- [Stream a response without a file](/foldy/docs/examples/io/bytes.md) — `io/examples/bytes.ts`
+- [Run with a disconnected till](/foldy/docs/examples/frame/layers.md) — `frame/examples/layers.ts`
+- [Refresh a live stock list](/foldy/docs/examples/frame/live-stock.md) — `frame/examples/live-stock.ts`
+- [Get two consistent answers](/foldy/docs/examples/frame/snapshot.md) — `frame/examples/snapshot.ts`
+
+## A year of receipts
+
+- [Plan a Parquet report](/foldy/docs/examples/io/parquet.md) — `io/examples/parquet.ts`
+- [Move the report to Parquet](/foldy/docs/examples/polars/parquet-report.md) — `polars/examples/parquet-report.ts`
+- [Save totals inside Polars](/foldy/docs/examples/polars/write-parquet.md) — `polars/examples/write-parquet.ts`
+- [How long do deliveries take?](/foldy/docs/examples/frame/quantile.md) — `frame/examples/quantile.ts`
+- [Analyze in-stock prices](/foldy/docs/examples/stats/offer-prices.md) — `stats/examples/offer-prices.ts`
+- [Count slow shipments](/foldy/docs/examples/stats/lead-times.md) — `stats/examples/lead-times.ts`
+- [Can we rely on a promotion?](/foldy/docs/examples/stats/weekly-interval.md) — `stats/examples/weekly-interval.ts`
+- [Compare listening and buying](/foldy/docs/examples/stats/release-profile.md) — `stats/examples/release-profile.ts`
+- [Verify four data sources](/foldy/docs/examples/stats/source-parity.md) — `stats/examples/source-parity.ts`
+
+## The listening booth
+
+- [A booth takes the place of a shelf](/foldy/docs/examples/stats/pilot.md) — `stats/examples/pilot.ts`
+- [Will eight copies last?](/foldy/docs/examples/stats/stock-risk.md) — `stats/examples/stock-risk.ts`
+- [Does the booth pay for itself?](/foldy/docs/examples/stats/paired-sales.md) — `stats/examples/paired-sales.ts`
+- [Choose a playlist](/foldy/docs/examples/stats/playlists.md) — `stats/examples/playlists.ts`
+- [Allow time for the next listener](/foldy/docs/examples/stats/listening-time.md) — `stats/examples/listening-time.ts`
+- [Invite a visitor to listen](/foldy/docs/examples/stats/invitations.md) — `stats/examples/invitations.ts`
+- [What happened on launch night?](/foldy/docs/examples/stats/audience.md) — `stats/examples/audience.ts`
+
+## Planning next week
+
+- [Train, save and serve a model](/foldy/docs/examples/stats/sales.md) — `stats/examples/sales.ts`
+- [Check the forecast on later shifts](/foldy/docs/examples/stats/holdout.md) — `stats/examples/holdout.ts`
+- [Change a forecast without refitting](/foldy/docs/examples/stats/what-if.md) — `stats/examples/what-if.ts`
+- [Plan for 30 visitors](/foldy/docs/examples/stats/forecast.md) — `stats/examples/forecast.ts`
+- [Read two slopes together](/foldy/docs/examples/stats/traffic.md) — `stats/examples/traffic.ts`
+- [Revisit the order quantity](/foldy/docs/examples/stats/count-forecast.md) — `stats/examples/count-forecast.ts`
+- [Compare equal hours](/foldy/docs/examples/stats/booth-hours.md) — `stats/examples/booth-hours.ts`
+- [Find the most influential shift](/foldy/docs/examples/stats/weekly-errors.md) — `stats/examples/weekly-errors.ts`
+
+## Forecasting sales of Relay
+
+- [Repeat the last week](/foldy/docs/examples/forecast/relay.md) — `forecast/examples/relay.ts`
+- [Stop the series at day 70](/foldy/docs/examples/forecast/week-11.md) — `forecast/examples/week-11.ts`
+- [Explain the Saturday peak](/foldy/docs/examples/forecast/components.md) — `forecast/examples/components.ts`
+- [Find a weekly pattern in forecast errors](/foldy/docs/examples/forecast/changes.md) — `forecast/examples/changes.ts`
+- [Replay seven Sunday orders](/foldy/docs/examples/forecast/backtest.md) — `forecast/examples/backtest.ts`
+- [Order the next shipment](/foldy/docs/examples/forecast/next-week.md) — `forecast/examples/next-week.ts`
+
+## Custom executors
+
+- [Measure exported rows](/foldy/docs/examples/frame/executors.md) — `frame/examples/executors.ts`
+- [Allow a statistic, deny an export](/foldy/docs/examples/frame/executor-errors.md) — `frame/examples/executor-errors.ts`
