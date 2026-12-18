@@ -58,10 +58,10 @@ Import from `@foldy/io`. Use a local path, `{ name, bytes }` for input or `{ nam
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Source.csv` | `input, { schema, delimiter?, maxRecordBytes? }` | Lazy frame. A header names the fields. Decode cells from strings. |
-| `Source.jsonl` | `input, { schema, maxRecordBytes? }` | Lazy frame. Decode one object per line. |
-| `Destination.csv` | `output, { schema, columns, delimiter?, mode? }` | Row sink for `Frame.run`. Write a header and string cells in the specified encoded column order. |
-| `Destination.jsonl` | `output, { schema, mode? }` | Row sink for `Frame.run`. Encode one object per line. |
+| `Source.csv` | `input, { schema, header?: true, delimiter?, maxRecordBytes? }` | Lazy frame. A header names the fields. Decode cells from strings. |
+| `Source.jsonl` | `input, { schema, missingField?: "reject", maxRecordBytes? }` | Lazy frame. Decode one object per line. |
+| `Destination.csv` | `output, { schema, columns, delimiter?, mode? }` | Sink for `Frame.run`. Write a header and string cells in `columns` order. Use `mode` only for a file path. |
+| `Destination.jsonl` | `output, { schema, mode? }` | Row sink for `Frame.run`. Encode one object per line. Use `mode` only for a file path. |
 | `isLocalFilePath` | `value` | Check local path syntax without opening a file. |
 
 ## Parquet
@@ -106,7 +106,7 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 
 | Symbol | Input | Result |
 | --- | --- | --- |
-| `Frame.fromRows` | `rows, { schema }?` | Typed array. A row schema decodes the whole array at execution. |
+| `Frame.fromRows` | `rows, { schema }?` | Lazy `Frame` over an array. A row schema decodes the whole array at execution. |
 | `Frame.fromEffect` | `read, { schema }?` | Repeat the read on each run. Provide a row schema for unknown input. |
 | `Frame.fromStream` | `stream, { schema }?` | Subscribe at execution. Decode requested records individually. |
 | `Frame.vary` | `base, lens, values` | Build one local row per value immediately, in order. Each starts from the original record. Accepts any total Effect lens. [Scenarios](optics.md) |
@@ -122,7 +122,7 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 | Symbol | Input | Result |
 | --- | --- | --- |
 | `Frame.where` | `predicate` | Keep rows whose predicate is true. Accepts a named filter, field condition or `Selection.where` rule. |
-| `Frame.Filter` | `name, { requires, where }` | Class for a reusable rule on already decoded columns. |
+| `Frame.Filter` | `name, { requires, where }` | Return a base class for a filter over decoded columns. Pass the declared class to `Frame.where`. |
 | `Frame.requireValues` | `...keys` | Drop rows with any missing key value and narrow the types. |
 | `Frame.orderBy` | `$ => [$.id.asc()]` | Sort by one or more `Frame.SortKey` values. |
 | `Frame.slice` | `start, end?` | Half-open range. Negative offsets count from the end. |
@@ -189,7 +189,7 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 | `expr.add` | `(value)` addition. |
 | `expr.sub` | `(value)` subtraction. |
 | `expr.mul` | `(value)` multiplication. |
-| `expr.div` | `(value)` division. For a nullable result on zero use `Frame.ratio`. |
+| `expr.div` | `(value)` division. With a known numerator, zero gives `division-by-zero` locally. An ordinary Polars projection needs a nonzero literal. For a variable divisor with a null result on zero use `Frame.ratio`. |
 | `expr.asString` | `()` converts a scalar to text. |
 | `expr.toFloat64` | `()` rounds an exact value to binary64 at this step. |
 | `expr.sqrt` | `()` square root of a nonnegative number. |

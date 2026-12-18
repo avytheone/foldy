@@ -1,18 +1,25 @@
 ---
-import { sections, url, type Language } from "../docs/routes.ts"
+import { parts, topics, sectionIds, sectionOf, sections, url, type Language } from "../docs/routes.ts"
 import { book } from "../docs/content.ts"
-import { exampleTitle } from "../docs/examples.ts"
 interface Props { lang: Language; path: string }
 const { lang, path } = Astro.props
 const pages = book(lang)
+const area = sectionOf(path)
 ---
-<nav id="chapters" aria-label={lang === "en" ? "Guides" : "Руководства"}>
+<nav id="chapters" aria-label={lang === "en" ? "Documentation" : "Документация"}>
   <a class="overview" href={url(lang, "docs")} aria-current={path === "docs" ? "page" : undefined}>{lang === "en" ? "Overview" : "Обзор"}</a>
-  {Object.entries(sections).map(([id, label]) => <section>
-    <h2>{label[lang]}</h2>
-    {pages.filter(page => page.section === id).map(page => (
-      <a href={url(lang, page.path)} aria-current={path === page.path ? "page" : undefined}>{page.title}</a>
-    ))}
-    {id === "reference" && <a href={url(lang, "docs/examples")} aria-current={path.includes("examples") ? "page" : undefined}>{exampleTitle(lang)}</a>}
-  </section>)}
+  {sectionIds.map(id => {
+    const section = sections[id]
+    const open = area === id
+    const children = pages.filter(page => page.section === id && page.path !== section.path)
+    return <div class="nav-group">
+      <a class="nav-title" href={url(lang, section.path)}
+        aria-current={section.path === path ? "page" : open ? "true" : undefined}>{section[lang]}</a>
+      {open && children.map((page, i) => <>
+        {page.topic && page.topic !== children[i - 1]?.topic && <h2>{topics[page.topic][lang]}</h2>}
+        {page.part && page.part !== children[i - 1]?.part && <h2>{parts[page.part][lang]}</h2>}
+        <a class="nav-leaf" href={url(lang, page.path)} aria-current={path === page.path ? "page" : undefined}>{page.slug === "api" ? (lang === "en" ? "Frame, IO and Polars" : "Frame, IO и Polars") : page.title}</a>
+      </>)}
+    </div>
+  })}
 </nav>

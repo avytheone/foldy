@@ -4,7 +4,7 @@ A **backtest** replays decisions you could have made in the past. Hide the futur
 
 <!-- idea:backtest -->
 
-The supplier needs an order for the **whole week**. The shift manager needs to know how busy the shop will be **each day**. Here we use sales of one album as a stand-in for workload. A real roster would also need foot traffic and service times. Pick an error measure for each decision in advance. Keep the final week aside until you’ve chosen the models.
+The supplier needs an order for the **whole week**. The shift manager needs to know how busy the shop will be **each day**. Here we use sales of one album as a stand-in for workload. A real roster would also need foot traffic and service times. Pick an error measure for each decision in advance. We have already seen the complete sales log in earlier lessons. Now reconstruct the choice at the end of day 77. Only weeks 5–11 enter the comparison. The program opens week 12 after fixing the two methods. If seeing those sales influenced your own choice, reserve a new week for an independent test.
 
 ## Stand at the counter on Sunday
 
@@ -57,6 +57,7 @@ const program = Effect.gen(function*() {
   return {
     daily: report.metrics.mae,
     weekly: report.totalMetrics.mae,
+    mase: report.metrics.mase,
     orders: yield* Frame.collect(report.totals),
   }
 })
@@ -67,14 +68,14 @@ The absolute daily errors add up to 13 across 14 days. The daily MAE is about 0.
 
 ## Read the report
 
-**MAE** tells you how far off a prediction is on average, ignoring the sign. **RMSE** gives extra weight to large misses. **Bias** keeps the signs and shows whether you tend to predict too much or too little. In Foldy a positive bias means you expected too little.
+**MAE** tells you how far off a prediction is on average, ignoring the sign. **RMSE** gives extra weight to large misses. **Bias** keeps the signs and shows whether you tend to predict too much or too little. In Foldy a positive bias means the forecast was too low **on average**. For errors of −1, −1, −1 and +11 the bias is +2, even though three of the four forecasts were too high.
 
 <!-- idea:metrics -->
 
 To compare series measured in different units, try [MASE](https://otexts.com/fpp3/toolbox.html#scaled-errors). It expresses errors in units of a simple rule’s average miss on the training data. If that rule missed by four tickets on average during training and your model misses by two on the test period, the scaled error is 0.5. To compare two forecasts directly, still test both on the same dates.
 
 - `metrics` scores the individual predictions. `byHorizon` separates the first day ahead from the second and so on. With Sunday orders the sixth step always lands on Saturday. The Saturday MAE is 0.91 copies for Holt–Winters and 3.95 for ARIMA.
-- `totalMetrics` scores one sum per order. An error is actual minus forecast, so positive `bias` means the shop tends to order too little. RMSE gives more weight to large misses. MASE divides absolute errors by the average absolute change a chosen lag apart in each training window.
+- `totalMetrics` scores one sum per order. An error is actual minus forecast, so positive `bias` means the shop underestimates demand on average. RMSE gives more weight to large misses. `totalMetrics` has no MASE field. Look for `mase` in `metrics` and the scores in `byHorizon`. At each cutoff the scale is the mean absolute change a chosen lag apart in that training window.
 - `predictions` and `totals` are local frames. Inspect individual misses, or group them by origin. If `stride` is shorter than `horizon`, the same day can be evaluated from several origins.
 - `coverage` measures how often the observed value fell inside an available interval. Count hits for the 80% intervals in weeks 5–11.
 
@@ -94,7 +95,7 @@ The [rolling-origin procedure](https://otexts.com/fpp3/toolbox.html) assumes all
 
 ## Check the choice on the holdout week
 
-Pick ARIMA for the order and Holt–Winters for the roster. Return to the [first chart](README.md), select week 12 and compare both forecasts with the receipts.
+Pick ARIMA for the order and Holt–Winters for the roster. Return to the [first chart](README.md#try-the-order-before-seeing-the-sales), select week 12 and compare both forecasts with the receipts.
 
 ARIMA predicted **35.80** copies for the week. The shop sold **38**. The daily MAE for Holt–Winters was **0.31** copies and its total forecast was **37.81**. This week the seasonal model came closer on the total too. Changing the choice now would make this week part of model selection. An independent check would then require fresh sales.
 

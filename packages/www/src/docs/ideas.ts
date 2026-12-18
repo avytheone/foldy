@@ -23,5 +23,5 @@ export function explanations(source: string) {
 }
 
 export function plainText(text: string) {
-  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ")
+  return text.replace(/<!--[^]*?-->/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ")
 }

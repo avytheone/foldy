@@ -1,0 +1,222 @@
+import { book, failureLinks, type Chapter } from "./content.ts"
+import { articleLink } from "./links.ts"
+import { descriptions, overview, shortcuts, synopsis } from "./overview.ts"
+import { course } from "./course.ts"
+import { exampleIdea, lesson } from "./lessons.ts"
+import { chapters, examples } from "./examples.ts"
+import { examplesFor, recipes, requiredFiles, workedExamples, type Example } from "./cookbook.ts"
+import { options as inferenceLabels } from "./inference.ts"
+import { observations } from "../demos/inference.ts"
+import { byName, byPath, inferences, publicUses, callable, importLine, instanceMembers, isService, namespaceMembers, receiver,
+  relatedTypes, type Reference } from "./reference/catalog.ts"
+import { declarationPositions, defaultText, notes } from "./reference/properties.ts"
+import { modules } from "./reference/groups.ts"
+import { base, directories, github, markdownUrl, partIds, parts, project, sectionIds, sections,
+  topicHeadings, url, type Language } from "./routes.ts"
+
+const link = (label: string, href: string) => "[" + label + "](" + href + ")"
+const item = (label: string, href: string, body?: string) =>
+  "- " + link(label, href) + (body ? " — " + body : "")
+const inline = (code: string) => "`" + code + "`"
+const block = (code: string, lang = "ts") => "```" + lang + "\n" + code.trimEnd() + "\n```"
+const sourceUrl = (file: string) => github + "/blob/main/packages/" + file
+const list = (items: string[]) => items.join("\n")
+const section = (text: string) => "## " + text
+const join = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join("\n\n") + "\n"
+const apiLinks = (lang: Language, links: { name: string; path: string }[]) =>
+  links.map(({ name, path }) => link(inline(name), markdownUrl(lang, path))).join(" · ")
+const apiInCode = (lang: Language, path: string) => {
+  const links = publicUses(path)
+  return links.length ? section(lang === "en" ? "API in this code" : "API в коде") + "\n\n" + apiLinks(lang, links) : ""
+}
+
+// Plain Markdown has no generated HTML ids. Point fragments at the localized
+// web page and keep whole-document links within the text edition.
+function rewriteLinks(lang: Language, page: Chapter, text: string) {
+  return text.replace(/\]\(([^\s)]+)\)/g, (original, href: string) => {
+    if (href.startsWith("#")) return "](" + url(lang, page.path) + href + ")"
+    const next = articleLink(page.source, href)
+    if (!next) return original
+    const path = next.fragment ? url(next.lang, next.path) + "#" + next.fragment : markdownUrl(next.lang, next.path)
+    return "](" + path + ")"
+  })
+}
+
+function symbolPage(lang: Language, ref: Reference) {
+  const { name, contract, module, program, aliases } = ref
+  const en = lang === "en"
+  const instance = receiver(ref)
+  const guide = book(lang).find(g => g.slug === contract.guide)!
+  const signatures = callable(ref)
+  const declared = new Set(declarationPositions(ref).values())
+  const fields = ref.fields.filter(f => !declared.has(f.name))
+  const members = [...namespaceMembers(ref), ...instanceMembers(ref)]
+  const fails = failureLinks(name, lang)
+  const related = [...new Set([...contract.related, ...relatedTypes(ref).map(r => r.name)])].map(key => byName.get(key)!)
+  const files = examplesFor(name)
+  const alternate = name === program.symbols[0] && program.alternate
+  const styleLabel = (style: "pipe" | "direct") => style === "direct" ? (en ? "Direct call" : "Прямой вызов")
+    : (en ? "In a pipe" : "Внутри pipe")
+  const types = [
+    section("TypeScript"),
+    ...signatures.map((s, i) => (signatures.length > 1 ? (en ? "Overload " : "Перегрузка ") + (i + 1) + "\n\n" : "") + block(s.signature)),
+    isService(ref) && ((en ? "Effect service key. Use " : "Ключ сервиса Effect. Используйте ") + inline("yield* " + name) +
+      (en ? " inside " : " в ") + inline("Effect.gen") + "."),
+    !isService(ref) && signatures.length < ref.signatures.length && (en
+      ? "The shared type also has an uncallable field shorthand (`field: never`). Use options."
+      : "У общего типа есть неприменимая форма `field: never`. Передавайте настройки."),
+    ref.declaration && block(ref.declaration),
+    !!fields.length && block(fields.map(f => f.name + (f.optional ? "?" : "") + ": " + f.type).join("\n")),
+    list(Object.entries(notes[name] ?? {}).map(([key, info]) =>
+      item(inline(name + "." + key), url(lang, ref.path) + "#member-" + key, [info.text[lang], defaultText(info, en)].filter(Boolean).join(" ")) +
+      (info.example ? " " + link(en ? "Example" : "Пример", markdownUrl(lang, byName.get(info.example)!.path)) : ""))),
+    !!members.length && apiLinks(lang, members),
+    !!ref.helpers.length && "### " + (en ? "Supporting types" : "Типы из сигнатуры"),
+    ...ref.helpers.map(h => block(h)),
+    !!aliases.length && "### " + (en ? "Other import paths" : "Другие пути импорта"),
+    list(aliases.map(a => "- " + inline(importLine(a)) + " · " + inline(a.access === "typeof" ? "typeof " + a.name : a.name))),
+  ]
+  const typeFirst = ref.kind === "type" || ref.kind === "value"
+  return join([
+    "# " + name, inline(module) + " · " + ref.kind,
+    contract.summary[lang], block(importLine(ref)),
+    instance && inline(instance.name + ": " + instance.type) + " · " + apiLinks(lang, [instance.target]),
+    ref.access === "type" && name !== ref.binding && inline(name),
+    contract.forms && block(contract.forms, "text"),
+    contract.resultType && (en ? "Result " : "Результат ") + inline(contract.resultType),
+    ...(typeFirst ? types : []),
+    section(en ? "Runnable example" : "Исполняемый пример"),
+    link(en ? "Set up the workspace" : "Подготовьте окружение", markdownUrl(lang, "docs/start")) +
+      (en ? ". Save as `main.ts` at the root and run `bun main.ts`." : ". Сохраните файл `main.ts` в корне и выполните `bun main.ts`."),
+    alternate && "### " + styleLabel(alternate.style === "pipe" ? "direct" : "pipe"),
+    block(program.code),
+    alternate && "### " + styleLabel(alternate.style),
+    alternate && block(alternate.code),
+    alternate ? "### " + (en ? "Expected output of either program" : "Результат обоих вариантов") : en ? "Expected output" : "Результат",
+    block(JSON.stringify(program.expected), "json"),
+    ...(contract.sections ?? []).flatMap(topic => [section(topic.title[lang]), ...topic.paragraphs.map(p => p[lang])]),
+    ...(!typeFirst ? types : []),
+    !!fails.length && section(en ? "Troubleshooting" : "Диагностика"),
+    list(fails.map(f => item(inline(f.code), url(lang, "docs/troubleshooting") + "#" + f.id,
+      rewriteLinks(lang, book(lang).find(g => g.slug === "troubleshooting")!, f.advice)))),
+    section(en ? "See also" : "См. также"),
+    item(guide.title, markdownUrl(lang, guide.path)),
+    list(files.slice(0, 3).map(file => item(file.title[lang], markdownUrl(lang, file.path)))),
+    apiLinks(lang, related),
+    link(en ? "Source" : "Исходник", sourceUrl(ref.source) + "#L" + ref.line),
+  ])
+}
+
+function courseMap(lang: Language) {
+  return partIds.map(id => join([
+    "### " + parts[id][lang], course[id].task[lang],
+    list(book(lang).filter(g => g.part === id).map(g => item(g.title, markdownUrl(lang, g.path)))),
+  ])).join("\n").trimEnd()
+}
+
+function typeComparison(lang: Language) {
+  return inferences.map(({ code, types, problem }, i) => {
+    const [label, caption] = inferenceLabels[lang][i]!
+    return join([
+      "### " + label, block(code, "text"),
+      list(types.map(step => "- " + inline("Frame.Row<typeof " + step.name + ">") + " → " +
+        inline("{ " + step.fields.join(", ") + " }"))),
+      problem ? block("TS" + problem.code + " " + problem.message, "text") : block(JSON.stringify(observations[i]), "json"),
+      caption,
+    ])
+  }).join("\n").trimEnd()
+}
+
+function chapterPage(lang: Language, page: Chapter) {
+  const en = lang === "en"
+  const raw = page.entry.rawContent()
+  const check = page.part && course[page.part]
+  const chapter = raw.split(/(^```[^]*?^```[ \t]*$)/gm).map((text, i) => i % 2 ? text :
+    rewriteLinks(lang, page, text).replace(/<!-- course -->/g, () => courseMap(lang))
+      .replace(/<!-- interactive:inference -->/g, () => typeComparison(lang))
+      .replace(/<!-- interactive(?::[a-z-]+)? -->/g, () =>
+        link(en ? "Open the interactive example" : "Открыть интерактивный пример", url(lang, page.path)))
+      .replace(/<!-- idea:([a-z-]+) -->/g, (_, key) => {
+        const idea = lesson(key)
+        return "**" + idea.title[lang] + "**. " + idea.prompt[lang] + "\n\n" +
+          list(idea.options.map(o => "- " + o.label[lang] + " → " + o.answer[lang] + ". " + o.note[lang]))
+      })).join("")
+  return join([
+    chapter.trim(),
+    check && check.last === page.slug && section(en ? "Your decision" : "Ваше решение"),
+    check && check.last === page.slug && check.exercise[lang],
+    check && check.last === page.slug && check.explanation[lang],
+    apiInCode(lang, page.path),
+    page.section === "reference" && section(en ? "Full contracts" : "Полные контракты"),
+    page.section === "reference" && apiLinks(lang, Array.from(raw.matchAll(/^\| `([\w.]+)` \|/gm), m => m[1]!).flatMap(name => byName.get(name) ?? [])),
+  ])
+}
+
+function examplePage(lang: Language, example: Example) {
+  const en = lang === "en"
+  const guide = book(lang).find(g => g.slug === example.guide)!
+  const idea = exampleIdea(example, guide.ideas)
+  const files = requiredFiles(example)
+  return join([
+    "# " + example.title[lang], example.result[lang],
+    link(en ? "Setup" : "Подготовка", markdownUrl(lang, "docs/start")) + (en ? ". Run from the repository root." : ". Запустите из корня репозитория."),
+    block("bun packages/" + example.file, "sh"),
+    !!files.length && (en ? "When copying this program, include these files in the same folder." : "При копировании программы добавьте в тот же каталог следующие файлы."),
+    list(files.map(file => item(file.name + ".ts", markdownUrl(lang, file.path)))),
+    link(example.file, sourceUrl(example.file)), block(example.code),
+    idea.text, link(guide.title, markdownUrl(lang, guide.path)), apiInCode(lang, example.path),
+  ])
+}
+
+export function markdownPage(lang: Language, path: string): string {
+  const en = lang === "en"
+  const ref = byPath.get(path)
+  if (ref) return symbolPage(lang, ref)
+  const pages = book(lang)
+  const page = pages.find(g => g.path === path)
+  if (page) return chapterPage(lang, page)
+  const example = examples.find(e => e.path === path)
+  if (example) return examplePage(lang, example)
+  if (path === sections.examples.path) {
+    return join([
+      "# " + sections.examples[lang], descriptions.examples[lang],
+      link(en ? "Set up the workspace" : "Подготовка", markdownUrl(lang, "docs/start")),
+      section(en ? "Programs from the guides" : "Программы из руководств"),
+      list(workedExamples(lang).map(entry => item(entry.title, markdownUrl(lang, entry.path), entry.heading))),
+      section(en ? "Single-file programs with expected output" : "Программы в одном файле с ожидаемым результатом"),
+      list(recipes(lang).map(entry => item(entry.name, markdownUrl(lang, entry.path), entry.summary) +
+        (entry.names.length > 1 ? " · " + apiLinks(lang, entry.names.slice(1).map(name => byName.get(name)!)) : ""))),
+      ...chapters.flatMap(c => [section(c[lang]), list(c.examples.map(e => item(e.title[lang], markdownUrl(lang, e.path), inline(e.file))))]),
+    ])
+  }
+  const area = directories.find(id => sections[id].path === path)
+  if (area) {
+    const topics = topicHeadings(area, lang)
+    return join([
+      "# " + sections[area][lang], descriptions[area][lang],
+      ...(area === "reference" ? modules.flatMap(m => [
+        section(m.name), ...m.groups.flatMap(group => ["### " + group.title[lang], apiLinks(lang, group.names)]),
+        ...m.aliases.flatMap(group => [
+          "### " + (en ? "Re-exports" : "Повторный экспорт") + " · " + group.label[lang],
+          apiLinks(lang, group.names),
+        ]),
+      ]) : []),
+      ...(topics.length ? topics : [undefined]).flatMap(topic => [
+        section(topic?.text ?? (en ? "Comparison tables" : "Сравнительные таблицы")),
+        list(pages.filter(p => p.section === area && p.topic === topic?.slug).map(g =>
+          item(g.title, markdownUrl(lang, g.path), synopsis[g.slug]?.[lang] ?? g.description))),
+      ]),
+    ])
+  }
+  if (path !== "" && path !== "docs") throw new Error("Missing Markdown for " + path)
+  return join([
+    "# Foldy · " + overview.title[lang], path ? overview.intro[lang] : project.description[lang],
+    project.stability[lang], project.release[lang],
+    link(en ? "Why Foldy?" : "Зачем нужен Foldy", markdownUrl(lang, "docs/why-foldy")),
+    list(sectionIds.map(id => item(sections[id][lang], markdownUrl(lang, sections[id].path), descriptions[id][lang]))),
+    section(en ? "Common tasks" : "Частые задачи"),
+    list(shortcuts.map(s => item(s.label[lang], markdownUrl(lang, "docs/" + s.slug)))),
+    section(en ? "Machine-readable documentation" : "Документация для программ"),
+    list([item("llms.txt", base + "llms.txt"), item("API index", base + "api/index.json"), item("TypeScript", base + "api/signatures.json")]),
+  ])
+}

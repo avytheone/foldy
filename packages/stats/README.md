@@ -1,6 +1,6 @@
 # `@foldy/stats`
 
-[Guide](https://avytheone.github.io/foldy/docs/stats/) · [Models](https://avytheone.github.io/foldy/docs/models/) · [API](https://avytheone.github.io/foldy/docs/stats-api/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/stats/) · [Models](https://avytheone.github.io/foldy/docs/models/) · [Fit and restore](https://avytheone.github.io/foldy/docs/fit-and-save/) · [API](https://avytheone.github.io/foldy/docs/reference/#stats) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Analyze a typed Foldy frame with Effect. Select columns using the same expressions as the rest of your query. Fit a distribution, compare groups or train a regression and apply it to a new frame.
 

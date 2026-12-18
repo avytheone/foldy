@@ -8,18 +8,20 @@ Before retiring the old till, compare its export with the new Parquet archive. T
 
 ## Run the comparison
 
+After [setup](../../frame/docs/start.md), run the example from the repository root.
+
 ```sh
 bun packages/stats/examples/source-parity.ts
 ```
 
 [The program](../examples/source-parity.ts) writes temporary CSV, JSONL and Parquet files from a common fixture, runs one report on those files and the original array, then cleans up. Look for these four daily rows in **each** answer.
 
-| day | units | bulkShare |
-| --- | ---: | ---: |
-| 2026-02-02 | 0 | 0 |
-| 2026-02-03 | 5 | 0 |
-| 2026-02-09 | 12 | 1 |
-| 2026-02-10 | null | null |
+| week | day | units (input) | bulkShare |
+| --- | --- | ---: | ---: |
+| A | 2026-02-02 | 0 | 0 |
+| A | 2026-02-03 | 5 | 0 |
+| B | 2026-02-09 | 12 | 1 |
+| B | 2026-02-10 | null | null |
 
 The table shows input units next to the daily output. Exactly five misses the cutoff. The day with no known quantities stays in the report but has no share. The mean of the three known daily shares is **1/3**.
 
@@ -32,7 +34,7 @@ The table shows input units next to the daily output. Exactly five misses the cu
 
 `assessShop` filters a shop, groups by week and day, computes `Frame.share($.units.gt(5))` and sorts the dates. `Frame.collect({ maxRows: maxDays })` bounds **daily rows** returned to the application. An extra day fails with `OutputLimitExceeded`. It cannot silently bias the interval by truncating the sample.
 
-[Bootstrap](resampling.md) works on those small daily arrays, clustering by week. With no measured days the example returns `interval: null`. The fixture has just two weeks, enough to verify repeatability across inputs and too few for a useful forecast.
+[Bootstrap](resampling.md) works on those small daily arrays, clustering by week. With no measured days the example returns `interval: null`. All four intervals for the mean daily share run from 0 to 1. Two weeks suffice to check agreement across formats. Estimating uncertainty reliably takes more independent weeks.
 
 ## Combine sources deliberately
 
@@ -40,4 +42,4 @@ A CSV stream can join a JSONL stream locally. Decode matching key types first. T
 
 If permitted, project a small lookup table in Polars, collect it with a hard row cap, supply its output schema to `Frame.fromRows` and join locally. For larger sources, prepare inputs in one supported backend.
 
-[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)
+[Check a join](../../frame/docs/join-tables.md) · [Measure uncertainty in the Side B course](resampling.md)

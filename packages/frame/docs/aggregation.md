@@ -35,7 +35,7 @@ console.table(await Effect.runPromise(Frame.collect(report).pipe(Effect.provide(
 | Column | Relay | Why |
 | --- | ---: | --- |
 | `receipts` | 3 | `count` counts rows. |
-| `copies` | 4 | `sum` adds the sizes of the sales. |
+| `copies` | 4 | `Frame.sum` adds the sizes of the sales. |
 | `amongKnown` | 0.5 | One of two known flags is true. |
 | `amongAll` | ⅓ | One confirmed member among three receipts. |
 

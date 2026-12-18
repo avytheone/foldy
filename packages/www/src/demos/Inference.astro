@@ -1,0 +1,63 @@
+---
+import { options } from "../docs/inference.ts"
+import { inferences } from "../docs/reference/catalog.ts"
+import type { Language } from "../docs/routes.ts"
+import { observations } from "./inference.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const labels = options[lang]
+const en = lang === "en"
+---
+<figure class="inference" data-switch>
+  <div class="order" role="group" aria-label={en ? "Order of operations" : "Порядок действий"} data-needs-js>
+    {labels.map(([label], i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{label}</button>)}
+  </div>
+  {inferences.map(({ code, types, problem }, i) => <div data-view={i} hidden={i !== 0}>
+    <ol aria-label={en ? "Code and inferred row types" : "Код и выведенные типы строк"}>
+      {code.split("\n").map((line, j) => {
+        const step = types[j]
+        const start = code.indexOf(line)
+        return <li>
+          <code>{!step && problem ? <>
+            {line.slice(0, problem.start - start)}<mark>{line.slice(problem.start - start, problem.end - start)}</mark>{line.slice(problem.end - start)}
+          </> : line.split(".pipe(").map((text, k) => <>{!!k && <>.pipe(<wbr /></>}{text}</>)}</code>
+          {step && <div class="observed-type">
+            <span class="sr-only">Frame.Row&lt;typeof {step.name}&gt;</span>
+            <span aria-hidden="true">→ </span>
+            <code>{"{ "}{step.fields.map((field, k) => <>{!!k && ", "}{field.startsWith("late:") ? <strong>{field}</strong> : field}</>)}{" }"}</code>
+          </div>}
+        </li>
+      })}
+    </ol>
+    {problem
+      ? <div class="notice"><strong>TS{problem.code}</strong> <code lang="en">{problem.message}</code></div>
+      : <div class="output">{en ? "Rows" : "Строки"} <code>{JSON.stringify(observations[i])}</code></div>}
+  </div>)}
+  <figcaption aria-live="polite" aria-atomic="true">
+    {labels.map(([, caption], i) => <span data-view={i} hidden={i !== 0}>{caption}</span>)}
+  </figcaption>
+</figure>
+<style>
+  .inference { margin: 28px 0; border-block: 1px solid var(--rule); padding: 10px 0 16px }
+  .order { display: flex; flex-wrap: wrap; column-gap: 18px }
+  .order button { padding: 10px 0; background: none; border: 0; color: var(--secondary); font-size: 15px; font-weight: 560 }
+  .order button[aria-pressed=true] { color: var(--blue); box-shadow: inset 0 -2px }
+  .inference ol { list-style: none; padding: 0; margin: 18px 0 }
+  .inference li { padding: 0; margin: 1.15em 0; line-height: 1.4 }
+  .inference code { color: var(--ink); font-size: 14px; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: none }
+  .inference li > code { display: block; padding-left: 2ch; text-indent: -2ch }
+  .observed-type { display: flex; gap: .45em; align-items: baseline; margin-top: 6px; font-family: var(--mono) }
+  .observed-type, .observed-type code { color: var(--secondary) }
+  .observed-type strong { color: #482c8b; background: #efebff }
+  .inference .output { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; font-size: 15px; background: var(--lavender); padding: 12px }
+  .inference mark, .inference .notice { color: #741327; background: #ffe3e8 }
+  .inference .notice { padding: 12px; font-size: 14px }
+  .notice code, .notice strong { color: inherit }
+  .notice strong { margin-inline-end: .3em }
+  figcaption { margin-top: 14px; font-size: 16px; line-height: 1.5 }
+  @media (max-width: 520px) {
+    .order { column-gap: 14px }
+    .order button { font-size: 14px }
+    .inference code { font-size: 13px }
+  }
+</style>

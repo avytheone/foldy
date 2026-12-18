@@ -2,7 +2,7 @@
 import Site from "./Site.astro"
 import DocsNav from "../components/DocsNav.astro"
 import Icon from "../components/Icon.astro"
-import { github, url, type Language } from "../docs/routes.ts"
+import { github, markdownUrl, sectionOf, sections, url, type Language } from "../docs/routes.ts"
 import "../styles/prose.css"
 interface Link { title: string; path: string }
 interface Props {
@@ -18,6 +18,8 @@ interface Props {
 }
 const { lang, path, title, description, label, source, headings = [], previous, next } = Astro.props
 const en = lang === "en"
+const area = sectionOf(path)
+const parent = area && sections[area]
 ---
 <Site {lang} {path} {title} {description}>
   <div class="wrap doc-grid">
@@ -28,15 +30,15 @@ const en = lang === "en"
     <div class="doc-sidebar" id="sidebar"><DocsNav {lang} {path} /></div>
     <main id="main" class="guide">
       <div class="guide-kicker">
-        <div class="section-label">{label}</div>
-        {path !== "docs/side-b" && <a class="course-link" href={url(lang, "docs/side-b")}>
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
-            <circle cx="10" cy="10" r="8.5" stroke-width="1.5"/>
-            <circle cx="10" cy="10" r="3" stroke-width="1.4"/>
-            <path d="M4 10a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6" stroke-linecap="round"/>
-          </svg>
-          {en ? "Why a record shop?" : "Почему здесь пластинки?"}
-        </a>}
+        <nav class="crumbs" aria-label={en ? "Breadcrumb" : "Путь к странице"}>
+          {path !== "docs" && <a href={url(lang, "docs")}>{en ? "Docs" : "Документация"}</a>}
+          {parent && path !== parent.path && <a href={url(lang, parent.path)}>{parent[lang]}</a>}
+          {(!parent || path === parent.path || label !== parent[lang]) && <span>{label}</span>}
+        </nav>
+        <div class="guide-tools">
+          <slot name="tools" />
+          <a type="text/markdown" href={markdownUrl(lang, path)}>Markdown</a>
+        </div>
       </div>
       <article class="prose"><slot /></article>
       {source && <a class="source" href={github + "/blob/main/packages/" + source}>

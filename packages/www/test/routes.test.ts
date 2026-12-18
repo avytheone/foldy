@@ -12,12 +12,14 @@ import { Polars } from "@foldy/polars"
 import * as stats from "@foldy/stats"
 import * as forecast from "@foldy/forecast"
 import { apiEntries } from "../src/docs/api-symbols.ts"
+import { references } from "../src/docs/reference/catalog.ts"
+import { modules } from "../src/docs/reference/groups.ts"
 import { explanations } from "../src/docs/ideas.ts"
 import { lesson } from "../src/docs/lessons.ts"
 import { rowLessons } from "../src/docs/rows.ts"
 import { statsLessons } from "../src/docs/statistics.ts"
 import { forecastLessons } from "../src/docs/forecasting.ts"
-import { base, examplePath, guides, languages, libraries, project, url } from "../src/docs/routes.ts"
+import { base, directories, sections, examplePath, guides, languages, libraries, project, url } from "../src/docs/routes.ts"
 
 const packages = new URL("../../", import.meta.url)
 const sources = guides.flatMap(guide => languages.map(lang => ({ ...guide, lang, file: guide.source(lang) })))
@@ -57,11 +59,9 @@ test("concepts have a single home, a readable introduction and localized alterna
     for (const guide of guides) {
       if (guide.slug === "side-b") continue
       const source = await readFile(new URL(guide.source(lang), packages), "utf8")
-      assert.match(source, /\]\([^)]*side-b\.md\)/, guide.slug)
       if (guide.section === "reference") continue
       const items = explanations(source)
-      assert.ok(items.length, guide.slug)
-      assert.equal(source.trim().split(/\n\s*\n/)[2], "<!-- idea:" + items[0]!.key + " -->", guide.slug)
+      if (guide.part) assert.ok(items.length, guide.slug)
       for (const { key, text } of items) {
         used.push(key)
         const { title, prompt, options } = lesson(key)
@@ -149,11 +149,17 @@ test("guide and README links resolve in the selected locale and cover every exam
         if (file.endsWith(".ts")) examples.add(url(lang, examplePath(pkg, file.slice(0, -3))))
       }
     }
-    const routes = new Set([url(lang), url(lang, "docs"), url(lang, "docs/examples"), ...pages.keys(), ...examples])
+    const routes = new Set([url(lang), url(lang, "docs"), url(lang, "docs/examples"),
+      ...directories.map(section => url(lang, sections[section].path)), ...pages.keys(), ...examples,
+      ...references.map(entry => url(lang, entry.path))])
     const check = (link: URL, from: string) => {
       assert.ok(routes.has(link.pathname), from + " → " + link.href)
       if (link.hash) {
         const id = decodeURIComponent(link.hash.slice(1))
+        if (link.pathname === url(lang, "docs/reference")) {
+          assert.ok(id === "tables" || modules.some(m => m.slug === id), from + " → " + link.href)
+          return
+        }
         assert.ok(pages.get(link.pathname)?.includes('id="' + id + '"'), from + " → " + link.href)
       }
     }
@@ -176,7 +182,7 @@ test("guide and README links resolve in the selected locale and cover every exam
         }
         if (!href!.startsWith(project.origin + base)) continue
         const link = new URL(href!)
-        if (link.pathname === base + "llms.txt") continue
+        if (["llms.txt", "api/index.json", "api/signatures.json"].some(file => link.pathname === base + file)) continue
         check(link, fileURL.href)
         if (examples.has(link.pathname)) referenced.add(link.pathname)
       }

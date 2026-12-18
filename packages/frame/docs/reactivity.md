@@ -20,6 +20,8 @@ The [complete scenario](../../stats/examples/what-if.ts) supplies [Sales.Current
 
 A small example needs only a frame. Opening the view shows Orbit and Relay. Moving the threshold from three to two leaves just Relay.
 
+After [setup](start.md), save the program in the workspace root and run `bun atom.ts`.
+
 ```ts
 import { Effect } from "effect"
 import { Atom, AtomRegistry } from "effect/reactivity"
@@ -78,6 +80,6 @@ console.log(await Effect.runPromise(demo.pipe(
 )))
 ```
 
-Reads and writes must share a Reactivity service. Use `Reactivity.invalidate(["shelf"])` when a notification arrives from outside the application. Each refresh runs the query again. A key does not watch a file or database by itself. Limit large results and share a [snapshot](execution.md) if several values must agree within one refresh.
+Reads and writes must share a Reactivity service. Use `Reactivity.invalidate(["shelf"])` when a notification arrives from outside the application. Each refresh runs the query again. A key does not watch a file or database by itself. Limit large results and share a [snapshot](streams-and-snapshots.md) if several values must agree within one refresh.
 
-[Why a record shop? Introduction to the Side B course](side-b.md)
+[What to refresh when data changes](reactive-lifecycle.md) · [Train and restore a model](../../stats/docs/fit-and-save.md)

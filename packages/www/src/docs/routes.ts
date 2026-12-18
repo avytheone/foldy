@@ -32,63 +32,141 @@ export const guidePath = (slug: string) => "docs/" + slug
 export const examplePath = (pkg: string, name: string) => "docs/examples/" + pkg + "/" + name
 
 export const sections = {
-  learn: { en: "First steps", ru: "Первые шаги" },
-  query: { en: "Working with rows", ru: "Работа со строками" },
-  runtime: { en: "Effect & execution", ru: "Выполнение в Effect" },
-  files: { en: "Files & streams", ru: "Файлы и потоки" },
-  analysis: { en: "Statistics", ru: "Статистика" },
-  models: { en: "Statistical models", ru: "Статистические модели" },
-  forecasting: { en: "Time series", ru: "Временные ряды" },
-  reference: { en: "Reference", ru: "Справочник" },
+  start: { en: "Get started", ru: "Первые шаги", path: "docs/start" },
+  concepts: { en: "Concepts", ru: "Концепции", path: "docs/concepts" },
+  guides: { en: "Guides", ru: "Руководства", path: "docs/guides" },
+  learn: { en: "Learn · Side B", ru: "Курс Side B", path: "docs/side-b" },
+  reference: { en: "API reference", ru: "Справочник API", path: "docs/reference" },
+  examples: { en: "Examples", ru: "Примеры", path: "docs/examples" },
 } as const
 export type Section = keyof typeof sections
 export const libraries = ["frame", "io", "polars", "stats", "forecast"] as const
 export type Library = typeof libraries[number]
 
-function guide(section: Section, slug: string, pkg: Library = "frame") {
-  const filename = slug === pkg ? "README" : slug
-  const source = (lang: Language) => pkg + "/docs/" + (lang === "ru" ? "ru/" : "") + filename + ".md"
-  return { section, slug, pkg, source, path: guidePath(slug) }
+export const parts = {
+  orders: { en: "The first order", ru: "Первый заказ" },
+  closing: { en: "Closing the till", ru: "Закрытие кассы" },
+  trial: { en: "The listening booth", ru: "Кабина прослушивания" },
+  models: { en: "Predict a shift", ru: "Прогноз на смену" },
+  series: { en: "Plan the next week", ru: "Планы на неделю" },
+} as const
+export type Part = keyof typeof parts
+
+export const topics = {
+  frames: { section: "concepts", en: "The shape of a query", ru: "Устройство запроса" },
+  runtime: { section: "concepts", en: "Running a plan", ru: "Выполнение плана" },
+  analysis: { section: "concepts", en: "From data to a decision", ru: "От данных к решению" },
+  connections: { section: "concepts", en: "Working across systems", ru: "Связь с другими системами" },
+  ingest: { section: "guides", en: "Read and validate", ru: "Чтение и проверка" },
+  prepare: { section: "guides", en: "Transform and compare", ru: "Преобразования и сравнение" },
+  storage: { section: "guides", en: "Scale and export", ru: "Объём данных и выгрузка" },
+  model: { section: "guides", en: "Analyze and predict", ru: "Анализ и прогноз" },
+  application: { section: "guides", en: "Integrate and troubleshoot", ru: "Интеграция и диагностика" },
+} as const
+export type Topic = keyof typeof topics
+export const topicIds = Object.keys(topics) as Topic[]
+export function topicHeadings(section: Section, lang: Language) {
+  return topicIds.filter(id => topics[id].section === section).map(id => ({
+    slug: id, text: topics[id][lang], translation: id,
+  }))
 }
 
+function guide(section: Section, slug: string, pkg: Library = "frame", part?: Part, topic?: Topic) {
+  const filename = slug === pkg ? "README" : slug
+  const source = (lang: Language) => pkg + "/docs/" + (lang === "ru" ? "ru/" : "") + filename + ".md"
+  return { section, slug, pkg, part, topic, source, path: guidePath(slug) }
+}
+const lesson = (part: Part, slug: string, pkg?: Library) => guide("learn", slug, pkg, part)
+
+const article = (topic: Topic, slug: string, pkg?: Library) =>
+  guide(topics[topic].section, slug, pkg, undefined, topic)
+
 export const guides = [
+  guide("start", "start"),
+
+  article("frames", "why-foldy"),
+  article("frames", "thinking-in-frames"),
+  article("frames", "rows-and-schemas"),
+  article("frames", "expressions"),
+  article("frames", "query-shape"),
+  article("frames", "type-inference"),
+
+  article("runtime", "execution-model"),
+  article("runtime", "effect-and-errors"),
+  article("runtime", "streams-and-snapshots"),
+
+  article("analysis", "statistical-computations", "stats"),
+  article("analysis", "statistical-models", "stats"),
+  article("analysis", "reactive-lifecycle"),
+
+  article("connections", "extensions"),
+  article("connections", "other-dataframes"),
+
+  article("ingest", "csv", "io"),
+  article("ingest", "io", "io"),
+  article("ingest", "validate-input"),
+  article("ingest", "missing-values"),
+
+  article("prepare", "transform-rows"),
+  article("prepare", "group-report"),
+  article("prepare", "join-tables"),
+  article("prepare", "csv-report", "io"),
+  article("prepare", "compare-snapshots"),
+  article("prepare", "reuse-transform"),
+
+  article("storage", "large-inputs"),
+  article("storage", "destinations", "io"),
+  article("storage", "parquet", "io"),
+  article("storage", "polars", "polars"),
+  article("storage", "source-parity", "stats"),
+
+  article("model", "describe-sample", "stats"),
+  article("model", "fit-and-save", "stats"),
+  article("model", "evaluate-forecast", "forecast"),
+
+  article("application", "layers"),
+  article("application", "reactivity"),
+  article("application", "adapters"),
+  article("application", "troubleshooting"),
+
   guide("learn", "side-b"),
-  guide("learn", "start"),
-  guide("learn", "order"),
-  guide("query", "queries"),
-  guide("query", "optics"),
-  guide("query", "aggregation"),
-  guide("query", "combine"),
-  guide("query", "window"),
-  guide("query", "reshape"),
-  guide("query", "arithmetic"),
-  guide("runtime", "results"),
-  guide("runtime", "execution"),
-  guide("runtime", "layers"),
-  guide("runtime", "reactivity"),
-  guide("runtime", "adapters"),
-  guide("files", "io", "io"),
-  guide("files", "csv", "io"),
-  guide("files", "destinations", "io"),
-  guide("files", "parquet", "io"),
-  guide("files", "polars", "polars"),
-  guide("analysis", "stats", "stats"),
-  guide("analysis", "distributions", "stats"),
-  guide("analysis", "mean-tests", "stats"),
-  guide("analysis", "groups-and-ranks", "stats"),
-  guide("analysis", "proportions", "stats"),
-  guide("analysis", "correlation", "stats"),
-  guide("analysis", "resampling", "stats"),
-  guide("analysis", "source-parity", "stats"),
-  guide("models", "models", "stats"),
-  guide("models", "regression", "stats"),
-  guide("models", "generalized-models", "stats"),
-  guide("models", "diagnostics", "stats"),
-  guide("forecasting", "forecast", "forecast"),
-  guide("forecasting", "smoothing", "forecast"),
-  guide("forecasting", "arima", "forecast"),
-  guide("forecasting", "backtesting", "forecast"),
+  lesson("orders", "order"),
+  lesson("orders", "queries"),
+  lesson("orders", "optics"),
+  lesson("orders", "combine"),
+  lesson("orders", "arithmetic"),
+  lesson("closing", "aggregation"),
+  lesson("closing", "window"),
+  lesson("closing", "reshape"),
+  lesson("closing", "results"),
+  lesson("closing", "execution"),
+  lesson("trial", "stats", "stats"),
+  lesson("trial", "mean-tests", "stats"),
+  lesson("trial", "distributions", "stats"),
+  lesson("trial", "groups-and-ranks", "stats"),
+  lesson("trial", "proportions", "stats"),
+  lesson("trial", "correlation", "stats"),
+  lesson("trial", "resampling", "stats"),
+  lesson("models", "models", "stats"),
+  lesson("models", "regression", "stats"),
+  lesson("models", "generalized-models", "stats"),
+  lesson("models", "diagnostics", "stats"),
+  lesson("series", "forecast", "forecast"),
+  lesson("series", "smoothing", "forecast"),
+  lesson("series", "arima", "forecast"),
+  lesson("series", "backtesting", "forecast"),
+
   guide("reference", "api"),
   guide("reference", "stats-api", "stats"),
   guide("reference", "forecast-api", "forecast"),
 ]
+
+export const sectionIds = Object.keys(sections) as Section[]
+export const partIds = Object.keys(parts) as Part[]
+export const directories = ["concepts", "guides", "reference"] as const
+export function sectionOf(path: string) {
+  if (path.startsWith("docs/examples")) return "examples"
+  if (path.startsWith("docs/reference/")) return "reference"
+  return sectionIds.find(id => sections[id].path === path) ?? guides.find(g => g.path === path)?.section
+}
+export const markdownUrl = (lang: Language, path: string) => base + pathFor(lang, path || "index") + ".md"

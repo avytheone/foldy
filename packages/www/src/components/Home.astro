@@ -16,11 +16,11 @@ const en = lang === "en"
 const declaration = sales.slice(sales.indexOf("class Sales"), sales.indexOf("export const forecast")).trimEnd()
 const description = project.description[lang]
 const packages = [
-  ["frame", "queries", "Build typed queries over rows and streams.", "Типизированные запросы к строкам и потокам."],
+  ["frame", "thinking-in-frames", "Build typed queries over rows and streams.", "Типизированные запросы к строкам и потокам."],
   ["io", "io", "Decode CSV and JSON Lines. Declare Parquet inputs and outputs.", "Разбор CSV и JSON Lines. Описание входных и выходных файлов Parquet."],
   ["polars", "polars", "Run queries and write Parquet files with Polars.", "Выполнение запросов и запись Parquet в Polars."],
-  ["stats", "models", "Fit models, test hypotheses and estimate uncertainty.", "Обучение моделей, проверка гипотез и оценка неопределённости."],
-  ["forecast", "forecast", "Forecast sales and compare models on past weeks.", "Прогноз продаж и сравнение моделей на прошлых неделях."],
+  ["stats", "statistical-models", "Fit models, test hypotheses and estimate uncertainty.", "Обучение моделей, проверка гипотез и оценка неопределённости."],
+  ["forecast", "evaluate-forecast", "Predict demand and compare models on held-out days.", "Прогноз спроса и сравнение моделей на отложенных днях."],
 ] as const
 const future = [
   ["features", "Feature engineering", "Подготовка признаков"],
@@ -36,7 +36,7 @@ const future = [
         <h1 lang="en">Effective<br /> <em>data science.</em></h1>
         <p>{description}</p>
         <div class="actions">
-          <a class="button" href={url(lang, "docs")}>{en ? "Get started" : "Начать"} <Icon name="arrow" size={19}/></a>
+          <a class="button" href={url(lang, "docs/start")}>{en ? "Get started" : "Начать"} <Icon name="arrow" size={19}/></a>
           <a class="text-link" href="#examples">{en ? "See the code" : "Посмотреть код"} <Icon name="down" size={16}/></a>
         </div>
       </div>

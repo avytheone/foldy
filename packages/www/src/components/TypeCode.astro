@@ -1,0 +1,26 @@
+---
+import { byName, type Reference } from "../docs/reference/catalog.ts"
+import { declarationPositions, notes } from "../docs/reference/properties.ts"
+import { url, type Language } from "../docs/routes.ts"
+interface Props { lang: Language; entry: Reference; code: string; inline?: boolean }
+const { entry, code, lang, inline } = Astro.props
+const Container = inline ? "span" : "pre"
+const fields = code === entry.declaration ? declarationPositions(entry) : undefined
+const parts = code.split(/(\b[A-Za-z_]\w*\b)/)
+let offset = 0
+const linked = new Set<string>()
+---
+<Container class={inline ? "type-brief" : "type-definition"}><code>{parts.map((word, i) => {
+  const property = i % 2 && fields?.get(offset)
+  offset += word.length
+  if (property) return notes[entry.name]?.[property]
+    ? <a href={"#member-" + property}>{word}</a>
+    : <span id={"member-" + property}>{word}</span>
+  const name = i % 2 && entry.types[word]
+  const link = name && !linked.has(name) && byName.get(name)
+  const before = parts[i - 1]
+  const breakable = i % 2 && before?.endsWith("<")
+  if (!link || before?.endsWith(".")) return breakable ? <><wbr />{word}</> : word
+  linked.add(link.name)
+  return <>{!!breakable && <wbr />}<a title={link.name} href={url(lang, link.path)}>{word}</a></>
+})}</code></Container>

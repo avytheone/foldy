@@ -1,0 +1,38 @@
+---
+import { modules } from "../docs/reference/groups.ts"
+import { base, url, type Language } from "../docs/routes.ts"
+import Illustration from "../demos/Illustration.astro"
+import "../styles/reference.css"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<Illustration slug="api-search" {lang} />
+<nav class="module-menu" aria-label={en ? "Modules" : "Модули"}>
+  {modules.map(m => <a href={"#" + m.slug}>{m.name}</a>)}
+  <a href="#tables">{en ? "Comparison tables" : "Сравнительные таблицы"}</a>
+</nav>
+<p class="index-files"><a href={base + "api/index.json"}>{en ? "API index" : "Индекс API"}</a> · <a href={base + "api/signatures.json"}>{en ? "Signatures and examples" : "Сигнатуры и примеры"}</a> (JSON)</p>
+{modules.map(m => <>
+  <h2 class="symbol-title" id={m.slug}>{m.name}</h2>
+  {m.slug === "frame-adapter" && <p>{en ? "For backend authors. Core Frame functions are re-exported here for type queries only." : "Для авторов исполнителей. Основные функции Frame здесь доступны только в запросах типов."}</p>}
+  {m.groups.map(group => <section class="symbol-group">
+    {(m.groups.length > 1 || group.key === "types") && <h3>{group.title[lang]}</h3>}
+    <ul class="symbol-index">{group.names.map(ref => <li>
+      <a href={url(lang, ref.path)}><code>{ref.name}</code></a>
+    </li>)}</ul>
+  </section>)}
+  {m.aliases.length > 0 && <details class="other-exports" open={m.slug === "io-files"}>
+    <summary>{en ? "Re-exports" : "Повторный экспорт"}</summary>
+    {m.aliases.map(group => <section class="symbol-group">
+      <h3>{group.label[lang]}</h3>
+      {group.access === "typeof" && <p class="run-note">{en
+        ? "Import with import type. Use the main module for calls."
+        : "Подключайте через import type. Для вызова используйте основной модуль."}</p>}
+      <ul class="symbol-index">{group.names.map(alias => <li>
+        <a href={url(lang, alias.path)} title={alias.canonical}><code>{alias.name}</code></a>
+      </li>)}</ul>
+    </section>)}
+  </details>}
+</>)}
+<h2 id="tables">{en ? "Comparison tables" : "Сравнительные таблицы"}</h2>

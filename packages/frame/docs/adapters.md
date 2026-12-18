@@ -26,6 +26,8 @@ If your library re-exports the whole API, use `export { Frame } from "@foldy/fra
 
 Here is a layer that records how many rows `collect` and `preview` hand to the application. It needs an existing `Frame.Executor` during construction.
 
+After [setup](start.md), save the program in the workspace root and run `bun count-rows.ts`.
+
 ```ts
 import { Effect, Layer, Ref } from "effect"
 import { Frame } from "@foldy/frame"
@@ -63,4 +65,4 @@ For [Parquet](../../io/docs/parquet.md), reuse the contract from `@foldy/io/file
 
 Test an empty input, a late failure, early cancellation, repeated reads and the exact boundary of `maxRows`. Compare supported queries with `Frame.local` on shared fixtures. See [Polars](../../polars/docs/README.md) and [the four-source test case](../../stats/docs/source-parity.md).
 
-[Why a record shop? Introduction to the Side B course](side-b.md)
+[Choose where to extend Foldy](extensions.md) · [Inspect and validate a plan](execution-model.md)

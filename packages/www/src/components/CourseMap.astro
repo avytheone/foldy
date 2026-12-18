@@ -1,0 +1,27 @@
+---
+import { partIds, parts, url, type Language } from "../docs/routes.ts"
+import { course } from "../docs/course.ts"
+import { book } from "../docs/content.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const chapters = book(lang)
+---
+<div class="course-map">
+  <nav aria-label={lang === "en" ? "Course sections" : "Части курса"}>
+    {partIds.map((id, i) => <a href={"#course-" + id}>{i + 1}. {parts[id][lang]}</a>)}
+  </nav>
+  {partIds.map((id, i) => <section>
+    <h3 id={"course-" + id}>{i + 1}. {parts[id][lang]}</h3>
+    <p>{course[id].task[lang]}</p>
+    <ol>{chapters.filter(c => c.part === id).map(chapter =>
+      <li><a href={url(lang, chapter.path)}>{chapter.title}</a></li>)}</ol>
+  </section>)}
+</div>
+
+<style>
+  .course-map nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-block: 16px 30px; font-size: 15px }
+  .course-map h3 { margin-top: 32px }
+  .course-map p { margin: 10px 0; font-size: 16px; color: var(--secondary) }
+  .course-map ol { margin: 8px 0 0; padding-left: 1.65em; font-size: 16px }
+  .course-map li { margin: 4px 0 }
+</style>

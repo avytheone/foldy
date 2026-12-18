@@ -32,10 +32,12 @@ bun run typecheck
 bun run test
 bun run check:examples
 bun run docs:check
-bun run docs:build
+bun run docs:verify
 ```
 
-`check:examples` checks that the TypeScript snippets match across languages, type-checks them, then runs them and every example from the five libraries. The Polars tests and examples require the native binary for your platform.
+`check:examples` compares the two languages and type-checks the TypeScript snippets. It runs them, the reference programs in both supported call forms and all five libraries’ examples. Structured results must match the expected JSON. For terminal tables it checks the values discussed in the text. The Polars tests and examples require the native binary for your platform.
+
+`docs:verify` builds the site and checks its HTML, Markdown, links, search results and API contracts. Include the [reference entry and example](packages/www/README.md#reference-and-search) with any new symbol. Run `bun run docs:coverage` to see which examples, tests and lessons use it.
 
 ## Verify a statistical result
 

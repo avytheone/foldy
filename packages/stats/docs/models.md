@@ -1,10 +1,10 @@
 # Declare a model once
 
-A **model** is a rule learned from examples. Training needs past inputs and their known outcomes. Later, give the fitted rule only what you know at the moment of the decision. It will estimate the outcome you don’t know yet.
+A **model** captures a pattern in observations. Regression learns to estimate a response from known conditions. Principal component analysis finds directions of variation across features without a target response.
 
 <!-- idea:model -->
 
-The known conditions are called **features** or predictors. They are your inputs. The quantity to predict is the **response**. You already know it for training rows. Use `fit` to learn the rule and `predict` to apply it to new rows.
+In regression, the known conditions are called **features** or predictors. The quantity to predict is the **response**. You know it for training rows. Use `fit` to learn the rule and `predict` to apply it to new rows.
 
 For tomorrow’s shift you know the price and the expected visitors. You will only know how many copies sold after closing. Put that distinction in the type of the model.
 
@@ -88,11 +88,13 @@ A fit never replaces the active version. To train at startup use `Layer.effect(S
 
 To compare two fits, pipe `Stats.predict(baseline, { as: "baseline" })` and `Stats.predict(candidate, { as: "candidate" })` into the same query. Supply `predictors` when the new table has different field names. For a single calculation, the functions `Stats.ols`, `Stats.glm` and `Stats.pca` infer fields directly from a frame. Reusing their original expressions requires the original row shape.
 
-## Save a fit with its declaration
+## Save the fit and keep the declaration in code
 
 Use `Sales.Fitted` as an Effect Schema codec. Plain `JSON.stringify(model)` loses internal parameters. The codec keeps normalized parameters and fit statistics. It reconstructs the coefficient table and reattaches local expressions. No training rows, functions or services are serialized. The receiving program needs the matching declaration.
 
 Keep a unique ID per model and a positive integer `version`. Change it when units, inputs or interpretation change. Each training run can have its own storage key under that version. The format version in `foldy/ols/1`, `foldy/glm/1` or `foldy/pca/1` belongs to the codec. Decoding checks identity, expression fingerprints, feature order, dimensions and numeric constraints. Incompatible snapshots fail with `SchemaError`. These checks cannot establish provenance or detect a change of units upstream.
+
+Check the declaration during startup. An invalid ID or version can throw when you declare the class. Expression validation can run the first time you access `Sales.Fitted`. These exceptions can precede the Effect error channel. The [file example](fit-and-save.md) separates training, writing and reading.
 
 ## Choose a model family
 

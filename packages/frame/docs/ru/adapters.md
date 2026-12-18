@@ -26,6 +26,8 @@ SDK кассы возвращает массив. Клиент службы до
 
 Этот слой считает, сколько строк `collect` и `preview` передают приложению. Для сборки ему нужен существующий `Frame.Executor`.
 
+После [подготовки](start.md) сохраните код в корне проекта и выполните `bun count-rows.ts`.
+
 ```ts
 import { Effect, Layer, Ref } from "effect"
 import { Frame } from "@foldy/frame"
@@ -63,4 +65,4 @@ console.log(await Effect.runPromise(program))
 
 Проверьте пустой вход, позднюю ошибку, досрочную отмену, повторные чтения и точную границу `maxRows`. Сравните поддержанные запросы с `Frame.local` на одинаковых данных. Для ориентира есть [Polars](../../../polars/docs/ru/README.md) и [сверка четырёх источников](../../../stats/docs/ru/source-parity.md).
 
-[Зачем здесь магазин пластинок? Введение в практикум Side B](side-b.md)
+[Выбрать способ расширения Foldy](extensions.md) · [Изучить и проверить план](execution-model.md)

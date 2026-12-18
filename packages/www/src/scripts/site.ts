@@ -2,13 +2,19 @@ const en = document.documentElement.lang === "en"
 // Keep a deep chapter visible without scrolling the article or stealing focus.
 const sidebar = document.querySelector<HTMLElement>(".doc-sidebar")
 const current = sidebar?.querySelector<HTMLElement>("[aria-current=page]")
-if (sidebar && current && sidebar.clientHeight && current.offsetTop + current.offsetHeight > sidebar.clientHeight) {
-  sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 3
+function showCurrent() {
+  if (!sidebar || !current || !sidebar.clientHeight) return
+  const top = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+  if (top < 0 || top + current.offsetHeight > sidebar.clientHeight) {
+    sidebar.scrollTop += top - sidebar.clientHeight / 3
+  }
 }
+showCurrent()
 const toggles = document.querySelectorAll<HTMLButtonElement>("[data-toggle]")
 function expand(button: HTMLButtonElement, open: boolean) {
   button.setAttribute("aria-expanded", String(open))
   document.getElementById(button.dataset.toggle!)!.classList.toggle("visible", open)
+  if (open) showCurrent()
 }
 toggles.forEach(button => button.addEventListener("click", () => {
   const opening = button.getAttribute("aria-expanded") !== "true"
@@ -66,10 +72,12 @@ const otherLanguage = document.querySelector<HTMLAnchorElement>(".language a:not
 if (otherLanguage) {
   const target = new URL(otherLanguage.href)
   const updateLanguage = () => {
+    target.search = location.search
     const id = decodeURIComponentSafe(location.hash.slice(1))
-    const index = headings.findIndex(h => h.id === id)
+    const heading = document.getElementById(id)?.closest("h2")
+    const index = headings.findIndex(h => h === heading)
     const translated = document.querySelectorAll<HTMLElement>("[data-toc] a")[index]?.dataset.translation
-    target.hash = document.getElementById(id)?.matches('.prose tr, .prose p[id^="idea-"]') ? id : translated ?? ""
+    target.hash = document.getElementById(id)?.matches('.prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]') ? id : translated ?? ""
     otherLanguage.href = target.href
   }
   updateLanguage()

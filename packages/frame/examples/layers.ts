@@ -6,7 +6,7 @@ class Till extends Context.Service<Till, {
   readonly read: Effect.Effect<unknown, TillOffline>
 }>()("side-b/Till") {}
 
-const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
+const Sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
 const paid = sales.pipe(Frame.where($ => $.units.gt(0)))
 

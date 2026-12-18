@@ -1,6 +1,6 @@
 # `@foldy/stats`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [Модели](https://avytheone.github.io/foldy/ru/docs/models/) · [API](https://avytheone.github.io/foldy/ru/docs/stats-api/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [Модели](https://avytheone.github.io/foldy/ru/docs/models/) · [Обучение и сохранение](https://avytheone.github.io/foldy/ru/docs/fit-and-save/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#stats) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Анализируйте типизированные таблицы Foldy с помощью Effect. Выбирайте столбцы привычными выражениями запроса. Подберите распределение, сравните группы или обучите регрессию и примените её к новой таблице.
 

@@ -10,7 +10,7 @@ It’s Sunday evening at Side B. A single copy of Relay is left on the shelf. Th
 
 The [first order](../../frame/docs/order.md) filled the shelf to six. Now the shop has twelve weeks of daily sales. Each row in [the fictional log](../examples/relay.ts) starts on Monday. Relay stayed in stock, so a zero means nobody bought a copy that day.
 
-Go back to the end of week 10. The register reads **2, 4, 3, 4, 7, 8, 5**. Hide the actual sales for week 11. Pick a method, make a prediction for Saturday, then reveal the sales. Move the slider to repeat the exercise. The plot shows only the final two weeks of history. Training uses every day before the selected Monday.
+Go back to the end of week 10. The register reads **2, 4, 3, 4, 7, 8, 5**. Sales for week 11 are hidden. Pick a method, make a prediction for Saturday, then reveal the sales. Move the slider to repeat the exercise. The plot shows only the final two weeks of history. Training uses every day before the selected Monday.
 
 <!-- interactive -->
 

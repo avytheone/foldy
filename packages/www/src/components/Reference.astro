@@ -1,0 +1,80 @@
+---
+import { byName, importLine, namespaceMembers, receiver, relatedTypes, type Reference } from "../docs/reference/catalog.ts"
+import { examplesFor } from "../docs/cookbook.ts"
+import { moduleId } from "../docs/reference/groups.ts"
+import { url, type Language } from "../docs/routes.ts"
+import { book, failureLinks } from "../docs/content.ts"
+import { plainText } from "../docs/ideas.ts"
+import Docs from "../layouts/Docs.astro"
+import Signature from "./Signature.astro"
+import Rich from "./Rich.astro"
+import CallExample from "./CallExample.astro"
+import "../styles/reference.css"
+
+interface Props { entry: Reference; lang: Language }
+const { entry, lang } = Astro.props
+const { contract, name, path, program } = entry
+const instance = receiver(entry)
+const files = examplesFor(name)
+const failures = failureLinks(name, lang)
+const en = lang === "en"
+const guide = book(lang).find(page => page.slug === contract.guide)!
+const related = [...new Set([...contract.related, ...relatedTypes(entry).map(r => r.name)])]
+  .flatMap(key => byName.get(key) ?? [])
+const members = namespaceMembers(entry)
+const typeHeading = members.length ? (en ? "Members" : "Состав") : (en ? "TypeScript" : "Типы TypeScript")
+const typeFirst = entry.kind === "type" || entry.kind === "value"
+const typeLink = { slug: "signature", text: typeHeading }
+const headings = [
+  ...(typeFirst ? [typeLink] : []),
+  ...(program ? [{ slug: "example", text: en ? "Example" : "Пример" }] : []),
+  ...(contract.sections ?? []).map(section => ({ slug: section.id, text: section.title[lang] })),
+  ...(!typeFirst ? [typeLink] : []),
+  { slug: "related", text: en ? "See also" : "См. также" },
+].map(h => ({ ...h, translation: h.slug }))
+const parent = { path: "docs/reference", title: en ? "API reference" : "Справочник API" }
+---
+<Docs {lang} {path} label={entry.module} title={name} description={plainText(contract.summary[lang])}
+  {headings} source={entry.source + "#L" + entry.line} previous={parent} next={guide}>
+  <a slot="tools" class="module-back" href={url(lang, "docs/reference") + "#" + moduleId(entry.module)}>{en ? "Module index" : "Все символы модуля"}</a>
+  <h1 class="symbol-title">{name}</h1>
+  <p><Rich {lang} current={name} text={contract.summary[lang]} /></p>
+  <div class="call-shape">
+    <code class="import-line">{importLine(entry)}</code>
+    {instance && <span class="run-note"><code>{instance.name}</code> · <a href={url(lang, instance.target.path)}><code>{instance.type}</code></a></span>}
+    {entry.access === "type" && entry.name !== entry.binding && <code>{entry.name}</code>}
+    {contract.forms && <code>{contract.forms}</code>}
+    {contract.resultType && <code class="result-type">→ {contract.resultType}</code>}
+    {!typeFirst && <a class="type-jump" href="#signature">{typeHeading} ↓</a>}
+  </div>
+  {typeFirst && <Signature {lang} {entry}/>}
+  {program && <>
+    <h2 id="example">{en ? "Example" : "Пример"}</h2>
+    <p class="run-note"><a href={url(lang, "docs/start")}>{en ? "After setup" : "После подготовки"}</a>{en ? ", save as " : " сохраните код в "}<code>main.ts</code>{en ? " at the root and run " : " в корне и выполните "}<code>bun main.ts</code>.</p>
+    <CallExample {lang} {program} {name} />
+    <div class="result-label">{en ? "Expected output" : "Результат"}</div>
+    <pre class="result-value"><code>{JSON.stringify(program.expected)}</code></pre>
+  </>}
+  {contract.sections?.map(section => <>
+    <h2 id={section.id}>{section.title[lang]}</h2>
+    {section.paragraphs.map(p => <p><Rich {lang} text={p[lang]} current={name} /></p>)}
+  </>)}
+  {!typeFirst && <Signature {lang} {entry}/>}
+  <h2 id="related">{en ? "See also" : "См. также"}</h2>
+  <p><a href={url(lang, guide.path)}>{guide.title}</a></p>
+  {["Frame.join", "Frame.collect"].includes(name) && <p><a href={url(lang, "docs/polars")}>{en ? "Polars executor limits" : "Ограничения исполнителя Polars"}</a></p>}
+  {files.length > 0 && <>
+    <h3>{en ? "Runnable examples" : "Готовые примеры"}</h3>
+    <ul>{files.slice(0, 3).map(file => <li><a href={url(lang, file.path)}>{file.title[lang]}</a></li>)}</ul>
+    {files.length > 3 && <p><a href={url(lang, "docs/examples") + "?format=repo&q=" + encodeURIComponent(name)}>{en ? "Find all uses in the repository examples" : "Найти все примеры в репозитории"}</a></p>}
+  </>}
+  {failures.length > 0 && <>
+    <h3>{en ? "Diagnose a failure" : "Разбор ошибок"}</h3>
+    <div class="symbol-links">{failures.map(row => <a href={url(lang, "docs/troubleshooting") + "#" + row.id}><code>{row.code}</code></a>)}</div>
+  </>}
+  <div class="symbol-links">{related.map(link => <a href={url(lang, link.path)}><code>{link.name}</code></a>)}</div>
+  <div slot="margin"><h2>{en ? "Related reading" : "По теме"}</h2>
+    <a href={url(lang, guide.path)}>{guide.title}</a>
+    {related.slice(0, 5).map(link => <a href={url(lang, link.path)}>{link.name}</a>)}
+  </div>
+</Docs>

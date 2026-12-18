@@ -1,0 +1,19 @@
+---
+import { shortcuts } from "../docs/overview.ts"
+import { url, type Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const title = lang === "en" ? "Common tasks" : "Частые задачи"
+---
+<nav class="shortcuts" aria-label={title}>
+  <h2>{title}</h2>
+  {shortcuts.map(task => <a href={url(lang, "docs/" + task.slug)}>{task.label[lang]}</a>)}
+</nav>
+<style>
+  :global(.prose) .shortcuts { display: none }
+  @media (max-width: 1180px) {
+    :global(.prose) .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); gap: 2px 18px; margin-block: 34px }
+    .shortcuts h2 { grid-column: 1 / -1; margin: 0 0 8px; font-size: 19px }
+    .shortcuts a { padding-block: 6px; font-size: 16px }
+  }
+</style>

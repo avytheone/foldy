@@ -35,7 +35,7 @@ console.table(await Effect.runPromise(Frame.collect(report).pipe(Effect.provide(
 | Столбец | Relay | Откуда число |
 | --- | ---: | --- |
 | `receipts` | 3 | `count` считает строки. |
-| `copies` | 4 | `sum` складывает количество копий. |
+| `copies` | 4 | `Frame.sum` складывает количество копий. |
 | `amongKnown` | 0,5 | Из двух известных отметок одна положительная. |
 | `amongAll` | ⅓ | Один подтверждённый участник на три чека. |
 

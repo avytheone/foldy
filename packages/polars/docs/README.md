@@ -4,9 +4,11 @@
 
 <!-- idea:polars -->
 
-After a year, the till archive lives in Parquet. We still want sales by title, but moving every receipt into an array would waste memory. Give the query to Polars and bring back just the summary.
+Suppose an archive contains one receipt per row. Only the title and quantity matter for the report. Ask Polars to read those columns and return one total per title.
 
 ## Run a real archive query
+
+After [setup](../../frame/docs/start.md), run the example from the repository root.
 
 ```sh
 bun packages/polars/examples/parquet-report.ts
@@ -15,11 +17,17 @@ bun packages/polars/examples/write-parquet.ts
 
 [The first program](../examples/parquet-report.ts) creates a temporary file with a text title, Float64 units and a receipt number. Both the local and native reports produce Relay × 3 and Orbit × 2. [The second program](../examples/write-parquet.ts) writes a new Parquet file and verifies it with a separate read.
 
+The program below creates and removes its own temporary file. Only the fixture needs `pl.DataFrame`. For an existing file pass its path to `read`.
+
 ```ts
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
+import pl from "nodejs-polars"
 
 type Sale = { title: string; units: number }
 
@@ -35,6 +43,22 @@ export const read = (path: string) => totals(path).pipe(
   Frame.collect({ maxRows: 100 }),
   Effect.provide(Polars.layerReadOnly),
 )
+
+const folder = await mkdtemp(join(tmpdir(), "foldy-"))
+try {
+  const path = join(folder, "sales.parquet")
+  pl.DataFrame({
+    title: ["Relay", "Orbit", "Relay", "Mono"],
+    units: [2, 2, 1, 0],
+  }).withColumns(pl.col("units").cast(pl.Float64)).writeParquet(path)
+  console.log(JSON.stringify(await Effect.runPromise(read(path))))
+} finally {
+  await rm(folder, { recursive: true })
+}
+```
+
+```json
+[{"title":"Relay","sold":3},{"title":"Orbit","sold":2}]
 ```
 
 Declare Parquet sources and targets with [`@foldy/io`](../../io/docs/parquet.md). To migrate, replace `Polars.scanParquet` with `Parquet.scan` and `Polars.sinkParquet` with `Parquet.target`. The arguments stay the same. `Frame.explain` reports the source as `file.parquet`.
@@ -60,7 +84,7 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 | Rows | Filters, membership, `requireValues`, ordering, limits, slices, `takeAt` and `Frame.indexBy(…).loc(…)`. Sort with a unique tie-breaker before positional access. |
 | Columns | `select`, `derive`, compatible branches of `Frame.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
 | Struct fields | Read paths such as `$.offer.price` or [`price.read($.offer)`](../../frame/docs/optics.md). A null parent gives null. Physical paths are resolved at execution. Project a leaf before updating it as a top-level column. |
-| Arithmetic | `add`, `sub`, `mul`, `div` by a nonzero numeric constant. A variable divisor is unsupported. `Frame.ratio` in summaries returns null for zero. |
+| Arithmetic | `add`, `sub` and `mul` accept expressions. For `div` in an ordinary projection, use a nonzero numeric literal. `Frame.ratio` accepts a variable divisor in rows and summaries and returns `null` on zero. |
 | Transformations | `sqrt`, `log` and `exp` on numeric row expressions. To transform a summary, add a subsequent projection. |
 | Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` and `correlation` with or without `groupBy`. |
 | Multiple inputs | `concat` and `inner` or `left` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
@@ -87,8 +111,8 @@ Select safe fields or apply `$.id.asString()` for an exact decimal string. A nat
 - Multi-input `concat`, `distinct` and joins support scalar strings, booleans, Float32/64, integers up to 32 bits, UInt64 and null. Signed Int64 and nested fields are unsupported here. `distinct` checks only selected fields. Joins check even non-key columns. A single-input `concat` passes its input through.
 - Compatible mixed numeric keys and columns widen to Float64. UInt64 combines only with UInt64 or null. No implicit number-to-string conversion occurs. Physical type conflicts can surface at execution even after a successful check.
 - [Join cardinality](../../frame/docs/combine.md) is enforced before output, including a zero limit. Matches follow left then right input order. Null keys never match. For distinct and join key equality, NaN matches NaN and signed zeros match. In ordinary predicates, comparisons with NaN are false. NaN sort keys fail with `DataViolation`.
-- `sum` and `mean` skip nulls and require finite numbers. They accumulate binary units and round after the calculation. Value batches can cross into JavaScript for accumulation even when a native write avoids constructing result row objects. Known Int64 inputs are unsupported here. UInt64 is a bigint and fails numeric validation. Minima and maxima accept infinities but reject NaN.
+- `Frame.sum` and `Frame.mean` skip nulls and require finite numbers. They accumulate binary units and round after the calculation. Value batches can cross into JavaScript for accumulation even when a native write avoids constructing result row objects. Known Int64 inputs are unsupported here. UInt64 is a bigint and fails numeric validation. Minima and maxima accept infinities but reject NaN.
 
 For repeatable checks, use stable input types and explicit ordering. Arbitrary Unicode ordering and floating-point calculations may differ between engines. [Compare one report on four sources](../../stats/docs/source-parity.md).
 
-[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)
+[Compare results across four sources](../../stats/docs/source-parity.md)

@@ -8,7 +8,7 @@ const { lang } = Astro.props
 const en = lang === "en"
 const initial = models.findIndex(m => m.name === "seasonalNaive")
 const data = { weeks, models }
-const state = chart(data, initial, start, true, lang)
+const state = chart(data, initial, start, false, lang)
 const lines = ["past", "future", "observed"] as const
 const hints: Record<string, string> = en ? {
   mean: "Use the average of all days since the shop started keeping records.",
@@ -44,7 +44,7 @@ const hints: Record<string, string> = en ? {
     <div class="replay-legend">
       <span>{en ? "History" : "История"}</span>
       <span>{en ? "Forecast" : "Прогноз"}</span>
-      <span data-truth>{en ? "Actual" : "Факт"}</span>
+      <span data-truth hidden>{en ? "Actual" : "Факт"}</span>
     </div>
     <svg viewBox="0 0 544 268" aria-hidden="true">
       <rect x="362" y="12" width="168" height="222" fill="white" rx="4"/>
@@ -59,16 +59,16 @@ const hints: Record<string, string> = en ? {
         <polyline data-future stroke="var(--blue)" points={state.future.path}/>
         <polyline data-observed stroke="var(--red)" stroke-dasharray="5 6" points={state.observed.path}/>
       </g>
-      {lines.map((kind, i) => <g data-markers={kind} fill={["var(--ink)", "var(--blue)", "white"][i]}
+      {lines.map((kind, i) => <g data-markers={kind} display={kind === "observed" ? "none" : "inline"} fill={["var(--ink)", "var(--blue)", "white"][i]}
         stroke={i === 2 ? "var(--red)" : "none"} stroke-width="2.6">
-        {state[kind].points.map(point =>
+        {(kind === "observed" ? state.future : state[kind]).points.map(point =>
           <circle cx={point.x} cy={point.y} r={i === 0 ? 3.6 : i === 1 ? 5.4 : 3.5}/>)}
       </g>)}
     </svg>
   </div>
   <Scrubber {lang} label={en ? "Forecast week" : "Прогноз на неделю"} min={first} max={weeks.length + 1} value={start}/>
   <div class="replay-check" data-needs-js>
-    <label><input type="checkbox" checked/> {en ? "Reveal sales" : "Показать продажи"}</label>
+    <label><input type="checkbox"/> {en ? "Reveal sales" : "Показать продажи"}</label>
     <span data-note hidden>{en ? "No sales yet" : "Продаж ещё нет"}</span>
   </div>
   <figcaption aria-live="polite" aria-atomic="true">
@@ -125,6 +125,7 @@ const hints: Record<string, string> = en ? {
         current.days[i]!.forEach((value, j) => row.cells[j]!.textContent = value)
       })
     }
+    range.addEventListener("input", () => { toggle.checked = false })
     lab.addEventListener("input", draw)
     draw()
   }
@@ -150,7 +151,7 @@ const hints: Record<string, string> = en ? {
   .replay-range { margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; font-size: 15px }
   .replay-range b { color: var(--blue); font: 560 16px/1.45 var(--mono); letter-spacing: -.05em }
   .replay details { margin-top: 12px; font-size: 15px }
-  .replay summary { color: var(--blue); cursor: pointer; font-weight: 580; width: fit-content }
+  .replay summary { padding-block: 5px; color: var(--blue); cursor: pointer; font-weight: 580; width: fit-content }
   .replay details table { margin: 8px 0; display: table }
   .replay details th, .replay details td { padding: 6px 0; min-width: 0; text-align: right; border-color: #cdd1e8 }
   .replay details th:first-child { text-align: left }

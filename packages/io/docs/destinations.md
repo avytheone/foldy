@@ -4,7 +4,7 @@ An **encoder** turns rows into bytes. A **sink** decides where those bytes go. C
 
 <!-- idea:sink -->
 
-The distributor needs a CSV attachment. The store also wants a JSON Lines archive. Use the same query and choose an encoder and destination for each consumer.
+Produce a CSV attachment and a JSON Lines archive from the same rows. After [setup](../../frame/docs/start.md), save each program separately in the workspace root and run it with Bun.
 
 ## Write into an Effect sink
 
@@ -40,7 +40,44 @@ title,copies
 - For JSONL, encode an object per row. Arrays in place of records, `undefined`, `bigint` and nonfinite numbers require conversion. `Schema.BigIntFromString` can encode big integers as strings.
 - Both encoders write UTF-8 and terminate records with LF. `maxRecordBytes` is a read option. Choose a sufficient limit when reading the output back.
 
+For a nullable numeric field, use [a two-way codec](csv.md#read-and-write-missing-numbers). It accepts two spellings for missing data, preserves zero and writes an empty cell for `null`.
+
 ## Publish a file
+
+A file path makes ownership explicit. This program creates a temporary archive, attempts a second write and reads back the original. It removes the temporary directory when the scope closes.
+
+```ts
+import { join } from "node:path"
+import { Effect, FileSystem, Layer, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Destination, Source } from "@foldy/io"
+import { NodeFiles } from "@foldy/io/node"
+
+const schema = Schema.Struct({ title: Schema.String, copies: Schema.Finite })
+const list = Frame.fromRows([{ title: "Relay, Live", copies: 1 }])
+
+const archive = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem
+  const path = join(yield* fs.makeTempDirectoryScoped(), "stock.jsonl")
+  const write = list.pipe(Frame.run(Destination.jsonl(path, { schema })))
+  yield* write
+  const second = yield* write.pipe(
+    Effect.as("created"),
+    Effect.catchTag("TargetExists", () => Effect.succeed("already exists")),
+  )
+  const rows = yield* Frame.collect(Source.jsonl(path, { schema }))
+  return { second, rows }
+})
+const services = Layer.merge(Frame.local, NodeFiles.layer)
+const result = await Effect.runPromise(archive.pipe(Effect.scoped, Effect.provide(services)))
+console.log(JSON.stringify(result))
+```
+
+```json
+{"second":"already exists","rows":[{"title":"Relay, Live","copies":1}]}
+```
+
+The file contains a JSON number for `copies`. The second write used the default mode and reported `Frame.TargetExists`. Only that specific failure was handled. An unexpected encoding or filesystem error would still fail the program.
 
 [convert.ts](../examples/convert.ts) reads JSONL and writes a CSV file. Substitute a path for the byte target and provide `Layer.merge(Frame.local, NodeFiles.layer)` from the [layer guide](../../frame/docs/layers.md). `NodeFiles.layerWriter` is enough for writes alone. The parent directory must exist.
 
@@ -57,6 +94,8 @@ Before publication, an encoding or write failure leaves the old file in place. T
 
 `RecordError` identifies a logical output record, including the CSV header. `schema` points to encoding, `shape` to a format mismatch. `WriteError.operation` identifies `stage`, `write`, `publish` or `cleanup`. Invalid options produce `InvalidPlan`.
 
-For an existing byte stream, use `FileWriter.sink({ path, mode: "create" })`. Build `FileWriter.layer` with your own `FileSystem.FileSystem` and `Path.Path` or implement `FileWriterService.publish`. For a [native Parquet export](parquet.md), use `Frame.write(plan, Parquet.target(path))` with a compatible executor.
+For an existing byte stream, use `FileWriter.sink({ path, mode: "create" })`. Build `FileWriter.layer` with your own `FileSystem.FileSystem` and `Path.Path` or implement `FileWriterService.publish`.
 
-[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)
+For a [native Parquet export](parquet.md), use `Frame.write(plan, Parquet.target(path))` on a supported plan such as `Parquet.scan`. A CSV source cannot be sent directly to that target. The local executor cannot write Parquet, and the Polars executor cannot consume `Source.csv`.
+
+[Diagnose an encoding or publication error](../../frame/docs/troubleshooting.md#RecordError.schema)

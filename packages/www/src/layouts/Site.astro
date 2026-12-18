@@ -3,7 +3,7 @@ import "@fontsource-variable/inter"
 import "@fontsource-variable/source-serif-4/opsz-italic.css"
 import "@fontsource-variable/jetbrains-mono"
 import "../styles/global.css"
-import { base, guides, languages, project, github, url, type Language } from "../docs/routes.ts"
+import { base, sectionOf, languages, markdownUrl, project, github, url, type Language } from "../docs/routes.ts"
 import Icon from "../components/Icon.astro"
 import Search from "../components/Search.astro"
 interface Props { lang: Language; path: string; title: string; description: string; missing?: boolean }
@@ -12,12 +12,14 @@ const en = lang === "en"
 const canonical = project.origin + url(lang, path)
 const pageTitle = !path && !missing ? project.tagline : title + " · " + project.name
 const nav = [
-  ["docs", en ? "Docs" : "Руководства"],
+  ["docs", en ? "Docs" : "Документация"],
+  ["docs/side-b", en ? "Learn" : "Курс"],
   ["docs/examples", en ? "Examples" : "Примеры"],
-  ["docs/api", "API"],
+  ["docs/reference", "API"],
 ] as const
-const current = path.startsWith("docs/examples") ? "docs/examples"
-  : guides.some(g => g.section === "reference" && g.path === path) ? "docs/api" : path ? "docs" : ""
+const area = sectionOf(path)
+const current = area === "examples" ? "docs/examples" : area === "reference" ? "docs/reference"
+  : area === "learn" ? "docs/side-b" : path ? "docs" : ""
 ---
 <!doctype html>
 <html lang={lang}>
@@ -31,6 +33,7 @@ const current = path.startsWith("docs/examples") ? "docs/examples"
     <title>{pageTitle}</title>
     {missing ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical} />
+      <link rel="alternate" type="text/markdown" href={markdownUrl(lang, path)} title="Markdown" />
       {languages.map(locale => <link rel="alternate" hreflang={locale} href={project.origin + url(locale, path)} />)}
       <link rel="alternate" hreflang="x-default" href={project.origin + url("en", path)} />
       <meta property="og:url" content={canonical} />

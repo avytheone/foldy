@@ -1,0 +1,23 @@
+---
+import { course } from "../docs/course.ts"
+import { parts, url, type Language, type Part } from "../docs/routes.ts"
+interface Props { lang: Language; part: Part }
+const { lang, part } = Astro.props
+const task = course[part]
+const en = lang === "en"
+---
+<section class="checkpoint" aria-label={en ? "Decision" : "Решение"}>
+  <a href={url(lang, "docs/side-b") + "#course-" + part}>Side B · {parts[part][lang]}</a>
+  <p>{task.exercise[lang]}</p>
+  <details>
+    <summary>{en ? "Compare your reasoning" : "Сверить рассуждение"}</summary>
+    <p>{task.explanation[lang]}</p>
+  </details>
+</section>
+<style>
+  .checkpoint { border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 40px }
+  .checkpoint a { font-size: 15px; font-weight: 580 }
+  .checkpoint p { margin: 12px 0 }
+  .checkpoint summary { cursor: pointer; font-size: 16px; font-weight: 560; color: var(--blue) }
+  .checkpoint details p { font-size: 16px }
+</style>

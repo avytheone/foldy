@@ -66,7 +66,7 @@ A `Selector<A, V>` maps `Frame.Fields<A>` to a row expression that may be missin
 
 | Error or reason | Inspect |
 | --- | --- |
-| `StatsError` | Typed analysis error. Inspect `reason` and, when available, `cause`, `row` and `column`. |
+| `StatsError` | Inspect `reason` and optional `cause` and `row`. Treat `column` as a role only if `typeof error.column === "string"`. On Bun an omitted role may expose an Error location. |
 | `InvalidArgument` | Options, probability, interval level or method |
 | `SelectorFailed` | Original exception in `cause` |
 | `InvalidObservation` | Selected cell, support, duplicate key or time gap. When present, `row` starts at 1 and `column` names a role or feature. |
@@ -196,7 +196,7 @@ Fits expose `family`, `coefficients`, `intercept` (null when omitted), `dfResidu
 
 For [unequal observation times](generalized-models.md), only Poisson models accept `exposure`. Fit with a positive numeric column. A single estimate or new predictor mapping defaults to one unit. Score with `exposure` in the same units to predict totals. Reusing the original mapping also reuses its exposure.
 
-[OLS](regression.md) uses t inference. [GLMs](generalized-models.md) use asymptotic normal inference on the link scale and iteratively reweighted least squares with `maxIterations = 100` and `tolerance = 1e-10`. Fit, contrast and estimate use a default confidence level of 0.95. Contrast and estimate inherit the fitted level if it was changed.
+[OLS](regression.md) uses t inference. [GLMs](generalized-models.md) use asymptotic normal inference on the link scale and iteratively reweighted least squares with `maxIterations = 100` and `tolerance = 1e-10`. Tolerance must be strictly between 0 and 1. Fit, contrast and estimate use a default confidence level of 0.95. Contrast and estimate inherit the fitted level if it was changed.
 
 ## Diagnostics and principal components
 

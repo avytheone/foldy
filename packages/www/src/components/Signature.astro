@@ -1,0 +1,70 @@
+---
+import { declarationPositions, defaultText, notes } from "../docs/reference/properties.ts"
+import Rich from "./Rich.astro"
+import { byName, callable, importLine, instanceMembers, isService, namespaceMembers, type Reference } from "../docs/reference/catalog.ts"
+import { displaySignature } from "../docs/reference/format.ts"
+import { url, type Language } from "../docs/routes.ts"
+import TypeCode from "./TypeCode.astro"
+interface Props { lang: Language; entry: Reference }
+const { lang, entry } = Astro.props
+const { name } = entry
+const en = lang === "en"
+const fields = entry.fields
+const annotations = notes[name]
+// Keep the compiler declaration as the compact overview. An annotated record
+// links to prose for each field, without printing its type a second time.
+const expandable = fields.length > 8 && fields.some(f => f.type.includes("=>"))
+const Panel = expandable ? "details" : "div"
+const compactType = (type: string) => type.length <= 56 && !type.includes("\n")
+const declared = new Set(declarationPositions(entry).values())
+const members = namespaceMembers(entry)
+const instance = instanceMembers(entry)
+const signatures = callable(entry)
+const typeHeading = members.length ? (en ? "Members" : "Состав") : (en ? "TypeScript" : "Типы TypeScript")
+---
+  <h2 id="signature">{typeHeading}</h2>
+  {signatures.map(({ signature, parameters }, i) => <div class="type-spec" id={"overload-" + (i + 1)}>
+    {signatures.length > 1 && <div class="result-label"><a href={"#overload-" + (i + 1)}>{en ? "Overload" : "Перегрузка"} {i + 1} / {signatures.length}</a>{parameters.length > 0 && <span> · {parameters.join(", ")}</span>}</div>}
+    <TypeCode {lang} {entry} code={displaySignature(signature)} />
+  </div>)}
+  {!isService(entry) && signatures.length < entry.signatures.length && <p class="run-note">
+    {en ? "The shared type also declares " : "В общем типе есть также форма "}<code>field: never</code>{en
+      ? ". This method needs options, so a field alone cannot be passed."
+      : ". Этому методу нужны настройки, передать одно поле нельзя."}
+  </p>}
+  {isService(entry) && <p>{en ? "Effect service key. Read the implementation with " : "Ключ сервиса Effect. Получите реализацию через "}<code>yield* {name}</code>{en ? " inside " : " внутри "}<code>Effect.gen</code>.</p>}
+  {entry.declaration && <TypeCode {lang} {entry} code={entry.declaration} />}
+  {!!instance.length && <div class="symbol-links">{instance.map(m => <a href={url(lang, m.path)}><code>{m.name}</code></a>)}</div>}
+  {fields.length > 0 && <Panel>
+    {expandable && <summary>{en ? "Properties and methods" : "Свойства и методы"}</summary>}
+    <dl class="option-list">
+      {fields.map(f => {
+        const info = annotations![f.name]!
+        const short = compactType(f.type)
+        const example = info.example && byName.get(info.example)
+        return <div id={"member-" + f.name}>
+          <dt><a href={"#member-" + f.name}><code>{f.name}{f.optional && "?"}</code></a>{short && <TypeCode {lang} {entry} code={": " + f.type} inline />}</dt>
+          <dd>
+            {!short && !declared.has(f.name) && <TypeCode {lang} {entry} code={f.type} />}
+            <Rich {lang} text={info.text[lang]} current={name} />
+            {example && <> <a href={url(lang, example.path) + "#example"}>{en ? "Example" : "Пример"} · {example.name}</a></>}
+            {info.defaultValue !== undefined && <> <Rich {lang} text={defaultText(info, en)} current={name} /></>}
+          </dd>
+        </div>
+      })}
+    </dl>
+  </Panel>}
+  {members.length > 0 && <div class="symbol-links">{members.map(m => <a href={url(lang, m.path)}><code>{m.name}</code></a>)}</div>}
+  {entry.helpers.length > 0 && <details>
+    <summary>{en ? "Types used in the signature" : "Типы из сигнатуры"}</summary>
+    {entry.helpers.map(code => <TypeCode {lang} {entry} {code} />)}
+  </details>}
+  {entry.aliases.length > 0 && <details>
+    <summary>{en ? "Other import paths" : "Другие пути импорта"}</summary>
+    {entry.aliases.map(alias => <>
+      <pre class="type-definition"><code>{importLine(alias)}</code></pre>
+      {alias.name !== alias.binding && <code>{alias.name}</code>}
+      {alias.access === "typeof" && <p>{en ? "Type queries only, for example " : "Только для обращения к типу, например "}
+        <code>typeof {alias.name}</code>.</p>}
+    </>)}
+  </details>}

@@ -1,0 +1,65 @@
+---
+import { stages } from "./pipeline.ts"
+import type { Language } from "../docs/routes.ts"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const labels = en
+  ? ["Input", "Known", "Late?", "By route", "Keep missing"]
+  : ["Вход", "Замеры", "Опоздал?", "По маршрутам", "С пропусками"]
+const lines = [
+  "Frame.fromRows(…)",
+  'Frame.requireValues("delay")',
+  "Frame.derive($ => ({ late: $.delay.gt(5) }))",
+  "Frame.groupBy($ => ({ route: $.route })),\nFrame.summarize($ => ({ n: Frame.count(), lateShare: Frame.share($.late) })),\nFrame.orderBy($ => [$.route.asc()])",
+  "Frame.groupBy($ => ({ route: $.route })),\nFrame.summarize($ => ({ n: Frame.count(), lateShare: Frame.share($.delay.gt(5)) })),\nFrame.orderBy($ => [$.route.asc()])",
+]
+const notes = en ? [
+  "Four scheduled arrivals. One delay is unknown.",
+  "Three measurements. Every remaining delay is a number.",
+  "The comparison adds a boolean. Five minutes is still on time.",
+  "Two routes. One of the two measured arrivals on T7 was late.",
+  "Start again from all four rows. Count includes the missing arrival, share still divides by two.",
+] : [
+  "Четыре прибытия по расписанию. Для одного задержка неизвестна.",
+  "Три замера. Теперь каждая задержка имеет числовое значение.",
+  "Добавился логический признак. Пять минут ещё укладываются в норму.",
+  "Два маршрута. Из двух прибытий T7 с замерами опоздало одно.",
+  "Вернёмся ко всем четырём строкам. В число прибытий попал пропуск, а доля по-прежнему считается по двум замерам.",
+]
+---
+<figure class="pipeline" data-switch>
+  <div class="steps" role="group" aria-label={en ? "Preview step" : "Результат шага"} data-needs-js>
+    {labels.map((label, i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{label}</button>)}
+  </div>
+  {stages.map(({ fields, rows, nodes }, i) => <div data-view={i} hidden={i !== 0}>
+    <code class="operation">{lines[i]}</code>
+    <table aria-label={labels[i]}>
+      <thead><tr>{fields.map(([name, type]) =>
+        <th scope="col">{name}<span>{type}</span></th>)}</tr></thead>
+      <tbody>{rows.map(row => <tr>{fields.map(([name]) => {
+        const value: unknown = Reflect.get(row, name)
+        return <td class:list={{ missing: value === null, added: name === "late" || name === "lateShare" }}>{String(value)}</td>
+      })}</tr>)}</tbody>
+    </table>
+    <div class="trace">{en ? "Plan" : "План"} · {nodes.join(" → ")}</div>
+  </div>)}
+  <figcaption aria-live="polite" aria-atomic="true">
+    {notes.map((text, i) => <span data-view={i} hidden={i !== 0}>{text}</span>)}
+  </figcaption>
+</figure>
+<style>
+  .pipeline { margin: 30px 0; border-block: 1px solid var(--rule); padding-block: 16px; }
+  .steps { display: flex; flex-wrap: wrap; column-gap: 16px }
+  .steps button { padding: 8px 0; background: none; border: 0; color: var(--secondary); font-size: 15px; font-weight: 550 }
+  .steps button[aria-pressed=true] { color: var(--blue); box-shadow: inset 0 -2px }
+  .pipeline .operation { display: block; padding: 14px; white-space: pre-wrap; background: var(--lavender); margin-top: 15px }
+  .pipeline table { display: table; table-layout: fixed; font: 480 15px/1.5 var(--mono); margin: 14px 0; }
+  .pipeline :is(th,td) { min-width: 0; overflow-wrap: anywhere; padding: 7px 3px }
+  th span { display: block; color: var(--secondary); font-size: 13px; font-weight: 440; margin-top: 4px }
+  .missing { color: var(--red); }
+  .added { color: var(--blue); font-weight: 650 }
+  .trace { font: 440 12px/1.6 var(--mono); color: var(--secondary); }
+  figcaption { margin-top: 14px; font-size: 16px; line-height: 1.5 }
+  @media (max-width: 480px) { .pipeline table { font-size: 13px } th span { font-size: 12px } }
+</style>

@@ -1,0 +1,74 @@
+---
+import { influence } from "./influence.ts"
+import type { Language } from "../docs/routes.ts"
+import Scrubber from "./Scrubber.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const { cases, full } = influence
+const initial = cases.at(-1)!
+const x = (n: number) => 38 + (n - 15) * 10
+const y = (n: number) => 244 - n * 12
+const line = (m: typeof full) => `M${x(18)} ${y(m.intercept + 18 * m.slope)}L${x(60)} ${y(m.intercept + 60 * m.slope)}`
+const n = (value: number) => value.toFixed(2).replace(".", en ? "." : ",")
+---
+<figure class="lab stat-lab impact" data-impact>
+  <div class="key">
+    <span>{en ? "All weeks" : "Все недели"}</span>
+    <span>{en ? "Refit without one week" : "Без выбранной недели"}</span>
+  </div>
+  <svg viewBox="0 0 516 300" aria-hidden="true">
+    <text class="axis" x="5" y="16">{en ? "Sales" : "Продажи"}</text>
+    {[0, 4, 8, 12, 16].map(k => <g class="axis">
+      <path d={`M38 ${y(k)}H500`} class="plot-rule"/>
+      <text x="27" y={y(k)+5} text-anchor="end">{k}</text>
+    </g>)}
+    {[20, 30, 40, 50, 60].map(k => <text class="axis" x={x(k)} y="266" text-anchor="middle">{k}</text>)}
+    <text class="axis" x="264" y="294" text-anchor="middle">{en ? "Visitors" : "Посетители"}</text>
+    <path d={line(full)} stroke="var(--ink)" stroke-width="2.6" stroke-dasharray="6 6" fill="none"/>
+    {cases.map(({ visitors, sales }) => <circle cx={x(visitors)} cy={y(sales)} r="5" fill="var(--ink)" />)}
+    {cases.map(({ week, visitors, sales, refit, predicted }) =>
+      <g data-week={week} display={initial.week === week ? "inline" : "none"}>
+        <path d={line(refit)} stroke="var(--blue)" stroke-width="3" fill="none"/>
+        <path d={`M${x(visitors)} ${y(sales)}V${y(predicted)}`} stroke="var(--red)" stroke-width="2.5"/>
+        <circle cx={x(visitors)} cy={y(predicted)} r="4.5" fill="var(--blue)"/>
+        <circle cx={x(visitors)} cy={y(sales)} r="8" fill="white" stroke="var(--red)" stroke-width="3"/>
+      </g>)}
+  </svg>
+  <Scrubber {lang} label={en ? "Leave out week" : "Исключить неделю"} min={1} max={cases.length} value={initial.week} id="leave-out" />
+  <figcaption aria-live="polite" aria-atomic="true">
+    {cases.map(({ week, visitors, sales, diagnostic, predicted }) =>
+      <div data-week={week} hidden={initial.week !== week}>
+        <div class="stat-series">
+          <span>{en ? "Full fit" : "Все смены"}<strong>{n(diagnostic.fitted)}</strong></span>
+          <span>{en ? "Refit" : "Без смены"}<strong>{n(predicted)}</strong></span>
+          <span>{en ? "Cook’s D" : "D Кука"}<strong>{n(diagnostic.cooksDistance!)}</strong></span>
+        </div>
+        {en ? `Week ${week}. With ${visitors} visitors the shop sold ${sales}. The held-out error is ${sales} − ${n(predicted)} = ${n(diagnostic.pressResidual!)}.`
+          : `Неделя ${week}. Посетителей — ${visitors}, продаж — ${sales}. Ошибка на отложенной смене равна ${sales} − ${n(predicted)} = ${n(diagnostic.pressResidual!)}.`}
+      </div>)}
+  </figcaption>
+</figure>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>("[data-impact]")) {
+    const input = lab.querySelector("input")!
+    const update = () => {
+      for (const view of lab.querySelectorAll<SVGElement | HTMLElement>("[data-week]")) {
+        const active = view.dataset.week === input.value
+        if (view instanceof SVGElement) view.setAttribute("display", active ? "inline" : "none")
+        else view.hidden = !active
+      }
+    }
+    input.addEventListener("input", update)
+    update()
+  }
+</script>
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; font-weight: 560 }
+  .key span { display: flex; align-items: center; gap: 8px }
+  .key span::before { content: ""; width: 23px; border-top: 2px dashed }
+  .key span + span { color: var(--blue) }
+  .key span + span::before { border-top: 3px solid }
+  .impact figcaption { letter-spacing: -.025em }
+  @media (max-width: 500px) { .impact .stat-series { font-size: 13px } }
+</style>

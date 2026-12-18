@@ -36,15 +36,15 @@ class Sales extends Stats.Ols("side-b/Friday", {
   version: 1, as: "expectedSales",
   requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ traffic: $.visitors }),
+  predictors: $ => ({ visitors: $.visitors }),
 }) {}
 
 const report = Effect.gen(function*() {
   const fit = yield* Sales.fit(shifts)
-  const predictors = { traffic: 30 }
+  const predictors = { visitors: 30 }
   const mean = yield* Stats.estimate(fit, { predictors })
   const next = yield* Stats.estimate(fit, { predictors, interval: "prediction" })
-  return { slope: fit.coefficients.traffic, mean, next }
+  return { slope: fit.coefficients.visitors, mean, next }
 })
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
@@ -71,7 +71,7 @@ class Sales extends Stats.Ols("side-b/Friday", {
   version: 1, as: "expectedSales",
   requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ traffic: $.visitors }),
+  predictors: $ => ({ visitors: $.visitors }),
 }) {}
 
 const report = Effect.gen(function*() {
@@ -81,7 +81,7 @@ const report = Effect.gen(function*() {
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-В `Stats.estimate` передайте числа в единицах признаков модели. Вызов `fit.predict(schedule)` добавит в ленивый фрейм столбец `expectedSales`. Для этого достаточно поля `visitors`. Если в расписании оно называется `expected`, задайте привязку явно через `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ traffic: $.expected }) })`. Укажите все признаки и выберите свободное имя результата. Обработайте пропуски и неконечные значения до расчёта.
+В `Stats.estimate` передайте числа в единицах признаков модели. Вызов `fit.predict(schedule)` добавит в ленивый фрейм столбец `expectedSales`. Для этого достаточно поля `visitors`. Если в расписании оно называется `expected`, задайте привязку явно через `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ visitors: $.expected }) })`. Укажите все признаки и выберите свободное имя результата. Обработайте пропуски и неконечные значения до расчёта.
 
 [Полный пример](../../examples/forecast.ts) обучается на обычных сменах и даёт прогноз по новому расписанию. Модель можно использовать и после закрытия снимка. План, который всё ещё читает снимок, нужно выполнить в пределах его области действия.
 

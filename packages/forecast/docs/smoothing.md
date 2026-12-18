@@ -63,7 +63,7 @@ With damping 0.95, the first step adds `0.95 × slope`, the next adds `0.95² ×
 
 Foldy initializes from two full cycles and needs at least one further observation. It estimates omitted weights by minimizing squared one-step errors after initialization. Fixed weights stay fixed. In [components.ts](../examples/components.ts) all three weights are learned again at each training cutoff.
 
-Try the [first chart](README.md) with Holt and Holt–Winters. Then see [how ARIMA learns from past changes and mistakes](arima.md).
+Try the [first chart](README.md#try-the-order-before-seeing-the-sales) with Holt and Holt–Winters. Then see [how ARIMA learns from past changes and mistakes](arima.md).
 
 [Exponential smoothing and ETS intervals](https://otexts.com/fpp3/exponential-smoothing.html) · [Weights and initialization](forecast-api.md)
 

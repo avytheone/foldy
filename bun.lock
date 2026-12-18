@@ -13,6 +13,7 @@
         "@foldy/stats": "workspace:*",
         "@types/node": "^24.19.4",
         "effect": "4.2.1",
+        "nodejs-polars": "0.26.2",
         "typescript": "^7",
       },
     },

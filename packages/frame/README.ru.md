@@ -1,6 +1,6 @@
 # `@foldy/frame`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/start/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Frame.fromRows) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/start/) · [Устройство запроса](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#frame) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Соберите типизированный запрос к таблице и решите, когда его выполнить. Тип `Frame<Row, E, R>` хранит форму результата, возможные ошибки источника и необходимые сервисы.
 

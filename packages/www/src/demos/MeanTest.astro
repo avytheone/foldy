@@ -42,7 +42,7 @@ const caption = ({ target, lower, upper }: typeof baseline) => target < lower
   <figcaption aria-live="polite" aria-atomic="true">
     {tests.map((test, i) => <span class="stat-answer" data-view={i} hidden={i !== 0}>
       <span class="sr-only">{en ? "Target" : "Порог"} {test.target}. </span>
-      <strong>p = {format(test.pValue, 4)}</strong><span>{caption(test)}</span>
+      <strong>{en ? "Two-sided p" : "Двустороннее p"} = {format(test.pValue, 4)}</strong><span>{caption(test)}</span>
     </span>)}
   </figcaption>
 </figure>

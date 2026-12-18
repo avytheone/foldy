@@ -42,7 +42,7 @@ const report = shifts.pipe(Stats.correlation({
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.correlation` needs three complete pairs and variation on both axes. It tests zero association. Pearson uses a t reference under independent bivariate normal sampling and reports an approximate Fisher z interval when `n > 3`. Spearman uses an approximate t reference. Kendall uses tau-b and a tie-adjusted normal approximation. For a dozen shifts treat the rank p-values with care. [SciPy discusses small samples for Spearman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html).
+`Stats.correlation` needs three complete pairs and variation on both axes. The null hypothesis sets the chosen correlation coefficient to zero. A zero coefficient can hide nonlinear dependence. Pearson uses a t reference under independent bivariate normal sampling and reports an approximate Fisher z interval when `n > 3`. Spearman uses an approximate t reference. Kendall uses tau-b and a tie-adjusted normal approximation. For a dozen shifts treat the rank p-values with care. [SciPy discusses small samples for Spearman](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html).
 
 ## Keep one sample for the matrix
 

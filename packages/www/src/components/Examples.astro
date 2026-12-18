@@ -1,17 +1,116 @@
 ---
 import { chapters } from "../docs/examples.ts"
-import { url, type Language } from "../docs/routes.ts"
+import { exampleHeadings, fileTerms, recipes, workedExamples } from "../docs/cookbook.ts"
+import { libraries, url, type Language } from "../docs/routes.ts"
 import Icon from "./Icon.astro"
 interface Props { lang: Language }
 const { lang } = Astro.props
 const en = lang === "en"
+const programs = recipes(lang)
+const tasks = workedExamples(lang)
+const heading = exampleHeadings(lang)[0]!
 ---
 <h1>{en ? "Examples" : "Примеры"}</h1>
-<p>{en ? "Follow Side B, an independent record shop, from the first restock to a year of sales. Each example runs on its own with the fixtures in the repository." : "Пройдите путь магазина пластинок Side B от первого заказа до анализа продаж за год. Любой пример запускается отдельно на данных из репозитория."}</p>
-<p><a href={url(lang, "docs/start")}>{en ? "Set up the workspace" : "Подготовить окружение"}</a></p>
-{chapters.map((chapter, i) => <section>
+<p>{en ? "Find a small program to adapt or run a complete example from the repository." : "Найдите короткую программу для своей задачи или запустите готовый пример из репозитория."}</p>
+<form class="recipe-filter" role="search" data-cookbook hidden>
+  <div class="filter-options">
+    <label class="filter-input">{en ? "Task, concept or method" : "Задача, понятие или метод"}
+      <input type="search" name="q" placeholder={en ? "join, mean, Frame.window" : "сводка, Frame.window"} autocomplete="off" />
+    </label>
+    <label>{en ? "Uses package" : "Использует пакет"}
+      <select name="pkg">
+        <option value="">{en ? "All packages" : "Все пакеты"}</option>
+        {libraries.map(pkg => <option value={pkg}>@foldy/{pkg}</option>)}
+      </select>
+    </label>
+    <label>{en ? "Program" : "Программа"}
+      <select name="format">
+        <option value="">{en ? "All" : "Все"}</option>
+        <option value="single">{en ? "Single file" : "Один файл"}</option>
+        <option value="repo">{en ? "Repository" : "Репозиторий"}</option>
+      </select>
+    </label>
+  </div>
+  <div class="recipe-status"><span role="status" aria-live="polite"></span>
+    <button class="plain" type="reset">{en ? "Clear filters" : "Сбросить фильтры"}</button>
+  </div>
+</form>
+<p class="setup"><a href={url(lang, "docs/start")}>{en ? "Set up the workspace" : "Подготовить окружение"}</a>{en
+  ? ". Save a single-file program in the root. For a repository example, use the command on its page."
+  : ". Сохраните программу из одного файла в корне. Для примеров из репозитория на каждой странице есть команда запуска."}</p>
+<section data-format="single">
+  <h2 id={heading.slug}>{heading.text}</h2>
+  <details class="snippets worked">
+    <summary>{en ? "From the guides" : "Из руководств"}<span>{tasks.length}</span></summary>
+    <ol class="example-list">
+      {tasks.map(task => <li data-terms={task.terms} data-packages={task.packages}>
+        <a href={url(lang, task.path) + "#" + task.slug}>
+          <span>{task.title}<span class="snippet-purpose">{task.heading}</span></span>
+          <Icon name="arrow" size={16}/>
+        </a>
+      </li>)}
+    </ol>
+  </details>
+  {libraries.map(pkg => {
+    const group = programs.filter(program => program.pkg === pkg)
+    return <details class="snippets">
+      <summary>@foldy/{pkg}<span>{group.length}</span></summary>
+      <ol class="example-list">
+        {group.map(program => <li data-terms={program.terms} data-packages={program.packages} data-symbols={program.names.join(" ")}
+          data-variants={program.variants.length ? JSON.stringify(program.variants) : undefined}>
+          <a href={url(lang, program.path) + "#example"}>
+            <span><code>{program.name}</code><span class="snippet-purpose">{program.summary}</span></span>
+            <Icon name="arrow" size={16}/>
+          </a>
+        </li>)}
+      </ol>
+    </details>
+  })}
+</section>
+{chapters.map((chapter, i) => <section data-format="repo">
   <h2 id={"part-" + (i + 1)}>{chapter[lang]}</h2>
   <ol class="example-list">
-    {chapter.examples.map(example => <li><a href={url(lang, example.path)}><span>{example.title[lang]}</span><small>{example.name}.ts</small><Icon name="arrow" size={16} /></a></li>)}
+    {chapter.examples.map(example => {
+      const entry = fileTerms(example, lang)
+      return <li data-terms={entry.terms} data-packages={entry.packages}>
+        <a href={url(lang, example.path)}><span>{example.title[lang]}</span><small>{example.name}.ts</small><Icon name="arrow" size={16} /></a>
+      </li>
+    })}
   </ol>
 </section>)}
+<script src="../scripts/cookbook.ts"></script>
+<style>
+  .recipe-filter { border-block: 1px solid var(--rule); padding: 18px 0 10px; margin: 25px 0 18px; font-size: 15px }
+  .filter-options { display: flex; flex-wrap: wrap; gap: 12px }
+  .filter-options label { flex: 1 1 145px; min-width: 0; font-size: 14px; font-weight: 560 }
+  .filter-options .filter-input { flex: 2 1 240px }
+  .filter-options :is(input, select) { display: block; width: 100%; margin-top: 6px; background: white; color: var(--ink); border: 1px solid #bcbcc9; border-radius: 4px; padding: 9px; font-size: 16px; height: 44px }
+  .filter-options :is(select, input)::placeholder { color: var(--secondary); opacity: .9 }
+  .recipe-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; margin-top: 8px; color: var(--secondary); font-size: 14px }
+  .recipe-status button { color: var(--blue); font-size: 14px; min-height: 36px }
+  .recipe-status button:hover { text-decoration: underline }
+  .prose .setup { font-size: 15px; color: var(--secondary) }
+  .recipe-filter:has(button:disabled) button { visibility: hidden }
+  .recipe-filter:has(button:not(:disabled)) + .setup { display: none }
+  .snippets { border-bottom: 1px solid var(--rule); margin: 0 }
+  .snippets summary { font: 520 16px/1.6 var(--mono); color: var(--blue); cursor: pointer; padding: 13px 0 }
+  .worked summary { font-family: inherit; font-weight: 560 }
+  .snippets summary:hover { text-decoration: underline }
+  .snippets summary span { color: var(--secondary); float: right; font-weight: 440 }
+  .snippets ol { margin: 0 0 12px 10px }
+  .snippets a code { color: var(--blue); background: transparent; padding: 0; font-size: 15px; font-weight: 580 }
+  .snippet-purpose { display: block; font-size: 15px; margin-top: 3px; color: var(--secondary) }
+  .example-list a:hover code { text-decoration: underline }
+  .example-list a > span { min-width: 0; overflow-wrap: anywhere }
+  @media (max-width: 520px) {
+    .filter-options .filter-input { flex-basis: 100% }
+    .filter-options label { flex-basis: 115px }
+    .filter-options label:nth-child(2) { flex: 1.2 1 124px }
+    .filter-options select { padding: 5px 3px; font-size: 14px }
+    .filter-options { gap: 9px }
+    .recipe-status { font-size: 12px }
+    .recipe-status button { font-size: 12px }
+    .recipe-filter { padding: 12px 0 5px; margin-block: 12px }
+    .prose section[data-format] h2 { margin-top: 24px }
+  }
+</style>

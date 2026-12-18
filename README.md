@@ -6,21 +6,23 @@ An open ecosystem for data engineering, scientific computing, and decision makin
 
 > **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
 
-[Website](https://avytheone.github.io/foldy/) · [Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API reference](https://avytheone.github.io/foldy/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
+[Website](https://avytheone.github.io/foldy/) · [Documentation](https://avytheone.github.io/foldy/docs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [API reference](https://avytheone.github.io/foldy/docs/reference/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [На русском](README.ru.md)
+
+[Quick start](https://avytheone.github.io/foldy/docs/start/) · [Concepts](https://avytheone.github.io/foldy/docs/concepts/) · [Task guides](https://avytheone.github.io/foldy/docs/guides/) · [Side B course](https://avytheone.github.io/foldy/docs/side-b/) · [Signatures and examples for agents](https://avytheone.github.io/foldy/api/signatures.json)
 
 | Explore | Guide | Runnable example |
 | --- | --- | --- |
-| [`@foldy/frame`](#foldyframe) | [Typed queries and streams](https://avytheone.github.io/foldy/docs/queries/) | [Summarize groups](https://avytheone.github.io/foldy/docs/examples/frame/groups/) |
+| [`@foldy/frame`](#foldyframe) | [Typed queries and streams](https://avytheone.github.io/foldy/docs/thinking-in-frames/) | [Summarize groups](https://avytheone.github.io/foldy/docs/examples/frame/groups/) |
 | [`@foldy/io`](#foldyio) | [CSV and JSON Lines with Schema](https://avytheone.github.io/foldy/docs/io/) · [Parquet](https://avytheone.github.io/foldy/docs/parquet/) | [Convert JSONL to CSV](https://avytheone.github.io/foldy/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Native Parquet queries](https://avytheone.github.io/foldy/docs/polars/) | [Write a Parquet report](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Distributions, tests and intervals](https://avytheone.github.io/foldy/docs/stats-api/) | [Estimate stockout risk](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
 | [`@foldy/forecast`](#foldyforecast) | [Time series and seasonality](https://avytheone.github.io/foldy/docs/forecast/) | [Compare nine models](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |
-| [Models](#models) | [Training, persistence and prediction](https://avytheone.github.io/foldy/docs/models/) | [Measure prediction error](https://avytheone.github.io/foldy/docs/examples/stats/holdout/) |
+| [Models](#models) | [Training, persistence and prediction](https://avytheone.github.io/foldy/docs/fit-and-save/) | [Measure prediction error](https://avytheone.github.io/foldy/docs/examples/stats/holdout/) |
 | [Effect](#effect) | [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) | [Update a forecast without refitting](https://avytheone.github.io/foldy/docs/examples/stats/what-if/) |
 
 ## [`@foldy/frame`](packages/frame/)
 
-One import from the package covers the whole query. [`Frame.derive`](https://avytheone.github.io/foldy/docs/api/#Frame.derive) computes each receipt’s total. [`Frame.groupBy`](https://avytheone.github.io/foldy/docs/api/#Frame.groupBy) groups sales by title so `Frame.summarize` can total them.
+One import from the package covers the whole query. [`Frame.derive`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.derive/) computes each receipt’s total. [`Frame.groupBy`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.groupBy/) groups sales by title so `Frame.summarize` can total them.
 
 ```ts
 import { Frame } from "@foldy/frame"
@@ -46,7 +48,7 @@ console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
 
 Relay earned 3,600 cents and Orbit earned 1,400. TypeScript infers the columns available at each step.
 
-| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) | Examples |
+| Guide | Capabilities · [API](https://avytheone.github.io/foldy/docs/reference/frame/Frame.fromRows/) | Examples |
 | --- | --- | --- |
 | [First query](https://avytheone.github.io/foldy/docs/start/) | Typed rows, filters and sorting | [shelf.ts](https://avytheone.github.io/foldy/docs/examples/frame/shelf/) |
 | [Selection](https://avytheone.github.io/foldy/docs/queries/) | Projections, nulls, positions and labels | [catalog.ts](https://avytheone.github.io/foldy/docs/examples/frame/catalog/) · [indexing.ts](https://avytheone.github.io/foldy/docs/examples/frame/indexing/) |
@@ -148,7 +150,7 @@ Planned packages include `@foldy/features` for feature engineering, `@foldy/ml` 
 
 ## Learn at a record shop
 
-[Meet Side B and choose a task](https://avytheone.github.io/foldy/docs/side-b/). Each guide introduces the method with a small example from software development before applying it to the record shop.
+[Meet Side B and choose a task](https://avytheone.github.io/foldy/docs/side-b/). Work through five decisions in order, or open any lesson with its own inputs and runnable example.
 
 [Check the shelves](https://avytheone.github.io/foldy/docs/start/), [price a restock](https://avytheone.github.io/foldy/docs/order/), [evaluate an experiment](https://avytheone.github.io/foldy/docs/stats/) and [forecast next week’s sales](https://avytheone.github.io/foldy/docs/forecast/).
 

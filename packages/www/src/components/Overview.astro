@@ -1,0 +1,36 @@
+---
+import { base, sectionIds, sections, url, type Language } from "../docs/routes.ts"
+import { descriptions, overview } from "../docs/overview.ts"
+import Shortcuts from "./Shortcuts.astro"
+import Icon from "./Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<h1>{overview.title[lang]}</h1>
+<p>{overview.intro[lang]}</p>
+<div class="actions">
+  <a class="button" href={url(lang, "docs/start")}>{en ? "Get started" : "Первые шаги"} <Icon name="arrow" size={17}/></a>
+  <a class="text-link" href={url(lang, "docs/why-foldy")}>{en ? "Why Foldy?" : "Зачем нужен Foldy"}</a>
+  <a class="text-link" href={url(lang, "docs/thinking-in-frames")}>{en ? "Thinking in Frames" : "Как мыслить фреймами"}</a>
+</div>
+<dl class="guide-index directory">
+  {sectionIds.filter(id => id !== "start").map(id => <div>
+    <dt><a href={url(lang, sections[id].path)}>{sections[id][lang]}</a></dt>
+    <dd>{descriptions[id][lang]}</dd>
+  </div>)}
+</dl>
+
+<Shortcuts {lang} />
+<details class="machine-links">
+  <summary>{en ? "Using Foldy with a coding agent" : "Как пользоваться документацией с ИИ-агентом"}</summary>
+  <p>{en ? "Give the agent " : "Передайте агенту "}<a href={base + "llms.txt"}>llms.txt</a>{en
+    ? " for setup, constraints and common patterns. Each article and symbol has a Markdown version. The "
+    : " с установкой, ограничениями и основными приёмами. Для статей и символов есть версия в Markdown. В "}
+    <a href={base + "api/index.json"}>{en ? "API index" : "индексе API"}</a>{en
+    ? " lists exact names and import paths. Use "
+    : " перечислены точные имена и пути импорта. Файл "}
+    <a href={base + "api/signatures.json"}>signatures.json</a>{en
+    ? " to look up overloads, example code and expected outputs."
+    : " содержит перегрузки, код примеров и ожидаемые результаты."}</p>
+</details>

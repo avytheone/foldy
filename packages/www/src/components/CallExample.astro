@@ -1,0 +1,32 @@
+---
+import type { Language } from "../docs/routes.ts"
+import type { Program } from "../docs/reference/program.ts"
+import CodePanel from "./CodePanel.astro"
+interface Props { lang: Language; program: Program; name: string }
+const { lang, program, name } = Astro.props
+const { code, alternate } = program
+const en = lang === "en"
+const direct = alternate?.style === "direct" ? alternate.code : code
+const piped = alternate?.style === "pipe" ? alternate.code : code
+---
+{!alternate || program.symbols[0] !== name ? <CodePanel {code} /> :
+  <fieldset class="call-example">
+    <legend class="sr-only">{en ? "Call style" : "Форма вызова"}</legend>
+    <input class="sr-only" type="radio" name="style" id="direct" checked={alternate.style === "pipe"} aria-controls="direct-code" />
+    <label for="direct">{en ? "Direct call" : "Прямой вызов"}</label>
+    <input class="sr-only" type="radio" name="style" id="piped" checked={alternate.style === "direct"} aria-controls="piped-code" />
+    <label for="piped">{en ? "In a pipe" : "Внутри pipe"}</label>
+    <div id="direct-code"><CodePanel code={direct} /></div>
+    <div id="piped-code"><CodePanel code={piped} /></div>
+  </fieldset>}
+<style>
+  .call-example { border: none; padding: 0; min-width: 0; margin: 14px 0 22px; line-height: 1.4 }
+  .call-example label { display: inline-block; cursor: pointer; font-weight: 550; font-size: 15px; color: var(--secondary); padding: 10px 0; margin-right: 20px }
+  .call-example label:last-of-type { margin-right: 0 }
+  .call-example input:checked + label { color: var(--blue); box-shadow: inset 0 -2px }
+  .call-example label:hover { color: var(--blue) }
+  .call-example input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 3px }
+  .call-example :global(.code-panel) { margin: 9px 0 0 }
+  #direct:checked ~ #piped-code, #piped:checked ~ #direct-code { display: none }
+  @media (max-width: 430px) { .call-example label { font-size: 14px; margin-right: 16px } }
+</style>

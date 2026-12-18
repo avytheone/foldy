@@ -8,6 +8,8 @@ The online till sends one JSON object per line. The first two sales are fine. Th
 
 ## Decode a record
 
+After [setup](../../frame/docs/start.md), save the program in the workspace root and run `bun feed.ts`.
+
 ```ts
 import { Effect, Schema, Stream } from "effect"
 import { Frame } from "@foldy/frame"
@@ -38,11 +40,11 @@ Each requested object passes through the row schema **once**, before filtering o
 
 Use `Source.jsonl("sales.jsonl", { schema: Sale })`. In Node.js or Bun, provide `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` with `NodeFiles` from `@foldy/io/node`. The root `@foldy/io` import works with application-owned bytes. The stream retains its own errors and service requirements.
 
-Each run opens a fresh handle and reads in 64 KiB chunks. The handle closes on completion, failure, early stop or interruption. A finalizer failure surfaces as a defect. Concurrent runs have independent positions. Use a [snapshot](../../frame/docs/execution.md) when two reports must see the same records.
+Each run opens a fresh handle and reads in 64 KiB chunks. The handle closes on completion, failure, early stop or interruption. A finalizer failure surfaces as a defect. Concurrent runs have independent positions. Use a [snapshot](../../frame/docs/streams-and-snapshots.md) when two reports must see the same records.
 
 ## Validate the whole feed
 
-Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `Stream.take` can stop before malformed data, even inside a chunk already read from disk. A zero limit on a simple stream can avoid opening the file altogether. See [results and failures](../../frame/docs/results.md).
+Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `Stream.take` can stop before malformed data, even inside a chunk already read from disk. A zero limit on a simple stream can avoid opening the file altogether. See [results and failures](../../frame/docs/large-inputs.md).
 
 - Supply one JSON object per line, UTF-8 without a BOM, using LF or CRLF. The final newline is optional. Empty input gives an empty frame. Blank lines, comments, arrays, scalars and malformed UTF-8 fail.
 - `maxRecordBytes` defaults to 1 MiB per line, counting bytes before LF including CR. Set a positive safe integer. Memory also includes the decoded text and object.
@@ -54,4 +56,4 @@ Drain `Frame.stream(source)` without a limit as above. `preview`, `limit` and `S
 
 Both this reader and [CSV](csv.md) produce streams for `Frame.local`. Use a [destination](destinations.md) to encode the result. For a trusted columnar archive, declare a [Parquet scan](parquet.md) and supply a compatible executor.
 
-[Why a record shop? Introduction to the Side B course](../../frame/docs/side-b.md)
+[Read a CSV file](csv.md) · [Write a JSONL archive](destinations.md)

@@ -41,6 +41,14 @@ The first result is **week 13**. The model predicts 10.15 sales, so the residual
 
 `Stats.olsInfluence` reads the training source once and returns the fit plus a **local** frame of diagnostics. Use a unique `key` to join back to the original records. Only complete observations enter the frame. If the training executor was Polars, provide `Frame.local` when reading these diagnostics. [Definition of OLS influence measures](https://www.statsmodels.org/stable/generated/statsmodels.stats.outliers_influence.OLSInfluence.html).
 
+## Leave one week out
+
+Refit twelve shifts at a time. The dashed line always uses all thirteen. Choose a week to leave out of the blue line. The ring marks its actual sales. Compare week 13 with week 12. Before moving the control, which omission do you expect to change the line more?
+
+<!-- interactive -->
+
+Leaving out week 12 barely moves the estimate at 27 visitors. Without week 13, the forecast at 60 visitors jumps from 10.15 to 17.34. The last part of the blue line then extends beyond the largest remaining crowd of 45. Treat it as extrapolation. Check the stock record before drawing a conclusion about demand.
+
 ## Check neighboring weeks
 
 **Autocorrelation** compares a series with its own past. The **lag** is the number of steps between paired values. Repeated errors a week apart may mean that the forecast missed a weekly rhythm. Use equally spaced measurements.

@@ -1,22 +1,24 @@
 ---
-import { examples } from "../docs/examples.ts"
+import { requiredFiles, type Example } from "../docs/cookbook.ts"
 import { url, type Language } from "../docs/routes.ts"
 import CodePanel from "./CodePanel.astro"
 import Concept from "../demos/Concept.astro"
 import { lesson } from "../docs/lessons.ts"
-interface Props { lang: Language; example: typeof examples[number]; guide: string; idea: { key: string; text: string } }
+interface Props { lang: Language; example: Example; guide: string; idea: { key: string; text: string } }
 const { lang, example, guide, idea } = Astro.props
 const en = lang === "en"
-const dependencies = examples.filter(other => other.pkg === example.pkg && example.code.includes('"./' + other.name + '.ts"'))
+const dependencies = requiredFiles(example)
+// Older links reached the delivery exercise under its original control IDs.
+const groupId = example.path === "docs/examples/frame/delivery" ? "case-join" : undefined
 ---
 <h1>{example.title[lang]}</h1>
-<p>{idea.text}</p>
-<Concept {lang} name={idea.key} compact/>
 <p>{example.result[lang]}</p>
-<p><a href={url(lang, guide) + "#idea-" + idea.key}>{en ? "How it works" : "Как это работает"} · {lesson(idea.key).title[lang]}</a></p>
 <p><a href={url(lang, "docs/start")}>{en ? "After setup" : "После подготовки"}</a>{en ? ", run this from the repository root." : " запустите команду из корня репозитория."}</p>
 <CodePanel lang="sh" code={"bun packages/" + example.file}/>
-{dependencies.length > 0 && <p>{en ? "This example also uses " : "В примере также используется "}
+{dependencies.length > 0 && <p>{en ? "If copying the program, keep these files alongside it " : "Если копируете программу, положите рядом файлы "}
   {dependencies.map((other, i) => <>{i > 0 && ", "}<a href={url(lang, other.path)}>{other.name}.ts</a></>)}.</p>}
 <CodePanel title={example.file} code={example.code} />
+<p>{idea.text}</p>
+<Concept {lang} name={idea.key} compact {groupId}/>
+<p><a href={url(lang, guide) + "#idea-" + idea.key}>{en ? "How it works" : "Как это работает"} · {lesson(idea.key).title[lang]}</a></p>
 <p><a href={url(lang, "docs/examples")}>{en ? "All examples" : "Все примеры"}</a></p>

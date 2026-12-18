@@ -1,6 +1,6 @@
 # `@foldy/frame`
 
-[Guide](https://avytheone.github.io/foldy/docs/start/) · [API](https://avytheone.github.io/foldy/docs/api/#Frame.fromRows) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Guide](https://avytheone.github.io/foldy/docs/start/) · [Thinking in frames](https://avytheone.github.io/foldy/docs/thinking-in-frames/) · [API](https://avytheone.github.io/foldy/docs/reference/#frame) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Build a typed table query and decide when to run it. A `Frame<Row, E, R>` keeps the result row, possible source errors and required services in its type.
 

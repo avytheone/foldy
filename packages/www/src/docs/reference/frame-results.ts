@@ -1,0 +1,151 @@
+import { note } from "./field.ts"
+
+const exact = note("Whether exact rational arithmetic is in effect here. A compatible executor must honor the requested arithmetic.",
+  "Действует ли здесь точная рациональная арифметика. Совместимый исполнитель должен соблюдать заданный режим вычислений.")
+const scope = note("Identity used to bind expressions to this input. A field with the same name in a different scope is a different reference.",
+  "Идентификатор для привязки выражений к этому входу. У одноимённого поля из другой области своя ссылка.")
+const selection = {
+  _tag: note("Identifies a reusable column and row selection.", "Признак переиспользуемого выбора строк и столбцов."),
+  fields: note("Nonempty fixed list of field optics. The selection keeps these names in the result.",
+    "Фиксированный непустой список оптик полей. В результате остаются столбцы с этими именами."),
+}
+const reader = {
+  name: note("Literal field name used to infer the minimum input row.", "Литеральное имя поля, по которому выводится минимальный тип входной строки."),
+  lens: note("The getter’s output type describes the decoded cell. Preserve the concrete `Frame.Field` to read a record with its lens.",
+    "Тип результата геттера описывает декодированное значение. Сохраните конкретный `Frame.Field` для чтения записи через линзу."),
+  read: note("A concrete field supplies the selector. Within a query, calling it on the current fields binds a fresh expression.",
+    "Конкретное поле предоставляет функцию выбора. Внутри запроса вызов на текущих столбцах создаёт выражение в нужной области."),
+}
+export const file = {
+  path: note("Local destination path as supplied by the caller. A relative path uses the working directory.",
+    "Локальный путь назначения, заданный при вызове. Относительный путь отсчитывается от рабочего каталога."),
+  mode: note("`create` fails on an existing destination with `Frame.TargetExists`. `replace` allows replacement at publication.",
+    "В режиме `create` существующий файл вызывает `Frame.TargetExists`. Режим `replace` допускает замену в момент публикации."),
+}
+
+export const frameFields = {
+  "Frame.DiffRow": {
+    kind: note("Discriminant of the change. Unchanged keys produce no row. Use this field to narrow `before` and `after` together.",
+      "Вид изменения. При отсутствии изменений строки нет. По этому полю можно одновременно уточнить типы `before` и `after`."),
+    key: note("Values of the identifying fields shared by both snapshots. The key must be complete and unique within each snapshot.",
+      "Значения полей идентификатора, общих для двух снимков. В каждом снимке ключ должен быть полным и уникальным."),
+    before: note("Compared fields of the old row. `null` for an addition. A missing property within the row stays absent.",
+      "Сравниваемые поля прежней строки. Для добавленной строки равно `null`. Отсутствующее свойство внутри строки остаётся отсутствующим."),
+    after: note("Compared fields of the new row. `null` for a removal. For a change this includes even the compared fields that stayed equal.",
+      "Сравниваемые поля новой строки. Для удалённой строки равно `null`. При изменении сюда входят и те из сравниваемых полей, которые сохранили свои значения."),
+  },
+  "Frame.FieldUpdate": { field: note("Literal name of the one field replaced by this projection.",
+    "Литеральное имя единственного поля, которое заменяет эта проекция.") },
+  "Frame.PlanView": {
+    root: note("ID of the result node. Follow `inputs` from here to trace the result back to its sources.",
+      "Идентификатор узла результата. По `inputs` от него можно пройти к источникам."),
+    nodes: note("Dependencies precede consumers. Two branches sharing the same plan object refer to a single node. Execution can still read it more than once.",
+      "Входы идут раньше использующих их узлов. Один объект плана в двух ветвях представлен одним узлом. При выполнении он может читаться несколько раз."),
+    requires: note("Distinct operation identifiers needed by this plan. For Effect dependencies inspect `Frame.Services`. To check a specific executor use `Frame.check`.",
+      "Уникальные обозначения операций, необходимых плану. Зависимости Effect видны в `Frame.Services`. Конкретный исполнитель проверяйте через `Frame.check`."),
+  },
+  "Frame.PlanNodeView": {
+    id: note("Local identifier such as `n0`. It can change when you edit the plan.",
+      "Локальный идентификатор, например `n0`. При изменении плана может смениться."),
+    kind: note("Operation or source kind, for example `filter` or `fromRows`.",
+      "Вид операции или источника, например `filter` или `fromRows`."),
+    name: note("Optional name supplied for a filter. Other steps omit it.",
+      "Имя фильтра, если оно задано. У других шагов отсутствует."),
+    inputs: note("IDs of the direct dependencies, in order. A join lists its left input first.",
+      "Идентификаторы непосредственных входов по порядку. У соединения первым указан левый вход."),
+    fields: note("Output names that can be determined without reading. An empty list can mean the source schema is unknown.",
+      "Имена выходных полей, которые удалось определить без чтения. Пустой список может означать, что схема источника неизвестна."),
+  },
+  "Frame.SortKey": {
+    expression: note("Expression to evaluate before comparing rows. Normalize an optional number with `expr.fillNull` before sorting.",
+      "Выражение, вычисляемое для сравнения строк. Необязательное числовое поле перед сортировкой приведите к допустимому типу через `expr.fillNull`."),
+    direction: note("Ascending or descending. The local executor places missing keys last in both directions.",
+      "По возрастанию или убыванию. Локальный исполнитель в обоих направлениях помещает пропуски в конец."),
+  },
+  "Frame.Target": {
+    ...file,
+    kind: note("A native file target used with `Frame.write`.", "Нативная файловая цель для `Frame.write`."),
+    format: note("Format identifier interpreted by the executor. `Parquet.target` supplies one for Parquet.",
+      "Идентификатор формата для исполнителя. Для Parquet его задаёт `Parquet.target`."),
+  },
+  Address: { _tag: note("`Slice` selects a range, `TakeAt` selects positions and `Loc` selects index keys. Narrow before reading the matching payload.",
+    "`Slice` выбирает диапазон, `TakeAt` — позиции, `Loc` — ключи индекса. По тегу определите доступные параметры.") },
+  ExternalSource: {
+    kind: note("Discriminator for the executor’s source handler. Also visible in `Frame.explain`.",
+      "Обозначение, по которому исполнитель выбирает обработчик источника. Видно и в `Frame.explain`."),
+    location: note("Source address consumed by the corresponding handler. Constructing the descriptor does not open it.",
+      "Адрес для соответствующего обработчика. При создании описания источник не открывается."),
+    columns: note("Names supplied by the external source declaration. They let a checker reason about the plan before execution.",
+      "Имена полей из объявления внешнего источника. Нужны для проверки плана до запуска."),
+  },
+  MaterializedPlan: {
+    _tag: note("Identifies a snapshot owned by an execution scope.", "Признак снимка, принадлежащего области выполнения."),
+    exact, scope,
+    open: note("An Effect yielding a `StoredTable` while the scope is live. A later open fails with `Frame.ExpiredMaterialization`.",
+      "Effect, возвращающий `StoredTable` в пределах срока жизни снимка. Позднее открытие даёт `Frame.ExpiredMaterialization`."),
+    columns: note("Column names known after storing the result. A missing set means unknown names.",
+      "Имена столбцов, известные после сохранения результата. Если множества нет, имена неизвестны."),
+  },
+  MomentSpec: {
+    operator: note("Selects a reduction. Correlation and covariance need a second expression. Correlation takes no `ddof`.",
+      "Выбирает способ свёртки. Корреляции и ковариации нужно второе выражение. У корреляции нет `ddof`."),
+    value: note("Expression for x. Evaluate it for each contributing row before updating the accumulator.",
+      "Выражение для x. Вычисляйте его для каждой учитываемой строки до обновления накопителя."),
+  },
+  Operation: { _tag: note("Select the transformation’s payload. For example, `Filter` carries a predicate and `Summarize` carries keys and aggregates.",
+    "Указывает на параметры преобразования. Например, `Filter` содержит предикат, а `Summarize` — ключи и агрегаты.") },
+  Output: { _tag: note("A `Preview` requests a prefix. A `Collect` must return the entire result or fail when the limit is exceeded.",
+    "`Preview` запрашивает начало результата. `Collect` возвращает весь результат или ошибку при превышении лимита.") },
+  Plan: {
+    _tag: note("Distinguish source, single-input step and multi-input plan variants before visiting their inputs.",
+      "Перед обходом различите варианты источника, шага с одним входом и плана с несколькими входами."),
+    exact, scope,
+  },
+  QuantileSpec: {
+    p: note("Quantile probability from 0 to 1 inclusive. Use 0.9 for the 90th percentile.",
+      "Вероятность для квантиля от 0 до 1 включительно. Для 90-го процентиля укажите 0,9."),
+    method: note("Select whether the result must be observed or may be interpolated between observations.",
+      "Выберите, должен ли результат совпадать с наблюдением или допустима интерполяция."),
+    empty: note("Only `null` is supported as the policy for a series without known values.",
+      "Для ряда без известных значений поддерживается только политика `null`."),
+  },
+  RowExpressionScope: {
+    scope, fields: note("Column expressions bound to this token. Build all expressions of the same projection from these fields.",
+      "Выражения столбцов, связанные с этой областью. Соберите из них все выражения одной проекции."),
+  },
+  ScalarNode: { _tag: note("Dispatch on the expression node kind before visiting operands. Check individual operators within the unary and binary cases.",
+    "Сначала определите вид узла выражения, затем обходите операнды. Для унарных и бинарных узлов проверьте конкретную операцию.") },
+  ScopedColumns: {
+    scope, entries: note("Ordered pairs of output name and expression. Evaluate each against the original input of the projection.",
+      "Упорядоченные пары имени выходного столбца и выражения. Каждое вычисляется по исходному входу проекции."),
+  },
+  SeriesPlan: { _tag: note("`Values` holds an array. `Column` refers to an expression on an input plan and retains its errors and requirements.",
+    "`Values` хранит массив. `Column` ссылается на выражение над входным планом, сохраняя его ошибки и требования.") },
+  StoredTable: {
+    rows: note("Rows retained by materialization. Consume them while the owner’s scope is open.",
+      "Строки, сохранённые при материализации. Работайте с ними внутри области, которой принадлежит снимок."),
+    columns: note("Names known after execution. They may be inferred from stored rows.",
+      "Имена, известные после выполнения. Могут быть выведены по сохранённым строкам."),
+    declaredColumns: note("Names available before reading. `undefined` means the executor had no complete list when preparing the plan.",
+      "Имена, доступные до чтения. Значение `undefined` означает, что при подготовке плана полный список был неизвестен."),
+  },
+  Selection: {
+    ...selection,
+    rows: note("Predicate or positional selection. Explicit positions can repeat a row and change its order.",
+      "Предикат или выбор по позициям. Явные позиции могут повторить строку и поменять порядок."),
+  },
+  Matching: {
+    ...selection,
+    rows: note("Predicate that matches a particular row at most once. A one-field match can be used with `Frame.update`.",
+      "Предикат, выбирающий каждую строку не более одного раза. Совпадение для одного поля подходит для `Frame.update`."),
+  },
+  PositionSelection: { select: note("Supply a fixed nonempty list of field optics to finish the selection. Use the result with `Frame.select`.",
+    "Передайте непустой фиксированный список оптик полей, чтобы завершить выбор. Результат подходит для `Frame.select`.") },
+  WithOptics: {
+    Rebuild: note("Type used by Effect Schema when rebuilding the struct. Use `optic` to look up a field.",
+      "Тип, используемый Effect Schema при перестроении структуры. Для доступа к полю служит `optic`."),
+    optic: note("Choose one required scalar field by literal name or with a key selector. The selector receives field names.",
+      "Выберите одно обязательное скалярное поле по литеральному имени или функции выбора. Функция получает имена полей."),
+  },
+  FieldReader: reader, Focus: reader,
+}

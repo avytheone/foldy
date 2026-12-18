@@ -1,0 +1,10 @@
+---
+import { url, type Language } from "../docs/routes.ts"
+interface Props { lang: Language; links: { name: string; path: string }[] }
+const { lang, links } = Astro.props
+const label = lang === "en" ? "API in this code" : "API в коде"
+---
+{links.length > 0 && <nav class="used" aria-label={label}>
+  <h2>{label}</h2>
+  {links.map(({ name, path }) => <a href={url(lang, path)}>{name}</a>)}
+</nav>}

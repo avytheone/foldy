@@ -4,9 +4,11 @@
 
 <!-- idea:polars -->
 
-Спустя год касса хранит архив в Parquet. Нам всё ещё нужны продажи по альбомам. Чтобы не тратить память на массив всех чеков, передадим запрос Polars и заберём только сводку.
+Допустим, каждая строка архива содержит один чек. Для отчёта нужны только название альбома и количество продаж. Передадим запрос Polars, чтобы получить по одной итоговой строке на альбом.
 
 ## Запустите запрос к архиву
+
+После [подготовки](../../../frame/docs/ru/start.md) запустите пример из корня репозитория.
 
 ```sh
 bun packages/polars/examples/parquet-report.ts
@@ -15,11 +17,17 @@ bun packages/polars/examples/write-parquet.ts
 
 [Первая программа](../../examples/parquet-report.ts) создаёт временный файл с названием, количеством Float64 и номером чека. Локальный и нативный отчёты дают Relay × 3 и Orbit × 2. [Вторая программа](../../examples/write-parquet.ts) записывает новый файл Parquet и проверяет его отдельным чтением.
 
+Следующая программа сама создаст и удалит временный файл. Конструктор `pl.DataFrame` нужен только для тестовых данных. Для своего файла передайте путь в `read`.
+
 ```ts
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 import { Parquet } from "@foldy/io"
 import { Polars } from "@foldy/polars"
+import pl from "nodejs-polars"
 
 type Sale = { title: string; units: number }
 
@@ -35,6 +43,22 @@ export const read = (path: string) => totals(path).pipe(
   Frame.collect({ maxRows: 100 }),
   Effect.provide(Polars.layerReadOnly),
 )
+
+const folder = await mkdtemp(join(tmpdir(), "foldy-"))
+try {
+  const path = join(folder, "sales.parquet")
+  pl.DataFrame({
+    title: ["Relay", "Orbit", "Relay", "Mono"],
+    units: [2, 2, 1, 0],
+  }).withColumns(pl.col("units").cast(pl.Float64)).writeParquet(path)
+  console.log(JSON.stringify(await Effect.runPromise(read(path))))
+} finally {
+  await rm(folder, { recursive: true })
+}
+```
+
+```json
+[{"title":"Relay","sold":3},{"title":"Orbit","sold":2}]
 ```
 
 Источники и цели Parquet теперь объявляются через [`@foldy/io`](../../../io/docs/ru/parquet.md). При переходе замените `Polars.scanParquet` на `Parquet.scan`, а `Polars.sinkParquet` на `Parquet.target`. Аргументы остались прежними. В `Frame.explain` источник называется `file.parquet`.
@@ -60,7 +84,7 @@ export const read = (path: string) => totals(path).pipe(
 | Строки | Фильтры, принадлежность списку, `requireValues`, сортировка, лимиты, срезы, `takeAt` и `Frame.indexBy(…).loc(…)`. Для позиций задайте однозначный порядок. |
 | Столбцы | `select`, `derive`, совместимые ветви `Frame.ifElse`, `fillNull` и `asString`. Пропущенное условие выбирает запасную ветвь. |
 | Вложенные структуры | Чтение по пути `$.offer.price` или [`price.read($.offer)`](../../../frame/docs/ru/optics.md). Если родитель равен `null`, результат тоже `null`. Физический путь проверяется при выполнении. Для обновления сначала выберите поле в отдельный столбец верхнего уровня. |
-| Арифметика | `add`, `sub`, `mul`, `div` на ненулевую числовую константу. Делитель-столбец не поддержан. В сводке `Frame.ratio` при делении на ноль даёт null. |
+| Арифметика | `add`, `sub` и `mul` поддерживают выражения. Для `div` в обычной проекции нужен ненулевой числовой литерал. В строках и сводках `Frame.ratio` принимает переменный знаменатель и даёт `null` при нуле. |
 | Преобразования | `sqrt`, `log` и `exp` для числовых выражений строки. Для преобразования сводки добавьте следующую проекцию. |
 | Группы | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` и `correlation` с `groupBy` или без него. |
 | Несколько входов | `concat` и соединения `inner` или `left` для запросов к Parquet, а также `distinct` и `dropDuplicates`. |
@@ -87,8 +111,8 @@ export const read = (path: string) => totals(path).pipe(
 - `concat` с несколькими входами, `distinct` и соединения поддерживают строки, логические значения, Float32/64, целые до 32 бит, UInt64 и null. Знаковый Int64 и вложенные поля здесь не поддержаны. `distinct` проверяет выбранные поля, соединение — даже неключевые. `concat` с одним входом пропускает его без изменений.
 - Совместимые числовые ключи и столбцы разных типов расширяются до Float64. UInt64 совместим только с UInt64 или null. Неявного преобразования числа в строку нет. Конфликт физических типов может обнаружиться при запуске даже после успешного check.
 - [Ограничения соединения](../../../frame/docs/ru/combine.md) проверяются до выдачи, в том числе при нулевом лимите. Порядок задаётся левым, затем правым входом. Ключи с null не образуют пар. Для distinct и ключей соединения NaN совпадает с NaN, а нули разных знаков совпадают. В обычных условиях сравнения с NaN ложны. Сортировка по NaN даёт `DataViolation`.
-- `sum` и `mean` пропускают null и требуют конечные числа. Они накапливают сумму в двоичных единицах и округляют по завершении. Для накопления в JavaScript могут передаваться порции значений, хотя нативная запись обходится без объектов строк результата. Известные Int64 здесь не поддержаны. UInt64 имеет тип bigint и не проходит числовую проверку. Минимум и максимум принимают бесконечности, но отклоняют NaN.
+- `Frame.sum` и `Frame.mean` пропускают null и требуют конечные числа. Они накапливают сумму в двоичных единицах и округляют по завершении. Для накопления в JavaScript могут передаваться порции значений, хотя нативная запись обходится без объектов строк результата. Известные Int64 здесь не поддержаны. UInt64 имеет тип bigint и не проходит числовую проверку. Минимум и максимум принимают бесконечности, но отклоняют NaN.
 
 Для воспроизводимой сверки зафиксируйте типы входов и порядок строк. Движки могут по-разному упорядочивать произвольный Unicode и считать с плавающей точкой. [Сравните один отчёт на четырёх источниках](../../../stats/docs/ru/source-parity.md).
 
-[Зачем здесь магазин пластинок? Введение в практикум Side B](../../../frame/docs/ru/side-b.md)
+[Сравнить результаты на четырёх источниках](../../../stats/docs/ru/source-parity.md)

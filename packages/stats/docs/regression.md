@@ -36,15 +36,15 @@ class Sales extends Stats.Ols("side-b/Friday", {
   version: 1, as: "expectedSales",
   requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ traffic: $.visitors }),
+  predictors: $ => ({ visitors: $.visitors }),
 }) {}
 
 const report = Effect.gen(function*() {
   const fit = yield* Sales.fit(shifts)
-  const predictors = { traffic: 30 }
+  const predictors = { visitors: 30 }
   const mean = yield* Stats.estimate(fit, { predictors })
   const next = yield* Stats.estimate(fit, { predictors, interval: "prediction" })
-  return { slope: fit.coefficients.traffic, mean, next }
+  return { slope: fit.coefficients.visitors, mean, next }
 })
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
@@ -71,7 +71,7 @@ class Sales extends Stats.Ols("side-b/Friday", {
   version: 1, as: "expectedSales",
   requires: { visitors: Schema.Number }, trainOnly: { sales: Schema.Number },
   response: $ => $.sales,
-  predictors: $ => ({ traffic: $.visitors }),
+  predictors: $ => ({ visitors: $.visitors }),
 }) {}
 
 const report = Effect.gen(function*() {
@@ -81,7 +81,7 @@ const report = Effect.gen(function*() {
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-`Stats.estimate` takes numbers in the units of the fitted features. `fit.predict(schedule)` adds `expectedSales` to the lazy frame using just `visitors`. If that column is called `expected` instead, use `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ traffic: $.expected }) })`. Rebind every predictor and choose a fresh output name. Handle missing or nonfinite predictor values before scoring.
+`Stats.estimate` takes numbers in the units of the fitted features. `fit.predict(schedule)` adds `expectedSales` to the lazy frame using just `visitors`. If that column is called `expected` instead, use `Stats.predict(fit, schedule, { as: "expectedSales", predictors: $ => ({ visitors: $.expected }) })`. Rebind every predictor and choose a fresh output name. Handle missing or nonfinite predictor values before scoring.
 
 The [complete example](../examples/forecast.ts) trains on regular shifts and predicts on a new schedule. A model can outlive a snapshot. A plan that still reads that snapshot must finish inside its scope.
 

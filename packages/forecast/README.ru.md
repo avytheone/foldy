@@ -1,6 +1,6 @@
 # `@foldy/forecast`
 
-[Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [API](https://avytheone.github.io/foldy/ru/docs/forecast-api/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [Сравнение методов](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#forecast) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Постройте прогноз по регулярному временному ряду в Foldy. Обучите модель на типизированном фрейме, получите прогноз по дням и за весь период, затем проверьте прошлые заказы без доступа к будущим продажам.
 

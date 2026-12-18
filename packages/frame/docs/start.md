@@ -1,18 +1,10 @@
-# Your first query
+# Get started
 
-A **frame** is a table with a plan for reading it. A filter is one yes-or-no question per row. Give it a column and a rule, and it keeps the rows where the rule holds. You can try it on an array.
-
-<!-- idea:filter -->
-
-It’s five minutes to closing at Side B. The distributor wants tonight’s order. Which albums have fewer than three copies left?
+Foldy lets you write typed data queries in TypeScript. Start with four rows of stock, find the titles that need reordering and run the query with Effect. You only need Git and [Bun](https://bun.sh/).
 
 ## Run the example
 
-> **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
-
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-To run the example from the repository, install Git and [Bun](https://bun.sh/), then run these commands in a terminal.
+Use the repository while the packages are unpublished. Run these commands in a terminal.
 
 ```sh
 git clone https://github.com/avytheone/foldy.git
@@ -21,22 +13,22 @@ bun install --frozen-lockfile
 bun packages/frame/examples/shelf.ts
 ```
 
-You should see two rows, in this order.
+The [program](../examples/shelf.ts) prints two rows, in this order.
 
 | title | copies |
 | --- | ---: |
 | Relay | 1 |
 | Orbit | 2 |
 
-Dunes has six copies. Mono has exactly three, so it misses the cutoff. Open [shelf.ts](../examples/shelf.ts), change `lowStock(3)` to `lowStock(4)` and run the last command again. Mono should appear below Orbit.
+Why two? Mono has exactly three copies and Dunes has six.
 
-<!-- interactive -->
+A **filter** asks one yes-or-no question per row. We want counts strictly below three. Changing “below” to “at most” would include items right on the threshold.
+
+<!-- idea:filter -->
 
 ## Write it yourself
 
-Save the code below as `shop.ts` in the repository root and run it with `bun shop.ts`. You can import `@foldy/frame` because `bun install` linked it from the repository.
-
-Look for the [`@foldy` prefix on npm](https://www.npmjs.com/org/foldy). The package named `foldy` belongs to a different project.
+Save this as `shop.ts` in the cloned repository root and run `bun shop.ts`. The install step linked `@foldy/frame` to the workspace. The unscoped npm package `foldy` is a different project.
 
 ```ts
 import { Effect } from "effect"
@@ -55,23 +47,48 @@ const query = shelf.pipe(
 )
 
 const program = Frame.collect(query).pipe(Effect.provide(Frame.local))
-console.table(await Effect.runPromise(program))
+console.log(JSON.stringify(await Effect.runPromise(program)))
 ```
 
-A **row** describes one album. A **column** is a field like `copies` across all albums. A **frame** describes how to turn the input rows into the table you want.
+```json
+[{"title":"Relay","copies":1},{"title":"Orbit","copies":2}]
+```
 
-1. `Frame.fromRows` gives the table a row type. Try misspelling `copies` in the query. Your editor can catch that before the program runs.
-2. `pipe` passes the result of each step to the next. `Frame.where` keeps rows where `copies < 3`. The `$` argument gives you expressions for the current columns. You can rename it to `row`.
-3. `Frame.orderBy` puts the scarcest title first. If two albums have the same count, the title breaks the tie.
+- `Frame.fromRows` infers the row type `{ title: string, copies: number }`. Misspell `copies` and TypeScript will flag it. Bun runs the code without type-checking it.
+- `pipe` passes the result of one call into the next. In `Frame.where`, `$` names the current columns. `Frame.orderBy` puts the smallest count first and uses the title to break ties.
+- The two operations leave the row type intact. `Frame.Row<typeof query>` lets you refer to it in your own code.
 
-The same `Frame` import lets you [add a column](order.md) with `Frame.derive`, [group receipts](aggregation.md) with `Frame.groupBy` and inspect the row type with `Frame.Row<typeof query>`.
+Change `lt(3)` to `lt(4)`. Predict the third row, then raise the threshold below to check.
+
+<!-- interactive -->
+
+## Check the types
+
+Save a copy of the program before experimenting. From the repository root, ask the workspace compiler to check `shop.ts` directly. A successful check prints nothing.
+
+```sh
+node_modules/.bin/tsc --ignoreConfig --noEmit --target esnext \
+  --module preserve --moduleResolution bundler --strict \
+  --skipLibCheck --types node --allowImportingTsExtensions shop.ts
+```
+
+Replace `$.copies` with `$.copys` in one place. The error appears where the column is used. Change it back. The project-wide `bun run typecheck` covers the repository sources and leaves out scratch files at the root.
 
 ## When does it run?
 
-`Frame.collect` turns the query into an **Effect**, a description of work that can succeed or fail. It needs one service to do the work, an executor. `Frame.local` is a **Layer** that supplies that service for in-memory data.
+Building the query records the steps. `Frame.collect` turns them into an Effect describing how to read the result. `Frame.local` supplies the executor for this in-memory data. `Effect.runPromise` starts the program. In an existing Effect application, use `yield* Frame.collect(query)` and [provide the layer once](layers.md).
 
-The final `Effect.runPromise` starts the program and returns a promise for the rows. If you already use Effect, keep the query inside your program with `yield* Frame.collect(query)` and supply the [layer at the application boundary](layers.md).
+This separation pays off when the data moves. A transformation written against these two columns can also work on a [CSV file](../../io/docs/csv.md). The file adds decoding errors and a file system requirement. TypeScript carries those through the query.
 
-Now we know what’s running low. [How many copies should we order, and what will they cost?](order.md)
+## Choose a next step
 
-[Why a record shop? Introduction to the Side B course](side-b.md)
+- [Choose the packages for your report](why-foldy.md) and see what the compiler, the schema and the analyst each check.
+- [Trace a pipeline and its types](thinking-in-frames.md) to see how each step changes the data.
+- [Build a report from two files](../../io/docs/csv-report.md) and check the exported result. For larger jobs, [put a limit in the right place](large-inputs.md#put-a-limit-in-the-right-place).
+- [Price a restock at Side B](order.md). The [course](side-b.md) starts with the same four titles and leads into statistics and forecasting.
+
+## Versions
+
+All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+
+**All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice. Keep the revision and lockfile with any report you need to repeat.

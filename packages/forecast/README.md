@@ -1,6 +1,6 @@
 # `@foldy/forecast`
 
-[Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [API](https://avytheone.github.io/foldy/docs/forecast-api/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+[Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [Compare methods](https://avytheone.github.io/foldy/docs/evaluate-forecast/) · [API](https://avytheone.github.io/foldy/docs/reference/#forecast) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
 Forecast one regular time series from a typed Foldy frame. Predict each day and the weekly sum, then replay earlier orders using only the sales available at each cutoff.
 

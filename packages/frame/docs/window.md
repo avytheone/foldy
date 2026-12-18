@@ -33,6 +33,10 @@ console.table(await Effect.runPromise(Frame.collect(daily).pipe(Effect.provide(F
 
 ## Move a filter and the question changes
 
+Which row precedes Wednesday? Change the input **before** the window. To see the sequence, keep all days after the window and compute `drop` with `$.prior.sub($.copies)`.
+
+<!-- interactive -->
+
 [Run both versions](../examples/window.ts). Put `Frame.requireValues("copies")` **before** the window and Wednesday follows Monday. We can now report a drop of four **since the last count**. We still don’t know on which day the stock changed or whether any copies were returned.
 
 Use a unique tie-breaker if several counts share a day. Window order defines neighbors. Add `Frame.orderBy` separately to present the final rows in a particular order. A second window can use the fields added by the first.

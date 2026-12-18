@@ -4,11 +4,11 @@ import { lesson } from "../docs/lessons.ts"
 import type { Language } from "../docs/routes.ts"
 import ConceptPlot from "./ConceptPlot.astro"
 
-interface Props { lang: Language; name: string; compact?: boolean }
+interface Props { lang: Language; name: string; compact?: boolean; groupId?: string }
 const { lang, name, compact = false } = Astro.props
 const { title, prompt, options } = lesson(name)
 const plotted = ["histogram", "bootstrap", "moving-average", "autoregression"].includes(name)
-const group = "case-" + name
+const group = Astro.props.groupId ?? "case-" + name
 const en = lang === "en"
 ---
 <details class="concept" open={plotted && !compact} data-concept={name}>

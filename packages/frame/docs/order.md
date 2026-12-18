@@ -32,7 +32,7 @@ const order = low.pipe(
 console.table(await Effect.runPromise(Frame.collect(order).pipe(Effect.provide(Frame.local))))
 ```
 
-The distributor promises one price per title. `many-to-one` checks that promise. We use `inner` because both prices are known here. If you don’t control the price list, [check for missing quotes with a left join](combine.md) before approving the order.
+`many-to-one` checks that there is at most one quote per known title. It does not check that every title has a quote. We use `inner` because both prices are known here. If you don’t control the price list, [check for missing quotes with a left join](combine.md) before approving the order.
 
 ## Keep the right columns
 

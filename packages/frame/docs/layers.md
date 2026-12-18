@@ -10,6 +10,8 @@ The till is offline. Can we still build a report, validate the query and test it
 
 This small till returns raw data. The row schema turns the string `"2"` into a number. The report only knows the row it receives.
 
+After [setup](start.md), save the program in the workspace root and run `bun till.ts`.
+
 ```ts
 import { Context, Effect, Layer, Schema } from "effect"
 import { Frame } from "@foldy/frame"
@@ -18,7 +20,7 @@ class Till extends Context.Service<Till, {
   readonly read: Effect.Effect<unknown>
 }>()("side-b/Till") {}
 
-const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
+const Sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
 
 const paid = <E, R>(input: Frame<typeof Sale.Type, E, R>) =>
@@ -74,8 +76,8 @@ For local queries, merge `Frame.local` with the appropriate service from `@foldy
 | Read and write paths | `NodeFiles.layer` |
 | App-owned byte streams and sinks | Only the services of the stream, sink and schema |
 
-[Effect’s guide to layers](https://effect.website/docs/v4/requirements-management/layers) covers composition. [Layer memoization](https://effect.website/docs/v4/requirements-management/layer-memoization) explains why two consumers can share one client. Use a [snapshot](execution.md) when they also need the same data.
+[Effect’s guide to layers](https://effect.website/docs/v4/requirements-management/layers) covers composition. [Layer memoization](https://effect.website/docs/v4/requirements-management/layer-memoization) explains why two consumers can share one client. Use a [snapshot](streams-and-snapshots.md) when they also need the same data.
 
 In [reactive queries](reactivity.md), reuse an executor layer and a fitted model across parameter changes.
 
-[Why a record shop? Introduction to the Side B course](side-b.md)
+[Follow the error and service types](effect-and-errors.md) · [Build a reactive report](reactivity.md)

@@ -4,7 +4,7 @@ A **sample** is the set of observations you’re using to answer a question. Sta
 
 <!-- idea:summary -->
 
-A listening booth would take up a shelf that sells two records per shift. How many extra copies would people buy if they could listen first?
+A listening booth would take up a shelf that sells two records per shift. How many extra copies would people buy if they could listen first? During the trial a temporary booth fits in a spare corner. The shelf stays in place on both shifts.
 
 ## Start with one number per week
 
@@ -54,7 +54,7 @@ const report = shifts.pipe(
 console.log(await Effect.runPromise(report.pipe(Effect.provide(Frame.local))))
 ```
 
-Both traffic groups average two more copies. The standard deviation of the gain is about **2.92** on busy shifts and **1.83** on quieter shifts. It describes variation across weeks. The standard error of the overall mean, **0.64**, describes uncertainty about the mean under independent sampling.
+Both groups in this sample average two more copies. Five complete pairs had at least 30 visitors on the booth shift, seven had fewer. This split describes the sample. It cannot establish how the gain changes with traffic. The standard deviation of the gain is about **2.92** on busy shifts and **1.83** on quieter shifts. It describes variation across weeks. The standard error of the overall mean, **0.64**, describes uncertainty about the mean under independent sampling.
 
 ## Reuse an analysis across samples
 
@@ -113,7 +113,7 @@ For the frame analyses above, `Stats.describe(frame, options)` and `frame.pipe(S
 
 - Selectors project only the required fields. The executor runs that query. The statistical calculation then works on the collected observations in memory. Filter early and pass `maxRows` to guard that boundary. Exceeding it fails with `OutputLimitExceeded` **before** missing values are removed. Omitting it leaves the result unbounded.
 - By default a missing selected value drops the whole observation. Pairs and predictor rows stay aligned. Inspect `n` and `dropped`, or choose `missing: "fail"`. A missing value can itself carry information. Removing it cannot fix a biased sample.
-- Nonfinite measurements in complete rows give `StatsError`. Its `row`, when present, counts from one in the projected input. Its `column` names a role or predictor. An evenly spaced time series requires complete observations.
+- Nonfinite measurements in complete rows give `StatsError`. When present, `StatsError.row` counts from one in the projected input. A string in `StatsError.column` names a role or predictor. Check the type before displaying it, since Bun may supply a numeric source position instead. An evenly spaced time series requires complete observations.
 
 See the [statistics reference](stats-api.md) for method-specific assumptions and the [four-source report](source-parity.md) for CSV, JSONL and Parquet boundaries.
 

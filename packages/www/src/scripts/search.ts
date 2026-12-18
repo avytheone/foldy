@@ -1,6 +1,4 @@
-import type { searchIndex } from "../docs/content.ts"
-
-type Result = ReturnType<typeof searchIndex>[number]
+import { prepareSearch, type SearchEntry } from "../docs/search.ts"
 const dialog = document.querySelector<HTMLDialogElement>("#search")!
 const open = document.querySelector<HTMLButtonElement>("[data-search-open]")!
 const api = document.querySelector<HTMLButtonElement>("[data-search-api]")
@@ -8,41 +6,27 @@ const input = dialog.querySelector("input")!
 const docsLabel = input.placeholder
 const list = dialog.querySelector<HTMLElement>("[data-results]")!
 const status = dialog.querySelector<HTMLElement>("[role=status]")!
-let entries: Result[] | undefined
+let search: ReturnType<typeof prepareSearch> | undefined
 let apiOnly = false
-const normalize = (s: string) => s.toLowerCase().replaceAll("ё", "е")
 function render() {
-  if (!entries) return
-  const query = input.value.trim().replace(/\(\s*\)$/, "")
-  const words = normalize(query).split(/\s+/)
-  const candidates = apiOnly ? entries.filter(entry => "symbol" in entry) : entries
-  const results = candidates.map(entry => {
-    const title = normalize(entry.title)
-    const group = normalize(entry.group)
-    const body = normalize(entry.body ?? "")
-    // Stats.Ols declares a model and Stats.ols fits one directly.
-    let score = entry.title === query ? 3 : 0
-    for (const word of words) {
-      if (title === word) score += 18
-      else if (title.startsWith(word)) score += 12
-      else if (title.includes(word)) score += 9
-      else if (group.includes(word)) score += 6
-      else if (body.includes(word)) score += 1
-      else return { entry, score: 0 }
-    }
-    return { entry, score }
-  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 12)
+  if (!search) return
+  const results = search(input.value, apiOnly)
   status.textContent = results.length ? "" : dialog.dataset.empty!
-  list.replaceChildren(...results.map(({ entry }) => {
+  list.replaceChildren(...results.map(entry => {
     const link = document.createElement("a")
     link.href = entry.href
     link.addEventListener("click", () => dialog.close())
     const group = document.createElement("small")
     group.textContent = entry.group
     link.append(group, entry.title)
+    if (entry.summary) {
+      const excerpt = document.createElement("span")
+      excerpt.textContent = entry.summary
+      link.append(excerpt)
+    }
     return link
   }))
-  list.scrollTop = 0
+  dialog.scrollTop = 0
 }
 
 async function show(trigger?: HTMLButtonElement) {
@@ -53,14 +37,15 @@ async function show(trigger?: HTMLButtonElement) {
   input.setAttribute("aria-label", label)
   dialog.setAttribute("aria-label", label)
   input.value = ""
+  list.replaceChildren()
   dialog.showModal()
   input.focus()
-  if (!entries) {
+  if (!search) {
     status.textContent = "…"
     try {
       const response = await fetch(dialog.dataset.index!)
       if (!response.ok) throw new Error("Missing search index")
-      entries = await response.json() as Result[]
+      search = prepareSearch(await response.json() as SearchEntry[])
     } catch {
       status.textContent = dialog.dataset.failure!
       return

@@ -1,6 +1,6 @@
 # `@foldy/io`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [API](https://avytheone.github.io/foldy/ru/docs/api/#Source.csv) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+[Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [Чтение CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#io) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
 Читайте и записывайте CSV и JSON Lines с проверкой через Effect Schema. Передайте путь к файлу или подключите поток байтов и приёмник приложения. Для [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) опишите вход и цель записи.
 
@@ -11,20 +11,20 @@ import { Effect, Schema, Stream } from "effect"
 import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 
-const sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
+const sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
 const bytes = Stream.make("title,units\nRelay,2\n").pipe(Stream.encodeText)
 const sales = Source.csv({ name: "till", bytes }, { schema: sale })
 
 console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Frame.local))))
 ```
 
-Поле `units` теперь содержит число `2`. Для испорченной записи вы получите `RecordError` с именем источника и номером записи, начиная с единицы.
+Поле `units` теперь содержит число `2`. Если ячейка пуста или число записано неверно, вы получите `RecordError` с именем источника и номером записи, начиная с единицы.
 
 ## Подключите доступ к файлам
 
 Импортируйте `NodeFiles` из `@foldy/io/node`. Передайте `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` для чтения или `Layer.merge(Frame.local, NodeFiles.layer)` для конвертации одного файла в другой.
 
-[Формат CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Приёмники](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Преобразование файла](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/)
+[Отчёт JSONL по двум CSV](docs/ru/csv-report.md) · [Формат CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Приёмники](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Преобразование файла](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/)
 
 ## Опишите запрос к Parquet
 

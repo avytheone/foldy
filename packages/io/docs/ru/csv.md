@@ -1,10 +1,46 @@
 # Чтение CSV
 
-При чтении **CSV** нужно найти границы ячеек, даже если внутри есть запятые или переносы строк. Затем схема преобразует текст в нужные типы. Перед подсчётом итогов проверьте разделитель, заголовок и правила для пустых ячеек.
+Прочитаем остатки из файла, преобразуем текст в числа и оставим товары, которых меньше трёх. В названии одного товара есть запятая, а пустая ячейка с количеством означает, что пересчёта ещё не было.
 
 <!-- idea:csv -->
 
-В названии «Relay, Live» есть запятая. Остаток рядом с названием похож на число, но декодер CSV получает текст. Зададим правила для обоих случаев.
+## Откройте файл
+
+После [подготовки](../../../frame/docs/ru/start.md) сохраните код в `read.ts` и выполните `bun read.ts`. Программа создаст временный каталог, запишет в него CSV и удалит каталог при выходе из области `Effect.scoped`.
+
+```ts
+import { join } from "node:path"
+import { Effect, FileSystem, Layer, Schema } from "effect"
+import { Frame } from "@foldy/frame"
+import { Source } from "@foldy/io"
+import { NodeFiles } from "@foldy/io/node"
+
+const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(
+  Schema.decodeTo(Schema.FiniteFromString),
+)
+const Stock = Schema.Struct({ title: Schema.String, copies: Count })
+
+const read = Effect.gen(function*() {
+  const fs = yield* FileSystem.FileSystem
+  const path = join(yield* fs.makeTempDirectoryScoped(), "stock.csv")
+  yield* fs.writeFileString(path, 'title,copies\n"Relay, Live",1\nDunes,6\n')
+
+  const stock = Source.csv(path, { schema: Stock })
+  return yield* stock.pipe(Frame.where($ => $.copies.lt(3)), Frame.collect)
+})
+
+const services = Layer.merge(NodeFiles.layerFileSystem, Frame.local)
+const rows = await Effect.runPromise(read.pipe(Effect.scoped, Effect.provide(services)))
+console.log(JSON.stringify(rows))
+```
+
+```json
+[{"title":"Relay, Live","copies":1}]
+```
+
+Для своего файла замените три строки от `const fs` до `writeFileString` на `const path = "./stock.csv"`. Относительный путь отсчитывается от рабочего каталога. Для чтения с диска нужен `FileSystem`, его даёт `NodeFiles.layerFileSystem`. Для выполнения запроса нужен `Frame.Executor`, его даёт `Frame.local`.
+
+Тип `Frame.Row<typeof stock>` совпадает с `typeof Stock.Type`. Кодек проверяет только цифры перед преобразованием в конечное число. Так пустая ячейка не попадёт в список как нулевой остаток. При ошибке открытия файла ждите `SourceError`, при ошибке в записи — `RecordError`. Эти ошибки сохраняются в типе результата `Frame.collect`.
 
 ## Преобразуйте ячейки через Schema
 
@@ -25,7 +61,46 @@ const low = Source.csv({ name: "supplier", bytes }, { schema: Stock }).pipe(
 console.table(await Effect.runPromise(low.pipe(Effect.provide(Frame.local))))
 ```
 
-В результате одна строка. Запятая остаётся в названии, `copies` становится числом 1. Проверка цифр отклонит пустую ячейку или пробелы до преобразования. Для пропуска задайте в кодеке его текстовое представление. [Один фильтр для файла и массива](../../examples/csv-report.ts).
+В результате одна строка. Запятая остаётся в названии, `copies` становится числом 1. Проверка цифр отклонит пустую ячейку или пробелы до преобразования. Для пропуска задайте в кодеке его текстовое представление. [Примените один фильтр к файлу и массиву](../../examples/csv-report.ts) или [соберите отчёт по двум CSV](csv-report.md).
+
+## Прочитайте и запишите числа с пропусками
+
+Старая выгрузка оставляет ячейку с неизвестным временем пустой, новая пишет слово `null`. Примем оба варианта, а при записи приведём к одному формату. При кодировании пропуска важен порядок вариантов в объединении.
+
+```ts
+import { Effect, Schema, Sink, Stream } from "effect"
+import { Frame } from "@foldy/frame"
+import { Destination, Source } from "@foldy/io"
+
+const Milliseconds = Schema.Union([
+  Schema.Literal("").transform("null"),
+  Schema.String,
+]).pipe(Schema.decodeTo(Schema.fromJsonString(Schema.NullOr(Schema.Finite))))
+const Row = Schema.Struct({ service: Schema.String, ms: Milliseconds })
+const bytes = Stream.make("service,ms\napi,0\nweb,\ncdn,null\n").pipe(Stream.encodeText)
+const calls = Source.csv({ name: "input", bytes }, { schema: Row })
+const out = Destination.csv({ name: "out", sink: Sink.collect<Uint8Array>() }, {
+  schema: Row, columns: ["service", "ms"],
+})
+const run = Effect.gen(function* () {
+  const rows = yield* Frame.collect(calls)
+  const chunks = yield* Frame.run(Frame.fromRows(rows), out)
+  const csv = yield* Stream.fromIterable(chunks).pipe(Stream.decodeText(), Stream.mkString)
+  return { rows, csv }
+})
+console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame.local)))))
+```
+
+```json
+{
+  "rows":[{"service":"api","ms":0},{"service":"web","ms":null},{"service":"cdn","ms":null}],
+  "csv":"service,ms\napi,0\nweb,\ncdn,\n"
+}
+```
+
+Оба пропуска декодируются в `null`. Первый подходящий кодек записывает пустую ячейку. Ноль остаётся нулём. В этом примере числовой текст должен быть конечным числом в формате JSON. На значении `?` ошибка возникает в `Source.csv` с исходным адресом записи. Если в строке не хватает ячейки, проверка структуры завершится ошибкой ещё до вызова кодека.
+
+Примените декодированный столбец в [групповой сводке](../../../frame/docs/ru/group-report.md) и проверьте [знаменатель](../../../frame/docs/ru/missing-values.md) перед [записью результата](destinations.md).
 
 ## Проверьте заголовок и разделитель
 
@@ -39,8 +114,34 @@ console.table(await Effect.runPromise(low.pipe(Effect.provide(Frame.local))))
 
 `RecordError.address.record` считает логические записи с единицы **вместе с заголовком**. `address.line` указывает начальную физическую строку. Если первая запись данных занимает три строки, следующая имеет номер 3 и начинается на строке 5. Неверная ширина даёт `reason: "shape"`, сломанные кавычки — `"syntax"`, ошибка схемы — `"schema"` с исходной причиной в `cause`.
 
+## Проверьте адрес ошибки
+
+Передадим те же байты, которые могло бы прислать приложение. Первая строка данных занимает две физические строки. Во второй записи данных значение `bad` не удаётся прочитать как число.
+
+```ts
+import { Effect, Schema, Stream } from "effect"
+import { Frame } from "@foldy/frame"
+import { Source } from "@foldy/io"
+
+const bytes = Stream.make('n,comment\n1,"two\nlines"\nbad,end\n').pipe(Stream.encodeText)
+const data = Source.csv({ name: "upload", bytes }, {
+  schema: Schema.Struct({ n: Schema.fromJsonString(Schema.Finite), comment: Schema.String }),
+})
+const result = Frame.collect(data).pipe(
+  Effect.catchTag("RecordError", e => Effect.succeed([e.reason, e.address.record, e.address.line])),
+  Effect.provide(Frame.local),
+)
+console.log(JSON.stringify(await Effect.runPromise(result)))
+```
+
+```json
+["schema",3,4]
+```
+
+Обработчик получает ошибку всей операции чтения. Продолжить со следующей строки таким обработчиком нельзя. Для загрузки с разбором брака сначала прочитайте поля как строки, затем проверяйте их отдельно. Ошибки структуры самого CSV по-прежнему прерывают чтение.
+
 ## Задайте предел размера
 
 `maxRecordBytes` по умолчанию равен 1 МиБ на логическую запись, включая заголовок. Считаются разделители, кавычки, внутренние переводы строк и CR перед завершающим LF. Сам LF и начальный BOM не считаются. Читатель хранит заголовок и текущую запись. Для ранней остановки, слоёв и ошибок действуют [правила JSON Lines](README.md).
 
-[Зачем здесь магазин пластинок? Введение в практикум Side B](../../../frame/docs/ru/side-b.md)
+[Вывод CSV и JSONL](destinations.md) · [Сравнение источников](../../../stats/docs/ru/source-parity.md)

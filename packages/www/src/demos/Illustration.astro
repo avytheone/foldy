@@ -1,6 +1,10 @@
 ---
 import type { Language } from "../docs/routes.ts"
 import Icon from "../components/Icon.astro"
+import Inference from "./Inference.astro"
+import Influence from "./Influence.astro"
+import WindowLab from "./Window.astro"
+import Pipeline from "./Pipeline.astro"
 import Feed from "./Feed.astro"
 import Join from "./Join.astro"
 import Layers from "./Layers.astro"
@@ -29,9 +33,12 @@ const { slug, lang } = Astro.props
 {slug === "api-search" && <button class="api-search plain" data-search-api hidden aria-haspopup="dialog">
   <Icon name="search" size={19}/>
   <span>{lang === "en" ? "Search the API" : "Поиск по API"}</span>
-  <code>Sales.fit</code>
+  <code>Stats.fit</code>
   <code>Frame.collect</code>
 </button>}
+{slug === "window" && <WindowLab {lang}/>}
+{slug === "inference" && <Inference {lang}/>}
+{slug === "pipeline" && <Pipeline {lang}/>}
 {slug === "start" && <Shelf {lang}/>}
 {slug === "optics" && <Optics {lang}/>}
 {slug === "reactivity" && <Scenario {lang}/>}
@@ -50,6 +57,7 @@ const { slug, lang } = Astro.props
 {slug === "arima" && <ForecastErrors {lang}/>}
 {slug === "backtesting" && <ForecastScores {lang}/>}
 {slug === "forecast-coverage" && <ForecastCoverage {lang}/>}
+{slug === "diagnostics" && <Influence {lang}/>}
 {slug === "regression" && <Forecast {lang}/>}
 {slug === "generalized-models" && <Hours {lang}/>}
 <script>

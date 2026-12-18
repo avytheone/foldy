@@ -10,6 +10,8 @@
 
 Эта касса возвращает сырые данные. Схема строки превратит строку `"2"` в число. Отчёт работает с уже разобранной записью.
 
+После [подготовки](start.md) сохраните код в корне проекта и выполните `bun till.ts`.
+
 ```ts
 import { Context, Effect, Layer, Schema } from "effect"
 import { Frame } from "@foldy/frame"
@@ -18,7 +20,7 @@ class Till extends Context.Service<Till, {
   readonly read: Effect.Effect<unknown>
 }>()("side-b/Till") {}
 
-const Sale = Schema.Struct({ title: Schema.String, units: Schema.FiniteFromString })
+const Sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
 const sales = Frame.fromEffect(Till.use(till => till.read), { schema: Sale })
 
 const paid = <E, R>(input: Frame<typeof Sale.Type, E, R>) =>
@@ -74,8 +76,8 @@ console.log(await Effect.runPromise(program.pipe(Effect.provide(services))))
 | Чтение и запись по пути | `NodeFiles.layer` |
 | Поток и приёмник байтов приложения | Только зависимости потока, приёмника и схемы |
 
-[Руководство Effect по слоям](https://effect.website/docs/v4/requirements-management/layers) описывает композицию. [Мемоизация слоёв](https://effect.website/docs/v4/requirements-management/layer-memoization) объясняет, почему два потребителя могут использовать один клиент. Для общих данных нужен [снимок](execution.md).
+[Руководство Effect по слоям](https://effect.website/docs/v4/requirements-management/layers) описывает композицию. [Мемоизация слоёв](https://effect.website/docs/v4/requirements-management/layer-memoization) объясняет, почему два потребителя могут использовать один клиент. Для общих данных нужен [снимок](streams-and-snapshots.md).
 
 В [реактивных запросах](reactivity.md) можно переиспользовать слой исполнителя и обученную модель при смене параметров.
 
-[Зачем здесь магазин пластинок? Введение в практикум Side B](side-b.md)
+[Проследить типы ошибок и сервисов](effect-and-errors.md) · [Собрать реактивный отчёт](reactivity.md)

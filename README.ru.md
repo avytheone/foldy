@@ -6,21 +6,23 @@
 
 > **До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны.** API и поведение могут измениться в любой момент без предупреждения.
 
-[Сайт](https://avytheone.github.io/foldy/ru/) · [Документация](https://avytheone.github.io/foldy/ru/docs/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [Справочник API](https://avytheone.github.io/foldy/ru/docs/api/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [English](README.md)
+[Сайт](https://avytheone.github.io/foldy/ru/) · [Документация](https://avytheone.github.io/foldy/ru/docs/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [Справочник API](https://avytheone.github.io/foldy/ru/docs/reference/) · [llms.txt](https://avytheone.github.io/foldy/llms.txt) · [English](README.md)
+
+[Первый запуск](https://avytheone.github.io/foldy/ru/docs/start/) · [Концепции](https://avytheone.github.io/foldy/ru/docs/concepts/) · [Руководства по задачам](https://avytheone.github.io/foldy/ru/docs/guides/) · [Курс Side B](https://avytheone.github.io/foldy/ru/docs/side-b/) · [Сигнатуры и примеры для агентов](https://avytheone.github.io/foldy/api/signatures.json)
 
 | Раздел | Руководство | Пример |
 | --- | --- | --- |
-| [`@foldy/frame`](#foldyframe) | [Типизированные запросы и потоки](https://avytheone.github.io/foldy/ru/docs/queries/) | [Сгруппировать строки](https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/) |
+| [`@foldy/frame`](#foldyframe) | [Типизированные запросы и потоки](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) | [Сгруппировать строки](https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/) |
 | [`@foldy/io`](#foldyio) | [CSV и JSON Lines с проверкой схемы](https://avytheone.github.io/foldy/ru/docs/io/) · [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) | [Преобразовать JSONL в CSV](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) |
 | [`@foldy/polars`](#foldypolars) | [Нативные запросы к Parquet](https://avytheone.github.io/foldy/ru/docs/polars/) | [Записать итоги в Parquet](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/) |
 | [`@foldy/stats`](#foldystats) | [Распределения, тесты и интервалы](https://avytheone.github.io/foldy/ru/docs/stats-api/) | [Оценить риск дефицита](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
 | [`@foldy/forecast`](#foldyforecast) | [Временные ряды и сезонность](https://avytheone.github.io/foldy/ru/docs/forecast/) | [Сравнить девять моделей](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |
-| [Модели](#модели) | [Обучение, сохранение и прогноз](https://avytheone.github.io/foldy/ru/docs/models/) | [Измерить ошибку прогноза](https://avytheone.github.io/foldy/ru/docs/examples/stats/holdout/) |
+| [Модели](#модели) | [Обучение, сохранение и прогноз](https://avytheone.github.io/foldy/ru/docs/fit-and-save/) | [Измерить ошибку прогноза](https://avytheone.github.io/foldy/ru/docs/examples/stats/holdout/) |
 | [Effect](#effect) | [Effect Atom и Reactivity](https://avytheone.github.io/foldy/ru/docs/reactivity/) | [Обновить прогноз без переобучения](https://avytheone.github.io/foldy/ru/docs/examples/stats/what-if/) |
 
 ## [`@foldy/frame`](packages/frame/README.ru.md)
 
-Для всего запроса достаточно одного импорта из пакета. [`Frame.derive`](https://avytheone.github.io/foldy/ru/docs/api/#Frame.derive) считает сумму чека, а [`Frame.groupBy`](https://avytheone.github.io/foldy/ru/docs/api/#Frame.groupBy) группирует продажи по альбомам.
+Для всего запроса достаточно одного импорта из пакета. [`Frame.derive`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.derive/) считает сумму чека, а [`Frame.groupBy`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.groupBy/) группирует продажи по альбомам.
 
 ```ts
 import { Frame } from "@foldy/frame"
@@ -46,7 +48,7 @@ console.table(await Effect.runPromise(totals.pipe(Effect.provide(Frame.local))))
 
 Выручка за Relay составила 3600 центов, за Orbit — 1400. На каждом шаге TypeScript знает, какие столбцы доступны в запросе.
 
-| Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/api/#Frame.fromRows) | Примеры |
+| Руководство | Возможности · [API](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.fromRows/) | Примеры |
 | --- | --- | --- |
 | [Первый запрос](https://avytheone.github.io/foldy/ru/docs/start/) | Типизированные строки, фильтры, сортировка | [shelf.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/shelf/) |
 | [Выборка](https://avytheone.github.io/foldy/ru/docs/queries/) | Столбцы, пропуски, позиции и метки | [catalog.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/catalog/) · [indexing.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/indexing/) |
@@ -148,7 +150,7 @@ bun packages/frame/examples/live-stock.ts
 
 ## Практикум в магазине пластинок
 
-[Познакомьтесь с Side B и выберите задачу](https://avytheone.github.io/foldy/ru/docs/side-b/). В начале каждой главы можно разобраться в методе на коротком примере из работы программиста, а затем применить его в магазине.
+[Познакомьтесь с Side B и выберите задачу](https://avytheone.github.io/foldy/ru/docs/side-b/). Пройдите пять частей последовательно или откройте отдельный урок. В каждом есть исходные данные и код для запуска.
 
 [Проверьте остатки](https://avytheone.github.io/foldy/ru/docs/start/), [рассчитайте стоимость заказа](https://avytheone.github.io/foldy/ru/docs/order/), [оцените результаты эксперимента](https://avytheone.github.io/foldy/ru/docs/stats/) и [спрогнозируйте продажи на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/).
 

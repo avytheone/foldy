@@ -1,0 +1,59 @@
+# Join two tables without multiplying rows
+
+Attach route names to trips. An unknown route must stay in the report. Two different names for the same key should stop the join. After [setup](start.md), save this as `join.ts` at the root and run `bun join.ts`.
+
+## Declare the lookup constraint
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+
+const trips = Frame.fromRows([
+  { id: 1, route: "A" },
+  { id: 2, route: "A" },
+  { id: 3, route: "B" },
+])
+type Route = { route: string, name: string }
+
+function enrich(routes: readonly Route[]) {
+  const lookup = Frame.fromRows(routes).pipe(
+    Frame.select($ => ({ route: $.route, line: $.name })),
+  )
+  const plan = trips.pipe(Frame.join(lookup, {
+    on: ["route"], how: "left", cardinality: "many-to-one",
+  }))
+  return Frame.collect(plan).pipe(
+    Effect.catchTag("DataViolation", e => Effect.succeed({ rule: e.rule })),
+  )
+}
+
+const main = { route: "A", name: "Airport" }
+const run = Effect.all({
+  valid: enrich([main]),
+  conflict: enrich([main, { route: "A", name: "Annex" }]),
+})
+console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame.local)))))
+```
+
+```json
+{
+  "valid":[
+    {"id":1,"route":"A","line":"Airport"},
+    {"id":2,"route":"A","line":"Airport"},
+    {"id":3,"route":"B","line":null}
+  ],
+  "conflict":{"rule":"duplicate-join-key"}
+}
+```
+
+The two A trips are legitimate. The right table promises at most one row per route. `Frame.join` checks this promise during execution. Neither a static type nor `Frame.check` inspects key values. The test read returns the rule to make the failure visible. In a job that writes a report, propagate the failure until the source has been corrected.
+
+## Check the shape of the result
+
+- `how: "left"` keeps trip 3. Its `line` is `null`, so the new column has type `string | null`. Use `"inner"` to keep matched trips only.
+- `Frame.select` renames `name` and declares the output fields even for an empty lookup. Try `enrich([])`. Every trip remains, with a missing line.
+- Keys with a missing component never match. Normalize the two key types and units before joining. The string `"1"` and the number `1` are different keys.
+
+For `duplicate-join-key`, find the actual unit of the lookup. If names change with the timetable, either select one timetable before joining or include its revision in both inputs and in `on`. An unrestricted many-to-many join would multiply trips and any revenue attached to them.
+
+[Build a report from two CSV files](../../io/docs/csv-report.md) to check the totals after the join. See [how row counts change](query-shape.md) and [the executor limits for Parquet joins](../../polars/docs/README.md).

@@ -1,0 +1,105 @@
+import { t } from "../ideas.ts"
+import { describe } from "./concise.ts"
+
+const target = t("A path needs `FileWriter` and gives a sink returning void. A named `ByteDestination` retains the receiving sink’s result, errors and services. File mode is invalid for a byte sink. Encoding needs the schema’s output services. Use `Frame.run` with `Frame.local` or `Stream.run` on a stream.",
+  "Для пути нужен `FileWriter`, результат приёмника — `void`. Именованный `ByteDestination` сохраняет результат, ошибки и сервисы приёмника байтов. Режим файла для него недопустим. Кодированию нужны выходные сервисы схемы. Примените `Frame.run` с `Frame.local` или `Stream.run` к потоку.")
+const csv = t("List all encoded field names exactly once, in output order. `columns` cannot be empty. Every encoded cell must be a well-formed string, including the representation of a missing value. The default delimiter is comma. An alternative must be one printable ASCII character other than a double quote, or tab.",
+  "В `columns` перечислите все имена закодированных полей ровно один раз в порядке выдачи. Пустой список запрещён. После кодирования каждая ячейка должна быть корректной строкой, включая представление пропуска. По умолчанию разделитель — запятая. Можно выбрать один печатный символ ASCII, кроме двойной кавычки, или табуляцию.")
+const json = t("The schema must encode a JSON-compatible object. A literal null, array or scalar at the top level is invalid. Represent missing properties explicitly in the schema. Encoding failures give `RecordError` with `schema`. A value that cannot be emitted as an object gives `shape`.",
+  "Схема должна кодировать объект, совместимый с JSON. На верхнем уровне недопустимы `null`, массив и скаляр. Задайте представление пропусков в схеме. Ошибка кодирования даёт `RecordError` с причиной `schema`. Если значение нельзя записать как объект, причина — `shape`.")
+const mode = t("A path defaults to `mode: \"create\"`. A collision produces `Frame.TargetExists`. Use `\"replace\"` for intentional replacement. The parent directory must exist. With a caller-supplied byte sink, the transport is responsible for handling partial output.",
+  "Для пути по умолчанию действует `mode: \"create\"`. При совпадении имён возникнет `Frame.TargetExists`. Для намеренной замены используйте `\"replace\"`. Родительская папка должна существовать. При записи в собственный приёмник байтов частичной выдачей управляет транспорт.")
+const publication = t("The built-in writer stages data beside the destination, then publishes with a hard link for `create` or a rename for `replace`. It removes the temporary directory on release. The filesystem must support the requested operation. A cleanup error can occur after publication, so check the destination before retrying.",
+  "Встроенный сервис сначала записывает данные рядом с местом назначения. Для `create` он создаёт жёсткую ссылку, для `replace` переименовывает файл. Временная папка удаляется при освобождении ресурса. Файловая система должна поддерживать выбранную операцию. Очистка может дать ошибку уже после публикации, поэтому перед повтором проверьте результат.")
+
+const counting = t("The wrapper counts successful calls to `publish`. Running the same Effect twice attempts two writes. The second fails with `TargetExists` in create mode, so the counter stays at one. Use the result of `Effect.flip` here only because the second attempt should fail.",
+  "Обёртка считает успешные вызовы `publish`. Два запуска одного Effect дают две попытки записи. В режиме создания вторая завершается с `TargetExists`, поэтому счётчик остаётся равным единице. Здесь мы используем `Effect.flip`, поскольку ожидаем ошибку при второй попытке.")
+
+export const writers = {
+  Destination: describe("destinations", "Destination.csv Destination.jsonl Frame.run Frame.write",
+    "Encode a stream of rows as CSV or JSON Lines. Choose a local path or supply a named byte sink.",
+    "Кодирует поток строк в CSV или JSON Lines. Можно указать локальный путь или передать именованный приёмник байтов.", { notes: [target] }),
+  "Destination.csv": describe("destinations", "CsvDestinationOptions ByteDestination Source.csv Frame.run FileWriter",
+    "Build an Effect sink that writes a header and one UTF-8 CSV record per input row. An empty table still writes the header.",
+    "Создаёт приёмник Effect для заголовка и одной записи CSV в UTF-8 на строку входа. У пустой таблицы заголовок тоже записывается.", {
+      forms: 'Destination.csv("out.csv", { schema, columns })\nDestination.csv({ name, sink }, { schema, columns })',
+      keywords: "write csv export save file выгрузить записать сохранить файл",
+      notes: [csv,
+        t("Quoted text escapes quotes by doubling them. Each record ends in LF. Empty or duplicate column lists and invalid delimiters give `Frame.InvalidPlan`. For `RecordError.reason`, `schema` indicates a failed encode and `shape` can indicate a mismatch between `columns` and the encoded fields. On output, the first data record has number two.",
+          "Внутри текста в кавычках кавычка удваивается. Каждая запись заканчивается LF. Пустой список, повторы столбцов и неверный разделитель дают `Frame.InvalidPlan`. В `RecordError.reason` значение `schema` указывает на ошибку кодирования, а `shape` может означать несовпадение `columns` с закодированными полями. Первая запись данных на выходе имеет номер два."), target, mode],
+    }),
+  CsvDestinationOptions: describe("destinations", "Destination.csv CsvOptions",
+    "An encoder from input row `A` to wire object `I`, ordered column names and optional formatting and file mode.",
+    "Кодек из строки `A` в объект для записи `I`, порядок столбцов и необязательные параметры формата и режима файла.", { notes: [csv, mode] }),
+  "Destination.jsonl": describe("destinations", "JsonlDestinationOptions Source.jsonl Frame.run RecordError",
+    "Write one compact JSON object followed by LF for each input row. Empty input contributes no records.",
+    "Записывает по одному компактному объекту JSON с завершающим LF на строку входа. Пустой вход не создаёт записей.", {
+      forms: 'Destination.jsonl("out.jsonl", { schema })\nDestination.jsonl({ name, sink }, { schema })',
+      keywords: "ndjson export write json lines выгрузить сохранить записать",
+      notes: [json, target, mode],
+    }),
+  JsonlDestinationOptions: describe("destinations", "Destination.jsonl JsonlOptions",
+    "The required output codec and optional publication policy for a JSON Lines file.",
+    "Обязательный кодек вывода и необязательный режим записи файла JSON Lines.", { notes: [json, mode] }),
+  ByteDestination: describe("destinations", "ByteSource Destination.csv Destination.jsonl",
+    "A nonempty diagnostic name and a sink accepting UTF-8 byte chunks. `B` is the sink result, `E` its errors and `R` its services.",
+    "Непустое диагностическое имя и приёмник порций байтов UTF-8. Параметр `B` задаёт результат приёмника, `E` — ошибки, `R` — сервисы.", {
+      notes: [t("A byte chunk may contain many records. To decode a response, stream the bytes through `Stream.decodeText()`. Avoid collecting all bytes of an unbounded export. File publication and rollback are outside this contract.",
+        "В одной порции байтов может быть много записей. Декодируйте ответ потоком через `Stream.decodeText()`. При неограниченной выгрузке избегайте накопления всех байтов в памяти. Этот контракт не предусматривает публикацию файла и откат.")],
+    }),
+  FileWriter: describe("destinations", "FileWriterService FileWriter.layer FileWriter.sink FileWriter.make FileWriter.of NodeFiles.layerWriter",
+    "Effect service for publishing a staged file. Request it from `@foldy/io` or `@foldy/io/files`.",
+    "Сервис Effect для публикации подготовленного файла. Доступен через `@foldy/io` и `@foldy/io/files`.", { notes: [publication] }),
+  "FileWriter.make": describe("destinations", "FileWriter.of FileWriter.layer FileWriterService",
+    "An Effect that obtains `FileSystem` and `Path` and constructs the standard writer. Use `yield* FileWriter.make` without parentheses. Actual file work starts with `publish`.",
+    "Effect, который получает `FileSystem` и `Path` и создаёт стандартную реализацию записи. Вызывайте `yield* FileWriter.make` без скобок. Работа с файлами начинается при `publish`.", { notes: [counting] }),
+  "FileWriter.of": describe("destinations", "FileWriterService FileWriter.make FileWriter.layer",
+    "Type-check a custom writer and return the same implementation. No service is installed. Provide the result with `Layer.succeed(FileWriter, writer)` or `Effect.provideService`.",
+    "Проверяет тип пользовательской реализации и возвращает её без изменений. Сервис не устанавливается. Предоставьте результат через `Layer.succeed(FileWriter, writer)` или `Effect.provideService`.", { notes: [counting] }),
+  "FileWriter.layer": describe("destinations", "FileWriter NodeFiles.layerWriter FileWriterService",
+    "Build the standard file publication service from Effect’s `FileSystem` and `Path`. For Bun and Node.js, `NodeFiles.layerWriter` wires both dependencies.",
+    "Строит стандартный сервис публикации файла из `FileSystem` и `Path` библиотеки Effect. Для Bun и Node.js слой `NodeFiles.layerWriter` предоставляет обе зависимости.", {
+      forms: "FileWriter.layer.pipe(Layer.provide(services))",
+      notes: [t("Use `Layer.provide` when the consumer needs only the writer. Here `Layer.provideMerge` also keeps `FileSystem` available so the program can create a temporary directory and read the replacement file.",
+        "Если программе нужен только сервис записи, достаточно `Layer.provide`. Здесь `Layer.provideMerge` сохраняет и доступ к `FileSystem`, чтобы программа могла создать временную папку и прочитать файл после замены."), publication],
+    }),
+  "FileWriter.sink": describe("destinations", "FileWriter.layer FileTarget FileError",
+    "Consume a byte stream into a staged file, close it and publish it. Provide `FileWriter`. The sink returns void.",
+    "Пишет поток байтов во временный файл, закрывает и публикует его. Нужен сервис `FileWriter`. Приёмник возвращает `void`.", {
+      forms: 'FileWriter.sink({ path, mode: "create" })',
+      notes: [t("Pass both a local path and an explicit mode. An empty stream can produce an empty file. Invalid options give `Frame.InvalidPlan`, collisions in create mode give `Frame.TargetExists`, and filesystem failures give `WriteError`.",
+        "Передайте локальный путь и режим явно. Пустой поток может создать пустой файл. Неверные параметры дают `Frame.InvalidPlan`, конфликт имён при создании — `Frame.TargetExists`, ошибки файловой системы — `WriteError`."), publication],
+    }),
+  FileWriterService: describe("destinations", "FileWriter StagedFile FileTarget FileError",
+    "Implement `publish(target, stage)` to make staged data visible only after a successful callback. Preserve the callback result, errors and required services.",
+    "Реализуйте `publish(target, stage)` так, чтобы данные стали видны только после успеха функции записи. Сохраните результат, ошибки и требования этой функции.", { notes: [publication] }),
+  StagedFile: describe("destinations", "FileWriterService FileWriter.sink",
+    "A temporary path for a native writer and a byte sink for a streaming writer. Pick one and finish writing before returning from `publish`. Neither may escape the callback.",
+    "Временный путь для драйвера и приёмник байтов для записи потоком. Выберите один и закончите запись до выхода из функции `publish`. Использовать их за её пределами нельзя."),
+  FileTarget: describe("destinations", "Frame.Target FileWriter.sink",
+    "A local `path` and a required publication `mode`. Use `\"create\"` to prevent overwrites or `\"replace\"` to allow them. No format is stored here.",
+    "Локальный `path` и обязательный режим `mode`. Значение `\"create\"` защищает от перезаписи, `\"replace\"` допускает её. Формат файла здесь не хранится."),
+  FileError: describe("destinations", "Frame.InvalidPlan Frame.TargetExists WriteError",
+    "Failures from the file publication mechanism. Failures from the caller’s staging function can be present in addition to this union.",
+    "Ошибки механизма публикации файла. К этому объединению могут добавиться ошибки переданной функции подготовки данных."),
+  WriteError: describe("destinations", "FileError FileWriter RecordError",
+    "A filesystem failure while staging, writing, publishing or cleaning up. Inspect `file`, `operation` and `cause`.",
+    "Сбой файловой системы при подготовке, записи, публикации или очистке. Проверьте `file`, `operation` и `cause`.", {
+      notes: [t("For `stage`, check the parent directory and permissions. For `write` check the storage path. For `publish` check rename or link support. A schema encoding failure is a `RecordError`. A create collision is a `Frame.TargetExists`.",
+        "При `stage` проверьте родительскую папку и права. При `write` проверьте место записи. При `publish` проверьте поддержку переименования или ссылок. Ошибка кодирования схемы относится к `RecordError`. Конфликт имён при создании даёт `Frame.TargetExists`."), publication],
+    }),
+  NodeFiles: describe("layers", "NodeFiles.layer NodeFiles.layerFileSystem NodeFiles.layerWriter",
+    "Node.js and Bun layers for reading paths and publishing files. Import them through `@foldy/io/node`.",
+    "Слои для чтения по пути и публикации файлов в Node.js и Bun. Импортируйте из `@foldy/io/node`."),
+  "NodeFiles.layerFileSystem": describe("csv", "NodeFiles.layer Source.csv Source.jsonl",
+    "Supply Effect’s `FileSystem` for path-based input. Merge with `Frame.local` to read CSV and JSON Lines. The layer does not supply `FileWriter`.",
+    "Предоставляет `FileSystem` для чтения по пути. Объедините слой с `Frame.local` для CSV и JSON Lines. Для записи через `FileWriter` потребуется ещё один сервис."),
+  "NodeFiles.layerWriter": describe("destinations", "NodeFiles.layer FileWriter.layer Destination.csv",
+    "Supply `FileWriter` with its dependencies kept private. Pair with `Frame.local` to write a file from a local frame. Path-based reads still need a separate file system.",
+    "Предоставляет `FileWriter`, оставляя его зависимости внутри слоя. В паре с `Frame.local` подходит для записи локального фрейма в файл. Для чтения пути отдельно нужна файловая система."),
+  "NodeFiles.layer": describe("layers", "NodeFiles.layerWriter NodeFiles.layerFileSystem FileWriter",
+    "Provide `FileSystem` and `FileWriter` together, using the same file system. Use this layer for conversions that read and write paths in one Effect.",
+    "Предоставляет `FileSystem` и `FileWriter` поверх одной файловой системы. Подходит для преобразований с чтением и записью файлов в одном Effect.", {
+      forms: "Layer.merge(Frame.local, NodeFiles.layer)",
+    }),
+}

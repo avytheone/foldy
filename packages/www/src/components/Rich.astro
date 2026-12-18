@@ -1,0 +1,11 @@
+---
+import { inlineTarget } from "../docs/content.ts"
+import { type Language } from "../docs/routes.ts"
+interface Props { lang: Language; text: string; current?: string }
+const { lang, text, current } = Astro.props
+---
+{text.split("`").map((part, i) => {
+  if (i % 2 === 0) return part
+  const link = part !== current && inlineTarget(part, lang, current)
+  return link ? <a href={link}><code>{part}</code></a> : <code>{part}</code>
+})}

@@ -52,6 +52,12 @@ Column names must agree. Their order can differ. Concat performs no coercion. `F
 
 ## Compare deliveries
 
+A **snapshot comparison** uses a key to identify the same record in two versions. Choose which fields count as a change. A new key and a vanished key are separate events.
+
+<!-- idea:diff -->
+
+Return to the shelf after checking the price list. These are two complete stock counts, one before the delivery and one after it. Titles are unique here. [Try the change log](compare-snapshots.md) on another pair of tables.
+
 [delivery.ts](../examples/delivery.ts) calls `before.pipe(Frame.diff(after, { key: ["title"], compare: ["copies"] }))`. Orbit and Relay have `kind: "changed"`. Signals is `added` with `before: null`. Mono is `removed` with `after: null`. Dunes is unchanged and absent from the result.
 
 Keys must be present and unique on both sides. A zero key works. A null key fails. An empty diff only promises equality on the selected fields. The error and service types of both inputs survive all three operations.
