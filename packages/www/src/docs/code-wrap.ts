@@ -8,7 +8,10 @@ export const codeWrap: NonNullable<ShikiConfig["transformers"]> = [{
   span(node) {
     const child = node.children[0]
     if (node.children.length !== 1 || child?.type !== "text") return
-    const parts = child.value.split(/(?<=\()(?=[A-Za-z_$[{'"])|(?=\.(?:[A-Za-z_$]|$))/)
+    // Keep hostnames and file extensions intact in shell commands.
+    const parts = child.value.includes("/") && this.options.lang === "sh"
+      ? child.value.split(/(?<=[\w.-]\/)(?=\w)/)
+      : child.value.split(/(?<=\()(?=[A-Za-z_$[{'"])|(?=\.(?:[A-Za-z_$]|$))/)
     // Shiki often emits the opening parenthesis in a different token
     // from a quoted tag or identifier that follows it.
     const wrapAfter = child.value.endsWith("(")

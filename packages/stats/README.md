@@ -1,60 +1,14 @@
 # `@foldy/stats`
 
-[Guide](https://avytheone.github.io/foldy/docs/stats/) · [Models](https://avytheone.github.io/foldy/docs/models/) · [Fit and restore](https://avytheone.github.io/foldy/docs/fit-and-save/) · [API](https://avytheone.github.io/foldy/docs/reference/#stats) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+Take a typed Foldy frame from the first summary to a decision. Compare groups, estimate uncertainty, fit distributions and train regression models. Use the same column expressions and field optics as the rest of your query.
 
-Analyze a typed Foldy frame with Effect. Select columns using the same expressions as the rest of your query. Fit a distribution, compare groups or train a regression and apply it to a new frame.
+[Statistical computations](https://avytheone.github.io/foldy/docs/statistical-computations/) · [Models](https://avytheone.github.io/foldy/docs/statistical-models/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#stats) · [На русском](README.ru.md)
 
-| Guide | API | Example |
-| --- | --- | --- |
-| [Analyze with field optics](https://avytheone.github.io/foldy/docs/optics/) | [`Stats.describe(price)`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.describe) | [offer-prices.ts](https://avytheone.github.io/foldy/docs/examples/stats/offer-prices/) |
-| [Declare and save a model](https://avytheone.github.io/foldy/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/sales/) |
-| [Describe a sample](https://avytheone.github.io/foldy/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/docs/examples/stats/pilot/) |
-| [Estimate tail risk](https://avytheone.github.io/foldy/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
-| [Fit a distribution](https://avytheone.github.io/foldy/docs/distributions/) | [`Stats.fitDistribution`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.fitDistribution) | [listening-time.ts](https://avytheone.github.io/foldy/docs/examples/stats/listening-time/) |
-| [Compare paired observations](https://avytheone.github.io/foldy/docs/mean-tests/) | [`Stats.pairedTTest`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.pairedTTest) | [paired-sales.ts](https://avytheone.github.io/foldy/docs/examples/stats/paired-sales/) |
-| [Compare groups and adjust p-values](https://avytheone.github.io/foldy/docs/groups-and-ranks/) | [`Stats.anova`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.anova) | [playlists.ts](https://avytheone.github.io/foldy/docs/examples/stats/playlists/) |
-| [Test proportions](https://avytheone.github.io/foldy/docs/proportions/) | [`Stats.fisherExact`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.fisherExact) | [invitations.ts](https://avytheone.github.io/foldy/docs/examples/stats/invitations/) |
-| [Compare correlations](https://avytheone.github.io/foldy/docs/correlation/) | [`Stats.correlationMatrix`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.correlationMatrix) | [audience.ts](https://avytheone.github.io/foldy/docs/examples/stats/audience/) |
-| [Resample clusters](https://avytheone.github.io/foldy/docs/resampling/) | [`Stats.bootstrapMean`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.bootstrapMean) | [weekly-interval.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/) |
-| [Compute prediction intervals](https://avytheone.github.io/foldy/docs/regression/) | [`Stats.estimate`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.estimate) | [forecast.ts](https://avytheone.github.io/foldy/docs/examples/stats/forecast/) |
-| [Model event rates](https://avytheone.github.io/foldy/docs/generalized-models/) | [`Stats.Glm`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Glm) | [booth-hours.ts](https://avytheone.github.io/foldy/docs/examples/stats/booth-hours/) |
-| [Project principal components](https://avytheone.github.io/foldy/docs/resampling/) | [`Stats.Pca`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.Pca) | [release-profile.ts](https://avytheone.github.io/foldy/docs/examples/stats/release-profile/) |
-| [Check residuals](https://avytheone.github.io/foldy/docs/diagnostics/) | [`Stats.autocorrelation`](https://avytheone.github.io/foldy/docs/stats-api/#Stats.autocorrelation) | [weekly-errors.ts](https://avytheone.github.io/foldy/docs/examples/stats/weekly-errors/) |
+## Would you give up a shelf?
 
-## One model for an application
+A shelf sells two records per shift. A listening booth could take its place. During the trial the shelf stays and a temporary booth goes in a spare corner. Each week the shop randomly assigns the booth to one of two comparable shifts.
 
-Declare a class, train it when building the layer and score new rows. The next shift has no `sold` column yet.
-
-```ts
-import { Effect, Layer, Schema } from "effect"
-import { Frame } from "@foldy/frame"
-import { Stats } from "@foldy/stats"
-
-class Sales extends Stats.Ols("example/Sales", {
-  version: 1, as: "expected",
-  requires: { visitors: Schema.Number },
-  trainOnly: { sold: Schema.Number },
-  predictors: $ => ({ traffic: $.visitors }),
-  response: $ => $.sold,
-}) {}
-
-const history = Frame.fromRows([
-  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
-])
-const next = Frame.fromRows([{ visitors: 30 }])
-
-const active = Layer.effect(Sales.Current, Sales.fit(history))
-const forecast = Sales.predict(next).pipe(Effect.flatMap(Frame.collect))
-console.table(await Effect.runPromise(forecast.pipe(
-  Effect.provide(active), Effect.provide(Frame.local),
-)))
-```
-
-At 30 visitors the forecast is **8 sales**. For a local fit, use `const model = yield* Sales.fit(history)` and `model.predict(next)`. [Save the model through Sales.Fitted](https://avytheone.github.io/foldy/docs/models/) or [connect the forecast to Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/).
-
-## Is a listening booth worth the shelf space?
-
-A shop compares two shifts each week. The booth replaces a shelf that normally sells two records. How many more records does the booth shift sell?
+![Each dot is the difference in one pair. The average is 2. The 95% confidence interval from 0.59 to 3.41 crosses the threshold of 2.](docs/example.svg)
 
 ```ts
 import { Effect } from "effect"
@@ -68,28 +22,47 @@ const shifts = Frame.fromRows([
   { booth: 7, plain: 4 }, { booth: 8, plain: 10 }, { booth: 9, plain: 5 },
   { booth: 4, plain: null },
 ])
-const report = shifts.pipe(Stats.pairedTTest({
-  x: $ => $.booth,
-  y: $ => $.plain,
-  maxRows: 13,
-}))
-const result = await Effect.runPromise(report.pipe(Effect.provide(Frame.local)))
-console.log(result.n, result.dropped, result.estimate, result.confidenceInterval)
+
+const test = shifts.pipe(
+  Stats.pairedTTest({ x: $ => $.booth, y: $ => $.plain, maxRows: 13 }),
+  Effect.provide(Frame.local),
+)
+const { n, dropped, estimate, confidenceInterval } = await Effect.runPromise(test)
+const { lower, upper } = confidenceInterval
+const bounds = [lower, upper].map(x => x === null ? null : Number(x.toFixed(2)))
+console.log(JSON.stringify({ n, dropped, estimate, bounds }))
 ```
 
-The last shift has no match. The other **12 pairs** average **two extra sales**, with a 95% confidence interval from **0.59 to 3.41**. [Move the target](https://avytheone.github.io/foldy/docs/mean-tests/) to see why a gain over zero still leaves the decision open.
+```json
+{"n":12,"dropped":1,"estimate":2,"bounds":[0.59,3.41]}
+```
 
-Statistical fits collect the selected data in memory. Filter first and set `maxRows`. For grouped variances, covariances and correlations use `Frame.variance`, `Frame.covariance` and `Frame.correlation` inside `Frame.summarize`. Supply `Frame.local` or the [Parquet executor](https://avytheone.github.io/foldy/docs/polars/) at the boundary.
+[`Stats.pairedTTest`](https://avytheone.github.io/foldy/docs/reference/stats/Stats.pairedTTest/) uses **booth minus plain** and drops the unpaired shift. `maxRows` applies before this step, so the limit must allow all 13 rows.
+
+Across 12 pairs the estimated gain is two sales. The approximate 95% confidence interval for the mean gain excludes zero and includes the two sales we need to replace. The evidence still leaves the decision open. [Try a different threshold](https://avytheone.github.io/foldy/docs/mean-tests/).
+
+## Choose the next question
+
+| Question | Starting point |
+| --- | --- |
+| What did the sample leave out? | [Describe a column and count missing values](https://avytheone.github.io/foldy/docs/describe-sample/) |
+| How often will demand exceed stock? | [Compute a tail probability](https://avytheone.github.io/foldy/docs/examples/stats/stock-risk/) |
+| What if days in a week are related? | [Resample whole weeks](https://avytheone.github.io/foldy/docs/examples/stats/weekly-interval/) |
+| How do I serve predictions? | [Train and restore a versioned model](https://avytheone.github.io/foldy/docs/fit-and-save/) · [Use Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/) |
+
+Use [`Stats.ols`](https://avytheone.github.io/foldy/docs/reference/stats/Stats.ols/) for a linear fit and [`Stats.Ols`](https://avytheone.github.io/foldy/docs/reference/stats/Stats.Ols-model/) to define an application model with training-only columns. For a fit, filter early and set `maxRows`. Foldy holds the selected observations in memory.
 
 ## Run from source
 
 All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-[Set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run these commands from its root.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+
+The first program below tests the gain against zero and two. The second saves a fitted model and restores it.
 
 ```sh
-bun packages/stats/examples/sales.ts
 bun packages/stats/examples/paired-sales.ts
+bun packages/stats/examples/sales.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

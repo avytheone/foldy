@@ -19,6 +19,7 @@
     "docs:dev": "bun run --cwd packages/www dev",
     "docs:coverage": "bun scripts/docs-coverage.ts",
     "docs:verify": "bun run docs:build && bun scripts/check-docs.ts",
+    "docs:artwork": "bun scripts/readme-art.ts && node scripts/render-home-preview.mjs",
     "docs:browser": "node scripts/check-docs-browser.mjs",
     "docs:build": "bun run --cwd packages/www build",
     "docs:preview": "bun run --cwd packages/www preview",

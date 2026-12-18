@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="248" viewBox="0 0 720 186" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-weight="600" letter-spacing="-1">
+<rect width="720" height="186" fill="#faf9f5"/>
+<text x="32" y="38" text-anchor="start" fill="#545266" font-size="22">title</text>
+<text x="276" y="38" text-anchor="middle" fill="#545266" font-size="22">copies</text>
+<text x="448" y="38" text-anchor="middle" fill="#545266" font-size="22">cents</text>
+<text x="658" y="38" text-anchor="end" fill="#545266" font-size="22">total</text>
+<path d="M32 54H688" fill="none" stroke="#d9d9e3" stroke-width="2"/>
+<circle cx="49" cy="87" r="16" fill="#203ddd"/><circle cx="49" cy="87" r="5" fill="#faf9f5"/>
+<text x="82" y="95" text-anchor="start" fill="#17171e" font-size="25">Orbit</text>
+<text x="276" y="95" text-anchor="middle" fill="#17171e" font-size="26">2</text>
+<text x="348" y="95" text-anchor="start" fill="#545266" font-size="25">×</text>
+<text x="448" y="95" text-anchor="middle" fill="#203ddd" font-size="26">1400</text>
+<path d="M524 87h45m-9-9 9 9-9 9" fill="none" stroke="#203ddd" stroke-width="2"/>
+<text x="658" y="95" text-anchor="end" fill="#203ddd" font-size="28">2800</text>
+<circle cx="49" cy="144" r="16" fill="#bd3217"/><circle cx="49" cy="144" r="5" fill="#faf9f5"/>
+<text x="82" y="152" text-anchor="start" fill="#17171e" font-size="25">Relay</text>
+<text x="276" y="152" text-anchor="middle" fill="#17171e" font-size="26">1</text>
+<text x="348" y="152" text-anchor="start" fill="#545266" font-size="25">×</text>
+<text x="448" y="152" text-anchor="middle" fill="#bd3217" font-size="26">null</text>
+<path d="M524 144h45m-9-9 9 9-9 9" fill="none" stroke="#bd3217" stroke-width="2"/>
+<text x="658" y="152" text-anchor="end" fill="#bd3217" font-size="28">null</text>
+</svg>

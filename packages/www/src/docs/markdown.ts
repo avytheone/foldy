@@ -1,3 +1,8 @@
+import { savedExample } from "../demos/home-examples.ts"
+import { gallery, result } from "../demos/home/gallery.ts"
+import { columns, inputs } from "../demos/home/sources.ts"
+import { decisions } from "../demos/home/decisions.ts"
+import { packages, setup } from "./home.ts"
 import { book, failureLinks, type Chapter } from "./content.ts"
 import { articleLink } from "./links.ts"
 import { descriptions, overview, shortcuts, synopsis } from "./overview.ts"
@@ -134,8 +139,9 @@ function chapterPage(lang: Language, page: Chapter) {
   const chapter = raw.split(/(^```[^]*?^```[ \t]*$)/gm).map((text, i) => i % 2 ? text :
     rewriteLinks(lang, page, text).replace(/<!-- course -->/g, () => courseMap(lang))
       .replace(/<!-- interactive:inference -->/g, () => typeComparison(lang))
-      .replace(/<!-- interactive(?::[a-z-]+)? -->/g, () =>
-        link(en ? "Open the interactive example" : "Открыть интерактивный пример", url(lang, page.path)))
+      .replace(/<!-- interactive(?::([a-z-]+))? -->/g, (_, demo) =>
+        link(en ? "Open the interactive example" : "Открыть интерактивный пример",
+          url(lang, page.path) + "#demo-" + (demo ?? page.slug)))
       .replace(/<!-- idea:([a-z-]+) -->/g, (_, key) => {
         const idea = lesson(key)
         return "**" + idea.title[lang] + "**. " + idea.prompt[lang] + "\n\n" +
@@ -165,6 +171,57 @@ function examplePage(lang: Language, example: Example) {
     list(files.map(file => item(file.name + ".ts", markdownUrl(lang, file.path)))),
     link(example.file, sourceUrl(example.file)), block(example.code),
     idea.text, link(guide.title, markdownUrl(lang, guide.path)), apiInCode(lang, example.path),
+  ])
+}
+
+function homepage(lang: Language) {
+  const en = lang === "en"
+  const doc = (slug: string) => markdownUrl(lang, "docs/" + slug)
+  return join([
+    "# " + project.tagline,
+    project.description[lang],
+    link(en ? "Get started" : "Первые шаги", doc("start")) + " · " +
+      link(en ? "Why Foldy?" : "Зачем нужен Foldy", doc("why-foldy")),
+    section(en ? "Run locally" : "Запуск из исходников"),
+    project.release[lang], project.stability[lang],
+    block(setup, "sh"),
+    en ? "Save each program below in a separate file at the repository root and run it with Bun. The sample data are fictional."
+      : "Сохраните каждую программу в отдельный файл в корне репозитория и запустите с помощью Bun. Данные в примерах вымышлены.",
+    ...gallery.flatMap(scene => [
+      section(scene.title[lang] + " · " + scene.heading[lang]),
+      scene.intro[lang], block(scene.code(scene.initial)), block(JSON.stringify(result(scene.start)), "json"),
+      scene.detail[lang],
+      link(scene.guide[lang], doc(scene.path)) + " · " + link(inline(scene.api), markdownUrl(lang, byName.get(scene.api)!.path)),
+    ]),
+    section(en ? "Four sources, one query" : "Четыре источника, один запрос"),
+    en ? "Compute each day’s share of purchases with more than five records. All four sources yield the same row type."
+      : "Посчитаем по дням долю чеков, в которых больше пяти пластинок. Все четыре источника дают один и тот же тип строки.",
+    block("type Row = {\n" + Object.entries(columns).map(([field, type]) => "  " + field + ": " + type).join("\n") + "\n}"),
+    list(inputs.map(entry => item(entry.label[lang], doc(entry.path),
+      inline(entry.method) + " → " + inline(entry.executor) + ". " + inline(entry.frameType) + ". " + entry.text[lang]))),
+    link(en ? "Compare the results" : "Сверить результаты", doc("source-parity")),
+    section(en ? "Two prices for one record?" : "Две цены на одну пластинку?"),
+    en ? "A left join keeps titles with a missing price. A many-to-one join checks uniqueness on the right. Two prices for Relay fail with DataViolation (duplicate-join-key)."
+      : "Левое соединение сохраняет альбомы без цены. Условие many-to-one проверяет уникальность справа. Две цены для Relay дают ошибку DataViolation (duplicate-join-key).",
+    link(en ? "Run the three cases" : "Сравнить три прайса", doc("examples/frame/join")),
+    section(en ? "From estimates to decisions" : "От оценки к решению"),
+    ...decisions(lang).items.flatMap(d => ["### " + d.heading, d.body, link(d.label, doc(d.path))]),
+    section(en ? "Try a different price" : "Измените цену"),
+    en ? "Fit a model once on six shifts. Effect Atom updates the forecast as the inputs change. The estimates alone cannot establish a causal effect."
+      : "Обучите модель на шести сменах. Effect Atom обновит прогноз при изменении исходных данных. Сам по себе прогноз не доказывает причинную связь.",
+    savedExample(lang).body + " " + link("sales.ts", doc("examples/stats/sales")),
+    link(en ? "Run a shift" : "Прогноз на смену", doc("examples/stats/what-if")) + " · " +
+      link(en ? "Save a model" : "Сохранить модель", doc("fit-and-save")),
+    section(en ? "Choose a package" : "Что подключить"),
+    en ? "Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffer the whole input. Training keeps the selected observations in memory."
+      : "Для массивов и потоков хватит `@foldy/frame` и `effect`. Для сортировки может понадобиться весь вход. При обучении выборка хранится в памяти.",
+    link(en ? "Set limits" : "Как задать лимиты", doc("large-inputs")) + " · " +
+      link(en ? "Compare with pandas, Polars and SQL" : "Сравнить с pandas, Polars и SQL", doc("other-dataframes")),
+    list(packages.map(p => item(inline(project.scope + "/" + p.pkg), doc(p.guide), p.intro[lang]) +
+      " " + link(p.activity[lang], doc("examples/" + p.example)))),
+    section(en ? "Explore Foldy" : "Изучить Foldy"),
+    list(sectionIds.map(id => item(sections[id][lang], markdownUrl(lang, sections[id].path), descriptions[id][lang]))),
+    list([item("llms.txt", base + "llms.txt"), item("API index", base + "api/index.json"), item("TypeScript", base + "api/signatures.json")]),
   ])
 }
 
@@ -208,9 +265,10 @@ export function markdownPage(lang: Language, path: string): string {
       ]),
     ])
   }
-  if (path !== "" && path !== "docs") throw new Error("Missing Markdown for " + path)
+  if (!path) return homepage(lang)
+  if (path !== "docs") throw new Error("Missing Markdown for " + path)
   return join([
-    "# Foldy · " + overview.title[lang], path ? overview.intro[lang] : project.description[lang],
+    "# Foldy · " + overview.title[lang], overview.intro[lang],
     project.stability[lang], project.release[lang],
     link(en ? "Why Foldy?" : "Зачем нужен Foldy", markdownUrl(lang, "docs/why-foldy")),
     list(sectionIds.map(id => item(sections[id][lang], markdownUrl(lang, sections[id].path), descriptions[id][lang]))),

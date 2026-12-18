@@ -28,6 +28,8 @@ export const GET: APIRoute = () => {
     "node_modules/.bin/tsc --ignoreConfig --noEmit --target esnext --module preserve --moduleResolution bundler --strict --skipLibCheck --types node --allowImportingTsExtensions main.ts",
     "```",
     "",
+    "[Homepage examples](" + root + "index.md) · [Примеры с главной](" + root + "ru/index.md) — four standalone programs covering a typed query, tail risk, regression and forecasting.",
+    "",
     "## Find a contract",
     "",
     "- [API index](" + root + "api/index.json) — " + references.length + " canonical symbols. Match `name` case-sensitively or look through `aliases`. Resolve paths against this origin. Follow `markdown` for one self-contained contract or `ru` for Russian.",

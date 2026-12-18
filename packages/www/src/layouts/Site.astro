@@ -45,7 +45,9 @@ const current = area === "examples" ? "docs/examples" : area === "reference" ? "
       <meta property="og:image" content={project.origin + base + "foldy.png"} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={project.tagline} />
+      <meta property="og:image:alt" content={en
+        ? "Foldy. Data analysis in TypeScript with Effect. Hourly traffic, a normal distribution, regression and a forecast."
+        : "Foldy. Анализ данных на TypeScript и Effect. Визиты по часам, нормальное распределение, регрессия и прогноз."} />
       <meta name="twitter:card" content="summary_large_image" />
     </>}
     <noscript>

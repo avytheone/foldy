@@ -1,0 +1,104 @@
+---
+import { url, type Language } from "../../docs/routes.ts"
+import { stock } from "../../demos/stats-data.ts"
+import { decisions } from "../../demos/home/decisions.ts"
+import Icon from "../Icon.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+const { items, gainX, gains, daily, weekly, scores, display, number, plan, diff, risk } = decisions(lang)
+---
+<section id="decisions" class="wrap decisions">
+  <header>
+    <h2>{en ? "From estimates to " : "От оценки к "}<em>{en ? "decisions." : "решению."}</em></h2>
+    <p>{en ? "Three questions from Side B, a fictional record shop. Each answer depends on what you measure." : "Три задачи из жизни вымышленного магазина пластинок Side B. Что измерить, чтобы принять решение?"}</p>
+  </header>
+  <div class="questions">
+    {items.map(({ key, heading, body, path, label }) => <article>
+      <svg viewBox="0 0 392 198" aria-hidden="true">
+        {key === "stock" && <>
+          <defs>
+            <pattern id="probability-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+              <path d="M1 0V6" stroke="#fff" stroke-width="1.25" opacity=".8"/>
+            </pattern>
+          </defs>
+          {[.05, .1, .15].map(p => <path d={`M6 ${155 - p * 850}H386`} class="minor"/>)}
+          {stock.bins.map((p, i) => <g transform={`translate(${11 + i * 22}, ${155 - p * 850})`}>
+            <rect width="18" height={p*850} fill={i > plan.stock ? "#ff5822" : "var(--blue)"}/>
+            {i > plan.stock && <rect width="18" height={p*850} fill="url(#probability-hatch)"/>}
+          </g>)}
+          <path d="M7 155H385M207 39V155" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M294 60Q295 96 233 108l12-10m-12 10l15 5" stroke="var(--red)" stroke-width="1.5" fill="none"/>
+          <text x="294" y="46" class="big">{risk}</text>
+          {[0, 4, 8, 12, 16].map(i => <text x={20 + i * 22} y="184">{i}{i === 16 && "+"}</text>)}
+        </>}
+        {key === "pairs" && <>
+          {[-2,-1,0,1,2,3,4,5].map(t => <path d={`M${gainX(t)} 12V155`} class:list={{ minor: t !== 0 && t !== 2 }}
+            stroke={t === 2 ? "var(--red)" : "currentColor"} stroke-dasharray={t === 2 ? "4 3" : "0"}/>)}
+          {gains.map((gain, i) => <circle cx={gainX(gain)}
+            cy={143 - 19 * gains.slice(0, i).filter(v => v === gain).length} r="8" fill="var(--blue)"/>)}
+          <path d={`M${gainX(diff.lower)} 63H${gainX(diff.upper)}m0-10v20M${gainX(diff.lower)} 53v20`}
+            stroke="#ef4e20" fill="none" stroke-width="4"/>
+          <circle cx={gainX(diff.estimate)} cy="63" r="8" fill="#ef4e20" stroke="white" stroke-width="2"/>
+          <text class="mark" x={gainX(diff.estimate)} y="31">95%</text>
+          <path d="M8 155H385" stroke="currentColor" stroke-width="1.4"/>
+          {[-2,-1,0,1,2,3,4,5].map(t => <text x={gainX(t)} y="184">{t}</text>)}
+        </>}
+        {key === "errors" && <g>
+          {scores.map(({title, measure}, i) => <g transform={`translate(0 ${i * 98})`}>
+            <text class="mark" x="5" y="19">{title} · MAE</text>
+            {[daily, weekly].map((model, j) => <g transform={`translate(0 ${j * 27})`}>
+              <text class="name" x="130" y="48">{display(model.name)}</text>
+              <rect x="145" y="34" width={model[measure] * 108} height="14" fill={i === j ? "#ff5822" : "var(--blue)"}/>
+              <text x="357" y="48">{number(model[measure])}</text>
+            </g>)}
+          </g>)}
+        </g>}
+      </svg>
+      <h3>{heading}</h3>
+      <p>{body}</p>
+      <a class="text-link" href={url(lang, "docs/" + path) + "#demo-" + path}>{label} <Icon name="arrow" size={18}/></a>
+    </article>)}
+  </div>
+</section>
+<style>
+  .decisions { padding-block: var(--space) }
+  .decisions header { display: flex; gap: 5%; justify-content: space-between; align-items: center }
+  .decisions header p { margin: 0; max-width: 24em }
+  .questions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(24px, 4.5vw, 72px); margin-top: clamp(32px, 4vw, 58px) }
+  article { display: flex; flex-direction: column; min-width: 0 }
+  article > svg { width: 100%; margin-bottom: clamp(20px, 2vw, 31px); overflow: visible }
+  .minor { stroke: #b7b7c8; stroke-width: 1.1; stroke-dasharray: 3 4 }
+  text { font: 520 18px var(--mono); letter-spacing: -.05em; text-anchor: middle; fill: var(--secondary) }
+  .big { font-size: 32px; font-weight: 640; fill: var(--red) }
+  .mark { font-weight: 660; fill: var(--red) }
+  .name { text-anchor: end; font-size: 17px; fill: var(--ink) }
+  .questions article:nth-child(3) .mark { text-anchor: start; fill: var(--ink); font-size: 16px }
+  .questions h3 { font-size: clamp(23px, 2vw, 30px); letter-spacing: -.045em; line-height: 1.16; font-weight: 610; text-wrap: balance }
+  .questions p { font-size: 16px; margin-block: 14px 30px }
+  .questions a { margin-top: auto; align-self: flex-start; color: var(--blue); font-size: 15px }
+  @media (max-width: 1100px) {
+    .decisions header { display: block }
+    .decisions header p { max-width: 37em; margin-top: 16px }
+    text { font-size: 21px }
+    .questions article:nth-child(3) .mark { font-size: 19px }
+    .name { font-size: 18px }
+    .questions a { font-size: 14px }
+  }
+  @media (max-width: 860px) {
+    .questions { grid-template-columns: 1fr; gap: 34px }
+    .questions article { display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 6% }
+    .questions article > svg { grid-row: 1/4; margin: 0 }
+    .questions p { margin-bottom: 19px }
+    .questions a { justify-self: start }
+  }
+  @media (max-width: 605px) {
+    .questions article { display: flex; align-items: start; max-width: 33em }
+    .questions article > svg { align-self: center; margin-bottom: 18px; max-width: 390px }
+    .questions article + article { border-top: 1px solid var(--rule); padding-top: 32px }
+  }
+  @media (forced-colors: active) {
+    .decisions .questions article > svg text { fill: CanvasText }
+    .questions article:nth-child(2) circle { stroke: CanvasText; stroke-width: 1.6 }
+  }
+</style>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="276" viewBox="0 0 720 207" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-weight="600" letter-spacing="-1">
+<rect width="720" height="207" fill="#faf9f5"/>
+<text x="32" y="37" text-anchor="start" fill="#545266" font-size="22">sales.parquet</text>
+<text x="393" y="37" text-anchor="start" fill="#545266" font-size="22">title</text>
+<text x="680" y="37" text-anchor="end" fill="#545266" font-size="22">receipts</text>
+<path d="M32 53H688" fill="none" stroke="#d9d9e3" stroke-width="2"/>
+<text x="35" y="88" text-anchor="start" fill="#17171e" font-size="25">Relay</text>
+<path d="M150 79C254 79 265 96 368 96" fill="none" stroke="#203ddd" stroke-width="2"/>
+<circle cx="150" cy="79" r="5" fill="#203ddd"/>
+<text x="35" y="131" text-anchor="start" fill="#17171e" font-size="25">Orbit</text>
+<path d="M150 122C254 122 265 154 368 154" fill="none" stroke="#bd3217" stroke-width="2"/>
+<circle cx="150" cy="122" r="5" fill="#bd3217"/>
+<text x="35" y="174" text-anchor="start" fill="#17171e" font-size="25">Relay</text>
+<path d="M150 165C254 165 265 96 368 96" fill="none" stroke="#203ddd" stroke-width="2"/>
+<circle cx="150" cy="165" r="5" fill="#203ddd"/>
+<text x="393" y="105" text-anchor="start" fill="#17171e" font-size="25">Relay</text>
+<text x="678" y="106" text-anchor="end" fill="#17171e" font-size="27">2</text>
+<rect x="502" y="85" width="128" height="22" fill="#203ddd"/>
+<text x="393" y="163" text-anchor="start" fill="#17171e" font-size="25">Orbit</text>
+<text x="678" y="164" text-anchor="end" fill="#17171e" font-size="27">1</text>
+<rect x="502" y="143" width="64" height="22" fill="#ff6124"/>
+</svg>

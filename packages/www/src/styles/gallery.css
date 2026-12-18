@@ -1,0 +1,126 @@
+.showcase [data-view] { display: none }
+.showcase:has([value="traffic"]:checked) [data-view="traffic"],
+.showcase:has([value="response"]:checked) [data-view="response"],
+.showcase:has([value="model"]:checked) [data-view="model"],
+.showcase:has([value="forecast"]:checked) [data-view="forecast"] { display: grid }
+.gallery { min-width: 0; width: min(100%, 660px); justify-self: end; container-type: inline-size }
+.switcher { display: flex; justify-content: space-between; align-items: baseline; margin: 0 3% 1.6%; padding: 0; border: 0; min-width: 0 }
+.switcher label {
+  color: var(--secondary); cursor: pointer; display: flex; align-items: center; min-height: 44px;
+  position: relative; font-size: clamp(12px, 3.6cqw, 16px); font-weight: 545; letter-spacing: -.025em;
+}
+.switcher label:has(:checked), .switcher label:hover { color: var(--blue) }
+.switcher label:has(:checked)::after { content: ""; height: 2px; position: absolute; inset: auto 0 1px; background: currentColor }
+.switcher label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px }
+.drawing { position: relative; width: 100%; user-select: none }
+.drawing [data-hour] { cursor: pointer }
+.drawing svg { width: 100%; overflow: visible }
+.plot-ticks { font: 520 16px var(--mono); letter-spacing: -.05em }
+.plot-ticks text[y="407"] { transform: translateY(4px) }
+.plot-label {
+  position: absolute; top: 4.5%; left: 3%; display: grid; gap: .44em; font: 500 clamp(11px, 2.45cqw, 15px)/1.2 var(--mono);
+  color: var(--secondary); letter-spacing: -.04em; background: var(--paper); padding: 6px 12px 9px 0
+}
+.plot-label strong { color: var(--ink); margin-bottom: 4px; font-weight: 650 }
+.plot-label [data-spread] { color: var(--red); font-weight: 620 }
+.plot-knob { position: absolute; top: 87.44%; --thumb: clamp(26px, 6cqw, 34px) }
+.plot-knob input { position: absolute; top: 0; transform: translate(-50%, -50%); left: 50%; width: calc(100% + var(--thumb)); height: 44px; margin: 0; cursor: ew-resize; appearance: none; background: transparent }
+.plot-knob input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); background: var(--knob); border-radius: 50%; box-shadow: 0 2px 6px #10134333; border: 2px solid white }
+.plot-knob input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); background: var(--knob); border-radius: 50%; box-shadow: 0 2px 6px #10134333; border: 2px solid white }
+.plot-knob { --knob: #161623 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='m12 11-5 5 5 5m8-10 5 5-5 5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/contain }
+.lens { animation: reveal .24s ease-out }
+@keyframes reveal { from { opacity: .4; transform: translateY(4px) } }
+.lens figcaption, .lens output { display: flex; align-items: baseline; justify-content: space-between; gap: 9px }
+.lens figcaption { margin-top: 2.5%; padding: 2.4% 2.6% 0; border-top: 1px solid var(--rule) }
+.plot-code { font: 520 clamp(13px, 3.3cqw, 18px)/1.5 var(--mono); letter-spacing: -.05em }
+.plot-code code { font: inherit }
+.plot-code b { color: var(--blue); font-weight: 570 }
+.plot-code:hover b, .plot-code:focus-visible b { text-decoration: underline; text-underline-offset: .18em }
+.plot-code [data-input] { color: var(--red); font-weight: 640 }
+.lens output { font-size: clamp(12px, 2.8cqw, 16px); letter-spacing: -.024em; color: var(--secondary); font-variant-numeric: tabular-nums }
+.lens output b { font: 655 clamp(17px, 4.3cqw, 25px)/1.2 var(--mono); letter-spacing: -.065em; color: var(--red) }
+.programs { position: relative; scroll-margin-top: -22px; border-top: 1px solid var(--ink); --top: clamp(44px, 4vw, 66px); padding-block: var(--top) }
+.programs:focus, #charts:focus { outline: none }
+.scene-source { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); column-gap: var(--column-gap); align-items: start; grid-template-rows: auto 1fr }
+.source-file { grid-column: 2; grid-row: 1 / span 2 }
+.home .source-notes p { margin-top: 0 }
+.source-shortcuts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--rule) }
+.source-shortcuts a { display: inline-flex; gap: 6px; align-items: center; color: var(--blue); min-height: 34px; font-size: 14px; letter-spacing: -.025em; font-weight: 540 }
+.source-shortcuts a:last-child svg { transform: rotate(180deg) }
+.source-shortcuts a:hover { text-decoration: underline; text-underline-offset: .21em }
+.source-shortcuts code { font: 520 14px var(--mono); letter-spacing: -.046em }
+.home .programs .section-label { text-transform: none; font-size: 15px; letter-spacing: -.045em; min-height: 44px; display: flex; align-items: center }
+.programs .section-label a { display: inline-flex; gap: 4px; align-items: center }
+.programs .section-label a:hover { text-decoration: underline }
+.programs .text-link { color: var(--blue) }
+.source-controls { position: absolute; top: var(--top); left: calc(43% - var(--column-gap) * .43); transform: translateX(-100%); display: flex; gap: 5px; align-items: center; font: 490 14px/1.1 var(--mono); color: var(--secondary) }
+.source-controls button.plain { height: 44px; width: 36px; color: var(--ink) }
+.source-controls b { color: var(--blue) }
+.probe-control { margin-block: 28px; display: grid; font-size: 15px; color: var(--secondary); gap: 3px; letter-spacing: -.022em }
+.probe-control label, .return-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.5 }
+.probe-control b, .probe-control output { color: var(--red); font: 580 17px/1.5 var(--mono); letter-spacing: -.05em }
+.probe-control input { width: 100%; margin: 0; height: 31px; cursor: ew-resize; accent-color: var(--blue) }
+.probe-control output { color: var(--blue) }
+.week-values { width: 100%; margin-block: 4px 11px; table-layout: fixed; border-spacing: 0; font: 520 14px/1.6 var(--mono); color: var(--ink); text-align: center; letter-spacing: -.05em }
+.week-values th { font-size: 13px; font-weight: 480; color: var(--secondary) }
+.source-file { min-width: 0; padding: 0 clamp(16px, 2vw, 30px) 10px; border: 1px solid var(--rule); border-radius: 6px; background-color: #fff }
+.filename { font: 540 14px/1.4 var(--mono); letter-spacing: -.04em; color: var(--secondary); padding-block: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 16px }
+.source-notes code { font: 500 .9em var(--mono); color: var(--ink); letter-spacing: -.045em }
+.source-file .line:empty { block-size: .85em }
+.source-file .probe-line { background-color: var(--lavender); box-shadow: -3px 0 0 var(--blue) }
+.home .source-file .code-panel pre { font-size: clamp(12.5px, 1.02vw, 14px); line-height: 1.5 }
+.home .source-file .copy { top: -56px; padding: 7px; color: var(--blue); background: white; opacity: 1; font-weight: 570; font-size: 13px }
+.home .copy:hover { text-decoration: underline; text-underline-offset: .18em }
+@container (max-width: 490px) {
+  .lens figcaption { align-items: center; margin-top: 18px; padding-top: 12px }
+  .lens output { flex-direction: column; align-items: end; gap: 2px }
+  .plot-ticks { font-size: 21px }
+  .plot-ticks text[y="407"] { transform: translateY(12px) }
+  .plot-label { gap: .25em; padding: 3px 4px 5px 0 }
+}
+@container (max-width: 340px) {
+  .switcher { margin-inline: 1% }
+  .plot-label { font-size: 11px }
+  .plot-ticks { font-size: 24px }
+  .plot-ticks text[y="407"] { transform: translateY(20px) }
+  .plot-knob { --thumb: 24px }
+  .plot-code { font-size: 12px }
+}
+@media (min-width: 761px) and (max-width: 1060px) {
+  .scene-source { column-gap: 4%; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) }
+  .home .programs h2 { font-size: 34px }
+  .source-controls { left: 38.4%; gap: 0; font-size: 13px }
+  .home .programs .section-label { font-size: 13px }
+}
+@media (max-width: 760px) {
+  .gallery { justify-self: center; scroll-margin-top: -22px }
+  .programs { --top: 20px; padding-bottom: 35px }
+  .scene-source { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto }
+  .source-prose { display: contents }
+  .source-heading { grid-row: 1 }
+  .probe-control { grid-row: 2 }
+  .source-file { grid-column: 1; grid-row: 3 }
+  .home .prompt-context { margin: 24px 0 16px }
+  .home .programs .section-label { margin-bottom: 10px }
+  .source-controls { left: auto; right: 0; transform: none }
+  .probe-control { margin-block: 17px }
+  .home .source-file .code-panel pre { font-size: clamp(12px, 2.5vw, 14px) }
+}
+@media (min-width: 761px) and (max-width: 858px), (max-width: 380px) {
+  .source-controls span { display: none }
+}
+@media (max-width: 410px) {
+  .home .programs .section-label { font-size: 12px }
+  .source-controls { gap: 0; font-size: 12px }
+  .source-controls button.plain { width: 31px }
+  .source-shortcuts a, .source-shortcuts code { font-size: 13px }
+  .source-shortcuts a { gap: 3px }
+  .home .programs .return-value { font-size: 14px }
+  .return-value output { font-size: 15px }
+}
+@media (forced-colors: active) {
+  .switcher label:has(:checked) { text-decoration: underline }
+  .plot-ticks text { fill: CanvasText }
+  .source-file .probe-line { outline: 1px solid Highlight; outline-offset: 1px }
+  .plot-knob input { appearance: auto }
+}

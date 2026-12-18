@@ -117,7 +117,10 @@ async function sweep(width) {
 
 try {
   if (process.argv.includes("--sweep")) await sweep(Number(process.env.FOLDY_WIDTH || 320))
-  if (!process.argv.includes("--sweep")) await journeys()
+  else {
+    await homepages()
+    if (!process.argv.includes("--home")) await journeys()
+  }
   if (problems.size) console.error([...problems].slice(0, 50).join("\n"))
   equal(problems.size, 0, "Browser issues")
 } finally {
@@ -150,9 +153,9 @@ async function through(page, selector, target) {
 
 // Check selection and the button independently. A line break added via CSS
 // alone can make a program look right while the clipboard loses empty lines.
-async function copyProgram(page) {
+async function copyProgram(page, chosen) {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: origin.origin })
-  const block = page.locator(".prose .code-wrap:visible").filter({ hasText: "Frame.fromRows" }).first()
+  const block = chosen ?? page.locator(".prose .code-wrap:visible").filter({ hasText: "Frame.fromRows" }).first()
   const code = block.locator("code")
   const expected = await code.evaluate(e => [...e.querySelectorAll(".line")].map(s => s.textContent).join("\n").trimEnd())
   match(expected, /\n\n/)
@@ -363,6 +366,199 @@ async function journeys() {
     await page.locator(".snippets summary").first().click()
     ok(await page.locator(".snippets a:visible").count())
     console.log("No-JS pages passed", prefix || "en/")
+    await page.close()
+  }
+}
+
+// The same four programs are available in static HTML. In the enhanced view
+// each slider, the highlighted source literal and the copied program must agree.
+async function gallery(page, js) {
+  const cases = [
+    ["traffic", 18, "1637", 0, "277", 23, "409"],
+    ["response", 225, "20.23", 100, "99.96", 300, "0.04"],
+    ["model", 360, "162", 100, "65", 500, "214"],
+    ["forecast", 7, "[109,84,134]", 1, "[95,87,104]", 14, "[125,86,164]"],
+  ]
+  for (const [i, [key, initial, result, low, first, high, last]] of cases.entries()) {
+    if (i === 1 && js) await page.locator("[name=example]:checked").press("ArrowRight")
+    else await page.locator(".switcher label").nth(i).click()
+    const plot = page.locator("#plot-" + key)
+    const source = page.locator("#code-" + key)
+    const slider = plot.locator("input")
+    const parameter = source.locator("input")
+    const output = source.locator("output")
+    equal(await page.locator(".scene-source:visible").count(), 1)
+    equal(await page.locator(".lens:visible").count(), 1)
+    const check = async (value, answer) => {
+      ok(await plot.isVisible() && await source.isVisible())
+      equal(await output.innerText(), answer, page.url())
+      equal(await plot.locator("[data-input]").innerText(), String(value))
+      const code = await source.locator("pre code").textContent()
+      const variable = await source.getAttribute("data-argument")
+      ok(code.includes("const " + variable + " = " + value + "\n"))
+      if (js) {
+        equal(await slider.inputValue(), String(value))
+        equal(await parameter.inputValue(), String(value))
+        equal(await source.locator(".probe-line").textContent(), "const " + variable + " = " + value)
+        equal(await slider.getAttribute("aria-valuetext"), await parameter.getAttribute("aria-valuetext"))
+      }
+      await layout(page)
+    }
+    await check(initial, result)
+    if (!js) {
+      ok(!await slider.isVisible() && !await parameter.isVisible())
+      continue
+    }
+    // The full scripts run in check:examples. Replay the browser's end of
+    // the same contract, including the literal the Copy button will read.
+    await plot.evaluate(figure => {
+      const file = document.getElementById("code-" + figure.dataset.view)
+      const range = figure.querySelector("input")
+      const read = n => {
+        range.valueAsNumber = n
+        range.dispatchEvent(new Event("input", { bubbles: true }))
+      }
+      const initial = range.valueAsNumber
+      for (const { input, code, value } of JSON.parse(figure.dataset.readings)) {
+        read(input)
+        const literal = "const " + file.dataset.argument + " = " + input
+        if (file.querySelector(".probe-line").textContent !== literal ||
+            file.querySelector("output").value !== code ||
+            file.querySelector("input").valueAsNumber !== input ||
+            figure.querySelector("[data-reading]").textContent !== value) {
+          throw Error("Inconsistent example in " + file.id + " at " + input)
+        }
+      }
+      read(initial)
+    })
+    if (key === "traffic") {
+      // The top face is above the slider's 44 px hit area even at 320 px.
+      await plot.locator("[data-hour='8']").last().locator("path").nth(1).click()
+      await check(8, "845")
+      equal(await plot.locator(".highlighted").count(), 7)
+      const sum = (await source.locator("td").allTextContents()).reduce((a, n) => a + Number(n), 0)
+      equal(sum, 845)
+    }
+    await slider.press("Home")
+    await check(low, first)
+    await (i ? plot.locator(".plot-code") : page.locator(".hero-copy a[href='#examples']")).click()
+    await page.waitForURL(/#examples$/)
+    const top = await source.locator("pre").evaluate(el => el.getBoundingClientRect().top)
+    ok(top >= 0 && top + 36 < page.viewportSize().height, key + " code starts outside viewport at " + top)
+    await parameter.press("End")
+    await check(high, last)
+    equal(new URL(page.url()).searchParams.get("input"), String(high))
+    await copyProgram(page, source.locator(".code-wrap"))
+    await source.locator('a[href="#charts"]').click()
+    await page.waitForURL(/#charts$/)
+  }
+  if (!js) return
+  await page.locator("#examples [data-next]").click()
+  equal(await page.locator("#examples [data-number]").innerText(), "01")
+  equal(await page.locator("#code-traffic output").innerText(), "409")
+  await page.locator("#examples [data-prev]").click()
+  equal(await page.locator("#examples [data-number]").innerText(), "04")
+  equal(await page.locator("#code-forecast output").innerText(), "[125,86,164]")
+}
+
+// SVG text can keep a hard-coded dark fill even after the surrounding HTML
+// switches to a dark system palette. Check the labels in both palettes.
+async function highContrast(page) {
+  for (const colorScheme of ["dark", "light"]) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme })
+    const issues = await page.evaluate(() => {
+      const expected = getComputedStyle(document.body).color
+      const labels = document.querySelectorAll(".plot-ticks text, .join-result text, .scenario text, .decisions text")
+      const problems = []
+      for (const label of labels) {
+        if (label.closest(".sleeve")) continue
+        if (getComputedStyle(label).fill !== expected) problems.push(label.textContent)
+      }
+      for (const control of document.querySelectorAll(".home fieldset input:checked")) {
+        const label = control.labels[0]
+        if (!getComputedStyle(label).textDecorationLine.includes("underline")) problems.push(label.textContent)
+      }
+      return problems
+    })
+    deepStrictEqual(issues, [], "Unreadable home chart labels or missing selection in " + colorScheme)
+  }
+  await page.emulateMedia({ forcedColors: "none", colorScheme: "light" })
+}
+
+async function homepages() {
+  for (const [prefix, width, js = true] of [
+    ["ru/", 320], ["", 390], ["ru/", 768], ["", 1366], ["ru/", 1440], ["ru/", 320, false], ["", 390, false],
+  ]) {
+    const page = await pageAt(width, js)
+    const docs = prefix + "docs/"
+    const other = prefix ? "" : "ru/"
+    const locale = ".language a:not([aria-current])"
+    const translate = async () => {
+      const current = new URL(page.url())
+      await through(page, locale, other + current.search + current.hash)
+    }
+    await visit(page, prefix)
+    if (width === 1366 || width === 320 && js) await highContrast(page)
+    await gallery(page, js)
+    const source = page.locator("#sources")
+    for (const [key, fn, executor] of [
+      ["rows", "Frame.fromRows", "Frame.local"], ["csv", "Source.csv", "Frame.local"],
+      ["jsonl", "Source.jsonl", "Frame.local"], ["parquet", "Parquet.scan", "Polars.layerReadOnly"],
+    ]) {
+      await source.locator("label:has([value=" + key + "])").click()
+      const branch = source.locator(".input-branch:visible")
+      deepStrictEqual(await branch.locator(".input-call a").allInnerTexts(), [fn, executor])
+      const decoded = key === "csv" || key === "jsonl"
+      match(await branch.locator(".frame-type").innerText(), decoded ? /RecordError/ : /never, never/)
+      await layout(page)
+    }
+    for (const [key, answer] of [["single", /1200/], ["duplicate", /duplicate-join-key/], ["missing", /null/]]) {
+      await page.locator("#join label:has([value=" + key + "])").click()
+      match(await page.locator(".join-result:visible .join-answer p").innerText(), answer)
+      await layout(page)
+    }
+    equal(await page.locator(".package-list article").count(), 5)
+    await page.locator("#run summary").click()
+    match(await page.locator("#run details").innerText(), /0\.1\.0/)
+    if (js) {
+      await page.locator("#reactivity").scrollIntoViewIfNeeded()
+      const visitors = page.locator("input[name=visitors]:enabled")
+      const price = page.locator("input[name=price]:enabled")
+      const value = page.locator(".scenario output")
+      await visitors.waitFor()
+      match(await value.innerText(), /^6[.,]04$/)
+      await visitors.fill("35")
+      await price.press("End")
+      const live = () => page.waitForFunction(() => /^6[.,]79$/.test(document.querySelector(".scenario output")?.value))
+      await live()
+      await page.locator(".what-if summary").click()
+      match(await page.locator(".what-if details p").innerText(), /8[.,]29/)
+      await page.locator("[data-record] [data-next]").click()
+      equal(await page.locator("[data-record] .selected").getAttribute("data-sleeve"), "1")
+      await translate()
+      await live()
+      equal(await page.locator("#code-forecast output").innerText(), "[125,86,164]")
+      ok(await page.locator("#prices-1").isVisible() && await page.locator("#from-parquet").isVisible())
+      await page.locator("#join label:has([value=duplicate])").click()
+      await through(page, "#join .error-link", other + "docs/troubleshooting/#duplicate-join-key")
+      await page.goBack({ waitUntil: "load" })
+      ok(await page.locator("#prices-2").isVisible())
+      if (width <= 390) {
+        for (const slug of ["distributions", "mean-tests", "backtesting"]) {
+          await visit(page, prefix)
+          const fragment = "#demo-" + slug
+          await through(page, '.questions a[href$="' + fragment + '"]', docs + slug + "/" + fragment)
+          ok(await page.locator(fragment + " figure").isVisible())
+          await through(page, locale, other + "docs/" + slug + "/" + fragment)
+        }
+      }
+    } else {
+      ok(!await page.locator(".scenario input:visible").count())
+      ok(await page.locator("#examples pre:visible").count())
+      ok(!await page.locator("#examples [data-prev]").isVisible())
+      await through(page, ".hero .button", docs + "start/")
+    }
+    console.log("Homepage passed", prefix || "en/", width, js ? "interactive" : "no JS")
     await page.close()
   }
 }

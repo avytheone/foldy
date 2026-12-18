@@ -1,51 +1,72 @@
 # `@foldy/frame`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/start/) · [Устройство запроса](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#frame) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+Составьте запрос к таблице на TypeScript. Его можно применить к массиву, результату Effect или потоку. Исполнителя выберите при запуске. Тип `Frame<Row, E, R>` хранит сведения о доступных столбцах, возможных ошибках источника и необходимых сервисах.
 
-Соберите типизированный запрос к таблице и решите, когда его выполнить. Тип `Frame<Row, E, R>` хранит форму результата, возможные ошибки источника и необходимые сервисы.
+[Первый запрос](https://avytheone.github.io/foldy/ru/docs/start/) · [Как устроен фрейм](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#frame) · [English](README.md)
 
-## Начните с вопроса
+## Сохраните строку без цены
 
-Какой альбом заказать в первую очередь?
+В заказе два альбома, а поставщик прислал цену лишь на один. Левое соединение сохранит в заказе оба. Ограничение `many-to-one` разрешает повторы в заказе и запрещает их в прайсе, даже если у двух строк с одним названием одинаковая цена.
+
+![Две пластинки Orbit по 1 400 центов стоят 2 800. У Relay нет цены, сумма равна null.](docs/example.svg)
 
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 
-const shelf = Frame.fromRows([
+const order = Frame.fromRows([
   { title: "Orbit", copies: 2 },
   { title: "Relay", copies: 1 },
 ])
+const prices = Frame.fromRows([{ title: "Orbit", cents: 1400 }])
 
-const first = shelf.pipe(
-  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
-  Frame.preview({ rows: 1 }),
+const bill = order.pipe(
+  Frame.join(prices, {
+    on: ["title"], how: "left", cardinality: "many-to-one",
+  }),
+  Frame.select($ => ({
+    title: $.title, copies: $.copies, cents: $.cents,
+    total: $.copies.mul($.cents),
+  })),
+  Frame.orderBy($ => [$.title.asc()]),
 )
-console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
+
+type Line = Frame.Row<typeof bill>
+const read = Frame.collect(bill).pipe(Effect.provide(Frame.local))
+const lines: readonly Line[] = await Effect.runPromise(read)
+console.log(JSON.stringify(lines))
 ```
 
-Первым идёт Relay. Источником для такого запроса могут быть `Frame.fromEffect` и `Frame.fromStream`. Для данных извне передайте схему декодирования строки.
+```json
+[
+  {"title":"Orbit","copies":2,"cents":1400,"total":2800},
+  {"title":"Relay","copies":1,"cents":null,"total":null}
+]
+```
 
-[Оптики полей](https://avytheone.github.io/foldy/ru/docs/optics/) позволяют использовать одно поле в запросах и на отдельных записях. Для отдельного модуля с правилами импортируйте `{ Selection }` из `@foldy/frame/selection`. Примените `Selection.withOptics` к схеме Effect и выберите поле через `Offer.optic($ => $.price)`. [Выбор и обновление цен](https://avytheone.github.io/foldy/ru/docs/examples/frame/optics/).
+**Неизвестная цена остаётся неизвестной.** TypeScript выводит тип `total: number | null`. Для проверки уникальности добавьте в `prices` вторую строку с Orbit. При выполнении [`Frame.join`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.join/) вернёт ошибку `DataViolation` с правилом `duplicate-join-key`. [Проверить все три прайса](https://avytheone.github.io/foldy/ru/docs/examples/frame/join/).
 
-## Выберите результат
+## Выберите способ получить результат
 
-- `Frame.collect` возвращает все строки. Если ответ длиннее `maxRows`, вы получите ошибку. [Предпросмотр и сбор целиком](https://avytheone.github.io/foldy/ru/docs/results/).
-- `Frame.stream` выдаёт строки по мере готовности. `Frame.run` передаёт их приёмнику Effect. [Запись CSV и JSONL](https://avytheone.github.io/foldy/ru/docs/destinations/).
-- `Frame.write` поручает выгрузку движку. [Запись Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
-- `Frame.withMaterialized` позволяет выполнить несколько запросов к одним и тем же данным. [Сравнить два запуска](https://avytheone.github.io/foldy/ru/docs/execution/).
-- [Effect Atom и Reactivity](https://avytheone.github.io/foldy/ru/docs/reactivity/) обновляют запрос при смене параметров и успешной записи данных.
+| Что нужно | Операция |
+| --- | --- |
+| Посмотреть первые десять строк | [`Frame.preview({ rows: 10 })`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.preview/) |
+| Получить все строки в пределах лимита | [`Frame.collect({ maxRows: 10 })`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.collect/) вернёт ошибку на одиннадцатой строке. |
+| Читать строки по мере готовности | [`Frame.stream`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.stream/). Сортировка всё равно может потребовать весь вход. |
+| Построить два отчёта за одно чтение | [`Frame.withMaterialized`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.withMaterialized/) даёт обоим отчётам общий снимок на время вызова. |
 
-[live-stock.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/live-stock/) · [Слои](https://avytheone.github.io/foldy/ru/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/ru/docs/adapters/)
+[Группировка](https://avytheone.github.io/foldy/ru/docs/group-report/) · [Оконные функции](https://avytheone.github.io/foldy/ru/docs/window/) · [Оптика полей](https://avytheone.github.io/foldy/ru/docs/optics/) · [Реактивные отчёты](https://avytheone.github.io/foldy/ru/docs/reactivity/) · [Свои исполнители](https://avytheone.github.io/foldy/ru/docs/adapters/)
 
 ## Запуск из исходников
 
 У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
 
-[Установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+
+Отдельная программа из репозитория сравнит варианты прайса.
 
 ```sh
-bun packages/frame/examples/shelf.ts
+bun packages/frame/examples/join.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

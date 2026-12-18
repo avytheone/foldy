@@ -1,43 +1,67 @@
 # `@foldy/io`
 
-[Guide](https://avytheone.github.io/foldy/docs/io/) · [Read CSV](https://avytheone.github.io/foldy/docs/csv/) · [API](https://avytheone.github.io/foldy/docs/reference/#io) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+Turn bytes into a typed Foldy frame with Effect Schema. Read or write CSV and JSON Lines through a stream, a sink or a local file. For Parquet, declare the scan or destination here and supply an executor when you run it.
 
-Read and write CSV and JSON Lines with Effect Schema. Use a file path or connect a byte stream and a sink from your application. Declare inputs and targets for [Parquet](https://avytheone.github.io/foldy/docs/parquet/).
+[Read CSV](https://avytheone.github.io/foldy/docs/csv/) · [Write a file](https://avytheone.github.io/foldy/docs/destinations/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#io) · [На русском](README.ru.md)
 
-## Read one sale from a stream
+## Which record failed?
+
+One title contains a comma. The CSV reader handles the quotes. Require digits before converting the count to a number. This accepts `02` and rejects `?` or a blank cell.
+
+![Two versions of record 2. The count 02 decodes to 2. A question mark leads to RecordError.](docs/example.svg)
 
 ```ts
 import { Effect, Schema, Stream } from "effect"
 import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 
-const sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
-const bytes = Stream.make("title,units\nRelay,2\n").pipe(Stream.encodeText)
-const sales = Source.csv({ name: "till", bytes }, { schema: sale })
+const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(
+  Schema.decodeTo(Schema.FiniteFromString),
+)
+const sale = Schema.Struct({ title: Schema.String, units: Count })
 
-console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Frame.local))))
+const read = (cell: string) => {
+  const csv = 'title,units\n"Orbit, Live",' + cell + '\n'
+  const bytes = Stream.make(csv).pipe(Stream.encodeText)
+  return Source.csv({ name: "till", bytes }, { schema: sale }).pipe(
+    Frame.collect,
+    Effect.catchTag("RecordError", e => Effect.succeed({
+      reason: e.reason, record: e.address.record,
+    })),
+  )
+}
+
+const run = Effect.all({ valid: read("02"), invalid: read("?") })
+console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame.local)))))
 ```
 
-`units` is now the number `2`. A blank or invalid numeric cell gives a `RecordError` with the source name and one-based record number.
+```json
+{
+  "valid":[{"title":"Orbit, Live","units":2}],
+  "invalid":{"reason":"schema","record":2}
+}
+```
 
-## Add file access only where needed
+The header is **record 1**. The first sale is **record 2**, even if a quoted title spans several lines. [`RecordError`](https://avytheone.github.io/foldy/docs/reference/io/RecordError/) also identifies the source. The handler catches only bad records. Opening or reading the source can still fail separately.
 
-Import `NodeFiles` from `@foldy/io/node`. Supply `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` for a file reader or `Layer.merge(Frame.local, NodeFiles.layer)` for a file-to-file conversion.
+## Choose a boundary
 
-[Two CSV files to one JSONL report](docs/csv-report.md) · [CSV dialect](https://avytheone.github.io/foldy/docs/csv/) · [Destinations](https://avytheone.github.io/foldy/docs/destinations/) · [Convert a file](https://avytheone.github.io/foldy/docs/examples/io/convert/)
-
-## Plan a Parquet query
-
-Declare the columns of a trusted file with [`Parquet.scan<Row>(path, columns)`](https://avytheone.github.io/foldy/docs/api/#Parquet.scan). For native writes pass `Parquet.target(path)` to `Frame.write`. Inspect the [plan](https://avytheone.github.io/foldy/docs/examples/io/parquet/) without a driver. Supply the [Polars executor](https://avytheone.github.io/foldy/docs/polars/) when you run it.
+- **Application stream.** The example needs only `Frame.local`. [Convert a JSON Lines stream to CSV](https://avytheone.github.io/foldy/docs/examples/io/bytes/) with `Destination.csv` and `Frame.run`.
+- **Files.** Import `NodeFiles` from `@foldy/io/node`. Use `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` to read a file or `Layer.merge(Frame.local, NodeFiles.layer)` for a [file-to-file conversion](https://avytheone.github.io/foldy/docs/examples/io/convert/).
+- **Parquet.** [`Parquet.scan`](https://avytheone.github.io/foldy/docs/reference/io/Parquet.scan/) declares trusted columns. [`Parquet.target`](https://avytheone.github.io/foldy/docs/reference/io/Parquet.target/) names the output for `Frame.write`. [Polars](https://avytheone.github.io/foldy/docs/polars/) executes these native operations. A scan assumes the declared types match the file.
 
 ## Run from source
 
 All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-[Set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+
+This [inventory example](https://avytheone.github.io/foldy/docs/examples/io/csv-report/) creates a temporary CSV file and lists the titles with fewer than three copies.
 
 ```sh
-bun packages/io/examples/bytes.ts
+bun packages/io/examples/csv-report.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+Next, [join two CSV files and save the report as JSON Lines](https://avytheone.github.io/foldy/docs/csv-report/).
+
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

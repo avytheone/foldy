@@ -1,57 +1,89 @@
 ---
-import { Effect } from "effect"
-import { Frame } from "@foldy/frame"
+import JoinLines from "../demos/JoinLines.astro"
+import { filters, joins } from "../demos/data.ts"
 import { url, type Language } from "../docs/routes.ts"
-import { examples } from "../demos/home-examples.ts"
-import source from "../demos/home-examples.ts?raw"
-import scenario from "../../../stats/examples/what-if.ts?raw"
-import CodePanel from "./CodePanel.astro"
+import { byName } from "../docs/reference/catalog.ts"
 import Icon from "./Icon.astro"
 interface Props { lang: Language }
 const { lang } = Astro.props
 const en = lang === "en"
-const results = await Effect.runPromise(examples.pipe(Effect.provide(Frame.local)))
-// Use the checked TypeScript source for each displayed snippet.
-function snippet(file: string, name: string) {
-  const start = file.indexOf("  const " + name + " =")
-  const end = file.indexOf("\n\n", start)
-  if (start < 0 || end < 0) throw new Error("Missing example " + name)
-  return file.slice(start, end).replace(/^  /gm, "")
-}
-const items = [
-  {
-    title: en ? "Typed" : "Типы", slug: "queries",
-    text: en ? "Turn milliseconds into seconds. TypeScript knows the new column name, its type and which services the query needs."
-      : "Переведите миллисекунды в секунды. TypeScript знает имя и тип нового столбца, а также нужные запросу сервисы.",
-    code: snippet(source, "times"), output: "Frame<{ readonly seconds: number }>",
-  },
-  {
-    title: en ? "Composable" : "Композиция", slug: "aggregation",
-    text: en ? "Filter three requests of 240, 175 and 320 ms. Pass the slow ones straight into an aggregate. Collect once at the end."
-      : "Выберите из трёх запросов те, что заняли больше 200 мс, и посчитайте среднее. Для 240, 175 и 320 мс в расчёт попадут два значения.",
-    code: snippet(source, "slow"), output: `[ { mean: ${results.slow[0]!.mean} } ]`,
-  },
-  {
-    title: en ? "Reproducible" : "Воспроизводимость", slug: "models",
-    text: en ? "Save a fitted model and restore it in another process. Keep the coefficients, their uncertainty and the same predictions."
-      : "Сохраните обученную модель и загрузите её в другом процессе. Коэффициенты, интервалы и прогнозы сохранятся.",
-    code: snippet(source, "model"), output: `expectedSales  [${results.forecast.map(row => row.expectedSales.toFixed(2)).join(", ")}]`,
-  },
-  {
-    title: en ? "Reactive" : "Реактивность", slug: "reactivity",
-    text: en ? "Store the next shift in an Effect Atom. Change the visitor count or price to update the forecast without retraining."
-      : "Сохраните параметры смены в Effect Atom. При смене цены или посещаемости прогноз обновится без переобучения.",
-    code: snippet(scenario, "shift"), output: "",
-  },
-]
+const items = filters[2]!
+const options = en ? ["One price", "Missing price", "Two prices"] : ["Одна цена", "Нет цены", "Две цены"]
 ---
-<section class="wrap principles" id="examples" aria-label={en ? "Foldy in TypeScript" : "Foldy в TypeScript"}>
-  {items.map(({ title, slug, text, code, output }) =>
-    <article>
-      <h2><a href={url(lang, "docs/" + slug)}><span>{title}<b>.</b></span><Icon name="arrow" size={27}/></a></h2>
-      <p>{text}</p>
-      <CodePanel {code} />
-      {output && <div class="type-result"><code>{output}</code></div>}
-    </article>
-  )}
+<section class="wrap join-proof" id="join">
+  <div class="section-copy">
+    <div class="section-label"><a href={url(lang, byName.get("Frame.join")!.path)}>Frame.join <Icon name="external" size={16}/></a></div>
+    <h2>{en ? "Two prices for one record?" : "Две цены на одну пластинку?"}</h2>
+    <p>{en ? <>Attach prices to an order by title. A <code>left</code> join keeps an album even when the supplier skips it. TypeScript makes the missing price visible in the result type.</>
+      : <>Сопоставим заказ с прайсом по названию альбома. Левое соединение сохранит альбом, даже если его нет в прайсе. TypeScript учтёт возможность пропуска в типе цены.</>}</p>
+    <p>{en ? <>Ask for <code>many-to-one</code>. If a title has two prices, Foldy stops the query before a duplicate can inflate the bill.</>
+      : <>Укажите <code>many-to-one</code>. Если у альбома окажется две цены, Foldy остановит запрос до того, как дубликат увеличит сумму заказа.</>}</p>
+    <a class="text-link" href={url(lang, "docs/join-tables")}>{en ? "Join two tables" : "Соединить две таблицы"} <Icon name="arrow" size={18}/></a>
+  </div>
+  <div class="price-match">
+    <fieldset>
+      <legend class="sr-only">{en ? "Quotes for Relay" : "Сколько цен у Relay"}</legend>
+      {options.map((label, i) => <label>
+        <input type="radio" name="quote" value={["single", "missing", "duplicate"][i]} class="sr-only" aria-controls={"prices-" + i} checked={i === 2}/>
+        {label}
+      </label>)}
+    </fieldset>
+    {joins.map(({ quotes, left }, i) => <div class="join-result" id={"prices-" + i}>
+      <JoinLines {lang} {items} {quotes}/>
+      <div class="join-answer">
+        {left._tag === "Success" ? <>
+          <code>cents: number | null</code>
+          <p>{left.success.map(row => row.title + " · " + (row.cents === null ? "null" : row.cents + "¢")).join(" / ")}</p>
+        </> : <>
+          <a class="error-link" href={url(lang, "docs/troubleshooting") + "#duplicate-join-key"}><code>{left.failure._tag}</code> <Icon name="arrow" size={16}/></a>
+          <p><code>{"rule" in left.failure ? left.failure.rule : left.failure.message}</code></p>
+        </>}
+        <span class="sr-only">{quotes.map(q => q.title + " " + q.cents + "¢").join(", ")}</span>
+      </div>
+    </div>)}
+  </div>
 </section>
+<style>
+  .join-proof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--column-gap); padding-block: var(--space); align-items: center; border-bottom: 1px solid var(--ink) }
+  .join-proof .section-label { text-transform: none; letter-spacing: -.05em; font-size: 16px }
+  .join-proof .section-label a, .error-link { display: inline-flex; gap: 6px; align-items: center }
+  .join-proof .section-label a:hover, .error-link:hover { text-decoration: underline; text-underline-offset: .22em }
+  .join-proof code { font: 520 .95em var(--mono); letter-spacing: -.05em; color: var(--ink) }
+  .join-proof p { margin-bottom: 17px }
+  .join-proof .text-link { color: var(--blue); margin-top: 14px }
+  .price-match { min-width: 0; width: min(100%, 548px); justify-self: center }
+  .price-match fieldset { display: flex; padding: 0; margin: 0 0 28px; min-width: 0; border: 0; border-bottom: 1px solid var(--rule); justify-content: space-between; gap: 4px }
+  .price-match label { position: relative; display: grid; align-items: center; min-height: 44px; cursor: pointer; color: var(--secondary); font-size: 16px; font-weight: 530; letter-spacing: -.025em }
+  .price-match label:has(:checked), .price-match label:hover { color: var(--blue) }
+  .price-match label:has(:checked)::after { content: ""; height: 2px; position: absolute; inset: auto 0 -1px; background: var(--blue) }
+  .price-match label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px }
+  .join-result { display: none }
+  .price-match:has([value="single"]:checked) #prices-0,
+  .price-match:has([value="missing"]:checked) #prices-1,
+  .price-match:has([value="duplicate"]:checked) #prices-2 { display: block }
+  .join-result > :global(svg) { width: 100%; font-size: 20px; letter-spacing: -.03em; overflow: visible }
+  .join-result :global(.axis) { font: 500 15px var(--mono); fill: var(--secondary) }
+  .join-result :global(.number) { font: 530 19px var(--mono); fill: var(--blue) }
+  .join-answer { border-top: 1px solid var(--rule); padding-top: 19px; margin-top: 5px }
+  .join-answer code { font-size: 16px }
+  .join-answer p { font: 500 16px/1.5 var(--mono); margin: 7px 0 0; letter-spacing: -.035em }
+  .join-answer .error-link, .join-answer .error-link code { color: var(--red) }
+  @media (max-width: 950px) {
+    .join-proof { gap: 5% }
+    .join-proof p { font-size: 16px }
+    .price-match label { font-size: 14px }
+  }
+  @media (max-width: 760px) {
+    .join-proof { grid-template-columns: 1fr; gap: 30px }
+    .join-proof p { max-width: 100% }
+  }
+  @media (max-width: 415px) {
+    .join-answer p, .join-answer code { font-size: 14px }
+    .price-match label { font-size: 13px }
+    .join-result :global(.axis) { font-size: 18px }
+    .join-result > :global(svg) { font-size: 22px }
+  }
+  @media (forced-colors: active) {
+    .price-match label:has(:checked) { text-decoration: underline; text-underline-offset: .2em }
+  }
+</style>

@@ -1,60 +1,14 @@
 # `@foldy/stats`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/stats/) · [Модели](https://avytheone.github.io/foldy/ru/docs/models/) · [Обучение и сохранение](https://avytheone.github.io/foldy/ru/docs/fit-and-save/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#stats) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+Начните со сводки по столбцу и проверьте, достаточно ли данных для решения. Сравнивайте группы, оценивайте неопределённость, подбирайте распределения и обучайте модели регрессии. Для выбора данных подходят знакомые по запросам выражения и оптики полей.
 
-Анализируйте типизированные таблицы Foldy с помощью Effect. Выбирайте столбцы привычными выражениями запроса. Подберите распределение, сравните группы или обучите регрессию и примените её к новой таблице.
+[Статистические вычисления](https://avytheone.github.io/foldy/ru/docs/statistical-computations/) · [Модели](https://avytheone.github.io/foldy/ru/docs/statistical-models/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#stats) · [English](README.md)
 
-| Задача | API | Пример |
-| --- | --- | --- |
-| [Анализ по оптикам полей](https://avytheone.github.io/foldy/ru/docs/optics/) | [`Stats.describe(price)`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.describe) | [offer-prices.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/offer-prices/) |
-| [Обучение и сохранение модели](https://avytheone.github.io/foldy/ru/docs/models/) | [`Stats.Ols`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Ols) | [sales.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/sales/) |
-| [Описание выборки](https://avytheone.github.io/foldy/ru/docs/stats/) | [`Stats.describe`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.describe) | [pilot.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/pilot/) |
-| [Вероятность превышения порога](https://avytheone.github.io/foldy/ru/docs/distributions/) | [`Distribution.poisson`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Distribution.poisson) | [stock-risk.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
-| [Подбор распределения](https://avytheone.github.io/foldy/ru/docs/distributions/) | [`Stats.fitDistribution`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.fitDistribution) | [listening-time.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/listening-time/) |
-| [Парные сравнения](https://avytheone.github.io/foldy/ru/docs/mean-tests/) | [`Stats.pairedTTest`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.pairedTTest) | [paired-sales.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/paired-sales/) |
-| [Сравнение групп и поправки на множественность](https://avytheone.github.io/foldy/ru/docs/groups-and-ranks/) | [`Stats.anova`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.anova) | [playlists.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/playlists/) |
-| [Сравнение долей](https://avytheone.github.io/foldy/ru/docs/proportions/) | [`Stats.fisherExact`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.fisherExact) | [invitations.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/invitations/) |
-| [Матрицы корреляций](https://avytheone.github.io/foldy/ru/docs/correlation/) | [`Stats.correlationMatrix`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.correlationMatrix) | [audience.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/audience/) |
-| [Кластерный бутстреп](https://avytheone.github.io/foldy/ru/docs/resampling/) | [`Stats.bootstrapMean`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.bootstrapMean) | [weekly-interval.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-interval/) |
-| [Прогнозные интервалы](https://avytheone.github.io/foldy/ru/docs/regression/) | [`Stats.estimate`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.estimate) | [forecast.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/forecast/) |
-| [Модели интенсивности событий](https://avytheone.github.io/foldy/ru/docs/generalized-models/) | [`Stats.Glm`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Glm) | [booth-hours.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/booth-hours/) |
-| [Проекция на главные компоненты](https://avytheone.github.io/foldy/ru/docs/resampling/) | [`Stats.Pca`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.Pca) | [release-profile.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/release-profile/) |
-| [Проверка остатков](https://avytheone.github.io/foldy/ru/docs/diagnostics/) | [`Stats.autocorrelation`](https://avytheone.github.io/foldy/ru/docs/stats-api/#Stats.autocorrelation) | [weekly-errors.ts](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-errors/) |
+## Стоит ли убирать полку?
 
-## Одна модель для приложения
+На месте полки, которая приносит две продажи за смену, хотят поставить кабину прослушивания. На время опыта полку оставляют, а переносную кабину ставят в свободном углу. Каждую неделю из двух сопоставимых смен случайно выбирают одну для кабины.
 
-Объявите модель классом, обучите её при создании слоя и получите прогноз на новых данных. У следующей смены пока нет поля `sold`.
-
-```ts
-import { Effect, Layer, Schema } from "effect"
-import { Frame } from "@foldy/frame"
-import { Stats } from "@foldy/stats"
-
-class Sales extends Stats.Ols("example/Sales", {
-  version: 1, as: "expected",
-  requires: { visitors: Schema.Number },
-  trainOnly: { sold: Schema.Number },
-  predictors: $ => ({ traffic: $.visitors }),
-  response: $ => $.sold,
-}) {}
-
-const history = Frame.fromRows([
-  { visitors: 20, sold: 5 }, { visitors: 30, sold: 9 }, { visitors: 40, sold: 10 },
-])
-const next = Frame.fromRows([{ visitors: 30 }])
-
-const active = Layer.effect(Sales.Current, Sales.fit(history))
-const forecast = Sales.predict(next).pipe(Effect.flatMap(Frame.collect))
-console.table(await Effect.runPromise(forecast.pipe(
-  Effect.provide(active), Effect.provide(Frame.local),
-)))
-```
-
-При 30 посетителях прогноз равен **8 продажам**. Для разового запуска достаточно `const model = yield* Sales.fit(history)` и `model.predict(next)`. [Сохраните модель через Sales.Fitted](https://avytheone.github.io/foldy/ru/docs/models/) или [свяжите прогноз с Effect Atom](https://avytheone.github.io/foldy/ru/docs/reactivity/).
-
-## Стоит ли отдать место полки под кабину прослушивания?
-
-Магазин сравнивает две смены каждую неделю. Кабина занимает место полки, с которой обычно продают две пластинки. На сколько больше продают в смену с кабиной?
+![Точка — разность в одной паре смен. Среднее равно 2. Доверительный интервал 95 % от 0,59 до 3,41 пересекает порог в две продажи.](docs/example.svg)
 
 ```ts
 import { Effect } from "effect"
@@ -68,28 +22,47 @@ const shifts = Frame.fromRows([
   { booth: 7, plain: 4 }, { booth: 8, plain: 10 }, { booth: 9, plain: 5 },
   { booth: 4, plain: null },
 ])
-const report = shifts.pipe(Stats.pairedTTest({
-  x: $ => $.booth,
-  y: $ => $.plain,
-  maxRows: 13,
-}))
-const result = await Effect.runPromise(report.pipe(Effect.provide(Frame.local)))
-console.log(result.n, result.dropped, result.estimate, result.confidenceInterval)
+
+const test = shifts.pipe(
+  Stats.pairedTTest({ x: $ => $.booth, y: $ => $.plain, maxRows: 13 }),
+  Effect.provide(Frame.local),
+)
+const { n, dropped, estimate, confidenceInterval } = await Effect.runPromise(test)
+const { lower, upper } = confidenceInterval
+const bounds = [lower, upper].map(x => x === null ? null : Number(x.toFixed(2)))
+console.log(JSON.stringify({ n, dropped, estimate, bounds }))
 ```
 
-Для последней смены нет пары. Остальные **12 пар** дают в среднем **две дополнительные продажи** с 95%-м доверительным интервалом от **0,59 до 3,41**. [Измените порог](https://avytheone.github.io/foldy/ru/docs/mean-tests/) и посмотрите, почему роста относительно нуля ещё недостаточно для решения.
+```json
+{"n":12,"dropped":1,"estimate":2,"bounds":[0.59,3.41]}
+```
 
-Для оценки моделей выбранные данные собираются в памяти. Заранее отфильтруйте строки и укажите `maxRows`. Дисперсию, ковариацию и корреляцию по группам можно посчитать через `Frame.variance`, `Frame.covariance` и `Frame.correlation` внутри `Frame.summarize`. На границе приложения подключите `Frame.local` или [исполнитель для Parquet](https://avytheone.github.io/foldy/ru/docs/polars/).
+[`Stats.pairedTTest`](https://avytheone.github.io/foldy/ru/docs/reference/stats/Stats.pairedTTest/) считает разности **с кабиной минус без кабины** и исключает смену без пары. Ограничение `maxRows` срабатывает раньше, поэтому указываем все 13 строк.
+
+По 12 парам средний прирост равен двум продажам. Приближённый 95%-й доверительный интервал для среднего прироста не включает ноль, но включает порог в две продажи. Пока рано убирать полку. [Изменить порог](https://avytheone.github.io/foldy/ru/docs/mean-tests/).
+
+## Выберите следующий вопрос
+
+| Вопрос | С чего начать |
+| --- | --- |
+| Что выпало из выборки? | [Описать столбец и посчитать пропуски](https://avytheone.github.io/foldy/ru/docs/describe-sample/) |
+| Как часто спрос превысит запас? | [Вычислить вероятность в хвосте распределения](https://avytheone.github.io/foldy/ru/docs/examples/stats/stock-risk/) |
+| Что делать, если дни одной недели связаны? | [Перевыбирать целые недели](https://avytheone.github.io/foldy/ru/docs/examples/stats/weekly-interval/) |
+| Как встроить прогноз в приложение? | [Обучить и восстановить модель](https://avytheone.github.io/foldy/ru/docs/fit-and-save/) · [Подключить Effect Atom](https://avytheone.github.io/foldy/ru/docs/reactivity/) |
+
+Для разовой оценки линейной регрессии вызовите [`Stats.ols`](https://avytheone.github.io/foldy/ru/docs/reference/stats/Stats.ols/). С помощью [`Stats.Ols`](https://avytheone.github.io/foldy/ru/docs/reference/stats/Stats.Ols-model/) можно объявить класс модели и указать столбцы, нужные только для обучения. При обучении выборка хранится в памяти. Заранее отфильтруйте строки и задайте `maxRows`.
 
 ## Запуск из исходников
 
 У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
 
-[Подготовьте проект](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команды из корня репозитория.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+
+Первая программа ниже сравнит прирост с нулём и с двумя продажами. Вторая сохранит и восстановит модель.
 
 ```sh
-bun packages/stats/examples/sales.ts
 bun packages/stats/examples/paired-sales.ts
+bun packages/stats/examples/sales.ts
 ```
 
-[Foldy на GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

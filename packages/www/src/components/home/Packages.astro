@@ -1,0 +1,53 @@
+---
+import { base, url, markdownUrl, project, type Language } from "../../docs/routes.ts"
+import { packages, setup } from "../../docs/home.ts"
+import Icon from "../Icon.astro"
+import CodePanel from "../CodePanel.astro"
+interface Props { lang: Language }
+const { lang } = Astro.props
+const en = lang === "en"
+---
+<div class="wrap ecosystem">
+  <section id="packages">
+    <h2>{en ? "Choose a package" : "Что подключить"}</h2>
+    <p>{en ? <>Start with <code>@foldy/frame</code> and <code>effect</code> for arrays and streams. <a href={url(lang, "docs/why-foldy")}>Trace a report</a> or <a href={url(lang, "docs/other-dataframes")}>compare with pandas, Polars and SQL</a>.</>
+      : <>Для массивов и потоков хватит <code>@foldy/frame</code> и <code>effect</code>. <a href={url(lang, "docs/why-foldy")}>Проследите путь от данных до отчёта</a> или <a href={url(lang, "docs/other-dataframes")}>сравните с pandas, Polars и SQL</a>.</>}</p>
+    <div class="package-list">
+      {packages.map(({pkg, guide, intro, example, activity}) => <article>
+        <div>
+          <h3><a href={url(lang, "docs/" + guide)}><span>{project.scope}/</span>{pkg}</a></h3>
+          <a class="api-link" href={url(lang, "docs/reference") + "#" + pkg} aria-label={"API @foldy/" + pkg}>API <Icon name="arrow" size={15}/></a>
+        </div>
+        <p>{intro[lang]} <a href={url(lang, "docs/examples/" + example)}>{activity[lang]}</a></p>
+      </article>)}
+    </div>
+    <details class="capacity">
+      <summary>{en ? "What stays in memory?" : "Что остаётся в памяти?"}</summary>
+      <p>{en ? <>A filter can process one row at a time. Sorting can buffer the whole input, even with <code>Frame.stream</code>. Training keeps the selected observations in memory. Filter early, select only the columns you need and <a href={url(lang, "docs/large-inputs")}>set limits on the right step</a>.</>
+        : <>Фильтр может читать по одной строке. Для сортировки может понадобиться весь вход даже с <code>Frame.stream</code>. При обучении выборка хранится в памяти. Заранее отберите нужные строки и столбцы, затем <a href={url(lang, "docs/large-inputs")}>задайте лимит на подходящем шаге</a>.</>}</p>
+    </details>
+  </section>
+  <section id="run">
+    <h2>{en ? "Run locally" : "Локальный запуск"}</h2>
+    <p>{en ? <>The packages are still in development. Until the first npm release, try Foldy from the repository with Git and <a href="https://bun.sh/">Bun</a>.</>
+      : <>Пока пакеты не опубликованы в npm, запускайте примеры из репозитория. Понадобятся Git и <a href="https://bun.sh/">Bun</a>.</>}</p>
+    <div class="terminal">
+      <div class="prompt">{en ? "Terminal" : "Терминал"}</div>
+      <CodePanel code={setup} lang="sh"/>
+    </div>
+    <p>{en ? <>Expect two albums with fewer than three copies left. Relay has one and Orbit has two.</>
+      : <>Запрос найдёт два альбома с остатком меньше трёх экземпляров. На полке одна пластинка Relay и две Orbit.</>} <a href={url(lang, "docs/start")}>{en ? "Walk through the query" : "Разобрать запрос"}</a></p>
+    <p>{en ? <>To try one of the <a href="#examples">four plots</a>, copy its program to the root of the checkout. Use the filename above the code, then run the command below it.</>
+      : <>Чтобы повторить расчёт для <a href="#examples">одного из графиков</a>, сохраните программу в корне репозитория. Имя файла указано над кодом, команда запуска — под ним.</>}</p>
+    <details>
+      <summary>{en ? "Versions and stability" : "Версии и стабильность"}</summary>
+      <p>{project.release[lang]}</p>
+      <p>{project.stability[lang]}</p>
+    </details>
+    <div class="machine">
+      <h3>{en ? "For coding agents" : "Для ИИ-агентов"}</h3>
+      <p>{en ? <>Give an agent <a href={base + "llms.txt"}>llms.txt</a> for setup and conventions. Each page has a <a href={markdownUrl(lang, "")}>Markdown version</a>. Use the <a href={base + "api/index.json"}>API index</a> to find a name and <a href={base + "api/signatures.json"}>signatures.json</a> for overloads, imports and checked examples.</>
+        : <>В <a href={base + "llms.txt"}>llms.txt</a> агент найдёт команды запуска и правила работы с Foldy. У каждой страницы есть <a href={markdownUrl(lang, "")}>версия в Markdown</a>. Имя метода можно найти в <a href={base + "api/index.json"}>индексе API</a>, а перегрузки, импорты и проверенные примеры — в <a href={base + "api/signatures.json"}>signatures.json</a>.</>}</p>
+    </div>
+  </section>
+</div>

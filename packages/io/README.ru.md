@@ -1,43 +1,67 @@
 # `@foldy/io`
 
-[Руководство](https://avytheone.github.io/foldy/ru/docs/io/) · [Чтение CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#io) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+Получите типизированный фрейм из байтов с помощью Effect Schema. Читайте и записывайте CSV и JSON Lines через потоки, приёмники байтов или локальные файлы. Для Parquet здесь описывают вход и место записи, а при запуске подключают исполнителя.
 
-Читайте и записывайте CSV и JSON Lines с проверкой через Effect Schema. Передайте путь к файлу или подключите поток байтов и приёмник приложения. Для [Parquet](https://avytheone.github.io/foldy/ru/docs/parquet/) опишите вход и цель записи.
+[Чтение CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Запись в файл](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#io) · [English](README.md)
 
-## Прочитайте одну продажу из потока
+## В какой записи ошибка?
+
+В названии альбома встречается запятая. Парсер CSV учтёт кавычки. Перед преобразованием в число проверим, что во втором столбце только цифры. Схема примет `02` и отклонит `?` или пустую ячейку.
+
+![Два варианта второй записи. Строка 02 превращается в число 2, а вопросительный знак приводит к RecordError.](docs/example.svg)
 
 ```ts
 import { Effect, Schema, Stream } from "effect"
 import { Frame } from "@foldy/frame"
 import { Source } from "@foldy/io"
 
-const sale = Schema.Struct({ title: Schema.String, units: Schema.fromJsonString(Schema.Finite) })
-const bytes = Stream.make("title,units\nRelay,2\n").pipe(Stream.encodeText)
-const sales = Source.csv({ name: "till", bytes }, { schema: sale })
+const Count = Schema.String.check(Schema.isPattern(/^\d+$/)).pipe(
+  Schema.decodeTo(Schema.FiniteFromString),
+)
+const sale = Schema.Struct({ title: Schema.String, units: Count })
 
-console.log(await Effect.runPromise(Frame.collect(sales).pipe(Effect.provide(Frame.local))))
+const read = (cell: string) => {
+  const csv = 'title,units\n"Orbit, Live",' + cell + '\n'
+  const bytes = Stream.make(csv).pipe(Stream.encodeText)
+  return Source.csv({ name: "till", bytes }, { schema: sale }).pipe(
+    Frame.collect,
+    Effect.catchTag("RecordError", e => Effect.succeed({
+      reason: e.reason, record: e.address.record,
+    })),
+  )
+}
+
+const run = Effect.all({ valid: read("02"), invalid: read("?") })
+console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame.local)))))
 ```
 
-Поле `units` теперь содержит число `2`. Если ячейка пуста или число записано неверно, вы получите `RecordError` с именем источника и номером записи, начиная с единицы.
+```json
+{
+  "valid":[{"title":"Orbit, Live","units":2}],
+  "invalid":{"reason":"schema","record":2}
+}
+```
 
-## Подключите доступ к файлам
+Заголовок считается **записью № 1**. Первая продажа попадёт в **запись № 2**, даже если название в кавычках занимает несколько строк. В [`RecordError`](https://avytheone.github.io/foldy/ru/docs/reference/io/RecordError/) также есть имя источника. В примере мы перехватили ошибку проверки записи по схеме. Ошибки открытия и чтения источника можно обработать отдельно.
 
-Импортируйте `NodeFiles` из `@foldy/io/node`. Передайте `Layer.merge(Frame.local, NodeFiles.layerFileSystem)` для чтения или `Layer.merge(Frame.local, NodeFiles.layer)` для конвертации одного файла в другой.
+## Подключите данные приложения
 
-[Отчёт JSONL по двум CSV](docs/ru/csv-report.md) · [Формат CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Приёмники](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Преобразование файла](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/)
-
-## Опишите запрос к Parquet
-
-Укажите нужные столбцы доверенного файла в [`Parquet.scan<Row>(path, columns)`](https://avytheone.github.io/foldy/ru/docs/api/#Parquet.scan). Для нативной записи передайте `Parquet.target(path)` в `Frame.write`. [План](https://avytheone.github.io/foldy/ru/docs/examples/io/parquet/) можно изучить без драйвера. При запуске подключите [исполнителя Polars](https://avytheone.github.io/foldy/ru/docs/polars/).
+- **Поток.** Для примера выше достаточно `Frame.local`. С помощью `Destination.csv` и `Frame.run` можно [преобразовать поток JSON Lines в CSV](https://avytheone.github.io/foldy/ru/docs/examples/io/bytes/).
+- **Файлы.** Импортируйте `NodeFiles` из `@foldy/io/node`. Для чтения добавьте `Layer.merge(Frame.local, NodeFiles.layerFileSystem)`. Для [конвертации файлов](https://avytheone.github.io/foldy/ru/docs/examples/io/convert/) понадобится `Layer.merge(Frame.local, NodeFiles.layer)`.
+- **Parquet.** [`Parquet.scan`](https://avytheone.github.io/foldy/ru/docs/reference/io/Parquet.scan/) объявляет столбцы, а [`Parquet.target`](https://avytheone.github.io/foldy/ru/docs/reference/io/Parquet.target/) указывает путь для `Frame.write`. Обе операции выполняет [Polars](https://avytheone.github.io/foldy/ru/docs/polars/). Типы в объявлении должны соответствовать файлу.
 
 ## Запуск из исходников
 
 У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
 
-[Установите зависимости в репозитории](https://avytheone.github.io/foldy/ru/docs/start/) и выполните команду из его корня.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+
+В [примере с остатками](https://avytheone.github.io/foldy/ru/docs/examples/io/csv-report/) программа создаст временный CSV-файл и покажет альбомы, которых осталось меньше трёх.
 
 ```sh
-bun packages/io/examples/bytes.ts
+bun packages/io/examples/csv-report.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+Дальше можно [соединить два CSV-файла и сохранить отчёт в JSON Lines](https://avytheone.github.io/foldy/ru/docs/csv-report/).
+
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

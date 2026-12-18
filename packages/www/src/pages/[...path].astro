@@ -70,7 +70,9 @@ if (example && !seeAlso) throw new Error("Missing guide for " + example.file)
     {blocks.map((part, i) => i % 2 === 0 ? <Fragment set:html={part} /> :
       part === "course" ? <CourseMap {lang} /> :
       part.startsWith("idea:") ? <Concept name={part.slice(5)} {lang} /> :
-      <Illustration slug={part.split(":")[1] ?? chapter.slug} {lang} />)}
+      <div id={"demo-" + (part.split(":")[1] ?? chapter.slug)}>
+        <Illustration slug={part.split(":")[1] ?? chapter.slug} {lang} />
+      </div>)}
     {chapter.part && course[chapter.part].last === chapter.slug && <Checkpoint part={chapter.part} {lang} />}
     <Used {lang} links={uses} />
     <Fragment slot="margin">

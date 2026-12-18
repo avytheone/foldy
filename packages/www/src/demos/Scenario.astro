@@ -78,4 +78,10 @@ const value = initial.expectedSales.toLocaleString(lang, { minimumFractionDigits
     .scenario-controls { grid-template-columns: 100%; gap: 4px }
     .scenario label { font-size: 15px }
   }
+  @media (forced-colors: active) {
+    .scenario text, .scenario circle:not([data-marker]) { fill: CanvasText }
+    .scenario [data-price-line] { stroke: LinkText }
+    .legend span::before { forced-color-adjust: none; background: CanvasText }
+    .legend span + span::before { background: LinkText }
+  }
 </style>

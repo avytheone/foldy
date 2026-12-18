@@ -1,0 +1,70 @@
+---
+import Latency from "../Latency.astro"
+import Traffic from "./Traffic.astro"
+import Projection from "./Projection.astro"
+import Regression from "./Regression.astro"
+import { chartInfo, sample, scales } from "../../demos/home/plot.ts"
+import type { Scene } from "../../demos/home/gallery.ts"
+import type { Language } from "../../docs/routes.ts"
+interface Props { lang: Language; scene: Scene }
+const { lang, scene } = Astro.props
+const { key } = scene
+const choices = scene.values.map((r, i) => sample(scene, r, i, lang))
+const current = choices.find(c => c.input === scene.initial)!
+const { start, end, ticks } = scales[key]
+const { x } = current
+const y = current.y ?? 0
+const info = chartInfo(key, lang)
+const dots = key === "response" ? "dots" : "dots-" + key
+const hatch = key === "response" ? "hatch" : "hatch-" + key
+const first = choices[0]!.input
+const last = choices.at(-1)!.input
+const step = choices[1]!.input - first
+---
+<figure class="lens" aria-label={info.title} id={"plot-" + key} data-view={key} data-readings={JSON.stringify(choices)}>
+  <div class="drawing">
+    <svg viewBox="0 0 620 422" aria-hidden="true">
+      <defs>
+        <pattern id={dots} width="13" height="13" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#6c739f" opacity=".42"/>
+        </pattern>
+        <pattern id={hatch} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+          <path d="M1 0V7" stroke="#fff" stroke-width="1.1" opacity=".65"/>
+        </pattern>
+      </defs>
+      <path d="M23 27H600V366H23Z" fill={`url(#${dots})`}/>
+      {key === "traffic" && <Traffic {lang} input={current.input}/>}
+      {key === "response" && <Latency probe={x} height={y}/>}
+      {key === "model" && <Regression {x} {y}/>}
+      {key === "forecast" && <Projection {lang} {x} {y}/>}
+      <g class="plot-ticks" fill="currentColor">
+        <path d={`M${key === "forecast" ? 20 : start} 369H${end}`} stroke="currentColor" stroke-width="1.8"/>
+        {choices.map(c => <path d={`M${c.x} 370v${ticks.includes(c.input) ? 11 : 5}`} stroke="currentColor" stroke-width="1.25"/>)}
+        {choices.filter(c => ticks.includes(c.input)).map(c =>
+          <text x={c.x} y="407" text-anchor="middle">{c.input}</text>)}
+        {info.axis && <text x={end + 45} y="407">{info.axis}</text>}
+      </g>
+    </svg>
+    <div class="plot-knob" style={{ left: start / 6.2 + "%", width: (end - start) / 6.2 + "%" }} data-needs-js>
+      <input type="range" min={first} max={last} {step} value={current.input} id={"slider-" + key}
+        aria-valuetext={current.knob} aria-label={info.input}/>
+    </div>
+    <div class="plot-label">
+      <strong>{info.title}</strong>
+      {info.caption.split("\n").map(line => <span>{line}</span>)}
+      {current.range && <span data-spread>{current.range}</span>}
+    </div>
+  </div>
+  <figcaption>
+    <a href="#examples" class="plot-code">
+      <span class="sr-only">{lang === "en" ? "Code for " : "Код для "}</span>
+      <code><b>{scene.method}</b>(<span data-input>{current.input}</span>{key === "model" ? ", 5" : ""})</code>
+    </a>
+    <output for={"slider-" + key} aria-live="polite">
+      <b data-reading>{current.value}</b>
+      <span data-unit>{current.unit}</span>
+      {current.range && <span class="sr-only" data-spread>{current.range}</span>}
+    </output>
+    <span class="sr-only">{info.description}</span>
+  </figcaption>
+</figure>

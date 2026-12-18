@@ -1,0 +1,44 @@
+---
+import { readings } from "../../demos/home/readings.ts"
+import { scales, baseline } from "../../demos/home/plot.ts"
+import type { Language } from "../../docs/routes.ts"
+interface Props { lang: Language; input: number }
+const { lang, input } = Astro.props
+const x0 = scales.traffic.start - 9
+const days = Array.from({ length: 7 }, (_, day) =>
+  readings.traffic.filter(row => row.day === day).map(({ hour, count }) => {
+    const x = x0 + hour * 20 + (6 - day) * 16
+    const base = baseline - (6 - day) * 17
+    const h = Math.round(count * .85)
+    return {
+      hour, peak: `${x + 16},${base - h - 7}`, front: `M${x} ${base}v-${h}h18v${h}Z`,
+      side: `M${x + 18} ${base}l14-15v-${h}l-14 15Z`,
+      top: `M${x} ${base - h}l14-15h18l-14 15Z`,
+    }
+  }).reverse())
+const peaks = days.map(day => day.find(p => p.hour === input)!.peak)
+---
+<g fill="none" stroke="#8288ab" stroke-width="1">
+  <path d="M13 369l112-119h478L491 369Z" stroke-dasharray="4 4"/>
+</g>
+<g stroke="var(--paper)" stroke-linejoin="round" stroke-width="1.15">
+  {days.map((day, i) => <g style={`--face: hsl(231 86% ${62 - i * 2.6}%)`}>
+    {day.map(({ front, side, top, hour, peak }) =>
+      <g data-hour={hour} data-peak={peak} class:list={{ highlighted: hour === input }}>
+        <path d={side} fill="var(--side, #1425aa)"/>
+        <path d={top} fill="var(--cap, #829eff)"/>
+        <path d={front} fill="var(--face)"/>
+      </g>)}
+  </g>)}
+</g>
+<g pointer-events="none">
+  <polyline data-ridge points={peaks.join(" ")} fill="none" stroke="#ff8c56" stroke-width="2.7"/>
+  {peaks.map(peak => <circle data-sample transform={`translate(${peak})`} r="4.3" fill="#24172b" stroke="white" stroke-width="1.8"/>)}
+</g>
+<g class="plot-ticks" fill="var(--secondary)">
+  <text x="587" y="289">{lang === "en" ? "Mon" : "Пн"}</text>
+  <text x="519" y="366">{lang === "en" ? "Sun" : "Вс"}</text>
+</g>
+<style>
+  .highlighted { --face: #ff5226; --cap: #ffab75; --side: #c63211 }
+</style>

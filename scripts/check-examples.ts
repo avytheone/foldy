@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process"
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { guides, libraries } from "../packages/www/src/docs/routes.ts"
+import { gallery, result } from "../packages/www/src/demos/home/gallery.ts"
 import { checkTranscript, transcriptCount } from "./example-results.ts"
 
 const documents = [
@@ -96,6 +97,16 @@ try {
     }
   }
   const markdownCount = snippets.length
+  // Each input yields a different copyable program. Compile and execute
+  // the exact final call for every position on each of the four tracks.
+  for (const scene of gallery) {
+    for (const value of scene.values) {
+      const path = join(dir, "home-" + scene.key + "-" + value.input + ".ts")
+      await writeFile(path, scene.code(value.input))
+      snippets.push({ path, expected: result(value) })
+    }
+  }
+  const homeCount = snippets.length - markdownCount
   for (const [index, program] of programs.entries()) {
     const path = join(dir, "api-" + index + "-" + program.symbols[0] + ".ts")
     await writeFile(path, program.code)
@@ -122,7 +133,7 @@ try {
   const checked = snippets.filter(s => s.expected !== undefined).length
   const transcripts = transcriptCount()
   deepStrictEqual(checked + transcripts, snippets.length + total)
-  console.log("Checked", markdownCount, "bilingual samples,", programs.length, "API programs plus",
+  console.log("Checked", markdownCount, "bilingual samples,", homeCount, "homepage programs,", programs.length, "API programs plus",
     programs.filter(p => p.alternate).length, "alternate call forms and", total,
     "repository examples.", checked, "exact JSON results and", transcripts, "terminal outputs.")
 } finally {

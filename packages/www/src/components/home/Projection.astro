@@ -1,0 +1,50 @@
+---
+import { orders } from "../../demos/home/forecast.ts"
+import { readings } from "../../demos/home/readings.ts"
+import { orderY, dayX } from "../../demos/home/plot.ts"
+import type { Language } from "../../docs/routes.ts"
+interface Props { x: number; y: number; lang: Language }
+const { x, y, lang } = Astro.props
+const observed = orders.map((n, i) => [dayX(i), orderY(n)].join(","))
+const origin = observed.at(-1)!
+const next = readings.future
+const to = (n: number, i: number) => [dayX(orders.length + i), orderY(n)].join(",")
+const middle = next.map((p, i) => to(p.prediction, i))
+const band = (level: number) => {
+  const upper = next.map((p, i) => to(p.prediction + (p.upper! - p.prediction) * level, i))
+  const lower = next.map((p, i) => to(p.prediction + (p.lower! - p.prediction) * level, i))
+  return `M${origin} ${upper.join(" ")} ${lower.reverse().join(" ")}Z`
+}
+---
+<defs>
+  <linearGradient id="past" x1="0" y1=".9" x2="0" y2="0">
+    <stop stop-color="#1736d6"/><stop offset="1" stop-color="#587aff"/>
+  </linearGradient>
+  <clipPath id="horizon"><rect data-limit x="0" y="0" width={x} height="370"/></clipPath>
+</defs>
+<g stroke="#8288ab" stroke-dasharray="3 5">
+  {[50, 100, 150].map(n => <path d={`M20 ${orderY(n)}H552`}/>)}
+  <path d="M356 52V369"/>
+</g>
+<path d={`M${observed.join(" ")}V369H20Z`} fill="url(#past)"/>
+<g stroke="#fff" fill="none" stroke-width="1.35">
+  {Array.from({ length: 14 }, (_, k) => <path d={"M" + orders.map((n,i) =>
+    [dayX(i), orderY(n * (k + 1) / 15)].join(",")).join(" ")}/>)}
+</g>
+<path d={`M${observed.join(" ")}`} stroke="#111444" fill="none" stroke-width="2.2"/>
+<path d={band(1)} fill="#ffdbc8" stroke="#d64a12" stroke-dasharray="5 6" stroke-width="1.5"/>
+<g clip-path="url(#horizon)">
+  <path d={band(1)} fill="#ff6a36" />
+  <path d={band(1)} fill="url(#hatch-forecast)"/>
+</g>
+<path d={`M${origin} ${middle.join(" ")}`} fill="none" stroke="#8e270e" stroke-width="2.5"/>
+{[origin, ...middle].map(d => <circle transform={`translate(${d})`} r="3" fill="#8e270e" />)}
+<g data-probe transform={`translate(${x} 0)`}>
+  <path data-stem d={`M0 ${y}V369`} stroke="#191933" stroke-width="2.3" />
+  <circle data-dot cy={y} r="7" fill="#151429" stroke="#fff" stroke-width="2.5"/>
+</g>
+<g class="plot-ticks" fill="var(--secondary)">
+  <text x="20" y="407">{lang === "en" ? "Past" : "История"}</text>
+  <text x="304" y="407" text-anchor="end">{lang === "en" ? "Days ahead" : "Дней вперёд"}</text>
+  {[50, 100, 150].map(n => <text x="561" y={orderY(n) + 6}>{n}</text>)}
+</g>

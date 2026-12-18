@@ -56,14 +56,15 @@ try {
     // Local tarballs are installable but keep the workspace's private flag.
     const packed = {
       ...metadata,
-      files: ["src", "LICENSE", "README.md", "README.ru.md"],
+      files: ["src", "LICENSE", "README.md", "README.ru.md", "docs/example.svg"],
       types: types(input.types),
       exports: Object.fromEntries(Object.entries(entries).map(([key, file]) =>
         [key, { types: types(file), import: js(file), default: js(file) }])),
     }
     await writeFile(join(dir, "package.json"), JSON.stringify(packed, null, 2) + "\n")
     await copyFile("LICENSE", join(dir, "LICENSE"))
-    for (const file of ["README.md", "README.ru.md"]) {
+    await mkdir(join(dir, "docs"), { recursive: true })
+    for (const file of ["README.md", "README.ru.md", "docs/example.svg"]) {
       await copyFile(join("packages", pkg, file), join(dir, file))
     }
   }

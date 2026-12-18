@@ -3,6 +3,9 @@
 import { deepStrictEqual, ok } from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
+import { readmeFigures } from "./readme-art.ts"
+import { gallery, result } from "../packages/www/src/demos/home/gallery.ts"
+import { packages as homePackages, setup } from "../packages/www/src/docs/home.ts"
 import { apiEntries } from "../packages/www/src/docs/api-symbols.ts"
 import { diagnosticWords, symbolWords, topicWords } from "../packages/www/src/docs/discovery.ts"
 import { diagnostics } from "../packages/www/src/docs/diagnostics.ts"
@@ -27,7 +30,7 @@ const check = (condition: unknown, message: string) => {
 }
 const collected: [string, string][] = []
 function add(source: string, href: string) {
-  if (href && !/^(?:mailto:|data:)/.test(href)) collected.push([source, href.replaceAll("&amp;", "&")])
+  if (href && !/^(?:mailto:|data:)/.test(href)) collected.push([source, href.replace(/&(?:amp|#x0*26|#0*38);/gi, "&")])
 }
 const markdownLinks = (source: string, md: string) => {
   const text = md.replace(/^```[^]*?^```[ \t]*$/gm, "")
@@ -62,6 +65,41 @@ for (const file of files) {
   const text = built(local(md))
   check(text.startsWith("# ") && text.trim().length > 100, md + " empty or missing title")
   markdownLinks(md, text)
+}
+// Compare the text a reader can copy in either edition to the exact programs
+// exercised by check:examples. Shiki wraps the code in text-only spans and wbr.
+const codeText = (html: string) => html.match(/<pre\b[^>]*><code>([^]*?)<\/code>/)?.[1]
+  ?.replace(/<[^>]+>/g, "").replaceAll("&lt;", "<").replaceAll("&gt;", ">")
+  .replaceAll("&#x3C;", "<").replaceAll("&#x3E;", ">").replaceAll("&amp;", "&")
+for (const lang of languages) {
+  const home = built(toFile(url(lang)))
+  const md = built(local(markdownUrl(lang, "")))
+  check(built("llms.txt").includes(project.origin + markdownUrl(lang, "")), lang + " missing homepage from llms.txt")
+  check(md.includes(setup) && codeText(home.split('id="run"')[1] ?? "") === setup, lang + " setup commands")
+  for (const scene of gallery) {
+    const code = scene.code(scene.initial)
+    const expected = JSON.stringify(result(scene.start))
+    const part = home.split('id="code-' + scene.key + '"')[1]?.split("</article>")[0] ?? ""
+    const name = lang + "/" + scene.key
+    check(codeText(part) === code, name + " HTML program")
+    check(part.includes('<output for="parameter-' + scene.key + '">' + expected + "</output>"), name + " displayed result")
+    check(part.includes(url(lang, byName.get(scene.api)!.path)), name + " API link")
+    check(md.includes("```ts\n" + code + "\n```\n\n```json\n" + expected + "\n```"), name + " Markdown program and result")
+  }
+  for (const { pkg, example } of homePackages) {
+    check(home.includes(url(lang, "docs/reference") + "#" + pkg), lang + " package link " + pkg)
+    check(md.includes(markdownUrl(lang, "docs/examples/" + example)), lang + " package example " + pkg)
+  }
+}
+for (const [file, width, height] of [["foldy.png", 1200, 630], ["foldy-gallery.png", 1600, 330], ["foldy-compact.png", 800, 640]] as const) {
+  const bytes = readFileSync(resolve(dist, file))
+  check(bytes.readUInt32BE(16) === width && bytes.readUInt32BE(20) === height, "Unexpected artwork size " + file)
+  check(bytes.equals(readFileSync(resolve("packages/www/public", file))), "Stale artwork " + file)
+}
+const figures = readmeFigures()
+deepStrictEqual(Object.keys(figures).sort(), [...libraries].sort())
+for (const [pkg, svg] of Object.entries(figures)) {
+  check(read("packages/" + pkg + "/docs/example.svg") === svg, pkg + " has stale README artwork. Run bun scripts/readme-art.ts")
 }
 // Optional migration guard. Compare built HTML instead of guessing linkable
 // headings from the Markdown or the navigation tree.

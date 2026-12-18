@@ -1,51 +1,72 @@
 # `@foldy/frame`
 
-[Guide](https://avytheone.github.io/foldy/docs/start/) · [Thinking in frames](https://avytheone.github.io/foldy/docs/thinking-in-frames/) · [API](https://avytheone.github.io/foldy/docs/reference/#frame) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+Build a typed table query in TypeScript. Reuse it with rows, an Effect or a stream. Choose the executor when you need the result. A `Frame<Row, E, R>` carries the columns you can read, possible source errors and required services.
 
-Build a typed table query and decide when to run it. A `Frame<Row, E, R>` keeps the result row, possible source errors and required services in its type.
+[First query](https://avytheone.github.io/foldy/docs/start/) · [Thinking in frames](https://avytheone.github.io/foldy/docs/thinking-in-frames/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#frame) · [На русском](README.ru.md)
 
-## Start with a question
+## Keep the unpriced line
 
-Which title should the shop restock first?
+A supplier quotes a price for just one of the two titles in your order. A left join keeps both. The `many-to-one` constraint allows repeated titles in the order and rejects duplicate titles in the price list, even at the same price.
+
+![Orbit costs 2 × 1,400 cents. Relay has no quote, so its total is null.](docs/example.svg)
 
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 
-const shelf = Frame.fromRows([
+const order = Frame.fromRows([
   { title: "Orbit", copies: 2 },
   { title: "Relay", copies: 1 },
 ])
+const prices = Frame.fromRows([{ title: "Orbit", cents: 1400 }])
 
-const first = shelf.pipe(
-  Frame.orderBy($ => [$.copies.asc(), $.title.asc()]),
-  Frame.preview({ rows: 1 }),
+const bill = order.pipe(
+  Frame.join(prices, {
+    on: ["title"], how: "left", cardinality: "many-to-one",
+  }),
+  Frame.select($ => ({
+    title: $.title, copies: $.copies, cents: $.cents,
+    total: $.copies.mul($.cents),
+  })),
+  Frame.orderBy($ => [$.title.asc()]),
 )
-console.log(await Effect.runPromise(first.pipe(Effect.provide(Frame.local))))
+
+type Line = Frame.Row<typeof bill>
+const read = Frame.collect(bill).pipe(Effect.provide(Frame.local))
+const lines: readonly Line[] = await Effect.runPromise(read)
+console.log(JSON.stringify(lines))
 ```
 
-Relay comes first. The same query can start with `Frame.fromEffect` or `Frame.fromStream`. Pass a row schema to decode untrusted input.
+```json
+[
+  {"title":"Orbit","copies":2,"cents":1400,"total":2800},
+  {"title":"Relay","copies":1,"cents":null,"total":null}
+]
+```
 
-Use [field optics](https://avytheone.github.io/foldy/docs/optics/) to share a column between queries and records. Import `{ Selection }` from `@foldy/frame/selection` to define rules separately. Apply `Selection.withOptics` to an Effect struct, then pick a field with `Offer.optic($ => $.price)`. [Read prices and update matching offers](https://avytheone.github.io/foldy/docs/examples/frame/optics/).
+**An unknown price stays unknown.** TypeScript infers `total: number | null`. To see the uniqueness check, add a second Orbit quote to `prices`. [`Frame.join`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.join/) then fails at execution with `DataViolation` and the rule `duplicate-join-key`. [Try all three price lists](https://avytheone.github.io/foldy/docs/examples/frame/join/).
 
 ## Choose a result
 
-- `Frame.collect` returns every row. `maxRows` fails if the answer exceeds the limit. [Preview or collect](https://avytheone.github.io/foldy/docs/results/).
-- `Frame.stream` emits rows. Use `Frame.run` to send them to an Effect sink. [Write CSV or JSONL](https://avytheone.github.io/foldy/docs/destinations/).
-- `Frame.write` asks the executor for a native export. [Write Parquet](https://avytheone.github.io/foldy/docs/polars/).
-- `Frame.withMaterialized` shares the same read between queries. [Compare two runs](https://avytheone.github.io/foldy/docs/execution/).
-- [Effect Atom and Reactivity](https://avytheone.github.io/foldy/docs/reactivity/) refresh a query when inputs change or a write succeeds.
+| Need | Operation |
+| --- | --- |
+| Up to the first ten rows | [`Frame.preview({ rows: 10 })`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.preview/) |
+| All rows, with a hard limit | [`Frame.collect({ maxRows: 10 })`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.collect/) fails on the eleventh row. |
+| Rows as they become available | [`Frame.stream`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.stream/). A sort can still buffer the input. |
+| Two reports from one read | [`Frame.withMaterialized`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.withMaterialized/) shares a snapshot within a callback. |
 
-[live-stock.ts](https://avytheone.github.io/foldy/docs/examples/frame/live-stock/) · [Layers](https://avytheone.github.io/foldy/docs/layers/) · [`@foldy/frame/adapter`](https://avytheone.github.io/foldy/docs/adapters/)
+[Group and summarize](https://avytheone.github.io/foldy/docs/group-report/) · [Windows](https://avytheone.github.io/foldy/docs/window/) · [Field optics](https://avytheone.github.io/foldy/docs/optics/) · [Reactive reports](https://avytheone.github.io/foldy/docs/reactivity/) · [Custom executors](https://avytheone.github.io/foldy/docs/adapters/)
 
 ## Run from source
 
 All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-[Set up the workspace](https://avytheone.github.io/foldy/docs/start/) and run this command from its root.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+
+The repository also includes the full price-list comparison.
 
 ```sh
-bun packages/frame/examples/shelf.ts
+bun packages/frame/examples/join.ts
 ```
 
-[Foldy on GitHub](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

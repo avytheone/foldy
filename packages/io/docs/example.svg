@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="248" viewBox="0 0 720 186" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-weight="600" letter-spacing="-1">
+<rect width="720" height="186" fill="#faf9f5"/>
+<text x="32" y="38" text-anchor="start" fill="#545266" font-size="22">#1</text>
+<text x="95" y="38" text-anchor="start" fill="#545266" font-size="22">title,units</text>
+<text x="475" y="38" text-anchor="start" fill="#545266" font-size="22">Source.csv</text>
+<path d="M32 54H688" fill="none" stroke="#d9d9e3" stroke-width="2"/>
+<text x="32" y="95" text-anchor="start" fill="#545266" font-size="22">#2</text>
+<text x="95" y="95" text-anchor="start" fill="#17171e" font-size="25">"Orbit, Live",</text>
+<text x="297" y="95" text-anchor="start" fill="#203ddd" font-size="25">02</text>
+<path d="M294 101h28" fill="none" stroke="#203ddd" stroke-width="2"/>
+<path d="M382 87h58m-9-9 9 9-9 9" fill="none" stroke="#203ddd" stroke-width="2"/>
+<text x="475" y="95" text-anchor="start" fill="#203ddd" font-size="26">units: 2</text>
+<text x="32" y="152" text-anchor="start" fill="#545266" font-size="22">#2</text>
+<text x="95" y="152" text-anchor="start" fill="#17171e" font-size="25">"Orbit, Live",</text>
+<text x="297" y="152" text-anchor="start" fill="#bd3217" font-size="25">?</text>
+<path d="M294 158h14" fill="none" stroke="#bd3217" stroke-width="2"/>
+<path d="M382 144h58m-9-9 9 9-9 9" fill="none" stroke="#bd3217" stroke-width="2"/>
+<text x="475" y="152" text-anchor="start" fill="#bd3217" font-size="26">RecordError</text>
+</svg>

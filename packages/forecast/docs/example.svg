@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 720 225" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-weight="600" letter-spacing="-1">
+<rect width="720" height="225" fill="#faf9f5"/>
+<text x="32" y="38" text-anchor="start" fill="#545266" font-size="22">model.predict</text>
+<text x="529" y="38" text-anchor="start" fill="#545266" font-size="22">model.total</text>
+<text x="57" y="144" text-anchor="middle" fill="#17171e" font-size="24">4</text>
+<rect x="33" y="154" width="46" height="44" fill="#203ddd"/>
+<path d="M33 165h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M33 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M33 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="119" y="155" text-anchor="middle" fill="#17171e" font-size="24">3</text>
+<rect x="95" y="165" width="46" height="33" fill="#203ddd"/>
+<path d="M95 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M95 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="181" y="155" text-anchor="middle" fill="#17171e" font-size="24">3</text>
+<rect x="157" y="165" width="46" height="33" fill="#203ddd"/>
+<path d="M157 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M157 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="243" y="144" text-anchor="middle" fill="#17171e" font-size="24">4</text>
+<rect x="219" y="154" width="46" height="44" fill="#203ddd"/>
+<path d="M219 165h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M219 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M219 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="305" y="122" text-anchor="middle" fill="#17171e" font-size="24">6</text>
+<rect x="281" y="132" width="46" height="66" fill="#203ddd"/>
+<path d="M281 143h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M281 154h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M281 165h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M281 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M281 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="367" y="78" text-anchor="middle" fill="#bd3217" font-size="24">10</text>
+<rect x="343" y="88" width="46" height="110" fill="#ff6124"/>
+<path d="M343 99h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 110h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 121h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 132h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 143h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 154h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 165h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M343 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<text x="429" y="133" text-anchor="middle" fill="#17171e" font-size="24">5</text>
+<rect x="405" y="143" width="46" height="55" fill="#203ddd"/>
+<path d="M405 154h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M405 165h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M405 176h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M405 187h46" fill="none" stroke="#faf9f5" stroke-width="2"/>
+<path d="M26 198H458M473 113h48m-10-10 10 10-10 10" fill="none" stroke="#17171e" stroke-width="2"/>
+<text x="600" y="144" text-anchor="middle" fill="#203ddd" font-size="83">35</text>
+</svg>

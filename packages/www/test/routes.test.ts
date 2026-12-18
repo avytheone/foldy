@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readdir, readFile } from "node:fs/promises"
+import { access, readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
@@ -21,6 +21,10 @@ import { statsLessons } from "../src/docs/statistics.ts"
 import { forecastLessons } from "../src/docs/forecasting.ts"
 import { base, directories, sections, examplePath, guides, languages, libraries, project, url } from "../src/docs/routes.ts"
 
+// Markdown HTML escapes the separator in ?pkg=...&format=repo. Decode it
+// before parsing so the # in a numeric character reference is not a fragment.
+const htmlUrl = (href: string, from?: string | URL) =>
+  new URL(href.replace(/&(?:amp|#x0*26|#0*38);/gi, "&"), from)
 const packages = new URL("../../", import.meta.url)
 const sources = guides.flatMap(guide => languages.map(lang => ({ ...guide, lang, file: guide.source(lang) })))
 
@@ -165,12 +169,12 @@ test("guide and README links resolve in the selected locale and cover every exam
     }
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
-        const link = new URL(href!, project.origin + path)
+        const link = htmlUrl(href!, project.origin + path)
         if (link.origin === project.origin) check(link, path)
       }
     }
     const readme = lang === "en" ? "README.md" : "README.ru.md"
-    for (const dir of ["..", ...libraries]) {
+    for (const dir of ["..", ...libraries, "www"]) {
       const fileURL = new URL(dir + "/" + readme, packages)
       const source = await readFile(fileURL, "utf8")
       const { code } = await renderer.render(source, { fileURL })
@@ -181,7 +185,7 @@ test("guide and README links resolve in the selected locale and cover every exam
           continue
         }
         if (!href!.startsWith(project.origin + base)) continue
-        const link = new URL(href!)
+        const link = htmlUrl(href!)
         if (["llms.txt", "api/index.json", "api/signatures.json"].some(file => link.pathname === base + file)) continue
         check(link, fileURL.href)
         if (examples.has(link.pathname)) referenced.add(link.pathname)
@@ -191,6 +195,44 @@ test("guide and README links resolve in the selected locale and cover every exam
         assert.ok(source.split("\n")[0]?.includes(project.tagline), readme)
         assert.ok(source.replace("[Effect](https://effect.website/)", "Effect").includes(project.description[lang]), readme)
         assert.ok(source.replaceAll("**", "").includes(project.stability[lang]), readme)
+      }
+    }
+  }
+})
+
+test("the README pairs ship the same programs, commands and destinations with valid local links", async () => {
+  const renderer = await createMarkdownProcessor({ syntaxHighlight: false })
+  for (const dir of ["..", ...libraries, "www"]) {
+    const versions = await Promise.all(languages.map(async lang => {
+      const file = new URL(dir + (lang === "en" ? "/README.md" : "/README.ru.md"), packages)
+      const text = await readFile(file, "utf8")
+      const prefix = project.origin + base
+      const images = Array.from(text.matchAll(/!\[([^\]]+)\]\(([^\s)]+)\)/g), m => m[2]!)
+      if (dir !== ".." && dir !== "www") {
+        assert.deepEqual(images, ["docs/example.svg"])
+        assert.ok(text.includes(url(lang, "docs/examples") + "?pkg=" + dir + "&format=repo"), file.href)
+        assert.ok(text.includes("bun install --frozen-lockfile") && text.includes("bun main.ts"), file.href)
+      }
+      for (const image of images) await access(new URL(image, file))
+      const links = Array.from(text.matchAll(/(?:\]\(|href=")(https?:\/\/[^\s)"]+)/g), m => m[1]!)
+        .filter(link => link.startsWith(prefix)).map(link => link.slice(prefix.length).replace(/^ru\//, "")).sort()
+      return { links, fences: text.match(/^```[^]*?^```$/gm), headings: text.match(/^#+ /gm) }
+    }))
+    assert.deepEqual(versions[0], versions[1], dir)
+  }
+  const sources = ["../README", "../CONTRIBUTING", "www/README", "www/AUTHORING", ...libraries.map(pkg => pkg + "/README")]
+  for (const source of sources) {
+    for (const suffix of [".md", ".ru.md"]) {
+      const file = new URL(source + suffix, packages)
+      const { code } = await renderer.render(await readFile(file, "utf8"), { fileURL: file })
+      for (const [, href] of code.matchAll(/<(?:a|img|source)\b[^>]*\b(?:href|src|srcset)="([^"]+)"/g)) {
+        const link = htmlUrl(href!, file)
+        if (link.protocol !== "file:") continue
+        const msg = file.href + " → " + href
+        await assert.doesNotReject(access(link), msg)
+        if (!link.hash) continue
+        const target = await renderer.render(await readFile(link, "utf8"), { fileURL: link })
+        assert.ok(target.code.includes('id="' + decodeURIComponent(link.hash.slice(1)) + '"'), msg)
       }
     }
   }

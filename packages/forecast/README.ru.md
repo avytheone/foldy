@@ -1,61 +1,63 @@
 # `@foldy/forecast`
 
-[Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [Сравнение методов](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#forecast) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
+Постройте прогноз по регулярному временному ряду из типизированного фрейма Foldy. Сравните на истории девять методов, от повтора прошлого сезона до моделей Хольта — Уинтерса и ARIMA. Получите значения по шагам или сумму за весь период.
 
-Постройте прогноз по регулярному временному ряду в Foldy. Обучите модель на типизированном фрейме, получите прогноз по дням и за весь период, затем проверьте прошлые заказы без доступа к будущим продажам.
+[Оценка прогноза](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) · [Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#forecast) · [English](README.md)
 
-| Руководство | API | Пример |
-| --- | --- | --- |
-| [Заказ на неделю](https://avytheone.github.io/foldy/ru/docs/forecast/) | [`Forecast.SeasonalNaive`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.SeasonalNaive) | [relay.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/relay/) |
-| [Оптики во временном ряду](https://avytheone.github.io/foldy/ru/docs/optics/) | [`Forecast.series`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.series) | [week-11.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/week-11/) |
-| [Сглаживание](https://avytheone.github.io/foldy/ru/docs/smoothing/) | [`Forecast.HoltWinters`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.HoltWinters) | [components.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/components/) |
-| [Изменения и ошибки](https://avytheone.github.io/foldy/ru/docs/arima/) | [`Forecast.Arima`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.Arima) | [changes.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/changes/) |
-| [Проверка прогноза](https://avytheone.github.io/foldy/ru/docs/backtesting/) | [`Forecast.backtest`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#Forecast.backtest) | [backtest.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/backtest/) |
-| [План закупки](https://avytheone.github.io/foldy/ru/docs/backtesting/) | [`model.total`](https://avytheone.github.io/foldy/ru/docs/forecast-api/#model.total) | [next-week.ts](https://avytheone.github.io/foldy/ru/docs/examples/forecast/next-week/) |
+## Семь дней и один заказ
 
-## Повторите прошлую неделю
+Для начала повторим продажи прошлой недели. В примере обе недели начинаются с понедельника. [`Forecast.SeasonalNaive`](https://avytheone.github.io/foldy/ru/docs/reference/forecast/Forecast.SeasonalNaive/) берёт последнее известное значение для каждого дня недели.
+
+![По одному прогнозу на каждый из семи дней. В субботу максимум в 10 пластинок, сумма за неделю — 35.](docs/example.svg)
 
 ```ts
 import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
-import { Selection } from "@foldy/frame/selection"
 import { Forecast } from "@foldy/forecast"
 
-const Sale = Schema.Struct({ day: Schema.Int, copies: Schema.Int }).pipe(Selection.withOptics)
-const sales = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
-const history = Frame.fromRows(sales.map((copies, i) => ({ day: i + 1, copies })))
+const units = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
+const history = Frame.fromRows(units.map((sold, i) => ({ day: i + 1, sold })))
 
 class LastWeek extends Forecast.SeasonalNaive("shop/LastWeek", {
   version: 1, period: 7,
-  requires: Sale.fields,
-  time: Sale.optic("day"), value: Sale.optic($ => $.copies),
+  requires: { day: Schema.Int, sold: Schema.Int },
+  time: $ => $.day, value: $ => $.sold,
 }) {}
 
-const program = Effect.gen(function*() {
-  const model = yield* history.pipe(LastWeek.fit)
-  const days = yield* model.predict({ horizon: 7 })
-  const total = yield* model.total({ horizon: 7 })
-  return { days: yield* Frame.collect(days), total }
+const plan = Effect.gen(function*() {
+  const model = yield* LastWeek.fit(history)
+  const days = yield* Frame.collect(yield* model.predict({ horizon: 7 }))
+  const week = yield* model.total({ horizon: 7 })
+  return { daily: days.map(d => d.prediction), total: week.prediction }
 })
-console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+
+console.log(JSON.stringify(await Effect.runPromise(plan.pipe(Effect.provide(Frame.local)))))
 ```
 
-Прогноз на семь дней — **4, 3, 3, 4, 6, 10, 5**. Итого 35 копий. Интервал суммы учитывает связь ошибок разных дней. Только двух недель истории мало, чтобы оценить надёжность границ.
+```json
+{"daily":[4,3,3,4,6,10,5],"total":35}
+```
 
-Все девять методов и `Forecast.series` принимают числовые поля и функции чтения вроде `$ => $.copies` или `copies.read`. Их можно сочетать в одном объявлении. Через `Forecast.series` удобно передать одну пару полей нескольким моделям.
+**Прогноз на субботу — 10 пластинок, на всю неделю — 35.** Для расписания по дням подойдёт `model.predict`, для еженедельной закупки — `model.total`. Если нужен прогнозный интервал для суммы, возьмите границы из `total`. Складывая границы дневных интервалов, вы оцените другую величину.
 
-## Запустите локально
+## Прежде чем полагаться на прогноз
+
+- Здесь `i + 1` подходит, потому что есть данные за каждый день. В рабочих данных сохраните исходные номера дней. При обучении Foldy обнаружит пропуски и повторы, но сквозная перенумерация скроет пропущенный день. Нулевые продажи и отсутствие наблюдения имеют разный смысл.
+- На двух неделях видна арифметика метода. Для [проверки на истории](https://avytheone.github.io/foldy/ru/docs/backtesting/) возьмите ряд подлиннее и вызовите [`Forecast.backtest`](https://avytheone.github.io/foldy/ru/docs/reference/forecast/Forecast.backtest/). Если заказываете раз в неделю по воскресеньям, задайте `horizon: 7`, `stride: 7` и выберите воскресенье для первой отсечки.
+- При обучении и проверке выбранная история хранится в памяти. Параметр `maxRows` ограничивает число входных строк, а `maxPredictions` — число прогнозов при проверке.
+
+[Общие поля для моделей](https://avytheone.github.io/foldy/ru/docs/examples/forecast/week-11/) · [Уровень, тренд и сезонность](https://avytheone.github.io/foldy/ru/docs/smoothing/) · [Сохранение плана закупки](https://avytheone.github.io/foldy/ru/docs/examples/forecast/next-week/)
+
+## Запуск из исходников
 
 У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
 
-Запускайте примеры из корня репозитория. Для библиотеки нужны `@foldy/frame`, `@foldy/stats` и Effect.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+
+Программа ниже сравнит девять методов на более длинном ряду.
 
 ```sh
-bun install --frozen-lockfile
-bun packages/forecast/examples/relay.ts
-bun packages/forecast/examples/week-11.ts
 bun packages/forecast/examples/backtest.ts
-bun packages/forecast/examples/next-week.ts
 ```
 
-Выбирайте один ряд с уникальными числовыми ключами и постоянным шагом. Пропуски и разрывы дают ошибку. Обучение и проверка собирают историю в памяти. Используйте `maxRows` для ограничения входа и `maxPredictions` для ограничения числа точек проверки.
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

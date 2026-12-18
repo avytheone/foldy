@@ -1,61 +1,63 @@
 # `@foldy/forecast`
 
-[Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [Compare methods](https://avytheone.github.io/foldy/docs/evaluate-forecast/) · [API](https://avytheone.github.io/foldy/docs/reference/#forecast) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
+Forecast a regularly spaced time series from a typed Foldy frame. Compare nine methods on historical data, from a seasonal baseline to Holt–Winters and ARIMA. Ask for each future step or the sum over a horizon.
 
-Forecast one regular time series from a typed Foldy frame. Predict each day and the weekly sum, then replay earlier orders using only the sales available at each cutoff.
+[Evaluate a forecast](https://avytheone.github.io/foldy/docs/evaluate-forecast/) · [Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#forecast) · [На русском](README.ru.md)
 
-| Guide | API | Example |
-| --- | --- | --- |
-| [Order for a week](https://avytheone.github.io/foldy/docs/forecast/) | [`Forecast.SeasonalNaive`](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.SeasonalNaive) | [relay.ts](https://avytheone.github.io/foldy/docs/examples/forecast/relay/) |
-| [Fields in a time series](https://avytheone.github.io/foldy/docs/optics/) | [`Forecast.series`](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.series) | [week-11.ts](https://avytheone.github.io/foldy/docs/examples/forecast/week-11/) |
-| [Smoothing](https://avytheone.github.io/foldy/docs/smoothing/) | [`Forecast.HoltWinters`](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.HoltWinters) | [components.ts](https://avytheone.github.io/foldy/docs/examples/forecast/components/) |
-| [Changes and errors](https://avytheone.github.io/foldy/docs/arima/) | [`Forecast.Arima`](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.Arima) | [changes.ts](https://avytheone.github.io/foldy/docs/examples/forecast/changes/) |
-| [Backtesting](https://avytheone.github.io/foldy/docs/backtesting/) | [`Forecast.backtest`](https://avytheone.github.io/foldy/docs/forecast-api/#Forecast.backtest) | [backtest.ts](https://avytheone.github.io/foldy/docs/examples/forecast/backtest/) |
-| [Purchase plan](https://avytheone.github.io/foldy/docs/backtesting/) | [`model.total`](https://avytheone.github.io/foldy/docs/forecast-api/#model.total) | [next-week.ts](https://avytheone.github.io/foldy/docs/examples/forecast/next-week/) |
+## Seven days, one purchase order
 
-## Repeat the previous week
+For a baseline, repeat the previous week. The two weeks below both start on Monday. [`Forecast.SeasonalNaive`](https://avytheone.github.io/foldy/docs/reference/forecast/Forecast.SeasonalNaive/) uses the latest observation for each weekday.
+
+![Seven daily forecasts. Saturday peaks at 10 copies. The weekly total is 35.](docs/example.svg)
 
 ```ts
 import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
-import { Selection } from "@foldy/frame/selection"
 import { Forecast } from "@foldy/forecast"
 
-const Sale = Schema.Struct({ day: Schema.Int, copies: Schema.Int }).pipe(Selection.withOptics)
-const sales = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
-const history = Frame.fromRows(sales.map((copies, i) => ({ day: i + 1, copies })))
+const units = [2, 4, 3, 4, 7, 8, 5, 4, 3, 3, 4, 6, 10, 5]
+const history = Frame.fromRows(units.map((sold, i) => ({ day: i + 1, sold })))
 
 class LastWeek extends Forecast.SeasonalNaive("shop/LastWeek", {
   version: 1, period: 7,
-  requires: Sale.fields,
-  time: Sale.optic("day"), value: Sale.optic($ => $.copies),
+  requires: { day: Schema.Int, sold: Schema.Int },
+  time: $ => $.day, value: $ => $.sold,
 }) {}
 
-const program = Effect.gen(function*() {
-  const model = yield* history.pipe(LastWeek.fit)
-  const days = yield* model.predict({ horizon: 7 })
-  const total = yield* model.total({ horizon: 7 })
-  return { days: yield* Frame.collect(days), total }
+const plan = Effect.gen(function*() {
+  const model = yield* LastWeek.fit(history)
+  const days = yield* Frame.collect(yield* model.predict({ horizon: 7 }))
+  const week = yield* model.total({ horizon: 7 })
+  return { daily: days.map(d => d.prediction), total: week.prediction }
 })
-console.log(await Effect.runPromise(program.pipe(Effect.provide(Frame.local))))
+
+console.log(JSON.stringify(await Effect.runPromise(plan.pipe(Effect.provide(Frame.local)))))
 ```
 
-The next seven forecasts are **4, 3, 3, 4, 6, 10, 5**, totaling 35 copies. The interval for a sum accounts for shared errors across days. Two weeks of history are too little to assess calibration.
+```json
+{"daily":[4,3,3,4,6,10,5],"total":35}
+```
 
-All nine methods and `Forecast.series` accept numeric fields, selectors such as `$ => $.copies` and readers such as `copies.read`. You can mix them in one declaration. Use `Forecast.series` to share a pair of inputs across models.
+**The forecast is 10 copies for Saturday and 35 for the week.** Use `model.predict` for daily staffing and `model.total` for a weekly order. To quantify uncertainty in the sum, read the bounds returned by `total`. Adding daily interval endpoints gives a different quantity.
 
-## Run locally
+## Before trusting a forecast
+
+- Here `i + 1` works because every day is present. Keep the original numeric day keys in real data. The fit rejects gaps and duplicates, but renumbering rows can hide a missing day. Zero sales and an unobserved day have different meanings.
+- Two weeks illustrate the arithmetic. [Replay past orders](https://avytheone.github.io/foldy/docs/backtesting/) on a longer series with [`Forecast.backtest`](https://avytheone.github.io/foldy/docs/reference/forecast/Forecast.backtest/). For a weekly order every Sunday, set `horizon: 7`, `stride: 7` and choose the first Sunday cutoff.
+- Training and evaluation hold the selected history in memory. Use `maxRows` to cap history and `maxPredictions` to cap evaluation output.
+
+[Share fields across models](https://avytheone.github.io/foldy/docs/examples/forecast/week-11/) · [Fit level, trend and seasonality](https://avytheone.github.io/foldy/docs/smoothing/) · [Save a purchase plan](https://avytheone.github.io/foldy/docs/examples/forecast/next-week/)
+
+## Run from source
 
 All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-Run the examples from the repository root. The library uses `@foldy/frame`, `@foldy/stats` and Effect.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+
+To compare all nine methods on a longer series, run the backtest below.
 
 ```sh
-bun install --frozen-lockfile
-bun packages/forecast/examples/relay.ts
-bun packages/forecast/examples/week-11.ts
 bun packages/forecast/examples/backtest.ts
-bun packages/forecast/examples/next-week.ts
 ```
 
-Use unique numeric keys at a fixed step. Missing observations and gaps fail the fit. Training and evaluation hold the history in memory. Use `maxRows` to bound the input and `maxPredictions` to bound the evaluation output.
+[Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

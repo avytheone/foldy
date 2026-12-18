@@ -2,8 +2,8 @@ export const project = {
   name: "Foldy",
   tagline: "Foldy — effective data science",
   description: {
-    en: "An open ecosystem for data engineering, scientific computing, and decision making. Built on Effect, designed for humans and AI agents.",
-    ru: "Открытая экосистема для инженерии данных, научных вычислений и принятия решений. На базе Effect, для людей и ИИ-агентов.",
+    en: "Foldy is a set of TypeScript libraries built on Effect. Write typed queries over CSV and Parquet, test hypotheses and forecast demand.",
+    ru: "Foldy — библиотеки для анализа данных на TypeScript и Effect. Пишите типизированные запросы к CSV и Parquet, проверяйте гипотезы и прогнозируйте спрос.",
   },
   stability: {
     en: "All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.",

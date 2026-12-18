@@ -35,9 +35,11 @@ bun run docs:check
 bun run docs:verify
 ```
 
-`check:examples` compares the two languages and type-checks the TypeScript snippets. It runs them, the reference programs in both supported call forms and all five libraries’ examples. Structured results must match the expected JSON. For terminal tables it checks the values discussed in the text. The Polars tests and examples require the native binary for your platform.
+`check:examples` compares the two languages and type-checks the TypeScript snippets. It runs the README and guide snippets, every slider setting on the homepage, the API examples in each supported call form and the programs from all five libraries. Structured results must match the expected JSON. For terminal tables it checks the values discussed in the text. The Polars tests and examples require the native binary for your platform.
 
-`docs:verify` builds the site and checks its HTML, Markdown, links, search results and API contracts. Include the [reference entry and example](packages/www/README.md#reference-and-search) with any new symbol. Run `bun run docs:coverage` to see which examples, tests and lessons use it.
+`docs:verify` builds the site and checks its HTML, Markdown, links, search results and API contracts. Include the [reference entry and example](packages/www/AUTHORING.md#reference-and-search) with any new symbol. Run `bun run docs:coverage` to see which examples, tests and lessons use it.
+
+If a diagram changes, [refresh the README illustrations](packages/www/AUTHORING.md#check-the-build). Use `bun scripts/readme-art.ts` for package diagrams and `bun run docs:artwork` against a running preview for the homepage plots and social preview.
 
 ## Verify a statistical result
 

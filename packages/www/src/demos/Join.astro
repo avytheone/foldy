@@ -1,7 +1,7 @@
 ---
 import { filters, joins } from "./data.ts"
 import type { Language } from "../docs/routes.ts"
-import Cover from "../components/Cover.astro"
+import JoinLines from "./JoinLines.astro"
 interface Props { lang: Language }
 const { lang } = Astro.props
 const en = lang === "en"
@@ -14,22 +14,7 @@ const items = filters[2]!
     {options.map((text, i) => <button data-choice={i} aria-pressed={i === 0 ? "true" : "false"}>{text}</button>)}
   </div>
   {joins.map(({ quotes, ...results }, i) => <div data-view={i} hidden={i !== 0}>
-    <svg viewBox="0 0 470 203" aria-hidden="true">
-      <g class="axis"><text x="4" y="17">{en ? "Order" : "Заказ"}</text><text x="295" y="17">{en ? "Price list" : "Прайс"}</text></g>
-      {items.map((item, j) => <g transform={`translate(4 ${38 + j * 54})`}>
-        <svg width="42" height="42"><Cover title={item.title} small /></svg>
-        <text x="55" y="28">{item.title}</text>
-        {!quotes.some(q => q.title === item.title) && <path d="M142 21h115" stroke="#e94a29" stroke-dasharray="4 5" stroke-width="2"/>}
-      </g>)}
-      {quotes.map((q, j) => {
-        const origin = items.findIndex(row => row.title === q.title)
-        const color = j === 2 ? "#e94a29" : "#2549df"
-        return <>
-          <path d={`M146 ${59 + origin*54}C220 ${59 + origin*54} 205 ${59 + j*54} 280 ${59 + j*54}`} fill="none" stroke={color} stroke-width="2.5" />
-          <text x="295" y={66+j*54}>{q.title}</text><text class="number" x="462" text-anchor="end" y={66+j*54}>{q.cents}¢</text>
-        </>
-      })}
-    </svg>
+    <JoinLines {items} {quotes} {lang}/>
     <div class="paired">
       {modes.map(mode => {
         const result = results[mode]

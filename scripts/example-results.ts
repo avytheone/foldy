@@ -115,12 +115,6 @@ const results: Record<string, string[]> = {
   "arima/1": ["7 1 5 0.95", "8 2 5 0.95"],
   "backtesting/1": ["daily: 0.929, weekly: 1.5, mase: null"],
   "stats-api/1": ["null"],
-  "README/1": ["Relay 3600 1 Orbit 1400"],
-  "frame/README/1": ["title: Relay, copies: 1"],
-  "io/README/1": ["title: Relay, units: 2"],
-  "stats/README/1": ["30 8"],
-  "stats/README/2": ["12 1 2", "lower: 0.592, upper: 3.408"],
-  "forecast/README/1": ["startTime: 15, endTime: 21, horizon: 7, prediction: 35"],
 }
 
 const checked = new Set<string>()

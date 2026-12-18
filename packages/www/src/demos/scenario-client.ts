@@ -1,5 +1,6 @@
 import { AtomRegistry } from "effect/reactivity"
 import { x, y } from "./coordinates.ts"
+import { remember } from "./home/state.ts"
 import { scenario } from "../../../stats/examples/what-if.ts"
 
 export function mount(view: HTMLElement) {
@@ -9,6 +10,23 @@ export function mount(view: HTMLElement) {
   const marker = view.querySelector("[data-marker]")!
   const stem = view.querySelector("[data-marker-line]")!
   const format = new Intl.NumberFormat(document.documentElement.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const home = view.closest(".home #reactivity")
+  const controls = Array.from(view.querySelectorAll("input"))
+  function restore() {
+    const params = new URLSearchParams(location.search)
+    const next = { ...registry.get(shift) }
+    for (const slider of controls) {
+      const value = Number(params.get(slider.name))
+      const valid = Number.isInteger(value) && value >= +slider.min && value <= +slider.max
+      const key = slider.name === "visitors" ? "visitors" : "price"
+      next[key] = slider.valueAsNumber = valid ? value : Number(slider.defaultValue)
+    }
+    registry.set(shift, next)
+  }
+  if (home) {
+    restore()
+    window.addEventListener("popstate", restore)
+  }
   const stop = registry.subscribe(forecast, result => {
     if (result.waiting || result._tag === "Initial") return
     const failed = result._tag === "Failure"
@@ -28,13 +46,15 @@ export function mount(view: HTMLElement) {
     view.querySelectorAll("[data-price-line]").forEach(line =>
       line.setAttribute("display", Number(line.getAttribute("data-price-line")) === row.price ? "inline" : "none"))
   }, { immediate: true })
-  for (const slider of view.querySelectorAll("input")) {
+  for (const slider of controls) {
     const key = slider.name === "visitors" ? "visitors" : "price"
+    if (home) slider.addEventListener("change", () => remember({ [key]: slider.value }, "reactivity"))
     slider.disabled = false
     slider.valueAsNumber = registry.get(shift)[key]
     slider.addEventListener("input", () => registry.update(shift, row => ({ ...row, [key]: slider.valueAsNumber })))
   }
   return () => {
+    window.removeEventListener("popstate", restore)
     stop()
     registry.dispose()
   }

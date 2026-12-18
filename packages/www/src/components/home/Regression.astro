@@ -1,0 +1,45 @@
+---
+import { readings } from "../../demos/home/readings.ts"
+import { delayY, baseline } from "../../demos/home/plot.ts"
+interface Props { x: number; y: number }
+const { x, y } = Astro.props
+const xFor = (kb: number) => 20 + (kb - 100) * 1.1
+const location = ({ kb, clients, ms }: { kb: number; clients: number; ms: number }) =>
+  Math.round(xFor(kb) + (clients - 1) * 16) + "," + (delayY(ms) - (clients - 1) * 12)
+const rows = readings.surface
+const first = rows[0]!, last = rows.at(-1)!
+const ends = <T,>(row: T[]) => [row[0]!, row.at(-1)!]
+const corners = [...ends(first), ...ends(last).reverse()]
+const cut = ends(rows[4]!).map(location).join(" ")
+---
+<defs>
+  <linearGradient id="regression" x1="0" x2=".32" y1="0" y2="1">
+    <stop stop-color="#1130ce"/><stop offset="1" stop-color="#6686ff"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke="#8489a3" stroke-width="1.1" stroke-dasharray="4 4">
+  {first.filter((_, i) => !(i % 5)).map(p => <path d={`M${xFor(p.kb)} ${baseline}l128-96`}/>)}
+  <path d="M20 369H460l128-96H148Z"/>
+  {corners.map(p => <path d={`M${location(p)}V${baseline - (p.clients - 1)*12}`}/>)}
+</g>
+<path d={`M${corners.map(location).join(" ")}Z`} stroke="#15278d" fill="url(#regression)"/>
+<g fill="none" stroke="white" stroke-width="1.45">
+  {rows.map(row => <path d={`M${ends(row).map(location).join(" ")}`}/>)}
+  {first.map((p, i) => <path d={`M${location(p)}L${location(last[i]!)}`}/>)}
+</g>
+<path d={`M${corners.map(location).join(" ")}Z`} fill="none" stroke="#182055" stroke-width="1.75"/>
+<path d={`M${cut}V321H84Z`} fill="#ff5626" opacity=".44"/>
+<path d={`M${cut}V321H84Z`} fill="url(#hatch-model)" opacity=".7"/>
+<path d={`M${cut}`} stroke="#ff4f1b" stroke-width="5"/>
+{readings.timings.map(p => <g transform={`translate(${location(p)})`}>
+  <circle r="5.6" fill="#14152a" stroke="white" stroke-width="2.4"/>
+</g>)}
+<g data-probe transform={`translate(${x} 0)`}>
+  <path data-stem d={`M64 ${y}V321L0 369`} fill="none" stroke="#121435" stroke-width="2.4"/>
+  <path data-estimate transform={`translate(64 ${y})`} d="M0-10L10 0 0 10-10 0Z" stroke="#18162d" stroke-width="2.6" fill="#ff6123"/>
+</g>
+<g class="plot-ticks" fill="var(--secondary)">
+  <text x="477" y="371">1</text>
+  <text x="539" y="325" fill="var(--red)">5</text>
+  <text x="601" y="279">9</text>
+</g>

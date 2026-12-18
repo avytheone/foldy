@@ -1,0 +1,42 @@
+---
+import type { Language } from "../docs/routes.ts"
+import type { joins } from "./data.ts"
+import Cover from "../components/Cover.astro"
+interface Props {
+  lang: Language
+  quotes: (typeof joins)[number]["quotes"]
+  items: ReadonlyArray<{ title: string }>
+}
+const { lang, quotes, items } = Astro.props
+const en = lang === "en"
+const rowY = (index: number) => 59 + index * 54
+const edge = (from: number, to: number) =>
+  `M146 ${rowY(from)}C220 ${rowY(from)} 205 ${rowY(to)} 280 ${rowY(to)}`
+const missing = items.flatMap((item, i) => quotes.some(q => q.title === item.title) ? [] : [i])
+---
+<svg viewBox="0 0 470 203" aria-hidden="true">
+  <g class="axis"><text x="4" y="17">{en ? "Order" : "Заказ"}</text><text x="295" y="17">{en ? "Price list" : "Прайс"}</text></g>
+  {items.map((item, j) => <g transform={`translate(4 ${38 + j * 54})`}>
+    <svg width="42" height="42"><Cover title={item.title} small /></svg>
+    <text x="55" y="28">{item.title}</text>
+  </g>)}
+  {missing.map((origin, i) => <g>
+    <path d={edge(origin, quotes.length + i)} fill="none" stroke="var(--red)" stroke-dasharray="5 5" stroke-width="2.5"/>
+    <circle cx="280" cy={rowY(quotes.length + i)} r="5" stroke="var(--red)" stroke-width="2" fill="var(--paper)"/>
+    <text x="295" y={rowY(quotes.length + i) + 7} fill="var(--red)">{en ? "no match" : "нет пары"}</text>
+  </g>)}
+  {quotes.map((q, j) => {
+    const origin = items.findIndex(row => row.title === q.title)
+    const color = j === 2 ? "#e94a29" : "#2549df"
+    return <>
+      <path d={edge(origin, j)} fill="none" stroke={color} stroke-width="2.5" />
+      <text x="295" y={rowY(j) + 7}>{q.title}</text><text class="number" x="462" text-anchor="end" y={rowY(j) + 7}>{q.cents}¢</text>
+    </>
+  })}
+</svg>
+<style>
+  @media (forced-colors: active) {
+    svg text, svg .number { fill: CanvasText }
+    svg path, svg circle { stroke: LinkText }
+  }
+</style>

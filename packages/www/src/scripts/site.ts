@@ -77,11 +77,12 @@ if (otherLanguage) {
     const heading = document.getElementById(id)?.closest("h2")
     const index = headings.findIndex(h => h === heading)
     const translated = document.querySelectorAll<HTMLElement>("[data-toc] a")[index]?.dataset.translation
-    target.hash = document.getElementById(id)?.matches('.prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]') ? id : translated ?? ""
+    target.hash = document.getElementById(id)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]') ? id : translated ?? ""
     otherLanguage.href = target.href
   }
   updateLanguage()
   addEventListener("hashchange", updateLanguage)
+  addEventListener("popstate", updateLanguage)
 }
 function decodeURIComponentSafe(value: string) {
   try { return decodeURIComponent(value) } catch { return "" }
