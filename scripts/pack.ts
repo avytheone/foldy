@@ -1,12 +1,13 @@
-import { deepStrictEqual } from "node:assert/strict"
+import assert, { deepStrictEqual } from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import changesets from "../.changeset/config.json"
+import changesets from "../.changeset/config.json" with { type: "json" }
 
 const packages = ["frame", "io", "polars", "quality", "stats", "forecast"]
-const output = resolve("dist/npm")
-await mkdir(output, { recursive: true })
+const release = process.argv[2] === "--release"
+deepStrictEqual(process.argv.slice(2), release ? ["--release"] : [], "Usage: node scripts/pack.ts [--release]")
+await mkdir("dist", { recursive: true })
 const staging = await mkdtemp("dist/pack-")
 const modules = join(staging, "node_modules/@foldy")
 
@@ -33,16 +34,25 @@ try {
   const inputs = await Promise.all(packages.map(manifest))
   const versions = new Map(inputs.map(input => [input.name, input.version]))
   deepStrictEqual(changesets.fixed.map(group => new Set(group)), [new Set(versions.keys())],
-    "Changesets and pack:local must cover the same Foldy libraries")
+    "Changesets and the packer must cover the same Foldy libraries")
   if (new Set(versions.values()).size !== 1) {
     throw new Error("Foldy libraries must share a version. Found " + inputs.map(pkg => pkg.name + "@" + pkg.version).join(", "))
   }
+  const version = inputs[0]!.version
+  if (release) {
+    assert.match(version, /^(?!0\.0\.)\d+\.\d+\.\d+$/, "Run release:version before packing a public release")
+  }
+  const output = resolve(release ? "dist/release/" + version : "dist/npm")
+  const archives = resolve(staging, "archives")
+  await mkdir(archives)
   execFileSync("tsc", ["--project", "tsconfig.build.json", "--outDir", modules], { stdio: "inherit" })
   for (const [i, input] of inputs.entries()) {
     const pkg = packages[i]!
     const dir = join(modules, pkg)
     const entries = typeof input.exports === "string" ? { ".": input.exports } : input.exports
-    const { devDependencies, scripts, ...metadata } = input
+    const { devDependencies, scripts, private: isPrivate, ...metadata } = input
+    assert.equal(isPrivate, true, "Workspace manifests must stay private")
+    assert.equal(input.name, "@foldy/" + pkg)
     for (const dependencies of [metadata.dependencies, metadata.peerDependencies]) {
       if (!dependencies) continue
       for (const [name, range] of Object.entries(dependencies)) {
@@ -53,9 +63,12 @@ try {
         dependencies[name] = version
       }
     }
-    // Local tarballs are installable but keep the workspace's private flag.
+    // Only the compiled release manifest can be published.
     const packed = {
       ...metadata,
+      ...(release
+        ? { publishConfig: { access: "public", registry: "https://registry.npmjs.org/" } }
+        : { private: true }),
       files: ["src", "LICENSE", "README.md", "README.ru.md", "docs/example.svg"],
       types: types(input.types),
       exports: Object.fromEntries(Object.entries(entries).map(([key, file]) =>
@@ -65,7 +78,17 @@ try {
     await copyFile("LICENSE", join(dir, "LICENSE"))
     await mkdir(join(dir, "docs"), { recursive: true })
     for (const file of ["README.md", "README.ru.md", "docs/example.svg"]) {
-      await copyFile(join("packages", pkg, file), join(dir, file))
+      const source = join("packages", pkg, file)
+      if (release && file.endsWith(".md")) {
+        const path = "avytheone/foldy"
+        const base = "/v" + version + "/packages/" + pkg + "/"
+        const text = (await readFile(source, "utf8"))
+          .replace("](docs/example.svg)", "](https://raw.githubusercontent.com/" + path + base + "docs/example.svg)")
+          .replace("](README", "](https://github.com/" + path + "/blob" + base + "README")
+        await writeFile(join(dir, file), text)
+      } else {
+        await copyFile(source, join(dir, file))
+      }
     }
   }
 
@@ -114,10 +137,26 @@ try {
   }))
   execFileSync("tsc", ["--project", declarations], { stdio: "inherit" })
   for (const pkg of packages) {
-    execFileSync("npm", ["pack", "--ignore-scripts", "--loglevel=error", "--pack-destination", output], {
-      cwd: join(modules, pkg), stdio: "inherit",
+    const result = execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", archives], {
+      cwd: join(modules, pkg), encoding: "utf8",
     })
+    const [info] = JSON.parse(result)
+    assert.equal(info.filename, "foldy-" + pkg + "-" + version + ".tgz")
+    const files = new Set<string>(info.files.map((file: { path: string }) => file.path))
+    for (const required of ["package.json", "LICENSE", "README.md", "README.ru.md", "docs/example.svg"]) {
+      assert.ok(files.delete(required), pkg + " is missing " + required)
+    }
+    for (const file of files) assert.match(file, /^src\/.+\.(js|d\.ts)$/)
+    console.log(info.filename, info.integrity)
   }
+  await mkdir(output, { recursive: true })
+  const names = await readdir(archives)
+  if (release) {
+    const extra = (await readdir(output)).filter(name => !names.includes(name))
+    deepStrictEqual(extra, [], "Unexpected files in " + output)
+  }
+  for (const name of names) await copyFile(join(archives, name), join(output, name))
+  console.log("Packed", names.length, release ? "public" : "private", "archives in", output)
 } finally {
   await rm(staging, { recursive: true, force: true })
 }
