@@ -57,9 +57,9 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 - [Группы и квантили](/foldy/ru/docs/aggregation.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Какая доля продаж у участников клуба?](/foldy/ru/docs/examples/frame/groups.md)
 - [Составить план отчёта по Parquet](/foldy/ru/docs/examples/io/parquet.md)
-- [Проверить прогноз на следующих сменах](/foldy/ru/docs/examples/stats/holdout.md)
 
 [`Frame.summarize`](/foldy/ru/docs/reference/frame/Frame.summarize.md) · [`Frame.countWhere`](/foldy/ru/docs/reference/frame/Frame.countWhere.md) · [`Frame.nUnique`](/foldy/ru/docs/reference/frame/Frame.nUnique.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md)
 

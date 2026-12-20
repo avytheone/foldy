@@ -58,4 +58,4 @@ console.log(JSON.stringify(result))
 
 [`Frame.quantile`](/foldy/ru/docs/reference/frame/Frame.quantile.md) · [`SeriesPlan`](/foldy/ru/docs/reference/frame/adapter/SeriesPlan.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L18)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L19)

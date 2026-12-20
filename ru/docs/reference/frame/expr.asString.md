@@ -63,4 +63,4 @@ type NullIf<A> = null extends A ? null : undefined extends A ? null : never;
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`expr.toFloat64`](/foldy/ru/docs/reference/frame/expr.toFloat64.md) · [`expr.fillNull`](/foldy/ru/docs/reference/frame/expr.fillNull.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L137)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L139)

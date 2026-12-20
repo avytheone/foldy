@@ -54,10 +54,10 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 - [Строки и выражения](/foldy/ru/docs/queries.md)
 
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Какая доля продаж у участников клуба?](/foldy/ru/docs/examples/frame/groups.md)
 - [Перенести отчёт на Parquet](/foldy/ru/docs/examples/polars/parquet-report.md)
-- [Сопоставить прослушивания и покупки](/foldy/ru/docs/examples/stats/release-profile.md)
 
 [`Frame.SortKey`](/foldy/ru/docs/reference/frame/Frame.SortKey.md) · [`Frame.orderBy`](/foldy/ru/docs/reference/frame/Frame.orderBy.md) · [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L145)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L147)

@@ -57,9 +57,9 @@ Count after a join if you want pairs. To count the original keys, use `Frame.nUn
 
 - [Groups and quantiles](/foldy/docs/aggregation.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [What share of sales came from members?](/foldy/docs/examples/frame/groups.md)
 - [Plan a Parquet report](/foldy/docs/examples/io/parquet.md)
-- [Check the forecast on later shifts](/foldy/docs/examples/stats/holdout.md)
 
 [`Frame.summarize`](/foldy/docs/reference/frame/Frame.summarize.md) · [`Frame.countWhere`](/foldy/docs/reference/frame/Frame.countWhere.md) · [`Frame.nUnique`](/foldy/docs/reference/frame/Frame.nUnique.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md)
 

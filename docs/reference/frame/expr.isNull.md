@@ -47,6 +47,10 @@ Expected output
 
 - [Expressions](/foldy/docs/expressions.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
+- [Which day received the adjustment?](/foldy/docs/examples/frame/preparation.md)
+
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.isNotNull`](/foldy/docs/reference/frame/expr.isNotNull.md) · [`expr.fillNull`](/foldy/docs/reference/frame/expr.fillNull.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L88)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L90)

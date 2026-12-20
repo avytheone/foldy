@@ -43,4 +43,4 @@ console.log(JSON.stringify([node._tag, expected]))
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.select`](/foldy/ru/docs/reference/frame/Frame.select.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L151)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L153)

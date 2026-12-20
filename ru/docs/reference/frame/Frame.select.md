@@ -171,9 +171,9 @@ type FixedFields<F extends FieldList> = number extends F["length"] ? never : tru
 
 - [Отфильтровать строки и вычислить столбец](/foldy/ru/docs/transform-rows.md)
 
-- [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
-- [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
-- [Какие ценники заменить?](/foldy/ru/docs/examples/frame/optics.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+- [Что пропустили при пересчёте?](/foldy/ru/docs/examples/frame/outer-reconciliation.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.derive`](/foldy/ru/docs/reference/frame/Frame.derive.md) · [`Frame.field`](/foldy/ru/docs/reference/frame/Frame.field.md) · [`Selection.where`](/foldy/ru/docs/reference/frame/selection/Selection.where.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.literal`](/foldy/ru/docs/reference/frame/Frame.literal.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.Transform`](/foldy/ru/docs/reference/frame/Frame.Transform.md) · [`ExprValue`](/foldy/ru/docs/reference/frame/adapter/ExprValue.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Selection`](/foldy/ru/docs/reference/frame/selection/Selection.md) · [`Frame.Field`](/foldy/ru/docs/reference/frame/Frame.Field-type.md)
 

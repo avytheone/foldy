@@ -60,4 +60,4 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`LagWindow`](/foldy/ru/docs/reference/frame/adapter/LagWindow.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L293)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L305)

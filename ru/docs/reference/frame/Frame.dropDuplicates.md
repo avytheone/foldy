@@ -114,4 +114,4 @@ type WithFields<A extends object, E, R, K> = Frame<A, E, R> & ([
 
 [`Frame.distinct`](/foldy/ru/docs/reference/frame/Frame.distinct.md) · [`Frame.orderBy`](/foldy/ru/docs/reference/frame/Frame.orderBy.md) · [`Frame.join`](/foldy/ru/docs/reference/frame/Frame.join.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L351)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L369)

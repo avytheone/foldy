@@ -55,9 +55,9 @@ The method returns a key and does no sorting. Supply it to `Frame.orderBy` or to
 - [Rows and expressions](/foldy/docs/queries.md)
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md)
-- [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
-- [Reconcile a late upload](/foldy/docs/examples/frame/concat.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.SortKey`](/foldy/docs/reference/frame/Frame.SortKey.md) · [`Frame.orderBy`](/foldy/docs/reference/frame/Frame.orderBy.md) · [`Frame.window`](/foldy/docs/reference/frame/Frame.window.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L141)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L143)

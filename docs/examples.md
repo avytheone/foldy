@@ -15,7 +15,9 @@ Find a runnable TypeScript program by package, method or question.
 - [Handle missing values](/foldy/docs/missing-values.md) — Measure the effect of filling gaps
 - [Filter rows and compute a column](/foldy/docs/transform-rows.md) — Build the export in stages
 - [Group requests and calculate a rate](/foldy/docs/group-report.md) — Keep two counts
+- [Data quality before loading a batch](/foldy/docs/quality.md) — Measure the effect of cleaning
 - [Join two tables without multiplying rows](/foldy/docs/join-tables.md) — Declare the lookup constraint
+- [Join two tables without multiplying rows](/foldy/docs/join-tables.md) — Test whether a match exists
 - [Turn two CSV files into a JSONL report](/foldy/docs/csv-report.md) — Run the job
 - [Compare two snapshots](/foldy/docs/compare-snapshots.md) — Separate identity from content
 - [Reuse a typed transformation](/foldy/docs/reuse-transform.md) — Give the transformation its own output
@@ -54,8 +56,8 @@ Find a runnable TypeScript program by package, method or question.
 - [Frame.indexBy](/foldy/docs/reference/frame/Frame.indexBy.md) — Build a label lookup. Pass .loc(labels) to the pipeline to retain every match in label order.
 - [Frame.distinct](/foldy/docs/reference/frame/Frame.distinct.md) — Return one copy of each unique row or project unique combinations of the specified fields.
 - [Frame.dropDuplicates](/foldy/docs/reference/frame/Frame.dropDuplicates.md) — Keep entire rows by a nonempty key list by. The default keeps the first row for each key in the current order.
-- [Frame.window](/foldy/docs/reference/frame/Frame.window.md) — Add a value from the preceding row or the maximum in a partition. The original rows stay in place.
-- [Frame.join](/foldy/docs/reference/frame/Frame.join.md) — Match rows on shared columns. Specify which keys must be unique so an unexpected duplicate cannot multiply your totals. · [`Frame.JoinCardinality`](/foldy/docs/reference/frame/Frame.JoinCardinality.md)
+- [Frame.window](/foldy/docs/reference/frame/Frame.window.md) — Read neighbors, fill missing values, number rows or repeat a maximum. Keep each row in its input position.
+- [Frame.join](/foldy/docs/reference/frame/Frame.join.md) — Build pairs or filter the left rows by the existence of a match. Specify which keys must be unique.
 - [Frame.concat](/foldy/docs/reference/frame/Frame.concat.md) — Append one or more compatible frames in argument order, keeping repeated rows. Pass all frames to one call.
 - [Frame.diff](/foldy/docs/reference/frame/Frame.diff.md) — Compare two versions using a stable key. Emit additions, removals and changes to the chosen fields. Omit unchanged records.
 - [Frame.pivot](/foldy/docs/reference/frame/Frame.pivot.md) — Turn the declared string categories into columns. Keep one row per observed index, filling only absent cells.
@@ -86,6 +88,10 @@ Find a runnable TypeScript program by package, method or question.
 - [expr.asString](/foldy/docs/reference/frame/expr.asString.md) — Convert a scalar to text. A missing value stays null.
 - [expr.asc](/foldy/docs/reference/frame/expr.asc.md) — Create an ascending sort key. Smaller values come first.
 - [expr.desc](/foldy/docs/reference/frame/expr.desc.md) — Create a descending sort key. Larger values come first.
+- [Text.trim](/foldy/docs/reference/frame/Text.trim.md) — Remove ECMAScript whitespace and line terminators from both ends of a string. Internal spaces stay in place. · [`Text`](/foldy/docs/reference/frame/Text.md) · [`Text.upper`](/foldy/docs/reference/frame/Text.upper.md) · [`Text.lower`](/foldy/docs/reference/frame/Text.lower.md)
+- [Num.abs](/foldy/docs/reference/frame/Num.abs.md) — Return a number’s magnitude. A required number stays a number. The operation accepts no bigint. · [`Num`](/foldy/docs/reference/frame/Num.md)
+- [Time.parseDate](/foldy/docs/reference/frame/Time.parseDate.md) — Parse exactly YYYY-MM-DD with a year from 0001 to 9999. A nonexistent day such as 2026-02-30 gives invalid-date in strict mode. · [`Time.CalendarDate`](/foldy/docs/reference/frame/Time.CalendarDate.md) · [`Time.ParseOptions`](/foldy/docs/reference/frame/Time.ParseOptions.md)
+- [Time.parseInstant](/foldy/docs/reference/frame/Time.parseInstant.md) — Parse an ISO timestamp into Unix milliseconds. Invalid text gives invalid-instant in strict mode. · [`Time`](/foldy/docs/reference/frame/Time.md) · [`Time.Instant`](/foldy/docs/reference/frame/Time.Instant.md) · [`Time.localDate`](/foldy/docs/reference/frame/Time.localDate.md) · [`Time.LocalDateOptions`](/foldy/docs/reference/frame/Time.LocalDateOptions.md)
 - [Frame.groupBy](/foldy/docs/reference/frame/Frame.groupBy.md) — Choose what identifies a group. Follow the keys with a summary to get one row per observed combination.
 - [Frame.summarize](/foldy/docs/reference/frame/Frame.summarize.md) — Reduce a table to one row, or compute one row for each group. Each output field is a group expression.
 - [Frame.count](/foldy/docs/reference/frame/Frame.count.md) — Count every row, including those with no known values. A global count of an empty table is zero.
@@ -129,6 +135,7 @@ Find a runnable TypeScript program by package, method or question.
 - [Frame.Error](/foldy/docs/reference/frame/Frame.Error.md) — Extract source failures from a frame type. Frame.Error<typeof plan> can be never even when executing the plan can fail. · [`Frame.Services`](/foldy/docs/reference/frame/Frame.Services.md)
 - [Frame.Expr](/foldy/docs/reference/frame/Frame.Expr.md) — An expression representing a value A in phase P. The phase defaults to "row". Aggregates use "group". · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md)
 - [Frame.Grouped](/foldy/docs/reference/frame/Frame.Grouped.md) — The intermediate type between grouping and summarizing. A is the original row, K the inferred group key object, E and R the source requirements for errors and services.
+- [Frame.JoinCardinality](/foldy/docs/reference/frame/Frame.JoinCardinality.md) — Declare the key multiplicity that a join must enforce. Choose explicitly for each join.
 - [Frame.Transform](/foldy/docs/reference/frame/Frame.Transform.md) — A reusable transformation from row type A to B. Both source parameters stay generic so the same function works with different errors and services.
 - [Frame.VarianceOptions](/foldy/docs/reference/frame/Frame.VarianceOptions.md) — Choose the denominator of variance, standard deviation or covariance.
 - [Selection](/foldy/docs/reference/frame/selection/Selection.md) — Build reusable row and column selections. The same name also describes the pair of row rule and fixed field list in TypeScript. · [`Selection.withOptics`](/foldy/docs/reference/frame/selection/Selection.withOptics.md) · [`Selection.where`](/foldy/docs/reference/frame/selection/Selection.where.md) · [`condition.select`](/foldy/docs/reference/frame/selection/condition.select.md)
@@ -153,6 +160,10 @@ Find a runnable TypeScript program by package, method or question.
 - [NodeFiles.layer](/foldy/docs/reference/io/node/NodeFiles.layer.md) — Provide FileSystem and FileWriter together, using the same file system. Use this layer for conversions that read and write paths in one Effect. · [`NodeFiles`](/foldy/docs/reference/io/node/NodeFiles.md)
 - [NodeFiles.layerFileSystem](/foldy/docs/reference/io/node/NodeFiles.layerFileSystem.md) — Supply Effect’s FileSystem for path-based input. Merge with Frame.local to read CSV and JSON Lines. The layer does not supply FileWriter.
 - [Polars.layerWithoutDependencies](/foldy/docs/reference/polars/Polars.layerWithoutDependencies.md) — Supply your own FileWriter to the Polars layer. The writer is a required dependency when the layer is built, even for a read.
+- [Quality.profile](/foldy/docs/reference/quality/Quality.profile.md) — Run one global summary over explicitly named scalar columns. Collect just the summary row. · [`Quality`](/foldy/docs/reference/quality/Quality.md) · [`Quality.Profile`](/foldy/docs/reference/quality/Quality.Profile-type.md) · [`Quality.ColumnProfile`](/foldy/docs/reference/quality/Quality.ColumnProfile.md)
+- [Quality.assess](/foldy/docs/reference/quality/Quality.assess.md) — Check rules against a profile in memory. Get all violations without executing the query again. · [`Quality.Rules`](/foldy/docs/reference/quality/Quality.Rules.md) · [`Quality.ColumnRules`](/foldy/docs/reference/quality/Quality.ColumnRules.md) · [`Quality.Check`](/foldy/docs/reference/quality/Quality.Check.md) · [`Quality.Report`](/foldy/docs/reference/quality/Quality.Report.md)
+- [Quality.diff](/foldy/docs/reference/quality/Quality.diff.md) — Subtract earlier measures from later ones by name. No query runs and no row identities are inferred. · [`Quality.Difference`](/foldy/docs/reference/quality/Quality.Difference.md) · [`Quality.IncompatibleProfiles`](/foldy/docs/reference/quality/Quality.IncompatibleProfiles.md)
+- [Quality.enforce](/foldy/docs/reference/quality/Quality.enforce.md) — Return an Effect that succeeds with void for a passing report or fails with QualityRejected. No services or reads are needed. · [`QualityRejected`](/foldy/docs/reference/quality/QualityRejected.md)
 - [Stats](/foldy/docs/reference/stats/Stats.md) — Functions for analyzing a frame, testing hypotheses and fitting statistical models. Begin with the measurement and the unit of observation. · [`Stats.Engine`](/foldy/docs/reference/stats/Stats.Engine.md) · [`Column`](/foldy/docs/reference/stats/Column.md) · [`Statistic`](/foldy/docs/reference/stats/Statistic.md)
 - [Stats.describe](/foldy/docs/reference/stats/Stats.describe.md) — Describe one numeric measurement with location, spread and shape statistics. Read n and dropped before comparing two summaries. · [`Description`](/foldy/docs/reference/stats/Description.md) · [`DescribeOptions`](/foldy/docs/reference/stats/DescribeOptions.md)
 - [Stats.empirical](/foldy/docs/reference/stats/Stats.empirical.md) — Keep a sorted sample for repeated probability and observed-quantile queries without choosing a parametric family. · [`EmpiricalDistribution`](/foldy/docs/reference/stats/EmpiricalDistribution.md)
@@ -258,13 +269,15 @@ Find a runnable TypeScript program by package, method or question.
 - [rowExpressionScope](/foldy/docs/reference/frame/adapter/rowExpressionScope.md) — Create a fresh expression context without a source or executor. Each call creates a distinct identity even for identical row types. · [`RowExpressionScope`](/foldy/docs/reference/frame/adapter/RowExpressionScope-type.md) · [`ScopedColumns`](/foldy/docs/reference/frame/adapter/ScopedColumns.md) · [`selectFloat64`](/foldy/docs/reference/frame/adapter/selectFloat64.md)
 - [validateAddress](/foldy/docs/reference/frame/adapter/validateAddress.md) — Check safe integer bounds or positions and validate label arity and scalar types. Missing positions or keys are detected later by the reader. · [`Address`](/foldy/docs/reference/frame/adapter/Address.md)
 - [validateDropDuplicates](/foldy/docs/reference/frame/adapter/validateDropDuplicates.md) — Check distinct, nonempty key names and a normalized keep policy. Pass "first" explicitly when adapting the default.
-- [validateJoin](/foldy/docs/reference/frame/adapter/validateJoin.md) — Validate join mode, cardinality, shared keys and known name collisions. Return the union of declared columns or undefined if one side is unknown.
+- [validateJoin](/foldy/docs/reference/frame/adapter/validateJoin.md) — Validate the join mode, cardinality and shared keys. Semi and anti return the left column set even when right payload names overlap. Inner and left reject known collisions and return the union, or undefined for an unknown side.
 - [validateMembership](/foldy/docs/reference/frame/adapter/validateMembership.md) — Require an array of non-null scalar candidates. Numbers must be finite. An empty array is valid. Sparse entries fail.
 - [validateMoment](/foldy/docs/reference/frame/adapter/validateMoment.md) — Require a nonnegative safe integer ddof for variance, standard deviation and covariance. Correlation has no such parameter. · [`MomentSpec`](/foldy/docs/reference/frame/adapter/MomentSpec.md)
+- [validateTime](/foldy/docs/reference/frame/adapter/validateTime.md) — Check the static settings of a time node. Returns its anchored pattern and policy or its date formatter. Throws InvalidPlan synchronously. The pattern checks syntax only. Validate the calendar as well.
+- [validateWindowNode](/foldy/docs/reference/frame/adapter/validateWindowNode.md) — Check the window leaf against the enclosing operation’s owner and validate the positive row offset of lag and lead. The executor checks the frame mode and the scope of any operand separately.
 - [Float64Moments](/foldy/docs/reference/frame/adapter/Float64Moments.md) — A mutable accumulator for first and second moments of finite binary64 values. Each instance starts empty. Skip missing cells before calling add.
 - [ColumnSchemas](/foldy/docs/reference/frame/adapter/ColumnSchemas.md) — A map from required column names to Effect schemas. Declarations use their decoded types. They still rely on the source to validate input data. · [`RequiredColumns`](/foldy/docs/reference/frame/adapter/RequiredColumns.md)
 - [IndexAtom](/foldy/docs/reference/frame/adapter/IndexAtom.md) — A scalar component of a lookup label. The executor also requires numbers to be finite. Null and undefined are invalid labels.
-- [LagWindow](/foldy/docs/reference/frame/adapter/LagWindow.md) — The second argument of ordered window builders. lag reads one preceding row within the partition. No predecessor yields null. The expression belongs to this window only. · [`WholePartitionWindow`](/foldy/docs/reference/frame/adapter/WholePartitionWindow.md)
+- [LagWindow](/foldy/docs/reference/frame/adapter/LagWindow.md) — The second argument of ordered window builders. It supports offsets, directional fills and row numbering. Each expression belongs to this window only. · [`WholePartitionWindow`](/foldy/docs/reference/frame/adapter/WholePartitionWindow.md)
 - [MaterializedPlan](/foldy/docs/reference/frame/adapter/MaterializedPlan.md) — The scoped snapshot node returned by an executor. open yields a stored table while the scope is alive and fails with Frame.ExpiredMaterialization afterward. · [`StoredTable`](/foldy/docs/reference/frame/adapter/StoredTable.md) · [`Operation`](/foldy/docs/reference/frame/adapter/Operation.md)
 - [NamedFilter](/foldy/docs/reference/frame/adapter/NamedFilter.md) — A class-like contract carrying a display name and predicate for decoded rows. Obtain it from Frame.Filter and pass the class to Frame.where.
 - [Plan](/foldy/docs/reference/frame/adapter/Plan.md) — The internal plan protocol consumed by an executor. Each node has a scope and a tag. Follow its inputs and retain the source error and service types. · [`Output`](/foldy/docs/reference/frame/adapter/Output.md)
@@ -289,9 +302,15 @@ Find a runnable TypeScript program by package, method or question.
 ## The first order
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md) — `frame/examples/shelf.ts`
+- [Can every SKU identify a row?](/foldy/docs/examples/quality/profile.md) — `quality/examples/profile.ts`
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md) — `quality/examples/catalog.ts`
 - [Catch a missing price](/foldy/docs/examples/frame/join.md) — `frame/examples/join.ts`
+- [Which sales have a catalog entry?](/foldy/docs/examples/frame/filter-joins.md) — `frame/examples/filter-joins.ts`
+- [What did the count miss?](/foldy/docs/examples/frame/outer-reconciliation.md) — `frame/examples/outer-reconciliation.ts`
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md) — `quality/examples/prices-at-sale.ts`
 - [How much will the order cost?](/foldy/docs/examples/frame/restock.md) — `frame/examples/restock.ts`
 - [Check the delivery](/foldy/docs/examples/frame/delivery.md) — `frame/examples/delivery.ts`
+- [Which day received the adjustment?](/foldy/docs/examples/frame/preparation.md) — `frame/examples/preparation.ts`
 - [Clean up the catalog](/foldy/docs/examples/frame/catalog.md) — `frame/examples/catalog.ts`
 - [Which price tags need changing?](/foldy/docs/examples/frame/optics.md) — `frame/examples/optics.ts`
 
@@ -301,6 +320,7 @@ Find a runnable TypeScript program by package, method or question.
 - [What share of sales came from members?](/foldy/docs/examples/frame/groups.md) — `frame/examples/groups.ts`
 - [Find a requested title](/foldy/docs/examples/frame/indexing.md) — `frame/examples/indexing.ts`
 - [Did stock fall overnight?](/foldy/docs/examples/frame/window.md) — `frame/examples/window.ts`
+- [What did the buyer know on day 3?](/foldy/docs/examples/frame/ordered-window.md) — `frame/examples/ordered-window.ts`
 - [Separate web and shop sales](/foldy/docs/examples/frame/pivot.md) — `frame/examples/pivot.ts`
 - [Split a royalty seven ways](/foldy/docs/examples/frame/royalties.md) — `frame/examples/royalties.ts`
 

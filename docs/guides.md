@@ -13,6 +13,7 @@ Pick a task. Each guide includes the inputs, the code to run and a way to check 
 
 - [Filter rows and compute a column](/foldy/docs/transform-rows.md) — Identify slow requests and project a stable export format.
 - [Group requests and calculate a rate](/foldy/docs/group-report.md) — Keep a service visible even if it has no measured requests.
+- [Data quality before loading a batch](/foldy/docs/quality.md) — Measure missing and repeated values, compare profiles and decide whether to accept a batch.
 - [Join two tables without multiplying rows](/foldy/docs/join-tables.md) — Declare a lookup key and reject accidental duplicates.
 - [Turn two CSV files into a JSONL report](/foldy/docs/csv-report.md) — Join two files, keep track of missing readings and verify the exported JSONL.
 - [Compare two snapshots](/foldy/docs/compare-snapshots.md) — Distinguish a changed value from a new, removed or reordered row.

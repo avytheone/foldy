@@ -57,6 +57,7 @@ In `stops`, the window computes a value for the partition and attaches it to eve
 | What happened per route? | `Frame.groupBy` and `Frame.summarize` | One per distinct key, zero on empty input |
 | What happened across all routes? | `Frame.summarize` without grouping | One, even on empty input |
 | What was the previous delay? | `Frame.window` with `w.lag` | Same count, with possible missing values |
+| Is there a route in the timetable? | `Frame.join` with `how: "semi"` or `how: "anti"` | A subset of the original trips, even with repeated routes |
 | What is the route name? | `Frame.join` with `how: "left"` and `cardinality: "many-to-one"` | Same count if the lookup passes validation |
 
 When given a `Selection`, `Frame.select` can also choose rows before projecting them. A predicate can drop rows. A list of positions can reorder or repeat them.

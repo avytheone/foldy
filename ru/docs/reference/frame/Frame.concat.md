@@ -69,6 +69,8 @@ type AnyFrame = Query<object, null, unknown, unknown>;
 
 - [Соединение и сравнение](/foldy/ru/docs/combine.md)
 
+- [Что пропустили при пересчёте?](/foldy/ru/docs/examples/frame/outer-reconciliation.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Принять выгрузку после сбоя](/foldy/ru/docs/examples/frame/concat.md)
 
 [`Frame.join`](/foldy/ru/docs/reference/frame/Frame.join.md) · [`Frame.distinct`](/foldy/ru/docs/reference/frame/Frame.distinct.md) · [`Frame.dropDuplicates`](/foldy/ru/docs/reference/frame/Frame.dropDuplicates.md) · [`Query`](/foldy/ru/docs/reference/frame/adapter/Query.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md)

@@ -22,7 +22,7 @@ covariance?: "classical" | "HC3"
 predictors: NumericColumns<A, K>
 intercept?: boolean
 confidence?: number
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

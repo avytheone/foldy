@@ -84,8 +84,13 @@
 <td data-column="Output size">Same count, with possible missing values</td>
 </tr>
 <tr>
+<td>Is there a route in the timetable?</td>
+<td data-column="Transformation"><a href="/foldy/docs/reference/frame/Frame.join/"><code>Frame.join</code></a> with <code>how: "semi"</code> or <code>how: "anti"</code></td>
+<td data-column="Output size">A subset of the original trips, even with repeated routes</td>
+</tr>
+<tr>
 <td>What is the route name?</td>
-<td data-column="Transformation"><a href="/foldy/docs/reference/frame/Frame.join/"><code>Frame.join</code></a> with <code>how: "left"</code> and <code>cardinality: "many-to-one"</code></td>
+<td data-column="Transformation"><code>Frame.join</code> with <code>how: "left"</code> and <code>cardinality: "many-to-one"</code></td>
 <td data-column="Output size">Same count if the lookup passes validation</td>
 </tr>
 </tbody>

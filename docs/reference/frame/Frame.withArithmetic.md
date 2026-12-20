@@ -99,4 +99,4 @@ type SameRows = <A extends object, E, R>(self: Frame<A, E, R>) => Frame<A, E, R>
 
 [`expr.toFloat64`](/foldy/docs/reference/frame/expr.toFloat64.md) · [`expr.div`](/foldy/docs/reference/frame/expr.div.md) · [`Frame.ratio`](/foldy/docs/reference/frame/Frame.ratio.md) · [`Frame.materialize`](/foldy/docs/reference/frame/Frame.materialize.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L387)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L405)

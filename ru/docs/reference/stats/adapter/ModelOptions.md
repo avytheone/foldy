@@ -19,7 +19,7 @@ interface ModelOptions<A extends object, K extends string> extends SampleOptions
 ```
 
 ```ts
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

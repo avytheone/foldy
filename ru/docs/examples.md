@@ -15,7 +15,9 @@
 - [Обработать пропущенные значения](/foldy/ru/docs/missing-values.md) — Измерьте эффект подстановки
 - [Отфильтровать строки и вычислить столбец](/foldy/ru/docs/transform-rows.md) — Соберите выгрузку по шагам
 - [Сгруппировать запросы и посчитать долю](/foldy/ru/docs/group-report.md) — Оставьте два счётчика
+- [Качество данных перед загрузкой](/foldy/ru/docs/quality.md) — Измерьте результат очистки
 - [Соединить две таблицы без размножения строк](/foldy/ru/docs/join-tables.md) — Укажите ограничение для справочника
+- [Соединить две таблицы без размножения строк](/foldy/ru/docs/join-tables.md) — Проверьте, есть ли пара
 - [Из двух CSV в отчёт JSONL](/foldy/ru/docs/csv-report.md) — Запустите расчёт
 - [Сравнить два снимка](/foldy/ru/docs/compare-snapshots.md) — Отделите ключ от содержимого
 - [Повторно использовать типизированное преобразование](/foldy/ru/docs/reuse-transform.md) — Задайте преобразованию собственный выход
@@ -54,8 +56,8 @@
 - [Frame.indexBy](/foldy/ru/docs/reference/frame/Frame.indexBy.md) — Задаёт поиск по меткам. Передайте .loc(labels) в конвейер, чтобы получить все совпадения в порядке меток.
 - [Frame.distinct](/foldy/ru/docs/reference/frame/Frame.distinct.md) — Возвращает по одной строке на каждую уникальную строку или комбинацию выбранных полей.
 - [Frame.dropDuplicates](/foldy/ru/docs/reference/frame/Frame.dropDuplicates.md) — Сохраняет строки целиком по непустому списку ключей by. По умолчанию остаётся первая строка для каждого ключа в текущем порядке.
-- [Frame.window](/foldy/ru/docs/reference/frame/Frame.window.md) — Добавляет значение предыдущей строки или максимум по разделу. Исходные строки остаются на своих местах.
-- [Frame.join](/foldy/ru/docs/reference/frame/Frame.join.md) — Соединяет строки по общим столбцам. Укажите, на какой стороне ключи должны быть уникальны, чтобы случайный дубликат не исказил сумму. · [`Frame.JoinCardinality`](/foldy/ru/docs/reference/frame/Frame.JoinCardinality.md)
+- [Frame.window](/foldy/ru/docs/reference/frame/Frame.window.md) — Читает соседние строки, заполняет пропуски, нумерует строки или повторяет максимум. Сохраняет входной порядок.
+- [Frame.join](/foldy/ru/docs/reference/frame/Frame.join.md) — Составляет пары или отбирает строки левого входа по наличию пары. Укажите, на какой стороне ключи должны быть уникальны.
 - [Frame.concat](/foldy/ru/docs/reference/frame/Frame.concat.md) — Складывает строки одного или нескольких совместимых фреймов в порядке аргументов, сохраняя повторы. Передайте все фреймы в один вызов.
 - [Frame.diff](/foldy/ru/docs/reference/frame/Frame.diff.md) — Сравнивает две версии по устойчивому ключу. Возвращает добавленные и удалённые записи, а также изменения выбранных полей. Совпадающие записи пропускает.
 - [Frame.pivot](/foldy/ru/docs/reference/frame/Frame.pivot.md) — Разворачивает перечисленные строковые категории в столбцы. Для каждого встретившегося индекса оставляет строку и заполняет только отсутствующие ячейки.
@@ -86,6 +88,10 @@
 - [expr.asString](/foldy/ru/docs/reference/frame/expr.asString.md) — Преобразует скаляр в текст. Пропуск остаётся null.
 - [expr.asc](/foldy/ru/docs/reference/frame/expr.asc.md) — Создаёт ключ сортировки по возрастанию. Меньшие значения идут первыми.
 - [expr.desc](/foldy/ru/docs/reference/frame/expr.desc.md) — Создаёт ключ сортировки по убыванию. Большие значения идут первыми.
+- [Text.trim](/foldy/ru/docs/reference/frame/Text.trim.md) — Убирает по краям строки пробельные символы и переводы строк по правилам ECMAScript. Внутренние пробелы сохраняет. · [`Text`](/foldy/ru/docs/reference/frame/Text.md) · [`Text.upper`](/foldy/ru/docs/reference/frame/Text.upper.md) · [`Text.lower`](/foldy/ru/docs/reference/frame/Text.lower.md)
+- [Num.abs](/foldy/ru/docs/reference/frame/Num.abs.md) — Возвращает модуль числа. Для обязательного числа результат имеет тип number. Операция не принимает bigint. · [`Num`](/foldy/ru/docs/reference/frame/Num.md)
+- [Time.parseDate](/foldy/ru/docs/reference/frame/Time.parseDate.md) — Разбирает ровно YYYY-MM-DD с годом от 0001 до 9999. В строгом режиме несуществующий день, например 2026-02-30, даёт invalid-date. · [`Time.CalendarDate`](/foldy/ru/docs/reference/frame/Time.CalendarDate.md) · [`Time.ParseOptions`](/foldy/ru/docs/reference/frame/Time.ParseOptions.md)
+- [Time.parseInstant](/foldy/ru/docs/reference/frame/Time.parseInstant.md) — Разбирает метку времени ISO в миллисекунды Unix. В строгом режиме ошибка в тексте даёт invalid-instant. · [`Time`](/foldy/ru/docs/reference/frame/Time.md) · [`Time.Instant`](/foldy/ru/docs/reference/frame/Time.Instant.md) · [`Time.localDate`](/foldy/ru/docs/reference/frame/Time.localDate.md) · [`Time.LocalDateOptions`](/foldy/ru/docs/reference/frame/Time.LocalDateOptions.md)
 - [Frame.groupBy](/foldy/ru/docs/reference/frame/Frame.groupBy.md) — Задаёт признаки группы. Следом соберите сводку, чтобы получить по строке на каждую встреченную комбинацию ключей.
 - [Frame.summarize](/foldy/ru/docs/reference/frame/Frame.summarize.md) — Сворачивает таблицу в одну строку или вычисляет по строке на группу. Каждое выходное поле задаётся групповым выражением.
 - [Frame.count](/foldy/ru/docs/reference/frame/Frame.count.md) — Считает все строки, включая строки без известных значений. Общий счётчик пустой таблицы равен нулю.
@@ -129,6 +135,7 @@
 - [Frame.Error](/foldy/ru/docs/reference/frame/Frame.Error.md) — Извлекает ошибки источника из типа фрейма. Даже при Frame.Error<typeof plan> равном never выполнение запроса может завершиться ошибкой. · [`Frame.Services`](/foldy/ru/docs/reference/frame/Frame.Services.md)
 - [Frame.Expr](/foldy/ru/docs/reference/frame/Frame.Expr.md) — Выражение со значением типа A в фазе P. По умолчанию фаза — "row". Агрегаты используют "group". · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md)
 - [Frame.Grouped](/foldy/ru/docs/reference/frame/Frame.Grouped.md) — Промежуточный тип между группировкой и сводкой. A описывает исходную строку, K — выведенный объект ключей, E и R — ошибки и сервисы источника.
+- [Frame.JoinCardinality](/foldy/ru/docs/reference/frame/Frame.JoinCardinality.md) — Описывает ограничения на повторы ключей при соединении. Для каждого соединения выберите кратность явно.
 - [Frame.Transform](/foldy/ru/docs/reference/frame/Frame.Transform.md) — Повторно используемое преобразование строки A в B. Оба параметра источника остаются обобщёнными, поэтому функция подходит для разных ошибок и сервисов.
 - [Frame.VarianceOptions](/foldy/ru/docs/reference/frame/Frame.VarianceOptions.md) — Задаёт делитель дисперсии, стандартного отклонения и ковариации.
 - [Selection](/foldy/ru/docs/reference/frame/selection/Selection.md) — Строит повторно используемые выборки строк и столбцов. В TypeScript это же имя обозначает пару из правила выбора строк и фиксированного списка полей. · [`Selection.withOptics`](/foldy/ru/docs/reference/frame/selection/Selection.withOptics.md) · [`Selection.where`](/foldy/ru/docs/reference/frame/selection/Selection.where.md) · [`condition.select`](/foldy/ru/docs/reference/frame/selection/condition.select.md)
@@ -153,6 +160,10 @@
 - [NodeFiles.layer](/foldy/ru/docs/reference/io/node/NodeFiles.layer.md) — Предоставляет FileSystem и FileWriter поверх одной файловой системы. Подходит для преобразований с чтением и записью файлов в одном Effect. · [`NodeFiles`](/foldy/ru/docs/reference/io/node/NodeFiles.md)
 - [NodeFiles.layerFileSystem](/foldy/ru/docs/reference/io/node/NodeFiles.layerFileSystem.md) — Предоставляет FileSystem для чтения по пути. Объедините слой с Frame.local для CSV и JSON Lines. Для записи через FileWriter потребуется ещё один сервис.
 - [Polars.layerWithoutDependencies](/foldy/ru/docs/reference/polars/Polars.layerWithoutDependencies.md) — Позволяет предоставить собственный FileWriter для слоя Polars. Сервис записи требуется при сборке слоя даже для запроса на чтение.
+- [Quality.profile](/foldy/ru/docs/reference/quality/Quality.profile.md) — Выполняет одну общую сводку по явно заданным скалярным столбцам. Собирает только итоговую строку. · [`Quality`](/foldy/ru/docs/reference/quality/Quality.md) · [`Quality.Profile`](/foldy/ru/docs/reference/quality/Quality.Profile-type.md) · [`Quality.ColumnProfile`](/foldy/ru/docs/reference/quality/Quality.ColumnProfile.md)
+- [Quality.assess](/foldy/ru/docs/reference/quality/Quality.assess.md) — Проверяет правила по готовому профилю. Возвращает все нарушения без повторного выполнения запроса. · [`Quality.Rules`](/foldy/ru/docs/reference/quality/Quality.Rules.md) · [`Quality.ColumnRules`](/foldy/ru/docs/reference/quality/Quality.ColumnRules.md) · [`Quality.Check`](/foldy/ru/docs/reference/quality/Quality.Check.md) · [`Quality.Report`](/foldy/ru/docs/reference/quality/Quality.Report.md)
+- [Quality.diff](/foldy/ru/docs/reference/quality/Quality.diff.md) — Вычитает ранние показатели из поздних по именам. Не запускает запросы и не устанавливает соответствие между строками. · [`Quality.Difference`](/foldy/ru/docs/reference/quality/Quality.Difference.md) · [`Quality.IncompatibleProfiles`](/foldy/ru/docs/reference/quality/Quality.IncompatibleProfiles.md)
+- [Quality.enforce](/foldy/ru/docs/reference/quality/Quality.enforce.md) — Возвращает Effect с результатом void при успехе и ошибкой QualityRejected при нарушениях. Сервисы и чтение не нужны. · [`QualityRejected`](/foldy/ru/docs/reference/quality/QualityRejected.md)
 - [Stats](/foldy/ru/docs/reference/stats/Stats.md) — Функции для анализа фрейма, проверки гипотез и подбора статистических моделей. Начните с измеряемой величины и единицы наблюдения. · [`Stats.Engine`](/foldy/ru/docs/reference/stats/Stats.Engine.md) · [`Column`](/foldy/ru/docs/reference/stats/Column.md) · [`Statistic`](/foldy/ru/docs/reference/stats/Statistic.md)
 - [Stats.describe](/foldy/ru/docs/reference/stats/Stats.describe.md) — Описывает положение, разброс и форму распределения одной числовой величины. Прежде чем сравнивать две сводки, посмотрите на n и dropped. · [`Description`](/foldy/ru/docs/reference/stats/Description.md) · [`DescribeOptions`](/foldy/ru/docs/reference/stats/DescribeOptions.md)
 - [Stats.empirical](/foldy/ru/docs/reference/stats/Stats.empirical.md) — Сохраняет отсортированную выборку для многократных запросов вероятности и наблюдаемых квантилей без выбора семейства распределений. · [`EmpiricalDistribution`](/foldy/ru/docs/reference/stats/EmpiricalDistribution.md)
@@ -258,13 +269,15 @@
 - [rowExpressionScope](/foldy/ru/docs/reference/frame/adapter/rowExpressionScope.md) — Создаёт контекст выражений без источника и исполнителя. У каждого вызова своя область даже при одинаковых типах строки. · [`RowExpressionScope`](/foldy/ru/docs/reference/frame/adapter/RowExpressionScope-type.md) · [`ScopedColumns`](/foldy/ru/docs/reference/frame/adapter/ScopedColumns.md) · [`selectFloat64`](/foldy/ru/docs/reference/frame/adapter/selectFloat64.md)
 - [validateAddress](/foldy/ru/docs/reference/frame/adapter/validateAddress.md) — Проверяет границы и позиции на безопасные целые числа, а метки — на размерность и скалярные типы. Отсутствие позиции или ключа обнаружит чтение. · [`Address`](/foldy/ru/docs/reference/frame/adapter/Address.md)
 - [validateDropDuplicates](/foldy/ru/docs/reference/frame/adapter/validateDropDuplicates.md) — Проверяет уникальные непустые имена ключей и нормализованное правило keep. Для режима по умолчанию явно передайте "first".
-- [validateJoin](/foldy/ru/docs/reference/frame/adapter/validateJoin.md) — Проверяет вид соединения, кратность, общие ключи и известные совпадения имён. Возвращает объединение объявленных столбцов или undefined, если одна сторона неизвестна.
+- [validateJoin](/foldy/ru/docs/reference/frame/adapter/validateJoin.md) — Проверяет вид соединения, кратность и общие ключи. Для semi и anti возвращает столбцы слева даже при совпадении неключевых имён. Для inner и left отклоняет известные конфликты имён и возвращает объединение или undefined при неизвестной стороне.
 - [validateMembership](/foldy/ru/docs/reference/frame/adapter/validateMembership.md) — Проверяет массив скалярных кандидатов без пропусков. Числа должны быть конечными. Пустой массив допустим. Отсутствующий элемент разреженного массива вызывает ошибку.
 - [validateMoment](/foldy/ru/docs/reference/frame/adapter/validateMoment.md) — Требует неотрицательный безопасный целый ddof для дисперсии, стандартного отклонения и ковариации. У корреляции такого параметра нет. · [`MomentSpec`](/foldy/ru/docs/reference/frame/adapter/MomentSpec.md)
+- [validateTime](/foldy/ru/docs/reference/frame/adapter/validateTime.md) — Проверяет параметры узла времени и возвращает шаблон с режимом разбора либо форматтер даты. Синхронно выбрасывает InvalidPlan. Шаблон проверяет только запись. Исполнителю нужно дополнительно проверить календарь.
+- [validateWindowNode](/foldy/ru/docs/reference/frame/adapter/validateWindowNode.md) — Сверяет владельца оконного узла с владельцем операции и проверяет положительное смещение lag и lead по строкам. Исполнитель отдельно проверяет режим окна и область видимости аргумента.
 - [Float64Moments](/foldy/ru/docs/reference/frame/adapter/Float64Moments.md) — Изменяемый накопитель первых и вторых моментов конечных чисел binary64. Каждый экземпляр изначально пуст. Исключайте пропуски до вызова add.
 - [ColumnSchemas](/foldy/ru/docs/reference/frame/adapter/ColumnSchemas.md) — Соответствие имён обязательных столбцов схемам Effect. В объявлениях используются декодированные типы. Входные данные проверяет источник. · [`RequiredColumns`](/foldy/ru/docs/reference/frame/adapter/RequiredColumns.md)
 - [IndexAtom](/foldy/ru/docs/reference/frame/adapter/IndexAtom.md) — Скалярная часть метки для поиска. Для чисел исполнитель дополнительно требует конечности. Пропуски в метках недопустимы.
-- [LagWindow](/foldy/ru/docs/reference/frame/adapter/LagWindow.md) — Второй аргумент функции упорядоченного окна. Метод lag читает предыдущую строку раздела. Если её нет, ответ равен null. Выражение принадлежит этому окну. · [`WholePartitionWindow`](/foldy/ru/docs/reference/frame/adapter/WholePartitionWindow.md)
+- [LagWindow](/foldy/ru/docs/reference/frame/adapter/LagWindow.md) — Второй аргумент функции упорядоченного окна. Поддерживает смещения, заполнение в обоих направлениях и нумерацию строк. Каждое выражение принадлежит только этому окну. · [`WholePartitionWindow`](/foldy/ru/docs/reference/frame/adapter/WholePartitionWindow.md)
 - [MaterializedPlan](/foldy/ru/docs/reference/frame/adapter/MaterializedPlan.md) — Узел снимка, который возвращает исполнитель. Метод open выдаёт сохранённую таблицу, пока действует область. Затем он даёт Frame.ExpiredMaterialization. · [`StoredTable`](/foldy/ru/docs/reference/frame/adapter/StoredTable.md) · [`Operation`](/foldy/ru/docs/reference/frame/adapter/Operation.md)
 - [NamedFilter](/foldy/ru/docs/reference/frame/adapter/NamedFilter.md) — Тип класса с отображаемым именем и условием для декодированных строк. Получите его через Frame.Filter и передайте класс в Frame.where.
 - [Plan](/foldy/ru/docs/reference/frame/adapter/Plan.md) — Протокол плана для исполнителя. У каждого узла есть область и признак вида. При обходе входов сохраняйте типы ошибок и сервисов источника. · [`Output`](/foldy/ru/docs/reference/frame/adapter/Output.md)
@@ -289,9 +302,15 @@
 ## Первый заказ
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md) — `frame/examples/shelf.ts`
+- [Каждый артикул указывает на одну строку?](/foldy/ru/docs/examples/quality/profile.md) — `quality/examples/profile.ts`
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md) — `quality/examples/catalog.ts`
 - [Найти пропущенную цену](/foldy/ru/docs/examples/frame/join.md) — `frame/examples/join.ts`
+- [У каких продаж есть артикул в каталоге?](/foldy/ru/docs/examples/frame/filter-joins.md) — `frame/examples/filter-joins.ts`
+- [Что пропустили при пересчёте?](/foldy/ru/docs/examples/frame/outer-reconciliation.md) — `frame/examples/outer-reconciliation.ts`
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md) — `quality/examples/prices-at-sale.ts`
 - [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md) — `frame/examples/restock.ts`
 - [Сверить поставку](/foldy/ru/docs/examples/frame/delivery.md) — `frame/examples/delivery.ts`
+- [На какой день пришлась поправка?](/foldy/ru/docs/examples/frame/preparation.md) — `frame/examples/preparation.ts`
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md) — `frame/examples/catalog.ts`
 - [Какие ценники заменить?](/foldy/ru/docs/examples/frame/optics.md) — `frame/examples/optics.ts`
 
@@ -301,6 +320,7 @@
 - [Какая доля продаж у участников клуба?](/foldy/ru/docs/examples/frame/groups.md) — `frame/examples/groups.ts`
 - [Найти альбом по заявке](/foldy/ru/docs/examples/frame/indexing.md) — `frame/examples/indexing.ts`
 - [Сколько продали за ночь?](/foldy/ru/docs/examples/frame/window.md) — `frame/examples/window.ts`
+- [Что знал закупщик на третий день?](/foldy/ru/docs/examples/frame/ordered-window.md) — `frame/examples/ordered-window.ts`
 - [Разделить продажи по каналам](/foldy/ru/docs/examples/frame/pivot.md) — `frame/examples/pivot.ts`
 - [Разделить гонорар на семерых](/foldy/ru/docs/examples/frame/royalties.md) — `frame/examples/royalties.ts`
 

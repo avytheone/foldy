@@ -120,9 +120,9 @@ type Values<P> = {
 
 - [Group requests and calculate a rate](/foldy/docs/group-report.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
 - [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
-- [What share of sales came from members?](/foldy/docs/examples/frame/groups.md)
 
 [`Frame.groupBy`](/foldy/docs/reference/frame/Frame.groupBy.md) · [`Frame.count`](/foldy/docs/reference/frame/Frame.count.md) · [`Frame.share`](/foldy/docs/reference/frame/Frame.share.md) · [`Frame.mean`](/foldy/docs/reference/frame/Frame.mean.md) · [`Frame.ratio`](/foldy/docs/reference/frame/Frame.ratio.md) · [`Frame.window`](/foldy/docs/reference/frame/Frame.window.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Query`](/foldy/docs/reference/frame/adapter/Query.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md)
 

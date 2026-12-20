@@ -149,4 +149,4 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.literal`](/foldy/ru/docs/reference/frame/Frame.literal.md) · [`expr.eq`](/foldy/ru/docs/reference/frame/expr.eq.md) · [`expr.fillNull`](/foldy/ru/docs/reference/frame/expr.fillNull.md) · [`expr.add`](/foldy/ru/docs/reference/frame/expr.add.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md) · [`Frame.SortKey`](/foldy/ru/docs/reference/frame/Frame.SortKey.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L150)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L152)

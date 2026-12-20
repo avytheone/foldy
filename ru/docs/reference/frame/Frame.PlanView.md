@@ -53,4 +53,4 @@ console.log(JSON.stringify({ steps, root: view.root }))
 
 [`Frame.explain`](/foldy/ru/docs/reference/frame/Frame.explain.md) · [`Frame.PlanNodeView`](/foldy/ru/docs/reference/frame/Frame.PlanNodeView.md) · [`Frame.check`](/foldy/ru/docs/reference/frame/Frame.check.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/explain.ts#L14)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/explain.ts#L15)

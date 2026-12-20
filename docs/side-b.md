@@ -18,6 +18,9 @@ Prepare a purchase order with a $120 budget. Explain how a missing or duplicated
 - [Rows and expressions](/foldy/docs/queries.md)
 - [Field optics and selections](/foldy/docs/optics.md)
 - [Join, concat and diff](/foldy/docs/combine.md)
+- [Can we load the Side B catalog?](/foldy/docs/catalog-quality.md)
+- [Reconcile both sides of a stock count](/foldy/docs/outer-reconciliation.md)
+- [Which price applied at the sale?](/foldy/docs/prices-at-sale.md)
 - [Arithmetic and precision](/foldy/docs/arithmetic.md)
 
 ### Closing the till
@@ -65,6 +68,8 @@ Order a week’s stock and schedule staff for Saturday. Defend two different way
 Start anywhere. To relate the shop to your own work, think of a receipt as a server request, a shift as a test run and daily sales as the number of jobs completed in a day. The queue length at midnight is like a stock count.
 
 - **Find what needs attention.** Start with a list of albums and stock counts. Keep only the albums with fewer than three copies. [Set up Foldy and run your first query](/foldy/docs/start.md).
+- **Explain a mismatch.** [Reconcile inventory from both sides](/foldy/docs/outer-reconciliation.md) or [look up the last price in effect](/foldy/docs/prices-at-sale.md) without seeing a later change.
+- **Check a supplier’s catalog.** [Normalize product codes and compare quality](/foldy/docs/catalog-quality.md) before loading a batch. Which rows now have the same key?
 - **Find out where time goes.** An average hides occasional late deliveries. A [histogram](/foldy/docs/resampling.md) counts deliveries in each time range. A [quantile](/foldy/docs/aggregation/#estimate-a-delivery-date) gives a deadline that a chosen fraction met.
 - **Check whether a change worked.** Some shifts had a listening booth and some didn’t. [Compare the shifts](/foldy/docs/stats.md), then ask [whether the gain is large enough](/foldy/docs/mean-tests.md). If you care about the fraction of visitors who bought a record, [keep the visitor counts](/foldy/docs/proportions.md).
 - **Decide how much to trust an estimate.** Does one unusual week swing the average? A [bootstrap](/foldy/docs/resampling/#keep-related-days-together) shows how the average varies when you draw weeks from the history again.

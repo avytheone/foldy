@@ -97,9 +97,9 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 
 - [Потоки и снимки](/foldy/ru/docs/streams-and-snapshots.md)
 
-- [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
-- [Согласовать два расчёта](/foldy/ru/docs/examples/frame/snapshot.md)
-- [Сравнить цены пластинок в наличии](/foldy/ru/docs/examples/stats/offer-prices.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+- [Что пропустили при пересчёте?](/foldy/ru/docs/examples/frame/outer-reconciliation.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.materialize`](/foldy/ru/docs/reference/frame/Frame.materialize.md) · [`Frame.Materialized`](/foldy/ru/docs/reference/frame/Frame.Materialized.md) · [`Frame.ExpiredMaterialization`](/foldy/ru/docs/reference/frame/Frame.ExpiredMaterialization.md) · [`Frame.collect`](/foldy/ru/docs/reference/frame/Frame.collect.md) · [`Frame.fromEffect`](/foldy/ru/docs/reference/frame/Frame.fromEffect.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.Failure`](/foldy/ru/docs/reference/frame/Frame.Failure.md) · [`Frame.Executor`](/foldy/ru/docs/reference/frame/Frame.Executor.md)
 

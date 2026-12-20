@@ -18,7 +18,7 @@ interface FitDistributionOptions<A extends object, F extends FitFamily> extends 
 ```
 
 ```ts
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

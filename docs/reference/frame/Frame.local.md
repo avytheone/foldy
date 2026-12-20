@@ -54,8 +54,8 @@ The layer supports row streaming, snapshots, exact arithmetic and quantiles. Sou
 - [Services and layers](/foldy/docs/layers.md)
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md)
-- [Catch a missing price](/foldy/docs/examples/frame/join.md)
-- [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
+- [Can every SKU identify a row?](/foldy/docs/examples/quality/profile.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 
 [`Frame.Executor`](/foldy/docs/reference/frame/Frame.Executor.md) · [`Frame.collect`](/foldy/docs/reference/frame/Frame.collect.md) · [`Frame.run`](/foldy/docs/reference/frame/Frame.run.md) · [`Polars.layerReadOnly`](/foldy/docs/reference/polars/Polars.layerReadOnly.md)
 

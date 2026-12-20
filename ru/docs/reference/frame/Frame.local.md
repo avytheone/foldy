@@ -54,8 +54,8 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 - [Сервисы и слои](/foldy/ru/docs/layers.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
-- [Найти пропущенную цену](/foldy/ru/docs/examples/frame/join.md)
-- [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
+- [Каждый артикул указывает на одну строку?](/foldy/ru/docs/examples/quality/profile.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 
 [`Frame.Executor`](/foldy/ru/docs/reference/frame/Frame.Executor.md) · [`Frame.collect`](/foldy/ru/docs/reference/frame/Frame.collect.md) · [`Frame.run`](/foldy/ru/docs/reference/frame/Frame.run.md) · [`Polars.layerReadOnly`](/foldy/ru/docs/reference/polars/Polars.layerReadOnly.md)
 

@@ -18,7 +18,7 @@ interface CovarianceMatrixOptions<A extends object, K extends string> extends Ma
 
 ```ts
 columns: NumericColumns<A, K>
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

@@ -57,4 +57,4 @@ console.log(JSON.stringify(spec.ddof))
 
 [`validateMoment`](/foldy/ru/docs/reference/frame/adapter/validateMoment.md) · [`Float64Moments`](/foldy/ru/docs/reference/frame/adapter/Float64Moments.md) · [`ScalarNode`](/foldy/ru/docs/reference/frame/adapter/ScalarNode.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L30)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L31)

@@ -64,10 +64,14 @@ rule: string
 - [`position-out-of-bounds`](/foldy/ru/docs/troubleshooting/#position-out-of-bounds) — Позиция `Frame.takeAt` вне результата. Проверьте предыдущие фильтры и число строк после сортировки.
 - [`unknown-pivot-category`](/foldy/ru/docs/troubleshooting/#unknown-pivot-category) — В `Frame.pivot` встретилась необъявленная категория. Задайте явное соответствие или обновите выходные столбцы.
 - [`duplicate-pivot-cell`](/foldy/ru/docs/troubleshooting/#duplicate-pivot-cell) — В одну ячейку попало несколько значений. Уточните ключ или агрегируйте их перед `Frame.pivot`.
+- [`invalid-date`](/foldy/ru/docs/troubleshooting/#invalid-date) — Проверьте григорианскую дату целиком, включая високосный день. Для разбора ошибок используйте `Time.parseDate` с `onInvalid: "null"` и сохраните исходный текст.
+- [`invalid-instant`](/foldy/ru/docs/troubleshooting/#invalid-instant) — Проверьте дату, секунды, точность, Z или явное смещение. Для `Time.localDate` нужны целые миллисекунды Unix.
+- [`local-date-range`](/foldy/ru/docs/troubleshooting/#local-date-range) — В выбранном часовом поясе год вышел за пределы 0001–9999. Проверьте исходный момент и зону.
+- [`non-text-operand`](/foldy/ru/docs/troubleshooting/#non-text-operand) — В операцию над текстом попало значение другого типа. Декодируйте поле и проверьте его на входе.
 - [`division-by-zero`](/foldy/ru/docs/troubleshooting/#division-by-zero) — Делитель равен нулю. Используйте `Frame.ratio`, если ожидаете пропуск, либо отклоните наблюдение.
 - [`numeric-domain`](/foldy/ru/docs/troubleshooting/#numeric-domain) — Проверьте конечность операндов. Для `expr.log` нужен положительный аргумент, для `expr.sqrt` — неотрицательный. Используйте `Frame.ifElse`.
 - [`numeric-range`](/foldy/ru/docs/troubleshooting/#numeric-range) — Численная функция дала неконечное значение. Проверьте порядок величин, единицы и особенно вход `expr.exp`.
-- [`non-numeric-operand`](/foldy/ru/docs/troubleshooting/#non-numeric-operand) — В точной арифметике встретился нечисловой операнд. Декодируйте текст с числом на входе.
+- [`non-numeric-operand`](/foldy/ru/docs/troubleshooting/#non-numeric-operand) — В точной арифметике или `Num.abs` встретился нечисловой операнд. Декодируйте текст с числом на входе.
 - [`non-finite-arithmetic-input`](/foldy/ru/docs/troubleshooting/#non-finite-arithmetic-input) — В точную арифметику попала бесконечность или NaN. Убедитесь, что входная схема требует конечных чисел.
 - [`incompatible-scalar-types`](/foldy/ru/docs/troubleshooting/#incompatible-scalar-types) — Рациональное число нельзя упорядочить относительно нечислового значения. Приведите обе стороны к одному числовому типу.
 - [`unordered-arithmetic-input`](/foldy/ru/docs/troubleshooting/#unordered-arithmetic-input) — При точном сравнении встретилось NaN. Проверьте данные до вычисления условия.

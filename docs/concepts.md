@@ -7,7 +7,7 @@ Follow a row from its source to a result. See how each step changes the type, ho
 - [Why Foldy?](/foldy/docs/why-foldy.md) — Choose packages for a report and trace one number back to its source.
 - [Thinking in Frames](/foldy/docs/thinking-in-frames.md) — Follow a bus delay through a filter, a computed column and a group summary.
 - [Rows, columns and schemas](/foldy/docs/rows-and-schemas.md) — Where a row type comes from and what a schema can verify at runtime.
-- [Expressions](/foldy/docs/expressions.md) — How the builder sees columns, missing values and arithmetic branches.
+- [Expressions](/foldy/docs/expressions.md) — Read columns, handle missing values, clean text and assign instants to local days.
 - [What does one row represent?](/foldy/docs/query-shape.md) — Why a summary reduces a group and a window keeps its rows.
 - [Follow the type through a query](/foldy/docs/type-inference.md) — Read the inferred row, error and service types after each step.
 

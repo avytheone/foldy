@@ -57,4 +57,4 @@ Expected output
 
 [`validateMoment`](/foldy/docs/reference/frame/adapter/validateMoment.md) · [`Float64Moments`](/foldy/docs/reference/frame/adapter/Float64Moments.md) · [`ScalarNode`](/foldy/docs/reference/frame/adapter/ScalarNode.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L30)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L31)

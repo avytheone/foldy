@@ -115,9 +115,9 @@ type Values<P> = {
 
 - [Group requests and calculate a rate](/foldy/docs/group-report.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [What share of sales came from members?](/foldy/docs/examples/frame/groups.md)
 - [Separate web and shop sales](/foldy/docs/examples/frame/pivot.md)
-- [Locate a broken line](/foldy/docs/examples/io/jsonl-report.md)
 
 [`Frame.summarize`](/foldy/docs/reference/frame/Frame.summarize.md) · [`Frame.Grouped`](/foldy/docs/reference/frame/Frame.Grouped.md) · [`Frame.distinct`](/foldy/docs/reference/frame/Frame.distinct.md) · [`Frame.window`](/foldy/docs/reference/frame/Frame.window.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md)
 

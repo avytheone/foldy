@@ -87,9 +87,9 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 
 - [Потоки и снимки](/foldy/ru/docs/streams-and-snapshots.md)
 
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Ошибка в третьем чеке](/foldy/ru/docs/examples/frame/stream.md)
 - [Составить план отчёта по Parquet](/foldy/ru/docs/examples/io/parquet.md)
-- [Разрешить статистику и запретить выгрузку](/foldy/ru/docs/examples/frame/executor-errors.md)
 
 [`Frame.PreviewOptions`](/foldy/ru/docs/reference/frame/Frame.PreviewOptions.md) · [`Frame.collect`](/foldy/ru/docs/reference/frame/Frame.collect.md) · [`Frame.limit`](/foldy/ru/docs/reference/frame/Frame.limit.md) · [`Frame.stream`](/foldy/ru/docs/reference/frame/Frame.stream.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.Failure`](/foldy/ru/docs/reference/frame/Frame.Failure.md) · [`Frame.Executor`](/foldy/ru/docs/reference/frame/Frame.Executor.md)
 

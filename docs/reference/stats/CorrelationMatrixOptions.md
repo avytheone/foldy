@@ -18,7 +18,7 @@ interface CorrelationMatrixOptions<A extends object, K extends string> extends M
 
 ```ts
 columns: NumericColumns<A, K>
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

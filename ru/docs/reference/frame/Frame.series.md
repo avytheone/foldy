@@ -94,4 +94,4 @@ console.log(JSON.stringify(await Effect.runPromise(median)))
 
 [`Frame.Series`](/foldy/ru/docs/reference/frame/Frame.Series-type.md) · [`Frame.quantile`](/foldy/ru/docs/reference/frame/Frame.quantile.md) · [`Frame.field`](/foldy/ru/docs/reference/frame/Frame.field.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.Field`](/foldy/ru/docs/reference/frame/Frame.Field-type.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L366)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L384)

@@ -17,7 +17,7 @@ interface MatrixOptions<A extends object, K extends string> extends SampleOption
 ```
 
 ```ts
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

@@ -77,7 +77,7 @@
     readonly operation: <a title="Operation" href="/foldy/docs/reference/frame/adapter/Operation/">Operation</a>;
 });</code></pre>  <div><dl class="option-list"> <div id="member-scope"> <dt><a href="#member-scope"><code>scope</code></a><span class="type-brief"><code>: symbol</code></span></dt> <dd>  Identity used to bind expressions to this input. A field with the same name in a different scope is a different reference.   </dd> </div><div id="member-exact"> <dt><a href="#member-exact"><code>exact?</code></a><span class="type-brief"><code>: boolean | undefined</code></span></dt> <dd>  Whether exact rational arithmetic is in effect here. A compatible executor must honor the requested arithmetic.   </dd> </div><div id="member-_tag"> <dt><a href="#member-_tag"><code>_tag</code></a></dt> <dd>  Distinguish source, single-input step and multi-input plan variants before visiting their inputs.   </dd> </div> </dl> </div>  <details> <summary>Types used in the signature</summary> <pre class="type-definition"><code>interface JoinOptions {
     readonly on: ReadonlyArray&lt;<wbr>string&gt;;
-    readonly how: &quot;left&quot; | &quot;inner&quot;;
+    readonly how: &quot;left&quot; | &quot;inner&quot; | &quot;semi&quot; | &quot;anti&quot;;
     readonly cardinality: <a title="Frame.JoinCardinality" href="/foldy/docs/reference/frame/Frame.JoinCardinality/">JoinCardinality</a>;
 }</code></pre><pre class="type-definition"><code>interface PivotOptions {
     readonly index: ReadonlyArray&lt;<wbr>string&gt;;

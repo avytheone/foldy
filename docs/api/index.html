@@ -34,6 +34,10 @@
 <td>Executor layers for native Parquet queries and writes</td>
 </tr>
 <tr>
+<td><a href="#profiles-and-acceptance-rules"><code>@foldy/quality</code></a></td>
+<td>Column profiles, acceptance rules and rejection</td>
+</tr>
+<tr>
 <td><a href="/foldy/docs/stats-api/"><code>@foldy/stats</code></a></td>
 <td><a href="#model-classes">Model classes</a>, <a href="/foldy/docs/stats-api/#distribution-constructors">distributions</a>, <a href="/foldy/docs/stats-api/#tests-and-intervals">tests</a> and <a href="/foldy/docs/stats-api/#diagnostics-and-principal-components">diagnostics</a></td>
 </tr>
@@ -44,6 +48,38 @@
 <tr>
 <td><a href="#reactive-queries"><code>effect/reactivity</code></a></td>
 <td>Connect queries and predictions to Effect Atom</td>
+</tr>
+</tbody>
+</table>
+<h2 id="profiles-and-acceptance-rules">Profiles and acceptance rules</h2>
+<p><a href="/foldy/docs/quality/">Measure a batch</a> · <a href="/foldy/docs/examples/quality/profile/">profile.ts</a></p>
+<table class="api-reference">
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Quality.profile">
+<td><a href="/foldy/docs/reference/quality/Quality.profile/"><code>Quality.profile</code></a></td>
+<td>Run one summary over explicit scalar fields. Use <code>Quality.profile(rows, "sku")</code> or <code>rows.pipe(Quality.profile("sku"))</code>.</td>
+</tr>
+<tr id="Quality.assess">
+<td><a href="/foldy/docs/reference/quality/Quality.assess/"><code>Quality.assess</code></a></td>
+<td>Evaluate row count, required values, uniqueness and maximum missing rates. Collect every violation.</td>
+</tr>
+<tr id="Quality.diff">
+<td><a href="/foldy/docs/reference/quality/Quality.diff/"><code>Quality.diff</code></a></td>
+<td>Compare matching profiles. Subtract the earlier counts and fractions from the later ones.</td>
+</tr>
+<tr id="Quality.enforce">
+<td><a href="/foldy/docs/reference/quality/Quality.enforce/"><code>Quality.enforce</code></a></td>
+<td>Succeed with <code>void</code> or fail with <a href="/foldy/docs/reference/quality/QualityRejected/"><code>QualityRejected</code></a> using the existing report.</td>
+</tr>
+<tr id="QualityRejected">
+<td><a href="/foldy/docs/reference/quality/QualityRejected/"><code>QualityRejected</code></a></td>
+<td>Typed error carrying the rejected <code>report</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -493,6 +529,54 @@
 </tr>
 </tbody>
 </table>
+<h3 id="prepare-values">Prepare values</h3>
+<p>Import <a href="/foldy/docs/reference/frame/Text/"><code>Text</code></a>, <a href="/foldy/docs/reference/frame/Num/"><code>Num</code></a> and <a href="/foldy/docs/reference/frame/Time/"><code>Time</code></a> from <code>@foldy/frame</code>. <a href="/foldy/docs/expressions/">Parse and check timestamps</a> · <a href="/foldy/docs/examples/frame/preparation/">preparation.ts</a></p>
+<table class="api-reference">
+<thead>
+<tr>
+<th>Function</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Text.trim">
+<td><a href="/foldy/docs/reference/frame/Text.trim/"><code>Text.trim</code></a></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">Strip outer whitespace. A blank becomes <code>""</code>.</td>
+</tr>
+<tr id="Text.upper">
+<td><a href="/foldy/docs/reference/frame/Text.upper/"><code>Text.upper</code></a></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">Unicode uppercase.</td>
+</tr>
+<tr id="Text.lower">
+<td><a href="/foldy/docs/reference/frame/Text.lower/"><code>Text.lower</code></a></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">Unicode lowercase.</td>
+</tr>
+<tr id="Num.abs">
+<td><a href="/foldy/docs/reference/frame/Num.abs/"><code>Num.abs</code></a></td>
+<td data-column="Input"><code>value</code></td>
+<td data-column="Result">Absolute value, preserving exact fractions locally.</td>
+</tr>
+<tr id="Time.parseDate">
+<td><a href="/foldy/docs/reference/frame/Time.parseDate/"><code>Time.parseDate</code></a></td>
+<td data-column="Input"><code>text, options?</code></td>
+<td data-column="Result">Gregorian <code>YYYY-MM-DD</code> string.</td>
+</tr>
+<tr id="Time.parseInstant">
+<td><a href="/foldy/docs/reference/frame/Time.parseInstant/"><code>Time.parseInstant</code></a></td>
+<td data-column="Input"><code>text, options?</code></td>
+<td data-column="Result">Whole Unix milliseconds from an offset timestamp.</td>
+</tr>
+<tr id="Time.localDate">
+<td><a href="/foldy/docs/reference/frame/Time.localDate/"><code>Time.localDate</code></a></td>
+<td data-column="Input"><code>instant, { timeZone }</code></td>
+<td data-column="Result">Calendar day in a named zone.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="field-optics">Field optics</h3>
 <p><a href="/foldy/docs/optics/">Choose rows or change prices</a> · <a href="/foldy/docs/examples/frame/optics/">optics.ts</a></p>
 <p>Import <code>{ Selection }</code> from <code>@foldy/frame/selection</code> to define rules separately from queries. The names <code>Offer</code> and <code>condition</code> below stand for a struct with optics and a row predicate.</p>
@@ -703,7 +787,7 @@
 <tr id="Frame.window">
 <td><a href="/foldy/docs/reference/frame/Frame.window/"><code>Frame.window</code></a></td>
 <td data-column="Input"><code>{ partitionBy, derive, … }</code></td>
-<td data-column="Result">Use <code>lag</code> with <code>orderBy</code> or <code>max</code> with <code>frame: "whole-partition"</code>. <a href="/foldy/docs/examples/frame/window/">window.ts</a></td>
+<td data-column="Result">With <code>orderBy</code> use <code>lag</code>, <code>lead</code>, <code>rowNumber</code>, <code>forwardFill</code> or <code>backwardFill</code>. For <code>max</code> use <code>frame: "whole-partition"</code>. <a href="/foldy/docs/examples/frame/ordered-window/">Offsets and gaps</a> · <a href="/foldy/docs/examples/frame/window/">Neighbors</a></td>
 </tr>
 <tr id="Frame.count">
 <td><a href="/foldy/docs/reference/frame/Frame.count/"><code>Frame.count</code></a></td>
@@ -816,7 +900,7 @@
 <tr id="Frame.join">
 <td><a href="/foldy/docs/reference/frame/Frame.join/"><code>Frame.join</code></a></td>
 <td data-column="Input"><code>right, { on, how, cardinality }</code></td>
-<td data-column="Result"><code>"inner"</code> or <code>"left"</code> join with explicit <a href="/foldy/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a>.</td>
+<td data-column="Result"><code>inner</code> and <code>left</code> return pairs. <code>semi</code> and <code>anti</code> keep left rows with and without a match. All require <a href="/foldy/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a>.</td>
 </tr>
 <tr id="Frame.JoinCardinality">
 <td><a href="/foldy/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a></td>
@@ -1031,4 +1115,4 @@
 </tr>
 </tbody>
 </table>
-<p><a href="/foldy/docs/side-b/">Why a record shop? Introduction to the Side B course</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/api.md"> View source on GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Continue reading"> <a rel="prev" href="/foldy/docs/reference/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Previous</span>API reference</a> <a rel="next" href="/foldy/docs/stats-api/"><span>Next<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Statistics API</a> </nav> </main> <aside class="margin" aria-label="Page navigation"> <nav aria-label="On this page" data-toc> <h2>On this page</h2> <a href="#model-classes" data-translation="классы-моделей">Model classes</a><a href="#reactive-queries" data-translation="реактивные-запросы">Reactive queries</a><a href="#csv-and-json-lines" data-translation="csv-и-json-lines">CSV and JSON Lines</a><a href="#parquet" data-translation="parquet">Parquet</a><a href="#file-services" data-translation="файловые-сервисы">File services</a><a href="#polars-executor" data-translation="исполнитель-polars">Polars executor</a><a href="#frame-inputs" data-translation="источники-frame">Frame inputs</a><a href="#rows-columns-and-expressions" data-translation="строки-столбцы-и-выражения">Rows, columns and expressions</a><a href="#groups-and-series" data-translation="группы-и-ряды">Groups and series</a><a href="#combine-and-reshape" data-translation="объединение-и-форма">Combine and reshape</a><a href="#execute-and-inspect" data-translation="выполнение-и-проверка">Execute and inspect</a><a href="#errors-and-adapters" data-translation="ошибки-и-адаптеры">Errors and adapters</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>Built with <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Fonts</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Report an issue <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>
+<p><a href="/foldy/docs/side-b/">Why a record shop? Introduction to the Side B course</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/api.md"> View source on GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Continue reading"> <a rel="prev" href="/foldy/docs/reference/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Previous</span>API reference</a> <a rel="next" href="/foldy/docs/stats-api/"><span>Next<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Statistics API</a> </nav> </main> <aside class="margin" aria-label="Page navigation"> <nav aria-label="On this page" data-toc> <h2>On this page</h2> <a href="#profiles-and-acceptance-rules" data-translation="профили-и-правила-приёмки">Profiles and acceptance rules</a><a href="#model-classes" data-translation="классы-моделей">Model classes</a><a href="#reactive-queries" data-translation="реактивные-запросы">Reactive queries</a><a href="#csv-and-json-lines" data-translation="csv-и-json-lines">CSV and JSON Lines</a><a href="#parquet" data-translation="parquet">Parquet</a><a href="#file-services" data-translation="файловые-сервисы">File services</a><a href="#polars-executor" data-translation="исполнитель-polars">Polars executor</a><a href="#frame-inputs" data-translation="источники-frame">Frame inputs</a><a href="#rows-columns-and-expressions" data-translation="строки-столбцы-и-выражения">Rows, columns and expressions</a><a href="#groups-and-series" data-translation="группы-и-ряды">Groups and series</a><a href="#combine-and-reshape" data-translation="объединение-и-форма">Combine and reshape</a><a href="#execute-and-inspect" data-translation="выполнение-и-проверка">Execute and inspect</a><a href="#errors-and-adapters" data-translation="ошибки-и-адаптеры">Errors and adapters</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>Built with <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Fonts</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Report an issue <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>

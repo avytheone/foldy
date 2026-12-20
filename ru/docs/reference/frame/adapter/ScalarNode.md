@@ -12,6 +12,16 @@ import type { ScalarNode } from "@foldy/frame/adapter"
 
 ```ts
 type ScalarNode = FieldNode | AggregateNode | WindowNode | {
+    readonly _tag: "Time";
+    readonly operator: "parseDate" | "parseInstant";
+    readonly onInvalid: "fail" | "null";
+    readonly value: ScalarNode;
+} | {
+    readonly _tag: "Time";
+    readonly operator: "localDate";
+    readonly timeZone: string;
+    readonly value: ScalarNode;
+} | {
     readonly _tag: "Literal";
     readonly value: Literal;
 } | {
@@ -74,16 +84,26 @@ type AggregateNode = {
 ```
 
 ```ts
-interface WindowNode {
+type WindowNode = {
     readonly _tag: "Window";
     readonly owner: symbol;
-    readonly operator: "lag" | "max";
+} & ({
+    readonly operator: "lag" | "lead";
     readonly value: ScalarNode;
-}
+    readonly offset: number;
+} | {
+    readonly operator: "forwardFill" | "backwardFill";
+    readonly value: ScalarNode;
+} | {
+    readonly operator: "rowNumber";
+} | {
+    readonly operator: "max";
+    readonly value: ScalarNode;
+});
 ```
 
 ```ts
-type UnaryOperator = "isNull" | "isNotNull" | "toFloat64" | "asString" | "exp" | "log" | "sqrt";
+type UnaryOperator = "isNull" | "isNotNull" | "toFloat64" | "asString" | "exp" | "log" | "sqrt" | "trim" | "upper" | "lower" | "abs";
 ```
 
 ```ts
@@ -119,4 +139,4 @@ console.log(JSON.stringify([node._tag, expected]))
 
 [`expressionNode`](/foldy/ru/docs/reference/frame/adapter/expressionNode.md) · [`MomentSpec`](/foldy/ru/docs/reference/frame/adapter/MomentSpec.md) · [`QuantileSpec`](/foldy/ru/docs/reference/frame/adapter/QuantileSpec.md) · [`HistogramOptions`](/foldy/ru/docs/reference/stats/HistogramOptions.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L52)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L53)

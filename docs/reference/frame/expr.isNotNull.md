@@ -51,9 +51,10 @@ A `Frame.where` predicate does not change the row type. For a required and non-n
 
 - [Expressions](/foldy/docs/expressions.md)
 
-- [Count slow shipments](/foldy/docs/examples/stats/lead-times.md)
-- [A booth takes the place of a shelf](/foldy/docs/examples/stats/pilot.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
+- [Which day received the adjustment?](/foldy/docs/examples/frame/preparation.md)
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.isNull`](/foldy/docs/reference/frame/expr.isNull.md) · [`Frame.requireValues`](/foldy/docs/reference/frame/Frame.requireValues.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L92)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L94)

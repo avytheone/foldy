@@ -102,4 +102,4 @@ type DistinctRow<A, K extends ReadonlyArray<string>> = K extends readonly [
 
 [`Frame.dropDuplicates`](/foldy/docs/reference/frame/Frame.dropDuplicates.md) · [`Frame.nUnique`](/foldy/docs/reference/frame/Frame.nUnique.md) · [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L339)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L357)

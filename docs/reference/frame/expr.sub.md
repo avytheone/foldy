@@ -69,10 +69,10 @@ type NullIf<A> = null extends A ? null : undefined extends A ? null : never;
 
 - [Expressions](/foldy/docs/expressions.md)
 
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 - [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
 - [Which price tags need changing?](/foldy/docs/examples/frame/optics.md)
-- [Did stock fall overnight?](/foldy/docs/examples/frame/window.md)
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.add`](/foldy/docs/reference/frame/expr.add.md) · [`Frame.literal`](/foldy/docs/reference/frame/Frame.literal.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L101)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L103)

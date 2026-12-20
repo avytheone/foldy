@@ -81,4 +81,4 @@ type NullIf<A> = null extends A ? null : undefined extends A ? null : never;
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.eq`](/foldy/docs/reference/frame/expr.eq.md) · [`expr.isNull`](/foldy/docs/reference/frame/expr.isNull.md) · [`Frame.where`](/foldy/docs/reference/frame/Frame.where.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L42)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L44)

@@ -65,7 +65,7 @@ Constructing a plan needs no driver. Building the layer loads the native library
 
 Native export can retain physical Int64 columns without converting them to JavaScript. The writer stages the file first. The default target mode rejects collisions. A missing input or driver failure can give `Frame.ExecutionFailed`.
 
-For JavaScript output avoid signed Int64, even inside nested values or on empty results. Project the column away or convert it to text. UInt64 is a bigint. Joins reject signed Int64 and nested fields even outside the key. Streams, snapshots, windows, exact arithmetic and quantiles are local operations.
+For JavaScript output avoid signed Int64, even inside nested values or on empty results. Project the column away or convert it to text. UInt64 is a bigint. Inner and left joins reject signed Int64 and nested fields even outside the key. Semi and anti check only key types. Ordered windows run natively. Streams, snapshots, whole-partition maxima, exact arithmetic and quantiles are local operations.
 
 ## See also
 

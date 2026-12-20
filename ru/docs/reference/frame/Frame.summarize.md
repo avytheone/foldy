@@ -120,9 +120,9 @@ type Values<P> = {
 
 - [Сгруппировать запросы и посчитать долю](/foldy/ru/docs/group-report.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
-- [Какая доля продаж у участников клуба?](/foldy/ru/docs/examples/frame/groups.md)
 
 [`Frame.groupBy`](/foldy/ru/docs/reference/frame/Frame.groupBy.md) · [`Frame.count`](/foldy/ru/docs/reference/frame/Frame.count.md) · [`Frame.share`](/foldy/ru/docs/reference/frame/Frame.share.md) · [`Frame.mean`](/foldy/ru/docs/reference/frame/Frame.mean.md) · [`Frame.ratio`](/foldy/ru/docs/reference/frame/Frame.ratio.md) · [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Query`](/foldy/ru/docs/reference/frame/adapter/Query.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`ExprValue`](/foldy/ru/docs/reference/frame/adapter/ExprValue.md)
 

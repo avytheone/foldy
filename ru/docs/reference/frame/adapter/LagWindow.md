@@ -2,7 +2,7 @@
 
 `@foldy/frame/adapter` · type
 
-Второй аргумент функции упорядоченного окна. Метод `lag` читает предыдущую строку раздела. Если её нет, ответ равен `null`. Выражение принадлежит этому окну.
+Второй аргумент функции упорядоченного окна. Поддерживает смещения, заполнение в обоих направлениях и нумерацию строк. Каждое выражение принадлежит только этому окну.
 
 ```ts
 import type { LagWindow } from "@foldy/frame/adapter"
@@ -12,11 +12,25 @@ import type { LagWindow } from "@foldy/frame/adapter"
 
 ```ts
 interface LagWindow {
-    lag<A>(value: Expr<A>): Expr<A | null>;
+    lag<A>(value: Expr<A>, offset?: number): Expr<A | null>;
+    lead<A>(value: Expr<A>, offset?: number): Expr<A | null>;
+    forwardFill<A>(value: Expr<A>): Expr<Filled<A>>;
+    backwardFill<A>(value: Expr<A>): Expr<Filled<A>>;
+    rowNumber(): Expr<number>;
 }
 ```
 
-- [`LagWindow.lag`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-lag) — Возвращает предыдущее значение в порядке окна. У первой строки будет `null`. Пропущенное значение занимает своё место. Разрешите совпадения в `orderBy`.
+- [`LagWindow.lag`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-lag) — Отсчитывает строки назад вместе с пропусками. Расстояние задаётся положительным безопасным целым числом, по умолчанию 1. За границей раздела вернётся `null`.
+- [`LagWindow.lead`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-lead) — Отсчитывает строки вперёд вместе с пропусками. Расстояние задаётся положительным безопасным целым числом, по умолчанию 1. За границей раздела вернётся `null`.
+- [`LagWindow.forwardFill`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-forwardFill) — Сохраняет текущее значение или переносит последнее известное в пределах раздела. До первого замера остаётся `null`.
+- [`LagWindow.backwardFill`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-backwardFill) — Сохраняет текущее значение или берёт следующее известное в пределах раздела. После последнего замера остаётся `null`. Учитывайте риск заглянуть в будущее.
+- [`LagWindow.rowNumber`](/foldy/ru/docs/reference/frame/adapter/LagWindow/#member-rowNumber) — Нумерует строки каждого раздела с 1. При полном совпадении ключей присваивает разные номера в порядке входа.
+
+### Типы из сигнатуры
+
+```ts
+type Filled<A> = A extends null | undefined ? null : A;
+```
 
 ## Исполняемый пример
 
@@ -54,4 +68,4 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`WholePartitionWindow`](/foldy/ru/docs/reference/frame/adapter/WholePartitionWindow.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L289)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L292)

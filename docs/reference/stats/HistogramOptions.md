@@ -56,4 +56,4 @@ Expected output
 
 [`Stats.histogram`](/foldy/docs/reference/stats/Stats.histogram.md) · [`Frame.summarize`](/foldy/docs/reference/frame/Frame.summarize.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L24)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L25)

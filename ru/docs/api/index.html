@@ -34,6 +34,10 @@
 <td>Слои исполнителя для нативных запросов и записи в Parquet</td>
 </tr>
 <tr>
+<td><a href="#%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8-%D0%B8-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D0%BF%D1%80%D0%B8%D1%91%D0%BC%D0%BA%D0%B8"><code>@foldy/quality</code></a></td>
+<td>Профили столбцов, правила приёмки и отказ</td>
+</tr>
+<tr>
 <td><a href="/foldy/ru/docs/stats-api/"><code>@foldy/stats</code></a></td>
 <td><a href="#%D0%BA%D0%BB%D0%B0%D1%81%D1%81%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9">Классы моделей</a>, <a href="/foldy/ru/docs/stats-api/#%D0%BA%D0%BE%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D1%8B-%D1%80%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9">распределения</a>, <a href="/foldy/ru/docs/stats-api/#%D1%82%D0%B5%D1%81%D1%82%D1%8B-%D0%B8-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B2%D0%B0%D0%BB%D1%8B">тесты</a> и <a href="/foldy/ru/docs/stats-api/#%D0%B4%D0%B8%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D0%B0-%D0%B8-%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B5-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%BD%D0%B5%D0%BD%D1%82%D1%8B">диагностика</a></td>
 </tr>
@@ -44,6 +48,38 @@
 <tr>
 <td><a href="#%D1%80%D0%B5%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5-%D0%B7%D0%B0%D0%BF%D1%80%D0%BE%D1%81%D1%8B"><code>effect/reactivity</code></a></td>
 <td>Подключение запросов и прогнозов к Effect Atom</td>
+</tr>
+</tbody>
+</table>
+<h2 id="профили-и-правила-приёмки">Профили и правила приёмки</h2>
+<p><a href="/foldy/ru/docs/quality/">Проверьте выгрузку</a> · <a href="/foldy/ru/docs/examples/quality/profile/">profile.ts</a></p>
+<table class="api-reference">
+<thead>
+<tr>
+<th>Операция</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Quality.profile">
+<td><a href="/foldy/ru/docs/reference/quality/Quality.profile/"><code>Quality.profile</code></a></td>
+<td>Одна сводка по заданным скалярным полям. Формы вызова <code>Quality.profile(rows, "sku")</code> и <code>rows.pipe(Quality.profile("sku"))</code>.</td>
+</tr>
+<tr id="Quality.assess">
+<td><a href="/foldy/ru/docs/reference/quality/Quality.assess/"><code>Quality.assess</code></a></td>
+<td>Проверка числа строк, обязательности, уникальности и предельной доли пропусков. В отчёт попадут все нарушения.</td>
+</tr>
+<tr id="Quality.diff">
+<td><a href="/foldy/ru/docs/reference/quality/Quality.diff/"><code>Quality.diff</code></a></td>
+<td>Сравнение совместимых профилей. Из новых счётчиков и долей вычитаются прежние.</td>
+</tr>
+<tr id="Quality.enforce">
+<td><a href="/foldy/ru/docs/reference/quality/Quality.enforce/"><code>Quality.enforce</code></a></td>
+<td>По готовому отчёту возвращает <code>void</code> при успехе или ошибку <a href="/foldy/ru/docs/reference/quality/QualityRejected/"><code>QualityRejected</code></a> при отказе.</td>
+</tr>
+<tr id="QualityRejected">
+<td><a href="/foldy/ru/docs/reference/quality/QualityRejected/"><code>QualityRejected</code></a></td>
+<td>Типизированная ошибка с полным отчётом <code>report</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -493,6 +529,54 @@
 </tr>
 </tbody>
 </table>
+<h3 id="подготовка-значений">Подготовка значений</h3>
+<p>Импортируйте <a href="/foldy/ru/docs/reference/frame/Text/"><code>Text</code></a>, <a href="/foldy/ru/docs/reference/frame/Num/"><code>Num</code></a> и <a href="/foldy/ru/docs/reference/frame/Time/"><code>Time</code></a> из <code>@foldy/frame</code>. <a href="/foldy/ru/docs/expressions/">Разбор и проверка меток времени</a> · <a href="/foldy/ru/docs/examples/frame/preparation/">preparation.ts</a></p>
+<table class="api-reference">
+<thead>
+<tr>
+<th>Функция</th>
+<th>Вход</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr id="Text.trim">
+<td><a href="/foldy/ru/docs/reference/frame/Text.trim/"><code>Text.trim</code></a></td>
+<td data-column="Вход"><code>value</code></td>
+<td data-column="Результат">Убирает пробелы по краям. Из одних пробелов получается <code>""</code>.</td>
+</tr>
+<tr id="Text.upper">
+<td><a href="/foldy/ru/docs/reference/frame/Text.upper/"><code>Text.upper</code></a></td>
+<td data-column="Вход"><code>value</code></td>
+<td data-column="Результат">Верхний регистр Unicode.</td>
+</tr>
+<tr id="Text.lower">
+<td><a href="/foldy/ru/docs/reference/frame/Text.lower/"><code>Text.lower</code></a></td>
+<td data-column="Вход"><code>value</code></td>
+<td data-column="Результат">Нижний регистр Unicode.</td>
+</tr>
+<tr id="Num.abs">
+<td><a href="/foldy/ru/docs/reference/frame/Num.abs/"><code>Num.abs</code></a></td>
+<td data-column="Вход"><code>value</code></td>
+<td data-column="Результат">Модуль числа, локально сохраняет точность дробей.</td>
+</tr>
+<tr id="Time.parseDate">
+<td><a href="/foldy/ru/docs/reference/frame/Time.parseDate/"><code>Time.parseDate</code></a></td>
+<td data-column="Вход"><code>text, options?</code></td>
+<td data-column="Результат">Григорианская дата в форме строки <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr id="Time.parseInstant">
+<td><a href="/foldy/ru/docs/reference/frame/Time.parseInstant/"><code>Time.parseInstant</code></a></td>
+<td data-column="Вход"><code>text, options?</code></td>
+<td data-column="Результат">Целые миллисекунды Unix по метке со смещением.</td>
+</tr>
+<tr id="Time.localDate">
+<td><a href="/foldy/ru/docs/reference/frame/Time.localDate/"><code>Time.localDate</code></a></td>
+<td data-column="Вход"><code>instant, { timeZone }</code></td>
+<td data-column="Результат">Календарный день в указанном часовом поясе.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="оптики-полей">Оптики полей</h3>
 <p><a href="/foldy/ru/docs/optics/">Выбор строк и изменение цен</a> · <a href="/foldy/ru/docs/examples/frame/optics/">optics.ts</a></p>
 <p>Импортируйте <code>{ Selection }</code> из <code>@foldy/frame/selection</code>, чтобы описать правила отдельно от запросов. Ниже <code>Offer</code> обозначает схему с оптиками, а <code>condition</code> — условие на строку.</p>
@@ -703,7 +787,7 @@
 <tr id="Frame.window">
 <td><a href="/foldy/ru/docs/reference/frame/Frame.window/"><code>Frame.window</code></a></td>
 <td data-column="Вход"><code>{ partitionBy, derive, … }</code></td>
-<td data-column="Результат">Для <code>lag</code> задайте <code>orderBy</code>, для <code>max</code> — <code>frame: "whole-partition"</code>. <a href="/foldy/ru/docs/examples/frame/window/">window.ts</a></td>
+<td data-column="Результат">С <code>orderBy</code> доступны <code>lag</code>, <code>lead</code>, <code>rowNumber</code>, <code>forwardFill</code> и <code>backwardFill</code>. Для <code>max</code> укажите <code>frame: "whole-partition"</code>. <a href="/foldy/ru/docs/examples/frame/ordered-window/">Смещения и пропуски</a> · <a href="/foldy/ru/docs/examples/frame/window/">Соседи</a></td>
 </tr>
 <tr id="Frame.count">
 <td><a href="/foldy/ru/docs/reference/frame/Frame.count/"><code>Frame.count</code></a></td>
@@ -816,7 +900,7 @@
 <tr id="Frame.join">
 <td><a href="/foldy/ru/docs/reference/frame/Frame.join/"><code>Frame.join</code></a></td>
 <td data-column="Вход"><code>right, { on, how, cardinality }</code></td>
-<td data-column="Результат">Соединение <code>"inner"</code> или <code>"left"</code> с явным ограничением кратности <a href="/foldy/ru/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a>.</td>
+<td data-column="Результат"><code>inner</code> и <code>left</code> образуют пары. <code>semi</code> и <code>anti</code> отбирают строки слева с парой или без неё. Везде нужен <a href="/foldy/ru/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a>.</td>
 </tr>
 <tr id="Frame.JoinCardinality">
 <td><a href="/foldy/ru/docs/reference/frame/Frame.JoinCardinality/"><code>Frame.JoinCardinality</code></a></td>
@@ -1031,4 +1115,4 @@
 </tr>
 </tbody>
 </table>
-<p><a href="/foldy/ru/docs/side-b/">Зачем здесь магазин пластинок? Введение в практикум Side B</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/ru/api.md"> Исходник на GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Навигация по главам"> <a rel="prev" href="/foldy/ru/docs/reference/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Назад</span>Справочник API</a> <a rel="next" href="/foldy/ru/docs/stats-api/"><span>Дальше<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Справочник по статистике</a> </nav> </main> <aside class="margin" aria-label="Навигация по странице"> <nav aria-label="На странице" data-toc> <h2>На странице</h2> <a href="#классы-моделей" data-translation="model-classes">Классы моделей</a><a href="#реактивные-запросы" data-translation="reactive-queries">Реактивные запросы</a><a href="#csv-и-json-lines" data-translation="csv-and-json-lines">CSV и JSON Lines</a><a href="#parquet" data-translation="parquet">Parquet</a><a href="#файловые-сервисы" data-translation="file-services">Файловые сервисы</a><a href="#исполнитель-polars" data-translation="polars-executor">Исполнитель Polars</a><a href="#источники-frame" data-translation="frame-inputs">Источники Frame</a><a href="#строки-столбцы-и-выражения" data-translation="rows-columns-and-expressions">Строки, столбцы и выражения</a><a href="#группы-и-ряды" data-translation="groups-and-series">Группы и ряды</a><a href="#объединение-и-форма" data-translation="combine-and-reshape">Объединение и форма</a><a href="#выполнение-и-проверка" data-translation="execute-and-inspect">Выполнение и проверка</a><a href="#ошибки-и-адаптеры" data-translation="errors-and-adapters">Ошибки и адаптеры</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>На базе <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Шрифты</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Сообщить об ошибке <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>
+<p><a href="/foldy/ru/docs/side-b/">Зачем здесь магазин пластинок? Введение в практикум Side B</a></p></article> <a class="source" href="https://github.com/avytheone/foldy/blob/main/packages/frame/docs/ru/api.md"> Исходник на GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg> </a> <nav class="pager" aria-label="Навигация по главам"> <a rel="prev" href="/foldy/ru/docs/reference/"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4m7 7-7-7 7-7"></path></svg>Назад</span>Справочник API</a> <a rel="next" href="/foldy/ru/docs/stats-api/"><span>Дальше<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></span>Справочник по статистике</a> </nav> </main> <aside class="margin" aria-label="Навигация по странице"> <nav aria-label="На странице" data-toc> <h2>На странице</h2> <a href="#профили-и-правила-приёмки" data-translation="profiles-and-acceptance-rules">Профили и правила приёмки</a><a href="#классы-моделей" data-translation="model-classes">Классы моделей</a><a href="#реактивные-запросы" data-translation="reactive-queries">Реактивные запросы</a><a href="#csv-и-json-lines" data-translation="csv-and-json-lines">CSV и JSON Lines</a><a href="#parquet" data-translation="parquet">Parquet</a><a href="#файловые-сервисы" data-translation="file-services">Файловые сервисы</a><a href="#исполнитель-polars" data-translation="polars-executor">Исполнитель Polars</a><a href="#источники-frame" data-translation="frame-inputs">Источники Frame</a><a href="#строки-столбцы-и-выражения" data-translation="rows-columns-and-expressions">Строки, столбцы и выражения</a><a href="#группы-и-ряды" data-translation="groups-and-series">Группы и ряды</a><a href="#объединение-и-форма" data-translation="combine-and-reshape">Объединение и форма</a><a href="#выполнение-и-проверка" data-translation="execute-and-inspect">Выполнение и проверка</a><a href="#ошибки-и-адаптеры" data-translation="errors-and-adapters">Ошибки и адаптеры</a> </nav>  </aside> </div>  <footer class="site-footer"> <div class="wrap footer-row"> <a class="brand" href="/foldy/ru/"><img src="/foldy/mark.svg" width="25" height="25" alt="">Foldy</a> <span>На базе <a href="https://effect.website/">Effect 4</a></span> <a href="https://github.com/avytheone/foldy/blob/main/LICENSE">MIT</a> <a href="/foldy/fonts.txt">Шрифты</a> <a href="/foldy/llms.txt">llms.txt</a> <a href="https://github.com/avytheone/foldy/issues">Сообщить об ошибке <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> <a href="https://github.com/avytheone/foldy">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"></path></svg></a> </div> </footer> <script type="module">const i=document.documentElement.lang==="en",r=document.querySelector(".doc-sidebar"),s=r?.querySelector("[aria-current=page]");function m(){if(!r||!s||!r.clientHeight)return;const e=s.getBoundingClientRect().top-r.getBoundingClientRect().top;(e<0||e+s.offsetHeight>r.clientHeight)&&(r.scrollTop+=e-r.clientHeight/3)}m();const l=document.querySelectorAll("[data-toggle]");function p(e,t){e.setAttribute("aria-expanded",String(t)),document.getElementById(e.dataset.toggle).classList.toggle("visible",t),t&&m()}l.forEach(e=>e.addEventListener("click",()=>{const t=e.getAttribute("aria-expanded")!=="true";l.forEach(o=>p(o,t&&e===o))}));document.addEventListener("keydown",e=>{e.key==="Escape"&&l.forEach(t=>{t.getAttribute("aria-expanded")==="true"&&(p(t,!1),t.focus())})});const h=new ResizeObserver(e=>{for(const{target:t}of e)t.scrollWidth>t.clientWidth?t.setAttribute("tabindex","0"):t.removeAttribute("tabindex")});document.querySelectorAll(".prose table").forEach(e=>h.observe(e));if(navigator.clipboard)for(const e of document.querySelectorAll("pre.astro-code")){const t=e.querySelector("code"),o=document.createElement("div");o.className="code-wrap";const n=document.createElement("button"),c=i?"Copy":"Копировать";n.type="button",n.className="copy",n.setAttribute("aria-live","polite"),n.textContent=c,e.before(o),o.append(e,n);let a;n.addEventListener("click",async()=>{clearTimeout(a);try{await navigator.clipboard.writeText(t.textContent?.trimEnd()??""),n.textContent=i?"Copied":"Скопировано"}catch{n.textContent=i?"Select text to copy":"Скопируйте вручную"}a=setTimeout(()=>{n.textContent=c},2200)})}const u=[...document.querySelectorAll(".prose h2[id]")],d=document.querySelector(".language a:not([aria-current])");if(d){const e=new URL(d.href),t=()=>{e.search=location.search;const o=y(location.hash.slice(1)),n=document.getElementById(o)?.closest("h2"),c=u.findIndex(f=>f===n),a=document.querySelectorAll("[data-toc] a")[c]?.dataset.translation;e.hash=document.getElementById(o)?.matches('.home section[id], .home #charts, .prose tr, .prose p[id^="idea-"], .prose [id^="course-"], .prose [id^="demo-"], .prose [id^="member-"], .prose [id^="overload-"], .prose [id^="case-"]')?o:a??"",d.href=e.href};t(),addEventListener("hashchange",t),addEventListener("popstate",t)}function y(e){try{return decodeURIComponent(e)}catch{return""}}const g=[...document.querySelectorAll("[data-toc] a")];if(g.length&&u.length){let e=function(){t=!1;const o=u.findLastIndex(n=>n.getBoundingClientRect().top<156);g.forEach((n,c)=>{c===o?n.setAttribute("aria-current","location"):n.removeAttribute("aria-current")})},t=!1;e(),addEventListener("scroll",()=>{t||requestAnimationFrame(e),t=!0},{passive:!0})}</script> </body> </html>

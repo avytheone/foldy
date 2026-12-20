@@ -51,6 +51,8 @@ This is a type-only operation. No row is read. A grouped query still needs `Fram
 
 - [Follow the type through a query](/foldy/docs/type-inference.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+
 [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Frame.Error`](/foldy/docs/reference/frame/Frame.Error.md) · [`Frame.Services`](/foldy/docs/reference/frame/Frame.Services.md) · [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md)
 
 [Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L19)

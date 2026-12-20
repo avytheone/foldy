@@ -71,4 +71,4 @@ type Operand<A, P extends ExprPhase> = (A & Literal) | Expr<A, P>;
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`expr.div`](/foldy/ru/docs/reference/frame/expr.div.md) · [`Frame.sum`](/foldy/ru/docs/reference/frame/Frame.sum.md) · [`Frame.share`](/foldy/ru/docs/reference/frame/Frame.share.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L191)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L193)

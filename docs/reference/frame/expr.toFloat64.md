@@ -63,4 +63,4 @@ type Missing = null | undefined;
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.withArithmetic`](/foldy/docs/reference/frame/Frame.withArithmetic.md) · [`expr.asString`](/foldy/docs/reference/frame/expr.asString.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L118)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L120)

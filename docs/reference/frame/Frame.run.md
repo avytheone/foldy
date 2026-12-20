@@ -86,6 +86,7 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 
 - [Write CSV and JSONL](/foldy/docs/destinations.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [Send the order as CSV](/foldy/docs/examples/io/convert.md)
 - [Stream a response without a file](/foldy/docs/examples/io/bytes.md)
 

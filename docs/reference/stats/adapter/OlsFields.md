@@ -21,7 +21,7 @@ type OlsFields<V, P> = Omit<OlsOptions<object, string>, "response" | "predictors
 maxRows?: number
 intercept?: boolean
 confidence?: number
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 covariance?: "classical" | "HC3"
 ```
 

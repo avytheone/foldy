@@ -28,27 +28,26 @@ type JoinCardinality = "one-to-one" | "one-to-many" | "many-to-one" | "many-to-m
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 
-const left = Frame.fromRows([{ id: 1 }, { id: 2 }])
-const right = Frame.fromRows([{ id: 1, city: "Lima" }])
-const cardinality: Frame.JoinCardinality = "many-to-one"
-const plan = left.pipe(Frame.join(right, {
-  on: ["id"], how: "left", cardinality,
-}))
-
-const read = Frame.collect(plan).pipe(Effect.provide(Frame.local))
-const rows = await Effect.runPromise(read)
-console.log(JSON.stringify(rows))
+const left = Frame.fromRows([{ k: 1 }, { k: 1 }, { k: 2 }, { k: null }])
+const right = Frame.fromRows([{ k: 1 }, { k: 1 }, { k: null }])
+const cardinality: Frame.JoinCardinality = "many-to-many"
+const read = Effect.gen(function*() {
+  const kept = yield* left.pipe(Frame.join(right, { on: ["k"], how: "semi", cardinality }), Frame.collect)
+  const missing = yield* Frame.collect(Frame.join(left, right, { on: ["k"], how: "anti", cardinality }))
+  return { semi: kept.map(r => r.k), anti: missing.map(r => r.k) }
+})
+console.log(JSON.stringify(await Effect.runPromise(read.pipe(Effect.provide(Frame.local)))))
 ```
 
 Expected output
 
 ```json
-[{"id":1,"city":"Lima"},{"id":2,"city":null}]
+{"semi":[1,1],"anti":[2,null]}
 ```
 
 ## Behavior
 
-Read the names left to right. `"one-to-many"` requires unique keys on the left. `"many-to-one"` requires them on the right. `"one-to-one"` checks both and `"many-to-many"` permits repeats on both. Rows with any missing key component do not match or count toward uniqueness.
+All four join modes check the promised inputs, including unmatched keys. Read the names left to right. `"one-to-many"` requires unique keys on the left. `"many-to-one"` requires them on the right. `"one-to-one"` checks both and `"many-to-many"` permits repeats on both. Rows with any missing key component do not match or count toward uniqueness.
 
 ## See also
 

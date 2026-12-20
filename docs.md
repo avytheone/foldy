@@ -1,6 +1,6 @@
 # Foldy · Documentation
 
-Foldy is a TypeScript toolkit for data queries, statistics and forecasting. Build a plan one step at a time. TypeScript tracks the columns, errors and services you need before Effect runs it.
+Foldy is a TypeScript toolkit for queries, data quality checks, statistics and forecasting. Build a plan one step at a time. TypeScript tracks the columns, errors and services you need before Effect runs it.
 
 All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.
 
@@ -21,6 +21,7 @@ All Foldy libraries share one version. We use 0.0.* for local builds. The first 
 - [From pandas or Polars](/foldy/docs/other-dataframes.md)
 - [Handle errors in Effect](/foldy/docs/effect-and-errors.md)
 - [Join two tables](/foldy/docs/join-tables.md)
+- [Check data quality](/foldy/docs/quality.md)
 - [Build a report from two files](/foldy/docs/csv-report.md)
 - [Fit and save a model](/foldy/docs/fit-and-save.md)
 - [Evaluate a forecast](/foldy/docs/evaluate-forecast.md)

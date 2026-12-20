@@ -71,9 +71,10 @@ type Cell = Literal | undefined;
 
 - [Expressions](/foldy/docs/expressions.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 - [Invite a visitor to listen](/foldy/docs/examples/stats/invitations.md)
-- [Compare equal hours](/foldy/docs/examples/stats/booth-hours.md)
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.fillNull`](/foldy/docs/reference/frame/expr.fillNull.md) · [`expr.and`](/foldy/docs/reference/frame/expr.and.md) · [`expr.log`](/foldy/docs/reference/frame/expr.log.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L177)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L179)

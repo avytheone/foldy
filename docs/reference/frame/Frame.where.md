@@ -116,8 +116,8 @@ type Predicate<A extends object> = (fields: Fields<A>) => Expr<boolean | null>;
 - [Filter rows and compute a column](/foldy/docs/transform-rows.md)
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
-- [Did stock fall overnight?](/foldy/docs/examples/frame/window.md)
 
 [`Frame.requireValues`](/foldy/docs/reference/frame/Frame.requireValues.md) · [`Frame.Filter`](/foldy/docs/reference/frame/Frame.Filter.md) · [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md) · [`Selection.where`](/foldy/docs/reference/frame/selection/Selection.where.md) · [`expr.isNull`](/foldy/docs/reference/frame/expr.isNull.md) · [`Frame.FieldSelection`](/foldy/docs/reference/frame/Frame.FieldSelection.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Condition`](/foldy/docs/reference/frame/selection/Condition.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.Transform`](/foldy/docs/reference/frame/Frame.Transform.md) · [`NamedFilter`](/foldy/docs/reference/frame/adapter/NamedFilter.md)
 

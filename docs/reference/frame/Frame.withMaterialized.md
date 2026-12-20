@@ -97,9 +97,9 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 
 - [Streams and snapshots](/foldy/docs/streams-and-snapshots.md)
 
-- [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
-- [Get two consistent answers](/foldy/docs/examples/frame/snapshot.md)
-- [Analyze in-stock prices](/foldy/docs/examples/stats/offer-prices.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What did the count miss?](/foldy/docs/examples/frame/outer-reconciliation.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.materialize`](/foldy/docs/reference/frame/Frame.materialize.md) · [`Frame.Materialized`](/foldy/docs/reference/frame/Frame.Materialized.md) · [`Frame.ExpiredMaterialization`](/foldy/docs/reference/frame/Frame.ExpiredMaterialization.md) · [`Frame.collect`](/foldy/docs/reference/frame/Frame.collect.md) · [`Frame.fromEffect`](/foldy/docs/reference/frame/Frame.fromEffect.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Frame.Failure`](/foldy/docs/reference/frame/Frame.Failure.md) · [`Frame.Executor`](/foldy/docs/reference/frame/Frame.Executor.md)
 

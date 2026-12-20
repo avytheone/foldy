@@ -227,13 +227,14 @@ type Row = {
 
 ## Что подключить
 
-Для массивов и потоков хватит `@foldy/frame` и `effect`. Для сортировки может понадобиться весь вход. При обучении выборка хранится в памяти.
+Для массивов и потоков хватит `@foldy/frame` и `effect`. Для сортировки может понадобиться весь вход. При построении профиля хранятся разные значения каждого выбранного столбца. При обучении выборка хранится в памяти.
 
 [Как задать лимиты](/foldy/ru/docs/large-inputs.md) · [Сравнить с pandas, Polars и SQL](/foldy/ru/docs/other-dataframes.md)
 
 - [`@foldy/frame`](/foldy/ru/docs/thinking-in-frames.md) — Составляйте типизированные запросы, соединяйте таблицы, сравнивайте снимки и читайте результат потоком. [Оконные функции](/foldy/ru/docs/examples/frame/window.md)
 - [`@foldy/io`](/foldy/ru/docs/io.md) — Проверяйте CSV и JSON Lines с помощью Effect Schema. Описывайте чтение и запись Parquet. [Конвертация файлов](/foldy/ru/docs/examples/io/convert.md)
 - [`@foldy/polars`](/foldy/ru/docs/polars.md) — Выполняйте поддерживаемые запросы к локальным файлам Parquet на движке Polars. [Запись Parquet](/foldy/ru/docs/examples/polars/write-parquet.md)
+- [`@foldy/quality`](/foldy/ru/docs/quality.md) — Считайте пропуски и повторы, сравнивайте профили и задавайте правила приёмки данных. [Проверка каталога](/foldy/ru/docs/examples/quality/catalog.md)
 - [`@foldy/stats`](/foldy/ru/docs/statistical-computations.md) — Описывайте выборки, проверяйте гипотезы, вычисляйте доверительные интервалы и стройте модели регрессии. [Проверка модели](/foldy/ru/docs/examples/stats/holdout.md)
 - [`@foldy/forecast`](/foldy/ru/docs/evaluate-forecast.md) — Стройте прогнозы для регулярных временных рядов. Сравнивайте девять методов на прошлых данных. [Сравнение прогнозов](/foldy/ru/docs/examples/forecast/backtest.md)
 

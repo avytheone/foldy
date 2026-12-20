@@ -86,6 +86,7 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 
 - [Запись CSV и JSONL](/foldy/ru/docs/destinations.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Вывести заказ в CSV](/foldy/ru/docs/examples/io/convert.md)
 - [Передать результат без файла](/foldy/ru/docs/examples/io/bytes.md)
 

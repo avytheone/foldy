@@ -56,4 +56,4 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 [`Stats.histogram`](/foldy/ru/docs/reference/stats/Stats.histogram.md) · [`Frame.summarize`](/foldy/ru/docs/reference/frame/Frame.summarize.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L24)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/expression.ts#L25)

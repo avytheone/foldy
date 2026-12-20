@@ -18,7 +18,7 @@ type GlmOptions<A extends object, K extends string, F extends GlmFamily = GlmFam
 predictors: NumericColumns<A, K>
 intercept?: boolean
 confidence?: number
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 family: F
 maxIterations?: number

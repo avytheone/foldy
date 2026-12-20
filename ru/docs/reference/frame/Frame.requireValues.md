@@ -100,6 +100,8 @@ type Present<A, K extends keyof A> = Omit<A, K> & {
 
 - [Обработать пропущенные значения](/foldy/ru/docs/missing-values.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Сколько продали за ночь?](/foldy/ru/docs/examples/frame/window.md)
 
 [`Frame.where`](/foldy/ru/docs/reference/frame/Frame.where.md) · [`expr.fillNull`](/foldy/ru/docs/reference/frame/expr.fillNull.md) · [`expr.isNotNull`](/foldy/ru/docs/reference/frame/expr.isNotNull.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md)

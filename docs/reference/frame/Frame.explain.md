@@ -71,4 +71,4 @@ No sample is taken. Fields may be unknown even on a nonempty array. Neither succ
 
 [`Frame.check`](/foldy/docs/reference/frame/Frame.check.md) · [`Frame.PlanView`](/foldy/docs/reference/frame/Frame.PlanView.md) · [`Frame.PlanNodeView`](/foldy/docs/reference/frame/Frame.PlanNodeView.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L398)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L416)

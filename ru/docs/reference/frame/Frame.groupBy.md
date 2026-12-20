@@ -115,9 +115,9 @@ type Values<P> = {
 
 - [Сгруппировать запросы и посчитать долю](/foldy/ru/docs/group-report.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Какая доля продаж у участников клуба?](/foldy/ru/docs/examples/frame/groups.md)
 - [Разделить продажи по каналам](/foldy/ru/docs/examples/frame/pivot.md)
-- [Найти ошибочную строку](/foldy/ru/docs/examples/io/jsonl-report.md)
 
 [`Frame.summarize`](/foldy/ru/docs/reference/frame/Frame.summarize.md) · [`Frame.Grouped`](/foldy/ru/docs/reference/frame/Frame.Grouped.md) · [`Frame.distinct`](/foldy/ru/docs/reference/frame/Frame.distinct.md) · [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`ExprValue`](/foldy/ru/docs/reference/frame/adapter/ExprValue.md)
 

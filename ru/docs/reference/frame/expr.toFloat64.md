@@ -63,4 +63,4 @@ type Missing = null | undefined;
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.withArithmetic`](/foldy/ru/docs/reference/frame/Frame.withArithmetic.md) · [`expr.asString`](/foldy/ru/docs/reference/frame/expr.asString.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L118)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L120)

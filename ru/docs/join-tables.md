@@ -56,6 +56,49 @@ console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame
 
 При `duplicate-join-key` выясните, что обозначает строка справочника. Если названия меняются с расписанием, выберите одно расписание до соединения или включите номер редакции в оба входа и в `on`. Свободное соединение многие-ко-многим размножило бы поездки вместе с приписанной им выручкой.
 
+## Проверьте, есть ли пара
+
+Каждая поездка должна учитываться один раз, даже если на маршруте несколько рейсов. Режим `"semi"` оставляет поездки хотя бы с одной парой, `"anti"` сохраняет поездки без пары. Оба режима сохраняют точный тип строки слева и входной порядок. Даже поле `id` может означать в таблицах разные вещи.
+
+```ts
+import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+
+const trips = Frame.fromRows([
+  { id: 11, route: 1 }, { id: 12, route: 1 },
+  { id: 13, route: 2 }, { id: 14, route: null },
+])
+const timetable = Frame.fromRows([
+  { id: "A", route: 1 }, { id: "B", route: 1 }, { id: "C", route: null },
+])
+const run = Effect.gen(function*() {
+  const withRoute = yield* trips.pipe(
+    Frame.join(timetable, { on: ["route"], how: "semi", cardinality: "many-to-many" }),
+    Frame.collect,
+  )
+  const withoutRoute = yield* Frame.collect(Frame.join(trips, timetable, {
+    on: ["route"], how: "anti", cardinality: "many-to-many",
+  }))
+  return { withRoute, withoutRoute }
+})
+console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame.local)))))
+```
+
+```json
+{
+  "withRoute": [{"id":11,"route":1},{"id":12,"route":1}],
+  "withoutRoute": [{"id":13,"route":2},{"id":14,"route":null}]
+}
+```
+
+Поездка без маршрута не найдёт пару даже при пропуске справа. При пустом расписании `semi` не вернёт ни одной поездки, а `anti` вернёт все. В обоих случаях имена неключевых полей справа не нужны. При пустом левом входе после проверки ограничений результат пуст.
+
+Если два рейса одного маршрута в расписании считаются ошибкой, выберите `many-to-one`. Любой режим соединения проверяет объявленную кратность, в том числе для ключей без пары. В примере такая замена даст `duplicate-join-key`. Ошибки и требуемые сервисы обоих источников сохраняются.
+
+Локально каждый запрос читает правый вход и строит множество различных полных ключей. Левый поток можно читать по мере выдачи, если для него не требуется уникальность. При проверке уникальности исполнитель хранит встреченные ключи и отобранные строки до конца левого входа. Два запроса выше выполняются независимо. Для меняющегося источника явно [выберите общий снимок](/foldy/ru/docs/streams-and-snapshots.md).
+
+Другие условия сопоставления разобраны в уроках о [строках без пары с обеих сторон](/foldy/ru/docs/outer-reconciliation.md) и о [цене на момент продажи](/foldy/ru/docs/prices-at-sale.md).
+
 [Соберите отчёт по двум CSV](/foldy/ru/docs/csv-report.md) и проверьте итоги после соединения. Подробнее об [изменении числа строк](/foldy/ru/docs/query-shape.md) и [ограничениях соединений Parquet](/foldy/ru/docs/polars.md).
 
 ## API в коде

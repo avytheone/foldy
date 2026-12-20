@@ -65,7 +65,7 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 Функция возвращает непустой кортеж ключей. Локальный исполнитель накапливает строки, при равенстве сохраняет входной порядок и ставит пропуски в конец в обоих направлениях. Для `score?: number` используйте `$.score.fillNull(null).desc()`. Тип ключа допускает `null` и исключает `undefined`. Ключ `NaN` даёт `unordered-sort-key`. Пустой список ключей приводит к `Frame.InvalidPlan`.
 
-Тип строки, ошибки и сервисы сохраняются. Пустой вход не даёт строк. Polars тоже поддерживает сортировку по допустимым скалярным столбцам. Последующий лимит ограничивает выдачу, но сортировка может потребовать весь вход.
+Тип строки, ошибки и сервисы сохраняются. Пустой вход не даёт строк. Для поддерживаемых скалярных ключей оба исполнителя сохраняют порядок при равенстве, ставят пропуски в конец и сравнивают строки по кодовым единицам UTF-16. Лимит ограничивает выдачу. Для сортировки может понадобиться весь вход.
 
 ## TypeScript
 
@@ -107,8 +107,8 @@ type NonEmpty<A> = readonly [
 - [Строки и выражения](/foldy/ru/docs/queries.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
-- [Принять выгрузку после сбоя](/foldy/ru/docs/examples/frame/concat.md)
 
 [`expr.asc`](/foldy/ru/docs/reference/frame/expr.asc.md) · [`expr.desc`](/foldy/ru/docs/reference/frame/expr.desc.md) · [`Frame.SortKey`](/foldy/ru/docs/reference/frame/Frame.SortKey.md) · [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`Frame.takeAt`](/foldy/ru/docs/reference/frame/Frame.takeAt.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.Transform`](/foldy/ru/docs/reference/frame/Frame.Transform.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md)
 

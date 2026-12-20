@@ -55,9 +55,9 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 - [Строки и выражения](/foldy/ru/docs/queries.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
-- [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
-- [Принять выгрузку после сбоя](/foldy/ru/docs/examples/frame/concat.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.SortKey`](/foldy/ru/docs/reference/frame/Frame.SortKey.md) · [`Frame.orderBy`](/foldy/ru/docs/reference/frame/Frame.orderBy.md) · [`Frame.window`](/foldy/ru/docs/reference/frame/Frame.window.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L141)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L143)

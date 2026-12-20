@@ -65,7 +65,7 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 The builder returns a nonempty tuple of sort keys. The local executor buffers the rows and preserves input order on ties. Missing values sort last locally in either direction. For `score?: number` use `$.score.fillNull(null).desc()`. The key type permits `null` and excludes `undefined`. A NaN key gives `unordered-sort-key`. An empty list of keys gives `Frame.InvalidPlan`.
 
-The row type, errors and services do not change. An empty input yields no rows. Polars also supports ordering on supported scalar columns. A later limit bounds the output, not the sorting cost.
+The row type, errors and services do not change. An empty input yields no rows. For supported scalar keys both executors preserve ties, place missing values last and order strings by UTF-16 code units. A later limit bounds output. Sorting can still require the whole input.
 
 ## TypeScript
 
@@ -107,8 +107,8 @@ type NonEmpty<A> = readonly [
 - [Rows and expressions](/foldy/docs/queries.md)
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
-- [Reconcile a late upload](/foldy/docs/examples/frame/concat.md)
 
 [`expr.asc`](/foldy/docs/reference/frame/expr.asc.md) · [`expr.desc`](/foldy/docs/reference/frame/expr.desc.md) · [`Frame.SortKey`](/foldy/docs/reference/frame/Frame.SortKey.md) · [`Frame.window`](/foldy/docs/reference/frame/Frame.window.md) · [`Frame.takeAt`](/foldy/docs/reference/frame/Frame.takeAt.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.Transform`](/foldy/docs/reference/frame/Frame.Transform.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)
 

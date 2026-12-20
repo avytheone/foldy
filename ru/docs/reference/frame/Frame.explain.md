@@ -71,4 +71,4 @@ console.log(JSON.stringify({ steps, root: view.root }))
 
 [`Frame.check`](/foldy/ru/docs/reference/frame/Frame.check.md) · [`Frame.PlanView`](/foldy/ru/docs/reference/frame/Frame.PlanView.md) · [`Frame.PlanNodeView`](/foldy/ru/docs/reference/frame/Frame.PlanNodeView.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L398)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L416)

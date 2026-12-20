@@ -21,7 +21,7 @@ interface OlsOptions<A extends object, K extends string> extends ModelOptions<A,
 predictors: NumericColumns<A, K>
 intercept?: boolean
 confidence?: number
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

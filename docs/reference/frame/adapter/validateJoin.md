@@ -2,7 +2,7 @@
 
 `@foldy/frame/adapter` · function
 
-Validate join mode, cardinality, shared keys and known name collisions. Return the union of declared columns or undefined if one side is unknown.
+Validate the join mode, cardinality and shared keys. Semi and anti return the left column set even when right payload names overlap. Inner and left reject known collisions and return the union, or `undefined` for an unknown side.
 
 ```ts
 import { validateJoin } from "@foldy/frame/adapter"
@@ -45,7 +45,7 @@ A set of names means the columns are known. Pass `undefined` for an unknown sche
 ```ts
 interface JoinOptions {
     readonly on: ReadonlyArray<string>;
-    readonly how: "left" | "inner";
+    readonly how: "left" | "inner" | "semi" | "anti";
     readonly cardinality: JoinCardinality;
 }
 ```
@@ -60,4 +60,4 @@ type ColumnNames = ReadonlySet<string> | undefined;
 
 [`Frame.join`](/foldy/docs/reference/frame/Frame.join.md) · [`Frame.JoinCardinality`](/foldy/docs/reference/frame/Frame.JoinCardinality.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/join.ts#L28)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/join.ts#L30)

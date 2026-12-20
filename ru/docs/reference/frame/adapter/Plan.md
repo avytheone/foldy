@@ -89,7 +89,7 @@ type Plan<E, R> = {
 ```ts
 interface JoinOptions {
     readonly on: ReadonlyArray<string>;
-    readonly how: "left" | "inner";
+    readonly how: "left" | "inner" | "semi" | "anti";
     readonly cardinality: JoinCardinality;
 }
 ```

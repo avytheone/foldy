@@ -20,6 +20,10 @@
 
 [`Frame.literal`](/foldy/ru/docs/reference/frame/Frame.literal.md) · [`Frame.ifElse`](/foldy/ru/docs/reference/frame/Frame.ifElse.md) · [`Frame.ratio`](/foldy/ru/docs/reference/frame/Frame.ratio.md) · [`Frame.withArithmetic`](/foldy/ru/docs/reference/frame/Frame.withArithmetic.md) · [`expr.eq`](/foldy/ru/docs/reference/frame/expr.eq.md) · [`expr.isIn`](/foldy/ru/docs/reference/frame/expr.isIn.md) · [`expr.fillNull`](/foldy/ru/docs/reference/frame/expr.fillNull.md) · [`expr.gt`](/foldy/ru/docs/reference/frame/expr.gt.md) · [`expr.gte`](/foldy/ru/docs/reference/frame/expr.gte.md) · [`expr.lt`](/foldy/ru/docs/reference/frame/expr.lt.md) · [`expr.lte`](/foldy/ru/docs/reference/frame/expr.lte.md) · [`expr.and`](/foldy/ru/docs/reference/frame/expr.and.md) · [`expr.or`](/foldy/ru/docs/reference/frame/expr.or.md) · [`expr.isNull`](/foldy/ru/docs/reference/frame/expr.isNull.md) · [`expr.isNotNull`](/foldy/ru/docs/reference/frame/expr.isNotNull.md) · [`expr.add`](/foldy/ru/docs/reference/frame/expr.add.md) · [`expr.sub`](/foldy/ru/docs/reference/frame/expr.sub.md) · [`expr.mul`](/foldy/ru/docs/reference/frame/expr.mul.md) · [`expr.div`](/foldy/ru/docs/reference/frame/expr.div.md) · [`expr.toFloat64`](/foldy/ru/docs/reference/frame/expr.toFloat64.md) · [`expr.exp`](/foldy/ru/docs/reference/frame/expr.exp.md) · [`expr.log`](/foldy/ru/docs/reference/frame/expr.log.md) · [`expr.sqrt`](/foldy/ru/docs/reference/frame/expr.sqrt.md) · [`expr.asString`](/foldy/ru/docs/reference/frame/expr.asString.md) · [`expr.asc`](/foldy/ru/docs/reference/frame/expr.asc.md) · [`expr.desc`](/foldy/ru/docs/reference/frame/expr.desc.md)
 
+### Текст, модуль и даты
+
+[`Text`](/foldy/ru/docs/reference/frame/Text.md) · [`Text.trim`](/foldy/ru/docs/reference/frame/Text.trim.md) · [`Text.upper`](/foldy/ru/docs/reference/frame/Text.upper.md) · [`Text.lower`](/foldy/ru/docs/reference/frame/Text.lower.md) · [`Num`](/foldy/ru/docs/reference/frame/Num.md) · [`Num.abs`](/foldy/ru/docs/reference/frame/Num.abs.md) · [`Time`](/foldy/ru/docs/reference/frame/Time.md) · [`Time.parseDate`](/foldy/ru/docs/reference/frame/Time.parseDate.md) · [`Time.parseInstant`](/foldy/ru/docs/reference/frame/Time.parseInstant.md) · [`Time.localDate`](/foldy/ru/docs/reference/frame/Time.localDate.md) · [`Time.CalendarDate`](/foldy/ru/docs/reference/frame/Time.CalendarDate.md) · [`Time.Instant`](/foldy/ru/docs/reference/frame/Time.Instant.md) · [`Time.ParseOptions`](/foldy/ru/docs/reference/frame/Time.ParseOptions.md) · [`Time.LocalDateOptions`](/foldy/ru/docs/reference/frame/Time.LocalDateOptions.md)
+
 ### Группы и серии
 
 [`Frame.groupBy`](/foldy/ru/docs/reference/frame/Frame.groupBy.md) · [`Frame.summarize`](/foldy/ru/docs/reference/frame/Frame.summarize.md) · [`Frame.count`](/foldy/ru/docs/reference/frame/Frame.count.md) · [`Frame.countWhere`](/foldy/ru/docs/reference/frame/Frame.countWhere.md) · [`Frame.nUnique`](/foldy/ru/docs/reference/frame/Frame.nUnique.md) · [`Frame.share`](/foldy/ru/docs/reference/frame/Frame.share.md) · [`Frame.sum`](/foldy/ru/docs/reference/frame/Frame.sum.md) · [`Frame.mean`](/foldy/ru/docs/reference/frame/Frame.mean.md) · [`Frame.variance`](/foldy/ru/docs/reference/frame/Frame.variance.md) · [`Frame.stdDev`](/foldy/ru/docs/reference/frame/Frame.stdDev.md) · [`Frame.covariance`](/foldy/ru/docs/reference/frame/Frame.covariance.md) · [`Frame.correlation`](/foldy/ru/docs/reference/frame/Frame.correlation.md) · [`Frame.min`](/foldy/ru/docs/reference/frame/Frame.min.md) · [`Frame.max`](/foldy/ru/docs/reference/frame/Frame.max.md) · [`Frame.weightedMean`](/foldy/ru/docs/reference/frame/Frame.weightedMean.md) · [`Frame.series`](/foldy/ru/docs/reference/frame/Frame.series.md) · [`Frame.quantile`](/foldy/ru/docs/reference/frame/Frame.quantile.md)
@@ -102,6 +106,20 @@
 
 [`Polars`](/foldy/ru/docs/reference/polars/Polars.md) · [`Polars.layer`](/foldy/ru/docs/reference/polars/Polars.layer.md) · [`Polars.layerReadOnly`](/foldy/ru/docs/reference/polars/Polars.layerReadOnly.md) · [`Polars.layerWithoutDependencies`](/foldy/ru/docs/reference/polars/Polars.layerWithoutDependencies.md)
 
+## @foldy/quality
+
+### Качество данных
+
+[`Quality`](/foldy/ru/docs/reference/quality/Quality.md) · [`Quality.profile`](/foldy/ru/docs/reference/quality/Quality.profile.md) · [`Quality.assess`](/foldy/ru/docs/reference/quality/Quality.assess.md) · [`Quality.diff`](/foldy/ru/docs/reference/quality/Quality.diff.md) · [`Quality.enforce`](/foldy/ru/docs/reference/quality/Quality.enforce.md)
+
+### Ошибки
+
+[`QualityRejected`](/foldy/ru/docs/reference/quality/QualityRejected.md)
+
+### Типы
+
+[`Quality.Check`](/foldy/ru/docs/reference/quality/Quality.Check.md) · [`Quality.ColumnProfile`](/foldy/ru/docs/reference/quality/Quality.ColumnProfile.md) · [`Quality.ColumnRules`](/foldy/ru/docs/reference/quality/Quality.ColumnRules.md) · [`Quality.Difference`](/foldy/ru/docs/reference/quality/Quality.Difference.md) · [`Quality.IncompatibleProfiles`](/foldy/ru/docs/reference/quality/Quality.IncompatibleProfiles.md) · [`Quality.Profile`](/foldy/ru/docs/reference/quality/Quality.Profile-type.md) · [`Quality.Report`](/foldy/ru/docs/reference/quality/Quality.Report.md) · [`Quality.Rules`](/foldy/ru/docs/reference/quality/Quality.Rules.md)
+
 ## @foldy/stats
 
 ### Выборки и оценки
@@ -142,7 +160,7 @@
 
 ### Операции
 
-[`decodedStream`](/foldy/ru/docs/reference/frame/adapter/decodedStream.md) · [`expressionNode`](/foldy/ru/docs/reference/frame/adapter/expressionNode.md) · [`extendFloat64`](/foldy/ru/docs/reference/frame/adapter/extendFloat64.md) · [`external`](/foldy/ru/docs/reference/frame/adapter/external.md) · [`Float64Moments.pairwise`](/foldy/ru/docs/reference/frame/adapter/Float64Moments.pairwise.md) · [`floatUnits`](/foldy/ru/docs/reference/frame/adapter/floatUnits.md) · [`fromUnits`](/foldy/ru/docs/reference/frame/adapter/fromUnits.md) · [`interpolateFinite`](/foldy/ru/docs/reference/frame/adapter/interpolateFinite.md) · [`nearestRankIndex`](/foldy/ru/docs/reference/frame/adapter/nearestRankIndex.md) · [`rowExpressionScope`](/foldy/ru/docs/reference/frame/adapter/rowExpressionScope.md) · [`selectFloat64`](/foldy/ru/docs/reference/frame/adapter/selectFloat64.md) · [`validateAddress`](/foldy/ru/docs/reference/frame/adapter/validateAddress.md) · [`validateDropDuplicates`](/foldy/ru/docs/reference/frame/adapter/validateDropDuplicates.md) · [`validateJoin`](/foldy/ru/docs/reference/frame/adapter/validateJoin.md) · [`validateMembership`](/foldy/ru/docs/reference/frame/adapter/validateMembership.md) · [`validateMoment`](/foldy/ru/docs/reference/frame/adapter/validateMoment.md)
+[`decodedStream`](/foldy/ru/docs/reference/frame/adapter/decodedStream.md) · [`expressionNode`](/foldy/ru/docs/reference/frame/adapter/expressionNode.md) · [`extendFloat64`](/foldy/ru/docs/reference/frame/adapter/extendFloat64.md) · [`external`](/foldy/ru/docs/reference/frame/adapter/external.md) · [`Float64Moments.pairwise`](/foldy/ru/docs/reference/frame/adapter/Float64Moments.pairwise.md) · [`floatUnits`](/foldy/ru/docs/reference/frame/adapter/floatUnits.md) · [`fromUnits`](/foldy/ru/docs/reference/frame/adapter/fromUnits.md) · [`interpolateFinite`](/foldy/ru/docs/reference/frame/adapter/interpolateFinite.md) · [`nearestRankIndex`](/foldy/ru/docs/reference/frame/adapter/nearestRankIndex.md) · [`rowExpressionScope`](/foldy/ru/docs/reference/frame/adapter/rowExpressionScope.md) · [`selectFloat64`](/foldy/ru/docs/reference/frame/adapter/selectFloat64.md) · [`validateAddress`](/foldy/ru/docs/reference/frame/adapter/validateAddress.md) · [`validateDropDuplicates`](/foldy/ru/docs/reference/frame/adapter/validateDropDuplicates.md) · [`validateJoin`](/foldy/ru/docs/reference/frame/adapter/validateJoin.md) · [`validateMembership`](/foldy/ru/docs/reference/frame/adapter/validateMembership.md) · [`validateMoment`](/foldy/ru/docs/reference/frame/adapter/validateMoment.md) · [`validateTime`](/foldy/ru/docs/reference/frame/adapter/validateTime.md) · [`validateWindowNode`](/foldy/ru/docs/reference/frame/adapter/validateWindowNode.md)
 
 ### Классы
 

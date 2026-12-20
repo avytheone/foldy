@@ -71,4 +71,4 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.select`](/foldy/ru/docs/reference/frame/Frame.select.md) · [`Frame.field`](/foldy/ru/docs/reference/frame/Frame.field.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L202)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L204)

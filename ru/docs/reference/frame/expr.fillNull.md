@@ -77,8 +77,9 @@ type Operand<A, P extends ExprPhase> = (A & Literal) | Expr<A, P>;
 
 - [Выражения](/foldy/ru/docs/expressions.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`expr.isNull`](/foldy/ru/docs/reference/frame/expr.isNull.md) · [`Frame.requireValues`](/foldy/ru/docs/reference/frame/Frame.requireValues.md) · [`Frame.ifElse`](/foldy/ru/docs/reference/frame/Frame.ifElse.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L52)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L54)

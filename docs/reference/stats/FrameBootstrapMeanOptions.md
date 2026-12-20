@@ -22,7 +22,7 @@ sampling?: { readonly unit?: "cluster"; readonly order?: "first-appearance"; rea
 resamples?: number
 random?: { readonly algorithm?: "xorshift32-13-17-5"; readonly seed?: number; readonly integerSampling?: "reject-then-modulo"; }
 interval?: { readonly method?: "percentile"; readonly confidence?: number; readonly quantile?: "linear"; }
-missing?: "drop" | "fail"
+missing?: "fail" | "drop"
 maxRows?: number
 ```
 

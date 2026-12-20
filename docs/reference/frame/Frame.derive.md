@@ -118,9 +118,9 @@ type Build<A extends object, P> = (fields: Fields<A>) => P;
 
 - [Filter rows and compute a column](/foldy/docs/transform-rows.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 - [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
-- [Split a royalty seven ways](/foldy/docs/examples/frame/royalties.md)
-- [Check the forecast on later shifts](/foldy/docs/examples/stats/holdout.md)
 
 [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md) · [`Frame.update`](/foldy/docs/reference/frame/Frame.update.md) · [`field.over`](/foldy/docs/reference/frame/field.over.md) · [`Frame.ifElse`](/foldy/docs/reference/frame/Frame.ifElse.md) · [`Frame.requireValues`](/foldy/docs/reference/frame/Frame.requireValues.md) · [`Frame.FieldUpdate`](/foldy/docs/reference/frame/Frame.FieldUpdate.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.Transform`](/foldy/docs/reference/frame/Frame.Transform.md)
 

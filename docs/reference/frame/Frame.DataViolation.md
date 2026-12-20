@@ -64,10 +64,14 @@ rule: string
 - [`position-out-of-bounds`](/foldy/docs/troubleshooting/#position-out-of-bounds) — A `Frame.takeAt` position falls outside the result. Check earlier filters and the count after sorting.
 - [`unknown-pivot-category`](/foldy/docs/troubleshooting/#unknown-pivot-category) — `Frame.pivot` encountered a category outside the declared set. Map it explicitly or revise the output columns.
 - [`duplicate-pivot-cell`](/foldy/docs/troubleshooting/#duplicate-pivot-cell) — Several values target one output cell. Add a key or aggregate them before `Frame.pivot`.
+- [`invalid-date`](/foldy/docs/troubleshooting/#invalid-date) — Check the complete Gregorian date, including its leap day. For review, use `Time.parseDate` with `onInvalid: "null"` and keep the original text.
+- [`invalid-instant`](/foldy/docs/troubleshooting/#invalid-instant) — Check the calendar, seconds, precision and Z or explicit offset. `Time.localDate` requires integer Unix milliseconds.
+- [`local-date-range`](/foldy/docs/troubleshooting/#local-date-range) — Applying the zone put the year outside 0001–9999. Check the incoming instant and the chosen zone.
+- [`non-text-operand`](/foldy/docs/troubleshooting/#non-text-operand) — A text operation received a non-string value. Decode and validate the input field first.
 - [`division-by-zero`](/foldy/docs/troubleshooting/#division-by-zero) — The divisor is zero. Use `Frame.ratio` if the intended result is missing, or reject the observation.
 - [`numeric-domain`](/foldy/docs/troubleshooting/#numeric-domain) — Check finite operands. `expr.log` needs a positive argument and `expr.sqrt` a nonnegative one. Guard the expression with `Frame.ifElse`.
 - [`numeric-range`](/foldy/docs/troubleshooting/#numeric-range) — A numerical function produced a nonfinite value. Inspect magnitudes, units and especially the input to `expr.exp`.
-- [`non-numeric-operand`](/foldy/docs/troubleshooting/#non-numeric-operand) — Exact arithmetic received a nonnumeric operand. Decode numeric text at input.
+- [`non-numeric-operand`](/foldy/docs/troubleshooting/#non-numeric-operand) — Exact arithmetic or `Num.abs` received a nonnumeric operand. Decode numeric text at input.
 - [`non-finite-arithmetic-input`](/foldy/docs/troubleshooting/#non-finite-arithmetic-input) — An infinite value or NaN entered exact arithmetic. Check that the input schema requires finite numbers.
 - [`incompatible-scalar-types`](/foldy/docs/troubleshooting/#incompatible-scalar-types) — A rational value cannot be ordered against a nonnumeric one. Convert both to the same numerical domain.
 - [`unordered-arithmetic-input`](/foldy/docs/troubleshooting/#unordered-arithmetic-input) — An exact comparison encountered NaN. Validate before applying the predicate.

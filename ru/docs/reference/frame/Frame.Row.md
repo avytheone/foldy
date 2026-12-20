@@ -51,6 +51,8 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 - [Как меняется тип запроса](/foldy/ru/docs/type-inference.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+
 [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.Error`](/foldy/ru/docs/reference/frame/Frame.Error.md) · [`Frame.Services`](/foldy/ru/docs/reference/frame/Frame.Services.md) · [`Frame.select`](/foldy/ru/docs/reference/frame/Frame.select.md)
 
 [Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L19)

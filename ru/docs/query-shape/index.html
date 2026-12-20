@@ -84,8 +84,13 @@
 <td data-column="Сколько строк получится">Столько же, возможны пропуски</td>
 </tr>
 <tr>
+<td>Есть ли маршрут в расписании?</td>
+<td data-column="Преобразование"><a href="/foldy/ru/docs/reference/frame/Frame.join/"><code>Frame.join</code></a> с <code>how: "semi"</code> или <code>how: "anti"</code></td>
+<td data-column="Сколько строк получится">Часть исходных поездок или все, даже при повторах маршрута</td>
+</tr>
+<tr>
 <td>Как называется маршрут?</td>
-<td data-column="Преобразование"><a href="/foldy/ru/docs/reference/frame/Frame.join/"><code>Frame.join</code></a> с <code>how: "left"</code> и <code>cardinality: "many-to-one"</code></td>
+<td data-column="Преобразование"><code>Frame.join</code> с <code>how: "left"</code> и <code>cardinality: "many-to-one"</code></td>
 <td data-column="Сколько строк получится">Столько же, если справочник пройдёт проверку</td>
 </tr>
 </tbody>

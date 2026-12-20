@@ -116,8 +116,8 @@ type Predicate<A extends object> = (fields: Fields<A>) => Expr<boolean | null>;
 - [Отфильтровать строки и вычислить столбец](/foldy/ru/docs/transform-rows.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
-- [Сколько продали за ночь?](/foldy/ru/docs/examples/frame/window.md)
 
 [`Frame.requireValues`](/foldy/ru/docs/reference/frame/Frame.requireValues.md) · [`Frame.Filter`](/foldy/ru/docs/reference/frame/Frame.Filter.md) · [`Frame.select`](/foldy/ru/docs/reference/frame/Frame.select.md) · [`Selection.where`](/foldy/ru/docs/reference/frame/selection/Selection.where.md) · [`expr.isNull`](/foldy/ru/docs/reference/frame/expr.isNull.md) · [`Frame.FieldSelection`](/foldy/ru/docs/reference/frame/Frame.FieldSelection.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Condition`](/foldy/ru/docs/reference/frame/selection/Condition.md) · [`Frame.Fields`](/foldy/ru/docs/reference/frame/Frame.Fields.md) · [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.Transform`](/foldy/ru/docs/reference/frame/Frame.Transform.md) · [`NamedFilter`](/foldy/ru/docs/reference/frame/adapter/NamedFilter.md)
 

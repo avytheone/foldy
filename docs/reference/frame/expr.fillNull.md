@@ -77,8 +77,9 @@ type Operand<A, P extends ExprPhase> = (A & Literal) | Expr<A, P>;
 
 - [Expressions](/foldy/docs/expressions.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`expr.isNull`](/foldy/docs/reference/frame/expr.isNull.md) · [`Frame.requireValues`](/foldy/docs/reference/frame/Frame.requireValues.md) · [`Frame.ifElse`](/foldy/docs/reference/frame/Frame.ifElse.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L52)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L54)

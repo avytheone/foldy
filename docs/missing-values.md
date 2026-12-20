@@ -2,6 +2,8 @@
 
 A missing measurement and a measured zero both appear in a batch of request times. Count what you received, compare two possible means and produce a table with guaranteed numeric values. Save as `missing.ts` after [setup](/foldy/docs/start.md) and run `bun missing.ts`.
 
+For observations in time order, [compare forward and backward fill](/foldy/docs/window.md). The direction determines which observations are available to fill each gap.
+
 ## Measure the effect of filling gaps
 
 ```ts
@@ -40,6 +42,8 @@ Zero belongs in the sample. The measured mean is `(0 + 10) / 2`. Filling the mis
 - **Replace a gap.** `expr.fillNull` belongs inside a projection or calculation. To keep evidence of the original gap, derive a second field with `$.ms.isNull()` in the same step.
 
 `NaN` and infinities are present values. If you require finite times, [decode the input](/foldy/docs/validate-input.md) with `Schema.Finite` for numbers or `Schema.fromJsonString(Schema.Finite)` for text containing a JSON number. In the pinned Effect version `Schema.FiniteFromString` converts both `""` and `" "` to zero. An empty CSV cell starts as text. Define how the [CSV schema](/foldy/docs/csv/#read-and-write-missing-numbers) should interpret it.
+
+To check several columns together, [measure missing rates and repeats](/foldy/docs/quality.md) with `Quality.profile`. You can apply different rules to the same profile without rereading the data.
 
 With no measured values the global mean is `null`. A [grouped report](/foldy/docs/group-report.md) can retain a service with zero measurements. Dropping every missing row before grouping can erase it.
 

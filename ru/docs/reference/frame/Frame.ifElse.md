@@ -71,9 +71,10 @@ type Cell = Literal | undefined;
 
 - [Выражения](/foldy/ru/docs/expressions.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Пригласить посетителя послушать пластинку](/foldy/ru/docs/examples/stats/invitations.md)
-- [Сравнить продажи за одно и то же время](/foldy/ru/docs/examples/stats/booth-hours.md)
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`expr.fillNull`](/foldy/ru/docs/reference/frame/expr.fillNull.md) · [`expr.and`](/foldy/ru/docs/reference/frame/expr.and.md) · [`expr.log`](/foldy/ru/docs/reference/frame/expr.log.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md) · [`ExprValue`](/foldy/ru/docs/reference/frame/adapter/ExprValue.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L177)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L179)

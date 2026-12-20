@@ -94,4 +94,4 @@ Overload 4
 
 [`Frame.Series`](/foldy/docs/reference/frame/Frame.Series-type.md) · [`Frame.quantile`](/foldy/docs/reference/frame/Frame.quantile.md) · [`Frame.field`](/foldy/docs/reference/frame/Frame.field.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Frame.Field`](/foldy/docs/reference/frame/Frame.Field-type.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L366)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L384)

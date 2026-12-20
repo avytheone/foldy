@@ -2,7 +2,7 @@
 
 `@foldy/frame/adapter` · function
 
-Проверяет вид соединения, кратность, общие ключи и известные совпадения имён. Возвращает объединение объявленных столбцов или `undefined`, если одна сторона неизвестна.
+Проверяет вид соединения, кратность и общие ключи. Для semi и anti возвращает столбцы слева даже при совпадении неключевых имён. Для inner и left отклоняет известные конфликты имён и возвращает объединение или `undefined` при неизвестной стороне.
 
 ```ts
 import { validateJoin } from "@foldy/frame/adapter"
@@ -45,7 +45,7 @@ console.log(JSON.stringify(Array.from(columns ?? [])))
 ```ts
 interface JoinOptions {
     readonly on: ReadonlyArray<string>;
-    readonly how: "left" | "inner";
+    readonly how: "left" | "inner" | "semi" | "anti";
     readonly cardinality: JoinCardinality;
 }
 ```
@@ -60,4 +60,4 @@ type ColumnNames = ReadonlySet<string> | undefined;
 
 [`Frame.join`](/foldy/ru/docs/reference/frame/Frame.join.md) · [`Frame.JoinCardinality`](/foldy/ru/docs/reference/frame/Frame.JoinCardinality.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/join.ts#L28)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/internal/join.ts#L30)

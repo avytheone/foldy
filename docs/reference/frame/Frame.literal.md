@@ -53,8 +53,10 @@ Valid literals are numbers, strings, booleans, bigints and null. The default pha
 
 - [Expressions](/foldy/docs/expressions.md)
 
+- [What did the count miss?](/foldy/docs/examples/frame/outer-reconciliation.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 - [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md) · [`Frame.ifElse`](/foldy/docs/reference/frame/Frame.ifElse.md) · [`Literal`](/foldy/docs/reference/frame/adapter/Literal.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L172)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L174)

@@ -71,4 +71,4 @@ An optional property still has an expression. Its value may be undefined. Nested
 
 [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.select`](/foldy/docs/reference/frame/Frame.select.md) · [`Frame.field`](/foldy/docs/reference/frame/Frame.field.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L202)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L204)

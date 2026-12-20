@@ -227,13 +227,14 @@ Use Sales.Fitted to encode the version and fitted parameters as JSON. Restore th
 
 ## Choose a package
 
-Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffer the whole input. Training keeps the selected observations in memory.
+Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffer the whole input. A profile tracks distinct values in each selected column. Training keeps the selected observations in memory.
 
 [Set limits](/foldy/docs/large-inputs.md) · [Compare with pandas, Polars and SQL](/foldy/docs/other-dataframes.md)
 
 - [`@foldy/frame`](/foldy/docs/thinking-in-frames.md) — Build typed queries. Join tables, compare snapshots and stream the result. [Window functions](/foldy/docs/examples/frame/window.md)
 - [`@foldy/io`](/foldy/docs/io.md) — Validate CSV and JSON Lines with Effect Schema. Declare Parquet inputs and outputs. [Convert a file](/foldy/docs/examples/io/convert.md)
 - [`@foldy/polars`](/foldy/docs/polars.md) — Run supported queries on local Parquet files with the native Polars engine. [Write Parquet](/foldy/docs/examples/polars/write-parquet.md)
+- [`@foldy/quality`](/foldy/docs/quality.md) — Count missing values and duplicates. Compare profiles and decide whether to accept a batch. [Check a catalog](/foldy/docs/examples/quality/catalog.md)
 - [`@foldy/stats`](/foldy/docs/statistical-computations.md) — Summarize samples, test hypotheses, estimate intervals and fit regression models. [Check a model](/foldy/docs/examples/stats/holdout.md)
 - [`@foldy/forecast`](/foldy/docs/evaluate-forecast.md) — Forecast regular time series. Compare nine methods on past observations. [Compare forecasts](/foldy/docs/examples/forecast/backtest.md)
 

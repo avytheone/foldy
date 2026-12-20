@@ -171,9 +171,9 @@ type FixedFields<F extends FieldList> = number extends F["length"] ? never : tru
 
 - [Filter rows and compute a column](/foldy/docs/transform-rows.md)
 
-- [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
-- [Clean up the catalog](/foldy/docs/examples/frame/catalog.md)
-- [Which price tags need changing?](/foldy/docs/examples/frame/optics.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What did the count miss?](/foldy/docs/examples/frame/outer-reconciliation.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 
 [`Frame.derive`](/foldy/docs/reference/frame/Frame.derive.md) · [`Frame.field`](/foldy/docs/reference/frame/Frame.field.md) · [`Selection.where`](/foldy/docs/reference/frame/selection/Selection.where.md) · [`Frame.Fields`](/foldy/docs/reference/frame/Frame.Fields.md) · [`Frame.literal`](/foldy/docs/reference/frame/Frame.literal.md) · [`Frame.ExprPhase`](/foldy/docs/reference/frame/Frame.ExprPhase.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md) · [`Frame.Transform`](/foldy/docs/reference/frame/Frame.Transform.md) · [`ExprValue`](/foldy/docs/reference/frame/adapter/ExprValue.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Selection`](/foldy/docs/reference/frame/selection/Selection.md) · [`Frame.Field`](/foldy/docs/reference/frame/Frame.Field-type.md)
 

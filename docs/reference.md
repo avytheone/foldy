@@ -20,6 +20,10 @@ Look up an operation, type or error by name. Compare related methods and check t
 
 [`Frame.literal`](/foldy/docs/reference/frame/Frame.literal.md) · [`Frame.ifElse`](/foldy/docs/reference/frame/Frame.ifElse.md) · [`Frame.ratio`](/foldy/docs/reference/frame/Frame.ratio.md) · [`Frame.withArithmetic`](/foldy/docs/reference/frame/Frame.withArithmetic.md) · [`expr.eq`](/foldy/docs/reference/frame/expr.eq.md) · [`expr.isIn`](/foldy/docs/reference/frame/expr.isIn.md) · [`expr.fillNull`](/foldy/docs/reference/frame/expr.fillNull.md) · [`expr.gt`](/foldy/docs/reference/frame/expr.gt.md) · [`expr.gte`](/foldy/docs/reference/frame/expr.gte.md) · [`expr.lt`](/foldy/docs/reference/frame/expr.lt.md) · [`expr.lte`](/foldy/docs/reference/frame/expr.lte.md) · [`expr.and`](/foldy/docs/reference/frame/expr.and.md) · [`expr.or`](/foldy/docs/reference/frame/expr.or.md) · [`expr.isNull`](/foldy/docs/reference/frame/expr.isNull.md) · [`expr.isNotNull`](/foldy/docs/reference/frame/expr.isNotNull.md) · [`expr.add`](/foldy/docs/reference/frame/expr.add.md) · [`expr.sub`](/foldy/docs/reference/frame/expr.sub.md) · [`expr.mul`](/foldy/docs/reference/frame/expr.mul.md) · [`expr.div`](/foldy/docs/reference/frame/expr.div.md) · [`expr.toFloat64`](/foldy/docs/reference/frame/expr.toFloat64.md) · [`expr.exp`](/foldy/docs/reference/frame/expr.exp.md) · [`expr.log`](/foldy/docs/reference/frame/expr.log.md) · [`expr.sqrt`](/foldy/docs/reference/frame/expr.sqrt.md) · [`expr.asString`](/foldy/docs/reference/frame/expr.asString.md) · [`expr.asc`](/foldy/docs/reference/frame/expr.asc.md) · [`expr.desc`](/foldy/docs/reference/frame/expr.desc.md)
 
+### Text, magnitude and dates
+
+[`Text`](/foldy/docs/reference/frame/Text.md) · [`Text.trim`](/foldy/docs/reference/frame/Text.trim.md) · [`Text.upper`](/foldy/docs/reference/frame/Text.upper.md) · [`Text.lower`](/foldy/docs/reference/frame/Text.lower.md) · [`Num`](/foldy/docs/reference/frame/Num.md) · [`Num.abs`](/foldy/docs/reference/frame/Num.abs.md) · [`Time`](/foldy/docs/reference/frame/Time.md) · [`Time.parseDate`](/foldy/docs/reference/frame/Time.parseDate.md) · [`Time.parseInstant`](/foldy/docs/reference/frame/Time.parseInstant.md) · [`Time.localDate`](/foldy/docs/reference/frame/Time.localDate.md) · [`Time.CalendarDate`](/foldy/docs/reference/frame/Time.CalendarDate.md) · [`Time.Instant`](/foldy/docs/reference/frame/Time.Instant.md) · [`Time.ParseOptions`](/foldy/docs/reference/frame/Time.ParseOptions.md) · [`Time.LocalDateOptions`](/foldy/docs/reference/frame/Time.LocalDateOptions.md)
+
 ### Groups and series
 
 [`Frame.groupBy`](/foldy/docs/reference/frame/Frame.groupBy.md) · [`Frame.summarize`](/foldy/docs/reference/frame/Frame.summarize.md) · [`Frame.count`](/foldy/docs/reference/frame/Frame.count.md) · [`Frame.countWhere`](/foldy/docs/reference/frame/Frame.countWhere.md) · [`Frame.nUnique`](/foldy/docs/reference/frame/Frame.nUnique.md) · [`Frame.share`](/foldy/docs/reference/frame/Frame.share.md) · [`Frame.sum`](/foldy/docs/reference/frame/Frame.sum.md) · [`Frame.mean`](/foldy/docs/reference/frame/Frame.mean.md) · [`Frame.variance`](/foldy/docs/reference/frame/Frame.variance.md) · [`Frame.stdDev`](/foldy/docs/reference/frame/Frame.stdDev.md) · [`Frame.covariance`](/foldy/docs/reference/frame/Frame.covariance.md) · [`Frame.correlation`](/foldy/docs/reference/frame/Frame.correlation.md) · [`Frame.min`](/foldy/docs/reference/frame/Frame.min.md) · [`Frame.max`](/foldy/docs/reference/frame/Frame.max.md) · [`Frame.weightedMean`](/foldy/docs/reference/frame/Frame.weightedMean.md) · [`Frame.series`](/foldy/docs/reference/frame/Frame.series.md) · [`Frame.quantile`](/foldy/docs/reference/frame/Frame.quantile.md)
@@ -102,6 +106,20 @@ Look up an operation, type or error by name. Compare related methods and check t
 
 [`Polars`](/foldy/docs/reference/polars/Polars.md) · [`Polars.layer`](/foldy/docs/reference/polars/Polars.layer.md) · [`Polars.layerReadOnly`](/foldy/docs/reference/polars/Polars.layerReadOnly.md) · [`Polars.layerWithoutDependencies`](/foldy/docs/reference/polars/Polars.layerWithoutDependencies.md)
 
+## @foldy/quality
+
+### Data quality
+
+[`Quality`](/foldy/docs/reference/quality/Quality.md) · [`Quality.profile`](/foldy/docs/reference/quality/Quality.profile.md) · [`Quality.assess`](/foldy/docs/reference/quality/Quality.assess.md) · [`Quality.diff`](/foldy/docs/reference/quality/Quality.diff.md) · [`Quality.enforce`](/foldy/docs/reference/quality/Quality.enforce.md)
+
+### Errors
+
+[`QualityRejected`](/foldy/docs/reference/quality/QualityRejected.md)
+
+### Types
+
+[`Quality.Check`](/foldy/docs/reference/quality/Quality.Check.md) · [`Quality.ColumnProfile`](/foldy/docs/reference/quality/Quality.ColumnProfile.md) · [`Quality.ColumnRules`](/foldy/docs/reference/quality/Quality.ColumnRules.md) · [`Quality.Difference`](/foldy/docs/reference/quality/Quality.Difference.md) · [`Quality.IncompatibleProfiles`](/foldy/docs/reference/quality/Quality.IncompatibleProfiles.md) · [`Quality.Profile`](/foldy/docs/reference/quality/Quality.Profile-type.md) · [`Quality.Report`](/foldy/docs/reference/quality/Quality.Report.md) · [`Quality.Rules`](/foldy/docs/reference/quality/Quality.Rules.md)
+
 ## @foldy/stats
 
 ### Samples and estimates
@@ -142,7 +160,7 @@ Look up an operation, type or error by name. Compare related methods and check t
 
 ### Operations
 
-[`decodedStream`](/foldy/docs/reference/frame/adapter/decodedStream.md) · [`expressionNode`](/foldy/docs/reference/frame/adapter/expressionNode.md) · [`extendFloat64`](/foldy/docs/reference/frame/adapter/extendFloat64.md) · [`external`](/foldy/docs/reference/frame/adapter/external.md) · [`Float64Moments.pairwise`](/foldy/docs/reference/frame/adapter/Float64Moments.pairwise.md) · [`floatUnits`](/foldy/docs/reference/frame/adapter/floatUnits.md) · [`fromUnits`](/foldy/docs/reference/frame/adapter/fromUnits.md) · [`interpolateFinite`](/foldy/docs/reference/frame/adapter/interpolateFinite.md) · [`nearestRankIndex`](/foldy/docs/reference/frame/adapter/nearestRankIndex.md) · [`rowExpressionScope`](/foldy/docs/reference/frame/adapter/rowExpressionScope.md) · [`selectFloat64`](/foldy/docs/reference/frame/adapter/selectFloat64.md) · [`validateAddress`](/foldy/docs/reference/frame/adapter/validateAddress.md) · [`validateDropDuplicates`](/foldy/docs/reference/frame/adapter/validateDropDuplicates.md) · [`validateJoin`](/foldy/docs/reference/frame/adapter/validateJoin.md) · [`validateMembership`](/foldy/docs/reference/frame/adapter/validateMembership.md) · [`validateMoment`](/foldy/docs/reference/frame/adapter/validateMoment.md)
+[`decodedStream`](/foldy/docs/reference/frame/adapter/decodedStream.md) · [`expressionNode`](/foldy/docs/reference/frame/adapter/expressionNode.md) · [`extendFloat64`](/foldy/docs/reference/frame/adapter/extendFloat64.md) · [`external`](/foldy/docs/reference/frame/adapter/external.md) · [`Float64Moments.pairwise`](/foldy/docs/reference/frame/adapter/Float64Moments.pairwise.md) · [`floatUnits`](/foldy/docs/reference/frame/adapter/floatUnits.md) · [`fromUnits`](/foldy/docs/reference/frame/adapter/fromUnits.md) · [`interpolateFinite`](/foldy/docs/reference/frame/adapter/interpolateFinite.md) · [`nearestRankIndex`](/foldy/docs/reference/frame/adapter/nearestRankIndex.md) · [`rowExpressionScope`](/foldy/docs/reference/frame/adapter/rowExpressionScope.md) · [`selectFloat64`](/foldy/docs/reference/frame/adapter/selectFloat64.md) · [`validateAddress`](/foldy/docs/reference/frame/adapter/validateAddress.md) · [`validateDropDuplicates`](/foldy/docs/reference/frame/adapter/validateDropDuplicates.md) · [`validateJoin`](/foldy/docs/reference/frame/adapter/validateJoin.md) · [`validateMembership`](/foldy/docs/reference/frame/adapter/validateMembership.md) · [`validateMoment`](/foldy/docs/reference/frame/adapter/validateMoment.md) · [`validateTime`](/foldy/docs/reference/frame/adapter/validateTime.md) · [`validateWindowNode`](/foldy/docs/reference/frame/adapter/validateWindowNode.md)
 
 ### Classes
 

@@ -66,6 +66,14 @@ For [Parquet](/foldy/docs/parquet.md), reuse the contract from `@foldy/io/files`
 3. `Frame.Executor.make({ check, execute })` supplies explicit `UnsupportedOperation` failures for omitted `stream`, `quantile`, `materialize` and `write`. `Frame.Executor.of` requires the complete service. Capture dependencies such as a driver or writer in `Layer.effect`.
 4. Distinguish an unavailable operation from a forbidden export. An [archive policy](/foldy/docs/examples/frame/executor-errors.md) can permit a quantile and return `ExportDenied` for raw rows. A native `write` must keep data inside the engine.
 
+For [text, numbers and dates](/foldy/docs/expressions.md), inspect the `Unary` and `Time` variants of `ScalarNode`. Both carry a child expression in `value`. Compile it in the current scope and phase. `validateTime` from `@foldy/frame/adapter` checks options without reading data. Its pattern validates the timestamp syntax. Check calendar validity separately and reject a strict mode your engine cannot honor.
+
+For a [join](/foldy/docs/join-tables.md) call `validateJoin(options, leftNames, rightNames)`. For `semi` and `anti` return the left columns alone and validate both inputs even if one contributes no output fields. Check cardinality on complete keys, including unmatched ones. Keep a left occurrence once if its key exists for `semi`, or if it has no match for `anti`. Never match an incomplete key. Preserve the left order.
+
+For an [ordered window](/foldy/docs/window.md) call `validateWindowNode(node, operation.owner)` on every window leaf. Check the mode separately. `rowNumber` has no child, `lag` and `lead` include a positive row offset, and the other operations have a `value`. Compile each operand in the input row scope. Keep ties stable, missing sort keys last and each occurrence in its input position, even when two rows reference the same object.
+
+A [quality profile](/foldy/docs/quality.md) uses an ordinary global summary. Support `Frame.count`, `Frame.countWhere` and `Frame.nUnique` and return one aggregate row even for an empty source.
+
 Test an empty input, a late failure, early cancellation, repeated reads and the exact boundary of `maxRows`. Compare supported queries with `Frame.local` on shared fixtures. See [Polars](/foldy/docs/polars.md) and [the four-source test case](/foldy/docs/source-parity.md).
 
 [Choose where to extend Foldy](/foldy/docs/extensions.md) · [Inspect and validate a plan](/foldy/docs/execution-model.md)

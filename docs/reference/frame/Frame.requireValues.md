@@ -100,6 +100,8 @@ type Present<A, K extends keyof A> = Omit<A, K> & {
 
 - [Handle missing values](/foldy/docs/missing-values.md)
 
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
+- [What was the price at the till?](/foldy/docs/examples/quality/prices-at-sale.md)
 - [Did stock fall overnight?](/foldy/docs/examples/frame/window.md)
 
 [`Frame.where`](/foldy/docs/reference/frame/Frame.where.md) · [`expr.fillNull`](/foldy/docs/reference/frame/expr.fillNull.md) · [`expr.isNotNull`](/foldy/docs/reference/frame/expr.isNotNull.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)

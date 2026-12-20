@@ -53,8 +53,10 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 
 - [Выражения](/foldy/ru/docs/expressions.md)
 
+- [Что пропустили при пересчёте?](/foldy/ru/docs/examples/frame/outer-reconciliation.md)
+- [Какая цена действовала на кассе?](/foldy/ru/docs/examples/quality/prices-at-sale.md)
 - [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`Frame.select`](/foldy/ru/docs/reference/frame/Frame.select.md) · [`Frame.ifElse`](/foldy/ru/docs/reference/frame/Frame.ifElse.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L172)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L174)

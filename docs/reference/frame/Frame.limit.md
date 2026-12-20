@@ -92,4 +92,4 @@ type SameRows = <A extends object, E, R>(self: Frame<A, E, R>) => Frame<A, E, R>
 
 [`Frame.preview`](/foldy/docs/reference/frame/Frame.preview.md) · [`Frame.collect`](/foldy/docs/reference/frame/Frame.collect.md) · [`Frame.slice`](/foldy/docs/reference/frame/Frame.slice.md) · [`Frame.orderBy`](/foldy/docs/reference/frame/Frame.orderBy.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L381)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L399)

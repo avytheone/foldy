@@ -120,8 +120,8 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 - [Обработать большой вход по частям](/foldy/ru/docs/large-inputs.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Найти пропущенную цену](/foldy/ru/docs/examples/frame/join.md)
-- [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
 
 [`Frame.CollectOptions`](/foldy/ru/docs/reference/frame/Frame.CollectOptions.md) · [`Frame.preview`](/foldy/ru/docs/reference/frame/Frame.preview.md) · [`Frame.limit`](/foldy/ru/docs/reference/frame/Frame.limit.md) · [`Frame.stream`](/foldy/ru/docs/reference/frame/Frame.stream.md) · [`Frame.withMaterialized`](/foldy/ru/docs/reference/frame/Frame.withMaterialized.md) · [`Frame.OutputLimitExceeded`](/foldy/ru/docs/reference/frame/Frame.OutputLimitExceeded.md) · [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.Failure`](/foldy/ru/docs/reference/frame/Frame.Failure.md) · [`Frame.Executor`](/foldy/ru/docs/reference/frame/Frame.Executor.md)
 

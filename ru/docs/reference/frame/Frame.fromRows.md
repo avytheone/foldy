@@ -73,8 +73,8 @@ console.log(JSON.stringify(await Effect.runPromise(read)))
 - [Строки, столбцы и схемы](/foldy/ru/docs/rows-and-schemas.md)
 
 - [Что заканчивается на полке?](/foldy/ru/docs/examples/frame/shelf.md)
-- [Найти пропущенную цену](/foldy/ru/docs/examples/frame/join.md)
-- [Сколько стоит заказ?](/foldy/ru/docs/examples/frame/restock.md)
+- [Каждый артикул указывает на одну строку?](/foldy/ru/docs/examples/quality/profile.md)
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 
 [`Frame`](/foldy/ru/docs/reference/frame/Frame.md) · [`Frame.fromEffect`](/foldy/ru/docs/reference/frame/Frame.fromEffect.md) · [`Frame.fromStream`](/foldy/ru/docs/reference/frame/Frame.fromStream.md) · [`Frame.Row`](/foldy/ru/docs/reference/frame/Frame.Row.md) · [`Frame.collect`](/foldy/ru/docs/reference/frame/Frame.collect.md)
 

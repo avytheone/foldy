@@ -73,10 +73,10 @@ type NullIf<A> = null extends A ? null : undefined extends A ? null : never;
 
 - [Выражения](/foldy/ru/docs/expressions.md)
 
+- [Можно ли загрузить каталог?](/foldy/ru/docs/examples/quality/catalog.md)
 - [Привести каталог в порядок](/foldy/ru/docs/examples/frame/catalog.md)
 - [Подменить отключённую кассу](/foldy/ru/docs/examples/frame/layers.md)
-- [Составить план отчёта по Parquet](/foldy/ru/docs/examples/io/parquet.md)
 
 [`Frame.Expr`](/foldy/ru/docs/reference/frame/Frame.Expr.md) · [`expr.gte`](/foldy/ru/docs/reference/frame/expr.gte.md) · [`expr.lt`](/foldy/ru/docs/reference/frame/expr.lt.md) · [`Frame.where`](/foldy/ru/docs/reference/frame/Frame.where.md) · [`Frame.ExprPhase`](/foldy/ru/docs/reference/frame/Frame.ExprPhase.md) · [`Literal`](/foldy/ru/docs/reference/frame/adapter/Literal.md)
 
-[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L58)
+[Исходник](https://github.com/avytheone/foldy/blob/main/packages/frame/src/expr.ts#L60)

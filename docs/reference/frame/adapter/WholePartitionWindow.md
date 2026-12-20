@@ -60,4 +60,4 @@ Expected output
 
 [`Frame.window`](/foldy/docs/reference/frame/Frame.window.md) · [`LagWindow`](/foldy/docs/reference/frame/adapter/LagWindow.md) · [`Frame.Expr`](/foldy/docs/reference/frame/Frame.Expr.md)
 
-[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L293)
+[Source](https://github.com/avytheone/foldy/blob/main/packages/frame/src/frame.ts#L305)

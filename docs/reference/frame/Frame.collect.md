@@ -120,8 +120,8 @@ type Result<A, E, R> = Effect.Effect<A, E | FrameError, R | Executor>;
 - [Process a large input incrementally](/foldy/docs/large-inputs.md)
 
 - [Which records are running low?](/foldy/docs/examples/frame/shelf.md)
+- [Should the catalog be loaded?](/foldy/docs/examples/quality/catalog.md)
 - [Catch a missing price](/foldy/docs/examples/frame/join.md)
-- [How much will the order cost?](/foldy/docs/examples/frame/restock.md)
 
 [`Frame.CollectOptions`](/foldy/docs/reference/frame/Frame.CollectOptions.md) · [`Frame.preview`](/foldy/docs/reference/frame/Frame.preview.md) · [`Frame.limit`](/foldy/docs/reference/frame/Frame.limit.md) · [`Frame.stream`](/foldy/docs/reference/frame/Frame.stream.md) · [`Frame.withMaterialized`](/foldy/docs/reference/frame/Frame.withMaterialized.md) · [`Frame.OutputLimitExceeded`](/foldy/docs/reference/frame/Frame.OutputLimitExceeded.md) · [`Frame`](/foldy/docs/reference/frame/Frame.md) · [`Frame.Failure`](/foldy/docs/reference/frame/Frame.Failure.md) · [`Frame.Executor`](/foldy/docs/reference/frame/Frame.Executor.md)
 
