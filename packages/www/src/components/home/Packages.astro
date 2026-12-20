@@ -1,5 +1,5 @@
 ---
-import { base, url, markdownUrl, project, type Language } from "../../docs/routes.ts"
+import { base, github, url, markdownUrl, project, type Language } from "../../docs/routes.ts"
 import { packages, setup } from "../../docs/home.ts"
 import Icon from "../Icon.astro"
 import CodePanel from "../CodePanel.astro"
@@ -28,21 +28,25 @@ const en = lang === "en"
     </details>
   </section>
   <section id="run">
-    <h2>{en ? "Run locally" : "Локальный запуск"}</h2>
-    <p>{en ? <>The packages are still in development. Until the first npm release, try Foldy from the repository with Git and <a href="https://bun.sh/">Bun</a>.</>
-      : <>Пока пакеты не опубликованы в npm, запускайте примеры из репозитория. Понадобятся Git и <a href="https://bun.sh/">Bun</a>.</>}</p>
+    <h2>{en ? "Install from npm" : "Установка из npm"}</h2>
+    <p><strong>{project.stability[lang]}</strong> <a href={github + "/releases/tag/v" + project.version}>{en ? "Release notes" : "Что в выпуске"} {project.version}</a></p>
+    <p>{en ? <>Start in an empty directory with Node.js 24 and npm. The last line adds Stats and Forecast for the <a href="#examples">interactive examples</a>.</>
+      : <>Выполните команды в пустой папке с Node.js 24 и npm. Последняя команда добавит Stats и Forecast для <a href="#examples">интерактивных примеров</a>.</>}</p>
     <div class="terminal">
       <div class="prompt">{en ? "Terminal" : "Терминал"}</div>
       <CodePanel code={setup} lang="sh"/>
     </div>
-    <p>{en ? <>Expect two albums with fewer than three copies left. Relay has one and Orbit has two.</>
-      : <>Запрос найдёт два альбома с остатком меньше трёх экземпляров. На полке одна пластинка Relay и две Orbit.</>} <a href={url(lang, "docs/start")}>{en ? "Walk through the query" : "Разобрать запрос"}</a></p>
-    <p>{en ? <>To try one of the <a href="#examples">four plots</a>, copy its program to the root of the checkout. Use the filename above the code, then run the command below it.</>
-      : <>Чтобы повторить расчёт для <a href="#examples">одного из графиков</a>, сохраните программу в корне репозитория. Имя файла указано над кодом, команда запуска — под ним.</>}</p>
+    <p>{en ? <>Save a program from a plot in that directory using the filename above its code. Run it with Node.js 24 or use the <a href="https://bun.sh/">Bun</a> command under the code.</>
+      : <>Сохраните программу из выбранного графика в той же папке. Имя файла указано над кодом. Запустите программу через Node.js 24 или командой <a href="https://bun.sh/">Bun</a> под кодом.</>}</p>
+    <p><a href={url(lang, "docs/start")}>{en ? "First query and repository examples" : "Первый запрос и примеры из репозитория"}</a></p>
     <details>
-      <summary>{en ? "Versions and stability" : "Версии и стабильность"}</summary>
-      <p>{project.release[lang]}</p>
-      <p>{project.stability[lang]}</p>
+      <summary>{en ? "Versions and compatibility" : "Версии и совместимость"}</summary>
+      <p>{project.release[lang]} {en
+        ? <>Foldy {project.version} ships ESM with TypeScript declarations. The examples run on Node.js 24 and Bun 1.4.4.</>
+        : <>В Foldy {project.version} входят модули ESM и декларации TypeScript. Примеры работают на Node.js 24 и Bun 1.4.4.</>}</p>
+      <p>{en
+        ? <>The plots use the local executor. For <a href={url(lang, "docs/polars")}>Parquet queries</a>, install Polars on a platform with a supported native binary.</>
+        : <>Для графиков используется локальный исполнитель. Для <a href={url(lang, "docs/polars")}>запросов к Parquet</a> установите Polars на платформе с подходящей нативной сборкой.</>}</p>
     </details>
     <div class="machine">
       <h3>{en ? "For coding agents" : "Для ИИ-агентов"}</h3>

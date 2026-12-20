@@ -91,8 +91,8 @@ function symbolPage(lang: Language, ref: Reference) {
     contract.resultType && (en ? "Result " : "Результат ") + inline(contract.resultType),
     ...(typeFirst ? types : []),
     section(en ? "Runnable example" : "Исполняемый пример"),
-    link(en ? "Set up the workspace" : "Подготовьте окружение", markdownUrl(lang, "docs/start")) +
-      (en ? ". Save as `main.ts` at the root and run `bun main.ts`." : ". Сохраните файл `main.ts` в корне и выполните `bun main.ts`."),
+    link(en ? "Install the packages used by the example" : "Установите пакеты из примера", markdownUrl(lang, "docs/start")) +
+      (en ? ". Save as `main.ts` in your project and run `bun main.ts`." : ". Сохраните файл `main.ts` в своём проекте и выполните `bun main.ts`."),
     alternate && "### " + styleLabel(alternate.style === "pipe" ? "direct" : "pipe"),
     block(program.code),
     alternate && "### " + styleLabel(alternate.style),
@@ -182,11 +182,12 @@ function homepage(lang: Language) {
     project.description[lang],
     link(en ? "Get started" : "Первые шаги", doc("start")) + " · " +
       link(en ? "Why Foldy?" : "Зачем нужен Foldy", doc("why-foldy")),
-    section(en ? "Run locally" : "Запуск из исходников"),
-    project.release[lang], project.stability[lang],
+    section(en ? "Install from npm" : "Установка из npm"),
+    project.stability[lang], project.release[lang],
+    link(en ? "Release notes" : "Что в выпуске", github + "/releases/tag/v" + project.version),
     block(setup, "sh"),
-    en ? "Save each program below in a separate file at the repository root and run it with Bun. The sample data are fictional."
-      : "Сохраните каждую программу в отдельный файл в корне репозитория и запустите с помощью Bun. Данные в примерах вымышлены.",
+    en ? "Run the commands above in an empty directory. Save each program below in its own file there. Run it with Node.js 24 or Bun. The sample data are fictional."
+      : "Выполните команды выше в пустой папке. Сохраните каждую программу в отдельном файле в этой папке и запустите с помощью Node.js 24 или Bun. Данные в примерах вымышлены.",
     ...gallery.flatMap(scene => [
       section(scene.title[lang] + " · " + scene.heading[lang]),
       scene.intro[lang], block(scene.code(scene.initial)), block(JSON.stringify(result(scene.start)), "json"),
@@ -237,7 +238,7 @@ export function markdownPage(lang: Language, path: string): string {
   if (path === sections.examples.path) {
     return join([
       "# " + sections.examples[lang], descriptions.examples[lang],
-      link(en ? "Set up the workspace" : "Подготовка", markdownUrl(lang, "docs/start")),
+      link(en ? "Install Foldy" : "Установка Foldy", markdownUrl(lang, "docs/start")),
       section(en ? "Programs from the guides" : "Программы из руководств"),
       list(workedExamples(lang).map(entry => item(entry.title, markdownUrl(lang, entry.path), entry.heading))),
       section(en ? "Single-file programs with expected output" : "Программы в одном файле с ожидаемым результатом"),

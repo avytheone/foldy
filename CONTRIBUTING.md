@@ -14,7 +14,7 @@ bun packages/frame/examples/shelf.ts
 bun run --cwd packages/frame test
 ```
 
-For a bug report, include a small input, the query, expected and actual output, your Foldy commit (`git rev-parse --short HEAD`), and your runtime and Effect versions. Several local builds may share the same version. Use synthetic data. Remove file paths, secrets and personal information from errors before posting.
+For a bug report, include a small input, the query, expected and actual output, your installed Foldy version or source commit (`git rev-parse --short HEAD`), and your runtime and Effect versions. Several local builds may share the same version. Use synthetic data. Remove file paths, secrets and personal information from errors before posting.
 
 ## Choose the right boundary
 
@@ -50,13 +50,13 @@ The [forecast generator](packages/forecast/test/reference.py) produces [separate
 
 ## Package versions
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+Use the same version for all Foldy packages in a project.
 
 [Changesets](https://changesets.dev/guide/fixed-packages) treats `frame`, `io`, `polars`, `quality`, `stats` and `forecast` as [one fixed group](.changeset/config.json). A change in one library bumps all six together. The workspace root and website keep their own versions. Use `workspace:*` for dependencies between libraries. The local build writes exact versions into the archives.
 
-For regular pull requests, leave the versions alone. Changesets looks for edits to each library’s `src/` and `package.json` when suggesting packages. Documentation changes need no changeset. `bun run test` includes `bun run check:versions`, which tests both version steps in a temporary workspace.
+For regular pull requests, leave the versions alone. Changesets looks for edits to each library’s `src/` and `package.json` when suggesting packages. Documentation changes need no changeset. `bun run test` includes `bun run check:versions`, which checks the initial release and later patch and minor bumps in a temporary workspace.
 
-Maintainers can prepare one changeset for the whole build. To advance the local patch version, run these commands from the repository root.
+Maintainers can prepare a single changeset. For a patch release, run these commands at the repository root.
 
 ```sh
 bun run changeset add --patch @foldy/forecast -m "Update the sales forecast"
@@ -66,7 +66,7 @@ bun run release:version
 
 Choose the library you changed and describe the change in English. Review the plan before running the last command. It consumes the pending changesets, updates all six manifests and refreshes `bun.lock`. It does not generate changelogs, commit, tag or publish.
 
-Reserve `--minor` for the first npm release. From any `0.0.*` build it selects `0.1.0` for the group. The libraries stay private during local development. Publishing requires a separate step using the compiled archives.
+Use `--minor` for new features or breaking changes during the public preview. All workspace manifests stay private. Only the compiled release archives can be published.
 
 ## Try a local package build
 
@@ -81,3 +81,29 @@ npm install effect@4.2.1 "$FOLDY/dist/npm/foldy-frame-$VERSION.tgz" "$FOLDY/dist
 ```
 
 When testing Polars, include the `frame`, `io` and `polars` archives in the same install. The `quality` and `stats` archives each need `frame`. For `forecast`, include both `frame` and `stats`.
+
+## Prepare a public release
+
+Write short English and Russian notes in [releases/](releases/) with the preview status and known limitations. Refresh the installation commands and README links before packing. npm receives the README inside each archive. [CI](.github/workflows/ci.yml) runs the checks, builds both archive sets and verifies the site. On a GitHub release it also checks the tag and compares a public npm install to the rebuilt archives. It has read-only repository access and never publishes.
+
+```sh
+bun run pack:release
+bun run check:release
+VERSION=$(node -p 'require("./packages/frame/package.json").version')
+for pkg in frame io polars quality stats forecast; do
+  npm publish "./dist/release/$VERSION/foldy-$pkg-$VERSION.tgz" --dry-run --ignore-scripts --access public || exit 1
+done
+```
+
+`pack:release` requires a shared release version outside the `0.0.*` series. It builds ESM, declarations, the license, bilingual READMEs and the example diagram in `dist/release/<version>/`. Internal dependencies are exact. Only these manifests omit `private` and set public access on the npm registry.
+
+`check:release` uses npm in a separate temporary project. It needs registry access for external dependencies and a supported Polars binary. It verifies all archive digests, checks declarations under Node resolution, loads all entry points and runs the README programs with Node.js and Bun.
+
+After a successful dry run and review, publish each verified archive once in the order above. Start with Frame.
+
+```sh
+npm whoami --registry=https://registry.npmjs.org/
+npm publish "./dist/release/$VERSION/foldy-frame-$VERSION.tgz" --ignore-scripts --access public --tag latest
+```
+
+Verify each version with `npm view @foldy/<name>@<version> dist.integrity` before continuing. The registry can temporarily show `0.0.0-stage` or return a 404 for a new name. After an accepted upload, wait for the public tarball and verify the digest before retrying. If interrupted, compare digests and resume at the first unpublished package. Keep the original archives. Once all six are visible, run `bun run check:release --registry` to compare a clean registry install to those archives. Tag the release commit as `v<version>`, use the notes for the GitHub release and [deploy the site](packages/www/AUTHORING.md#publish-a-reviewed-build-to-github-pages).

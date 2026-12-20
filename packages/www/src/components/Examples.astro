@@ -35,9 +35,9 @@ const heading = exampleHeadings(lang)[0]!
     <button class="plain" type="reset">{en ? "Clear filters" : "Сбросить фильтры"}</button>
   </div>
 </form>
-<p class="setup"><a href={url(lang, "docs/start")}>{en ? "Set up the workspace" : "Подготовить окружение"}</a>{en
-  ? ". Save a single-file program in the root. For a repository example, use the command on its page."
-  : ". Сохраните программу из одного файла в корне. Для примеров из репозитория на каждой странице есть команда запуска."}</p>
+<p class="setup"><a href={url(lang, "docs/start")}>{en ? "Install Foldy" : "Установить Foldy"}</a>{en
+  ? ". Save single-file programs in your project. Run repository examples from the cloned repository."
+  : ". Программу из одного файла сохраните в своём проекте. Примеры из репозитория запускайте в его копии."}</p>
 <section data-format="single">
   <h2 id={heading.slug}>{heading.text}</h2>
   <details class="snippets worked">

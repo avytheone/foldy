@@ -50,7 +50,7 @@ const parent = { path: "docs/reference", title: en ? "API reference" : "Спра
   {typeFirst && <Signature {lang} {entry}/>}
   {program && <>
     <h2 id="example">{en ? "Example" : "Пример"}</h2>
-    <p class="run-note"><a href={url(lang, "docs/start")}>{en ? "After setup" : "После подготовки"}</a>{en ? ", save as " : " сохраните код в "}<code>main.ts</code>{en ? " at the root and run " : " в корне и выполните "}<code>bun main.ts</code>.</p>
+    <p class="run-note"><a href={url(lang, "docs/start")}>{en ? "After setup" : "После подготовки"}</a>{en ? ", save as " : " сохраните код в "}<code>main.ts</code>{en ? " in your project and run " : " в своём проекте и выполните "}<code>bun main.ts</code>.</p>
     <CallExample {lang} {program} {name} />
     <div class="result-label">{en ? "Expected output" : "Результат"}</div>
     <pre class="result-value"><code>{JSON.stringify(program.expected)}</code></pre>

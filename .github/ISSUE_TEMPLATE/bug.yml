@@ -43,4 +43,4 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Foldy commit for local 0.0.* builds (git rev-parse --short HEAD) or package version, Effect version, runtime or browser, OS and CPU architecture.
+      description: Installed Foldy version or commit for source builds (git rev-parse --short HEAD), Effect version, runtime or browser, OS and CPU architecture.

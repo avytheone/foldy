@@ -2,7 +2,19 @@
 
 Составьте запрос к таблице на TypeScript. Его можно применить к массиву, результату Effect или потоку. Исполнителя выберите при запуске. Тип `Frame<Row, E, R>` хранит сведения о доступных столбцах, возможных ошибках источника и необходимых сервисах.
 
-[Первый запрос](https://avytheone.github.io/foldy/ru/docs/start/) · [Как устроен фрейм](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#frame) · [English](README.md)
+[Первый запрос](https://avytheone.github.io/foldy/ru/docs/start/) · [Как устроен фрейм](https://avytheone.github.io/foldy/ru/docs/thinking-in-frames/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#frame) · [npm](https://www.npmjs.com/package/@foldy/frame) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## Сохраните строку без цены
 
@@ -61,9 +73,7 @@ console.log(JSON.stringify(lines))
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`.
 
 Сравните прайсы и проверьте, [у каких продаж есть пара](https://avytheone.github.io/foldy/ru/docs/join-tables/). Режимы `semi` и `anti` сохраняют поля и порядок левого входа. Затем [сверьте обе стороны](https://avytheone.github.io/foldy/ru/docs/outer-reconciliation/) и [заполните пропуски в окне](https://avytheone.github.io/foldy/ru/docs/window/).
 

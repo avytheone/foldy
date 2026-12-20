@@ -1,4 +1,7 @@
+import frame from "../../../frame/package.json" with { type: "json" }
+
 export const project = {
+  version: frame.version,
   name: "Foldy",
   tagline: "Foldy — effective data science",
   description: {
@@ -6,12 +9,12 @@ export const project = {
     ru: "Foldy — библиотеки для анализа данных на TypeScript и Effect. Пишите типизированные запросы к CSV и Parquet, проверяйте гипотезы и прогнозируйте спрос.",
   },
   stability: {
-    en: "All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.",
-    ru: "До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны. API и поведение могут измениться в любой момент без предупреждения.",
+    en: "Experimental public preview. Breaking changes are possible before 1.0.",
+    ru: "Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.",
   },
   release: {
-    en: "All Foldy libraries share one version. We use 0.0.* for local builds. The first npm release will be 0.1.0.",
-    ru: "У всех библиотек Foldy общая версия. Серия 0.0.* предназначена для локальных сборок. В npm первой выйдет версия 0.1.0.",
+    en: "Use the same version for all Foldy packages in a project.",
+    ru: "Версии пакетов Foldy в одном проекте должны совпадать.",
   },
   scope: "@foldy",
   repo: "avytheone/foldy",

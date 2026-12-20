@@ -2,7 +2,19 @@
 
 Turn bytes into a typed Foldy frame with Effect Schema. Read or write CSV and JSON Lines through a stream, a sink or a local file. For Parquet, declare the scan or destination here and supply an executor when you run it.
 
-[Read CSV](https://avytheone.github.io/foldy/docs/csv/) · [Write a file](https://avytheone.github.io/foldy/docs/destinations/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#io) · [На русском](README.ru.md)
+[Read CSV](https://avytheone.github.io/foldy/docs/csv/) · [Write a file](https://avytheone.github.io/foldy/docs/destinations/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#io) · [npm](https://www.npmjs.com/package/@foldy/io) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Which record failed?
 
@@ -52,9 +64,7 @@ The header is **record 1**. The first sale is **record 2**, even if a quoted tit
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root.
 
 This [inventory example](https://avytheone.github.io/foldy/docs/examples/io/csv-report/) creates a temporary CSV file and lists the titles with fewer than three copies.
 

@@ -4,6 +4,14 @@ Foldy — библиотеки для анализа данных на TypeScrip
 
 [Сайт](https://avytheone.github.io/foldy/ru/) · [Первые шаги](https://avytheone.github.io/foldy/ru/docs/start/) · [Руководства](https://avytheone.github.io/foldy/ru/docs/guides/) · [API](https://avytheone.github.io/foldy/ru/docs/reference/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/) · [English](README.md)
 
+> **Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в версии 0.1.0](releases/0.1.0.ru.md) · [CI](https://github.com/avytheone/foldy/actions/workflows/ci.yml)
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+```
+
+Сохраните запрос ниже как `main.ts` в проекте с ESM. Выполните `node main.ts` на Node.js 24 или `bun main.ts`.
+
 <a href="https://avytheone.github.io/foldy/ru/">
   <picture>
     <source media="(max-width: 760px)" srcset="packages/www/public/foldy-compact.png">
@@ -53,20 +61,18 @@ TypeScript выводит типы столбцов после каждого ш
 
 ## Запустите локально
 
-Пакеты `@foldy` ещё не опубликованы в npm. Имя `foldy` без префикса принадлежит другому проекту. Установите Git и [Bun](https://bun.sh/), затем проверьте установку на примере с остатками пластинок.
+Команда выше устанавливает [`@foldy/frame`](https://www.npmjs.com/package/@foldy/frame) и Effect. Имя `foldy` без префикса в npm принадлежит другому проекту. Версии пакетов Foldy в одном проекте должны совпадать.
+
+Для запуска примеров из `packages/` понадобятся Git и [Bun](https://bun.sh/). Скачайте исходники версии 0.1.0.
 
 ```sh
-git clone https://github.com/avytheone/foldy.git
+git clone --branch v0.1.0 --depth 1 https://github.com/avytheone/foldy.git
 cd foldy
 bun install --frozen-lockfile
 bun packages/frame/examples/shelf.ts
 ```
 
-Сначала появится Relay (1), затем Orbit (2). Чтобы получить отчёт по запросам, сохраните пример выше в корне репозитория как `main.ts` и выполните `bun main.ts`.
-
-> **До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны.** API и поведение могут измениться в любой момент без предупреждения.
->
-> У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
+Сначала появится Relay (1), затем Orbit (2).
 
 ## Выберите пакет
 

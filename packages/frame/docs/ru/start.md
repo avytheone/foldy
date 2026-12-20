@@ -1,19 +1,20 @@
 # Первые шаги
 
-Foldy позволяет составлять типизированные запросы к данным на TypeScript. Возьмём четыре строки с остатками, найдём товары для заказа и выполним запрос через Effect. Понадобятся Git и [Bun](https://bun.sh/).
+Foldy позволяет составлять типизированные запросы к данным на TypeScript. Возьмём четыре строки с остатками, найдём товары для заказа и выполним запрос через Effect. Понадобятся Node.js 24 и npm. Для запуска примеров на TypeScript также подойдёт [Bun](https://bun.sh/).
 
 ## Запустите пример
 
-Пока пакеты не опубликованы в npm, работаем из репозитория. Выполните в терминале следующие команды.
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** Создайте проект с ESM и установите [`@foldy/frame`](https://www.npmjs.com/package/@foldy/frame) и Effect. Имя `foldy` без префикса в npm принадлежит другому проекту.
 
 ```sh
-git clone https://github.com/avytheone/foldy.git
-cd foldy
-bun install --frozen-lockfile
-bun packages/frame/examples/shelf.ts
+mkdir foldy-demo
+cd foldy-demo
+npm init --yes
+npm pkg set type=module
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
 ```
 
-[Программа](../../examples/shelf.ts) выведет две строки в таком порядке.
+[Запрос к остаткам](../../examples/shelf.ts) ниже должен вернуть две строки в таком порядке.
 
 | title | copies |
 | --- | ---: |
@@ -28,7 +29,7 @@ bun packages/frame/examples/shelf.ts
 
 ## Напишите запрос с нуля
 
-Сохраните код в файле `shop.ts` в корне клонированного репозитория и выполните `bun shop.ts`. При установке Bun связал `@foldy/frame` с локальным пакетом. Имя `foldy` без префикса в npm принадлежит другому проекту.
+Сохраните код в файле `shop.ts` в папке `foldy-demo`. Выполните `node shop.ts` или `bun shop.ts`.
 
 ```ts
 import { Effect } from "effect"
@@ -54,7 +55,7 @@ console.log(JSON.stringify(await Effect.runPromise(program)))
 [{"title":"Relay","copies":1},{"title":"Orbit","copies":2}]
 ```
 
-- Для `Frame.fromRows` TypeScript выводит тип строки `{ title: string, copies: number }`. Если ошибиться в имени `copies`, редактор подчеркнёт опечатку. При запуске Bun не проверяет типы.
+- Для `Frame.fromRows` TypeScript выводит тип строки `{ title: string, copies: number }`. Если ошибиться в имени `copies`, редактор подчеркнёт опечатку. При запуске файла и Node.js, и Bun пропускают проверку типов.
 - `pipe` передаёт результат каждого шага следующему. В `Frame.where` через `$` доступны текущие столбцы. `Frame.orderBy` ставит на первое место самый маленький остаток, а при равенстве сравнивает названия.
 - Обе операции сохраняют тип строки. Через `Frame.Row<typeof query>` его можно использовать в своём коде.
 
@@ -64,21 +65,50 @@ console.log(JSON.stringify(await Effect.runPromise(program)))
 
 ## Проверьте типы
 
-Сохраните исходный вариант программы. В корне проекта попросите установленный компилятор проверить именно `shop.ts`. При успешной проверке он ничего не выведет.
+Установите компилятор TypeScript и типы Node.js в проект. При успешной проверке `shop.ts` компилятор ничего не выведет.
 
 ```sh
-node_modules/.bin/tsc --ignoreConfig --noEmit --target esnext \
+npm install --save-dev typescript@7 @types/node@24
+npx tsc --ignoreConfig --noEmit --target esnext \
   --module preserve --moduleResolution bundler --strict \
   --skipLibCheck --types node --allowImportingTsExtensions shop.ts
 ```
 
-В одном месте замените `$.copies` на `$.copys`. Ошибка появится в месте обращения к столбцу. Верните правильное имя. Общая команда `bun run typecheck` проверяет исходники проекта и пропускает отдельные файлы в корне.
+В одном месте замените `$.copies` на `$.copys`. Ошибка появится в месте обращения к столбцу. Верните правильное имя.
 
 ## Когда читаются данные?
 
 При построении запроса Foldy записывает шаги. `Frame.collect` превращает их в программу на Effect, которая описывает чтение результата. `Frame.local` предоставляет исполнитель для данных в памяти. Запуск происходит в `Effect.runPromise`. Если приложение уже работает на Effect, используйте `yield* Frame.collect(query)` и [предоставьте слой один раз](layers.md).
 
 Такое разделение полезно при смене источника. Преобразование по этим двум столбцам можно применить и к [файлу CSV](../../../io/docs/ru/csv.md). Файл добавит ошибки декодирования и требование к файловой системе. TypeScript сохранит их до конца запроса.
+
+## Подключите пакеты для других руководств
+
+Для первого запроса достаточно Frame и Effect. В других примерах из одного файла посмотрите на импорты и добавьте нужные пакеты в тот же проект.
+
+```sh
+npm install --save-exact @foldy/io@0.1.0 @foldy/quality@0.1.0
+npm install --save-exact @foldy/stats@0.1.0 @foldy/forecast@0.1.0
+```
+
+Для Forecast нужен Stats. Для [запросов к Parquet](../../../polars/docs/ru/README.md) добавьте Polars на платформе с подходящей нативной сборкой. В примерах для создания тестовых файлов используется прямой импорт `nodejs-polars`.
+
+```sh
+npm install --save-exact @foldy/io@0.1.0 @foldy/polars@0.1.0 nodejs-polars@0.26.2
+```
+
+## Запустите примеры из репозитория
+
+Для команд вида `bun packages/…` нужны файлы из репозитория Foldy. Установите Git и Bun и выполните тот же запрос к остаткам в отдельной папке.
+
+```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/avytheone/foldy.git
+cd foldy
+bun install --frozen-lockfile
+bun packages/frame/examples/shelf.ts
+```
+
+Остальные команды для примеров из репозитория запускайте в `foldy/`. В нём доступны все шесть библиотек, включая пакеты для статистики и прогнозов.
 
 ## Куда дальше
 
@@ -89,6 +119,6 @@ node_modules/.bin/tsc --ignoreConfig --noEmit --target esnext \
 
 ## Версии
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
+Версии пакетов Foldy в одном проекте должны совпадать.
 
-**До версии 1.0.0 все пакеты Foldy экспериментальны и нестабильны.** API и поведение могут измениться в любой момент без предупреждения. Сохраните ревизию и файл зависимостей вместе с отчётом, если его придётся повторить.
+Сохраните файл блокировки зависимостей вместе с отчётом, если его придётся повторить. Ограничения описаны [в заметках к версии 0.1.0](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md).

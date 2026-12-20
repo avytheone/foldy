@@ -2,7 +2,19 @@
 
 Получите типизированный фрейм из байтов с помощью Effect Schema. Читайте и записывайте CSV и JSON Lines через потоки, приёмники байтов или локальные файлы. Для Parquet здесь описывают вход и место записи, а при запуске подключают исполнителя.
 
-[Чтение CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Запись в файл](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#io) · [English](README.md)
+[Чтение CSV](https://avytheone.github.io/foldy/ru/docs/csv/) · [Запись в файл](https://avytheone.github.io/foldy/ru/docs/destinations/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=io&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#io) · [npm](https://www.npmjs.com/package/@foldy/io) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## В какой записи ошибка?
 
@@ -52,9 +64,7 @@ console.log(JSON.stringify(await Effect.runPromise(run.pipe(Effect.provide(Frame
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`.
 
 В [примере с остатками](https://avytheone.github.io/foldy/ru/docs/examples/io/csv-report/) программа создаст временный CSV-файл и покажет альбомы, которых осталось меньше трёх.
 

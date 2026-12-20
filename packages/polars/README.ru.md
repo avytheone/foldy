@@ -2,7 +2,19 @@
 
 Выполняйте запросы Foldy к локальным файлам Parquet на нативном движке Polars. Передайте ему фильтрацию, выбор столбцов и группировку. Верните в TypeScript небольшую сводку или сразу запишите результат в новый файл Parquet.
 
-[Поддерживаемые операции](https://avytheone.github.io/foldy/ru/docs/polars/) · [Большие объёмы данных](https://avytheone.github.io/foldy/ru/docs/large-inputs/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=polars&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#polars) · [English](README.md)
+[Поддерживаемые операции](https://avytheone.github.io/foldy/ru/docs/polars/) · [Большие объёмы данных](https://avytheone.github.io/foldy/ru/docs/large-inputs/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=polars&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#polars) · [npm](https://www.npmjs.com/package/@foldy/polars) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0 @foldy/polars@0.1.0 nodejs-polars@0.26.2
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## Посчитайте чеки в архиве
 
@@ -52,9 +64,7 @@ console.log(JSON.stringify(await Effect.runPromise(report)))
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`.
 
 Программа ниже [сравнивает результаты двух исполнителей](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) по числу проданных пластинок в архиве из четырёх строк.
 

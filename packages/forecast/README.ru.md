@@ -2,7 +2,19 @@
 
 Постройте прогноз по регулярному временному ряду из типизированного фрейма Foldy. Сравните на истории девять методов, от повтора прошлого сезона до моделей Хольта — Уинтерса и ARIMA. Получите значения по шагам или сумму за весь период.
 
-[Оценка прогноза](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) · [Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#forecast) · [English](README.md)
+[Оценка прогноза](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) · [Прогноз продаж](https://avytheone.github.io/foldy/ru/docs/forecast/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#forecast) · [npm](https://www.npmjs.com/package/@foldy/forecast) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0 @foldy/forecast@0.1.0
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## Семь дней и один заказ
 
@@ -50,9 +62,7 @@ console.log(JSON.stringify(await Effect.runPromise(plan.pipe(Effect.provide(Fram
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`.
 
 Программа ниже сравнит девять методов на более длинном ряду.
 

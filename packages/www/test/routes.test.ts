@@ -134,6 +134,30 @@ test("the setup guide and READMEs agree with the site on package versions", asyn
   }
 })
 
+test("each install command pins the matching release and the packages imported by the README", async () => {
+  for (const lang of languages) {
+    const readme = lang === "en" ? "README.md" : "README.ru.md"
+    const root = await readFile(new URL("../" + readme, packages), "utf8")
+    const notes = "../releases/" + project.version + (lang === "en" ? ".md" : ".ru.md")
+    const preview = project.stability[lang]
+    assert.ok((await readFile(new URL(notes, packages), "utf8")).includes(preview))
+    for (const pkg of libraries) {
+      const file = new URL(pkg + "/" + readme, packages)
+      const source = await readFile(file, "utf8")
+      const install = source.match(/^npm install --save-exact .+$/m)?.[0]
+      assert.ok(install && source.includes(preview), file.href)
+      const guide = pkg === "frame" ? "start.md" : "README.md"
+      const path = pkg + "/docs/" + (lang === "ru" ? "ru/" : "") + guide
+      assert.ok((await readFile(new URL(path, packages), "utf8")).includes(install), path)
+      if (pkg === "frame") assert.ok(root.includes(install), readme)
+      const imports = new Set(Array.from(source.matchAll(/from "(@foldy\/\w+)"/g), m => m[1]!))
+      if (pkg === "forecast") imports.add("@foldy/stats")
+      const installed = install.split(" ").filter(word => word.startsWith("@foldy/"))
+      assert.deepEqual(installed.sort(), [...imports].map(name => name + "@" + project.version).sort(), file.href)
+    }
+  }
+})
+
 test("guide and README links resolve in the selected locale and cover every example", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
   for (const lang of languages) {

@@ -2,7 +2,19 @@
 
 Take a typed Foldy frame from the first summary to a decision. Compare groups, estimate uncertainty, fit distributions and train regression models. Use the same column expressions and field optics as the rest of your query.
 
-[Statistical computations](https://avytheone.github.io/foldy/docs/statistical-computations/) · [Models](https://avytheone.github.io/foldy/docs/statistical-models/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#stats) · [На русском](README.ru.md)
+[Statistical computations](https://avytheone.github.io/foldy/docs/statistical-computations/) · [Models](https://avytheone.github.io/foldy/docs/statistical-models/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#stats) · [npm](https://www.npmjs.com/package/@foldy/stats) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Would you give up a shelf?
 
@@ -54,9 +66,7 @@ Use [`Stats.ols`](https://avytheone.github.io/foldy/docs/reference/stats/Stats.o
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root.
 
 The first program below tests the gain against zero and two. The second saves a fitted model and restores it.
 

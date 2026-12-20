@@ -2,7 +2,19 @@
 
 Decide whether a batch is ready to load. Measure missing and repeated values in a Foldy query, compare two profiles and apply your own acceptance rules.
 
-[Data quality](https://avytheone.github.io/foldy/docs/quality/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=quality&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#quality) · [На русском](README.ru.md)
+[Data quality](https://avytheone.github.io/foldy/docs/quality/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=quality&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#quality) · [npm](https://www.npmjs.com/package/@foldy/quality) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/quality@0.1.0
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Can every SKU identify a row?
 
@@ -38,9 +50,7 @@ For a comparison across two transformations, choose whether to [share a snapshot
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`. The second command [checks a five-row catalog](https://avytheone.github.io/foldy/docs/catalog-quality/), lists conflicting row IDs and refuses the load.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. The second command [checks a five-row catalog](https://avytheone.github.io/foldy/docs/catalog-quality/), lists conflicting row IDs and refuses the load.
 
 ```sh
 bun packages/quality/examples/profile.ts

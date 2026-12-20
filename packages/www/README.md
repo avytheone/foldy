@@ -4,6 +4,8 @@ Astro builds the bilingual [homepage](https://avytheone.github.io/foldy/), [docu
 
 [Authoring guide](AUTHORING.md) · [На русском](README.ru.md)
 
+The site package stays private. The [six npm libraries](../../README.md#choose-a-package) share a version. The [setup guide](../frame/docs/start.md) covers npm and running the tagged repository examples.
+
 ## Preview a change
 
 Use Node.js 24 and Bun from the repository root.

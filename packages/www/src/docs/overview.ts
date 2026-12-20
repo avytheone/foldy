@@ -17,7 +17,7 @@ export const shortcuts = [
   { slug: "troubleshooting", label: t("Diagnose a failure", "Найти причину сбоя") },
 ]
 export const descriptions = {
-  start: t("Set up the workspace and read your first two rows.", "Подготовьте окружение и получите первые две строки."),
+  start: t("Install Foldy from npm and read your first two rows.", "Установите Foldy из npm и получите первые две строки."),
   concepts: t("Follow a row from its source to a result. See how each step changes the type, how plans run and when errors surface.",
     "Проследите путь строки от источника до результата. Узнайте, как меняются типы, кто выполняет план и в какой момент возникают ошибки."),
   guides: t("Pick a task. Each guide includes the inputs, the code to run and a way to check the answer.",

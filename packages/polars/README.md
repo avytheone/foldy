@@ -2,7 +2,19 @@
 
 Run Foldy queries over local Parquet files with the native Polars engine. Let Polars filter, project and aggregate the data. Bring a small result back to TypeScript, or write a new Parquet file directly.
 
-[Supported operations](https://avytheone.github.io/foldy/docs/polars/) · [Large inputs](https://avytheone.github.io/foldy/docs/large-inputs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=polars&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#polars) · [На русском](README.ru.md)
+[Supported operations](https://avytheone.github.io/foldy/docs/polars/) · [Large inputs](https://avytheone.github.io/foldy/docs/large-inputs/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=polars&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#polars) · [npm](https://www.npmjs.com/package/@foldy/polars) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0 @foldy/polars@0.1.0 nodejs-polars@0.26.2
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Count receipts in an archive
 
@@ -52,9 +64,7 @@ console.log(JSON.stringify(await Effect.runPromise(report)))
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root.
 
 The next example [compares a local query and a native one](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) by summing units sold from a four-row archive.
 

@@ -2,7 +2,19 @@
 
 Build a typed table query in TypeScript. Reuse it with rows, an Effect or a stream. Choose the executor when you need the result. A `Frame<Row, E, R>` carries the columns you can read, possible source errors and required services.
 
-[First query](https://avytheone.github.io/foldy/docs/start/) · [Thinking in frames](https://avytheone.github.io/foldy/docs/thinking-in-frames/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#frame) · [На русском](README.ru.md)
+[First query](https://avytheone.github.io/foldy/docs/start/) · [Thinking in frames](https://avytheone.github.io/foldy/docs/thinking-in-frames/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=frame&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#frame) · [npm](https://www.npmjs.com/package/@foldy/frame) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Keep the unpriced line
 
@@ -61,9 +73,7 @@ console.log(JSON.stringify(lines))
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root.
 
 Compare price lists and [find sales with or without matches](https://avytheone.github.io/foldy/docs/join-tables/). Both `semi` and `anti` preserve the left fields and order. Then [reconcile both sides](https://avytheone.github.io/foldy/docs/outer-reconciliation/) and [fill gaps in an ordered window](https://avytheone.github.io/foldy/docs/window/).
 

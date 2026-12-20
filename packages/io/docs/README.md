@@ -8,7 +8,11 @@ The online till sends one JSON object per line. The first two sales are fine. Th
 
 ## Decode a record
 
-After [setup](../../frame/docs/start.md), save the program in the workspace root and run `bun feed.ts`.
+Install IO in your [ESM project](../../frame/docs/start.md). Save the program as `feed.ts` and run `bun feed.ts`.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0
+```
 
 ```ts
 import { Effect, Schema, Stream } from "effect"

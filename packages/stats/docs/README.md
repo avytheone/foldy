@@ -12,6 +12,12 @@ Side B picked two comparable shifts each week and randomly assigned the booth to
 
 <!-- interactive -->
 
+In your own ESM project, install Stats with Frame and Effect.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0
+```
+
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
@@ -27,7 +33,7 @@ console.log(result.n, result.dropped, result.mean, result.median)
 
 You get `12 1 2 2.5`. Twelve weeks have a pair, one has been dropped, the mean gain is two copies and the median is two and a half. That's enough to match the old shelf **on average in this sample**. Some weeks lost sales. Before replacing the shelf, [measure the uncertainty](mean-tests.md).
 
-If you are new to Foldy, [set up the workspace](../../frame/docs/start.md) and run the complete [pilot](../examples/pilot.ts). It starts with both sales columns, so you can change the calculation.
+If you are new to Foldy, [clone the repository](../../frame/docs/start.md#run-repository-examples) and run the complete [pilot](../examples/pilot.ts). It starts with both sales columns, so you can change the calculation.
 
 ```sh
 bun packages/stats/examples/pilot.ts

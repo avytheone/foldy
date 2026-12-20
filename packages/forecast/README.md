@@ -2,7 +2,19 @@
 
 Forecast a regularly spaced time series from a typed Foldy frame. Compare nine methods on historical data, from a seasonal baseline to Holt–Winters and ARIMA. Ask for each future step or the sum over a horizon.
 
-[Evaluate a forecast](https://avytheone.github.io/foldy/docs/evaluate-forecast/) · [Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#forecast) · [На русском](README.ru.md)
+[Evaluate a forecast](https://avytheone.github.io/foldy/docs/evaluate-forecast/) · [Forecast sales](https://avytheone.github.io/foldy/docs/forecast/) · [Examples](https://avytheone.github.io/foldy/docs/examples/?pkg=forecast&format=repo) · [API](https://avytheone.github.io/foldy/docs/reference/#forecast) · [npm](https://www.npmjs.com/package/@foldy/forecast) · [На русском](README.ru.md)
+
+**Experimental public preview. Breaking changes are possible before 1.0.** [Release notes](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.md)
+
+## Install
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0 @foldy/forecast@0.1.0
+```
+
+Use the same version for all Foldy packages in a project.
+
+Save the program below as `main.ts` in an ESM project and run `node main.ts` on Node.js 24 or `bun main.ts`.
 
 ## Seven days, one purchase order
 
@@ -50,9 +62,7 @@ console.log(JSON.stringify(await Effect.runPromise(plan.pipe(Effect.provide(Fram
 
 ## Run from source
 
-All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
-
-[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
+[Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root.
 
 To compare all nine methods on a longer series, run the backtest below.
 

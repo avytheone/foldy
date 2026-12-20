@@ -2,7 +2,19 @@
 
 Решите, можно ли загружать данные. Посчитайте пропуски и повторы в результате запроса Foldy, сравните два профиля и примените свои правила приёмки.
 
-[Качество данных](https://avytheone.github.io/foldy/ru/docs/quality/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=quality&format=repo) · [Справочник API](https://avytheone.github.io/foldy/ru/docs/reference/#quality) · [English](README.md)
+[Качество данных](https://avytheone.github.io/foldy/ru/docs/quality/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=quality&format=repo) · [Справочник API](https://avytheone.github.io/foldy/ru/docs/reference/#quality) · [npm](https://www.npmjs.com/package/@foldy/quality) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/quality@0.1.0
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## Каждый артикул указывает на одну строку?
 
@@ -38,9 +50,7 @@ console.log(JSON.stringify({ rows: profile.rows, ...profile.columns.sku, passed:
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`. Вторая команда [проверит каталог из пяти строк](https://avytheone.github.io/foldy/ru/docs/catalog-quality/), покажет идентификаторы конфликтующих строк и отклонит загрузку.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Вторая команда [проверит каталог из пяти строк](https://avytheone.github.io/foldy/ru/docs/catalog-quality/), покажет идентификаторы конфликтующих строк и отклонит загрузку.
 
 ```sh
 bun packages/quality/examples/profile.ts

@@ -4,6 +4,14 @@ Foldy is a set of TypeScript libraries built on [Effect](https://effect.website/
 
 [Website](https://avytheone.github.io/foldy/) · [Quick start](https://avytheone.github.io/foldy/docs/start/) · [Guides](https://avytheone.github.io/foldy/docs/guides/) · [API](https://avytheone.github.io/foldy/docs/reference/) · [Examples](https://avytheone.github.io/foldy/docs/examples/) · [На русском](README.ru.md)
 
+> **Experimental public preview. Breaking changes are possible before 1.0.** [0.1.0 release notes](releases/0.1.0.md) · [CI](https://github.com/avytheone/foldy/actions/workflows/ci.yml)
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+```
+
+Save the query below as `main.ts` in an ESM project. Run it with `node main.ts` on Node.js 24 or `bun main.ts`.
+
 <a href="https://avytheone.github.io/foldy/">
   <picture>
     <source media="(max-width: 760px)" srcset="packages/www/public/foldy-compact.png">
@@ -53,20 +61,18 @@ TypeScript infers the columns after each step. [The plan](https://avytheone.gith
 
 ## Run locally
 
-The `@foldy` libraries are not on npm yet. The unscoped `foldy` package belongs to another project. Install Git and [Bun](https://bun.sh/), then check the setup with a small inventory query.
+The command above installs [`@foldy/frame`](https://www.npmjs.com/package/@foldy/frame) and Effect. The unscoped `foldy` package belongs to another project. Use the same version for all Foldy packages in a project.
+
+For the examples under `packages/`, use Git and [Bun](https://bun.sh/) to run the tagged source.
 
 ```sh
-git clone https://github.com/avytheone/foldy.git
+git clone --branch v0.1.0 --depth 1 https://github.com/avytheone/foldy.git
 cd foldy
 bun install --frozen-lockfile
 bun packages/frame/examples/shelf.ts
 ```
 
-Expect Relay (1), then Orbit (2). For the request report above, save it as `main.ts` in the repository root and run `bun main.ts`.
-
-> **All Foldy packages are experimental and unstable until 1.0.0.** APIs and behavior may change at any time without notice.
->
-> All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
+Expect Relay (1), then Orbit (2).
 
 ## Choose a package
 

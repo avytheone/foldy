@@ -1,7 +1,8 @@
 // Optional, against a local static preview. No browser is needed for docs:verify.
 import { deepStrictEqual, equal, match, ok } from "node:assert/strict"
 import { createRequire } from "node:module"
-import { libraries } from "../packages/www/src/docs/routes.ts"
+import { github, libraries, project } from "../packages/www/src/docs/routes.ts"
+import { setup } from "../packages/www/src/docs/home.ts"
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
 const origin = new URL(process.env.FOLDY_PREVIEW || "http://127.0.0.1:4321/foldy/")
@@ -536,8 +537,14 @@ async function homepages() {
     }
     equal(await page.locator(".package-list article").count(), libraries.length)
     deepStrictEqual(await page.locator(".package-list article h3 a").allTextContents(), libraries.map(pkg => "@foldy/" + pkg))
-    await page.locator("#run summary").click()
-    match(await page.locator("#run details").innerText(), /0\.1\.0/)
+    const lang = prefix ? "ru" : "en"
+    const run = page.locator("#run")
+    equal(await run.locator("strong").innerText(), project.stability[lang])
+    equal(await run.locator("strong + a").getAttribute("href"), github + "/releases/tag/v" + project.version)
+    equal(await run.locator("pre code").textContent(), setup)
+    await run.locator("summary").click()
+    const versions = await run.locator("details").innerText()
+    ok(versions.includes(project.version) && versions.includes(project.release[lang]))
     if (js) {
       await page.locator("#reactivity").scrollIntoViewIfNeeded()
       const visitors = page.locator("input[name=visitors]:enabled")

@@ -1,4 +1,4 @@
-import { github, type Library } from "./routes.ts"
+import { project, type Library } from "./routes.ts"
 const t = (en: string, ru: string) => ({ en, ru })
 
 export const packages = [
@@ -47,8 +47,8 @@ export const packages = [
 }[]
 
 export const setup = [
-  "git clone " + github + ".git",
-  "cd foldy",
-  "bun install --frozen-lockfile",
-  "bun packages/frame/examples/shelf.ts",
+  "npm init --yes",
+  "npm pkg set type=module",
+  `npm install --save-exact effect@4.2.1 @foldy/frame@${project.version}`,
+  `npm install --save-exact @foldy/stats@${project.version} @foldy/forecast@${project.version}`,
 ].join("\n")

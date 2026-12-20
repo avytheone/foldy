@@ -76,6 +76,10 @@ for (const lang of languages) {
   const md = built(local(markdownUrl(lang, "")))
   check(built("llms.txt").includes(project.origin + markdownUrl(lang, "")), lang + " missing homepage from llms.txt")
   check(md.includes(setup) && codeText(home.split('id="run"')[1] ?? "") === setup, lang + " setup commands")
+  check(home.includes(project.stability[lang]) && md.includes(project.stability[lang]), lang + " preview status")
+  const install = "npm install --save-exact effect@4.2.1 @foldy/frame@" + project.version
+  check(setup.includes(install) && built("llms.txt").includes(install), "npm install and version")
+  check(built("llms.txt").includes(project.stability.en), "llms.txt preview status")
   for (const scene of gallery) {
     const code = scene.code(scene.initial)
     const expected = JSON.stringify(result(scene.start))

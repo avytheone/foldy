@@ -2,7 +2,19 @@
 
 Начните со сводки по столбцу и проверьте, достаточно ли данных для решения. Сравнивайте группы, оценивайте неопределённость, подбирайте распределения и обучайте модели регрессии. Для выбора данных подходят знакомые по запросам выражения и оптики полей.
 
-[Статистические вычисления](https://avytheone.github.io/foldy/ru/docs/statistical-computations/) · [Модели](https://avytheone.github.io/foldy/ru/docs/statistical-models/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#stats) · [English](README.md)
+[Статистические вычисления](https://avytheone.github.io/foldy/ru/docs/statistical-computations/) · [Модели](https://avytheone.github.io/foldy/ru/docs/statistical-models/) · [Примеры](https://avytheone.github.io/foldy/ru/docs/examples/?pkg=stats&format=repo) · [API](https://avytheone.github.io/foldy/ru/docs/reference/#stats) · [npm](https://www.npmjs.com/package/@foldy/stats) · [English](README.md)
+
+**Экспериментальная публичная версия. До 1.0 возможны несовместимые изменения.** [Что в выпуске](https://github.com/avytheone/foldy/blob/v0.1.0/releases/0.1.0.ru.md)
+
+## Установка
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0
+```
+
+Версии пакетов Foldy в одном проекте должны совпадать.
+
+Сохраните программу ниже как `main.ts` в проекте с ESM и запустите её командой `node main.ts` на Node.js 24 или `bun main.ts`.
 
 ## Стоит ли убирать полку?
 
@@ -54,9 +66,7 @@ console.log(JSON.stringify({ n, dropped, estimate, bounds }))
 
 ## Запуск из исходников
 
-У всех библиотек Foldy общая версия. Серия `0.0.*` предназначена для локальных сборок. В npm первой выйдет версия `0.1.0`.
-
-[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
+[Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`.
 
 Первая программа ниже сравнит прирост с нулём и с двумя продажами. Вторая сохранит и восстановит модель.
 
