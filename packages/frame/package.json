@@ -1,6 +1,6 @@
 {
   "name": "@foldy/frame",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Compose typed data frame queries over arrays, Effect programs and streams.",
   "private": true,
   "license": "MIT",

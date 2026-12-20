@@ -1,6 +1,6 @@
 {
   "name": "@foldy/io",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Read and write CSV and JSON Lines with Effect Schema and declare Parquet scans and targets for Foldy executors.",
   "private": true,
   "type": "module",

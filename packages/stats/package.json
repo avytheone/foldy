@@ -1,6 +1,6 @@
 {
   "name": "@foldy/stats",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Typed statistical models, probability distributions, inference and PCA for Effect and Foldy data frames.",
   "keywords": ["effect", "dataframe", "statistics", "probability", "regression", "typescript"],
   "private": true,

@@ -1,6 +1,6 @@
 {
   "name": "@foldy/forecast",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Time series forecasts, prediction intervals and rolling-origin evaluation on Effect and Foldy data frames.",
   "keywords": ["effect", "dataframe", "forecasting", "time-series", "typescript"],
   "private": true,

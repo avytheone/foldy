@@ -1,6 +1,6 @@
 {
   "name": "@foldy/quality",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Profile scalar columns, compare data quality and enforce explicit rules on Foldy frames.",
   "keywords": ["effect", "dataframe", "data-quality", "profiling", "typescript"],
   "private": true,

@@ -20,7 +20,7 @@
     },
     "packages/forecast": {
       "name": "@foldy/forecast",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@effect/vitest": "4.2.1",
         "@foldy/frame": "workspace:*",
@@ -39,7 +39,7 @@
     },
     "packages/frame": {
       "name": "@foldy/frame",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@effect/vitest": "4.2.1",
         "effect": "4.2.1",
@@ -51,7 +51,7 @@
     },
     "packages/io": {
       "name": "@foldy/io",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@effect/platform-node-shared": "4.2.1",
       },
@@ -68,7 +68,7 @@
     },
     "packages/polars": {
       "name": "@foldy/polars",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@foldy/io": "workspace:*",
         "nodejs-polars": "0.26.2",
@@ -85,7 +85,7 @@
     },
     "packages/quality": {
       "name": "@foldy/quality",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@effect/vitest": "4.2.1",
         "@foldy/frame": "workspace:*",
@@ -102,7 +102,7 @@
     },
     "packages/stats": {
       "name": "@foldy/stats",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@effect/vitest": "4.2.1",
         "@foldy/frame": "workspace:*",
