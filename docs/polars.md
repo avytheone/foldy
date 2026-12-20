@@ -11,7 +11,13 @@ Suppose an archive contains one receipt per row. Only the title and quantity mat
 
 ## Run a real archive query
 
-After [setup](/foldy/docs/start.md), run the example from the repository root.
+To try the single-file program below, install the packages in your ESM project. You need a native `nodejs-polars` binary for your platform.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0 @foldy/polars@0.1.0 nodejs-polars@0.26.2
+```
+
+For the two [repository examples](/foldy/docs/start/#run-repository-examples), run these commands from the cloned repository.
 
 ```sh
 bun packages/polars/examples/parquet-report.ts

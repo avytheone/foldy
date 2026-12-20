@@ -10,7 +10,7 @@ import { validateAddress } from "@foldy/frame/adapter"
 
 ## Runnable example
 
-[Set up the workspace](/foldy/docs/start.md). Save as `main.ts` at the root and run `bun main.ts`.
+[Install the packages used by the example](/foldy/docs/start.md). Save as `main.ts` in your project and run `bun main.ts`.
 
 ```ts
 import { validateAddress, type Address } from "@foldy/frame/adapter"

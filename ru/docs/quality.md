@@ -4,7 +4,11 @@
 
 ## Измерьте результат очистки
 
-Этот небольшой массив можно прочитать дважды. Запустите программу в [корне репозитория](/foldy/ru/docs/start.md). Для работы `@foldy/quality` нужны `@foldy/frame` и `effect`.
+Этот небольшой массив можно прочитать дважды. Чтобы повторить пример [в своём проекте](/foldy/ru/docs/start.md), установите Quality, Frame и Effect. Для профиля не нужны нативный движок и статистические модели.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/quality@0.1.0
+```
 
 ```ts
 import { Effect } from "effect"

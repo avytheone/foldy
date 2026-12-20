@@ -1,17 +1,25 @@
 # Foldy
 
-> Typed data queries, statistics and forecasts on TypeScript and Effect 4. Experimental, pre-release workspace.
+> Typed queries, data quality, statistics and forecasts on TypeScript and Effect 4. Experimental public preview. Breaking changes are possible before 1.0.
 
-The @foldy libraries are not published to npm. Use the repository checkout, Bun and the pinned lockfile. Do not install an unrelated package named foldy. Run the following in a fresh directory.
+Use the scoped @foldy packages from npm in an ESM project. Use the same version for all Foldy packages in a project. The unscoped foldy package is unrelated.
 
 ```sh
-git clone https://github.com/avytheone/foldy.git
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+```
+
+Add only the libraries the program imports. Forecast also needs Stats. Polars requires a native binary. Run single-file examples with `node main.ts` on Node.js 24 or `bun main.ts`. See the [installation guide](https://avytheone.github.io/foldy/docs/start.md) and [known limitations](https://github.com/avytheone/foldy/releases/tag/v0.1.0).
+
+For repository examples with local imports, use a separate checkout with Bun and the pinned lockfile.
+
+```sh
+git clone --branch v0.1.0 --depth 1 https://github.com/avytheone/foldy.git
 cd foldy
 bun install --frozen-lockfile
 bun packages/frame/examples/shelf.ts
 ```
 
-Expect Relay (1), then Orbit (2). Run a single-file example as `bun main.ts` from the repository root. Bun executes TypeScript without type checking. Run `bun run typecheck` for the workspace and `bun run check:examples` for the documentation programs. Relative imports in repository examples need their sibling files.
+Expect Relay (1), then Orbit (2). Both runtimes execute TypeScript without type checking. Run `bun run typecheck` for the workspace and `bun run check:examples` for the documentation programs. Relative imports in repository examples need their sibling files.
 
 For a file you add at the root, check it explicitly. The workspace config includes library, website and script sources.
 

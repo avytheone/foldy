@@ -4,7 +4,11 @@ Can we load a list of devices after cleaning their identifiers? Each known ident
 
 ## Measure the effect of cleaning
 
-This small array can be read twice. Run the program at the [repository root](/foldy/docs/start.md). The runtime dependencies of `@foldy/quality` are `@foldy/frame` and `effect`.
+This small array can be read twice. To try it in [your project](/foldy/docs/start.md), install Quality, Frame and Effect. The profile needs no native engine or statistical models.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/quality@0.1.0
+```
 
 ```ts
 import { Effect } from "effect"

@@ -2,7 +2,7 @@
 
 Find a runnable TypeScript program by package, method or question.
 
-[Set up the workspace](/foldy/docs/start.md)
+[Install Foldy](/foldy/docs/start.md)
 
 ## Programs from the guides
 

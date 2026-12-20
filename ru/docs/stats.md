@@ -15,6 +15,12 @@
 
 [Открыть интерактивный пример](/foldy/ru/docs/stats/#demo-stats)
 
+В своём проекте с ESM установите Stats вместе с Frame и Effect.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0
+```
+
 ```ts
 import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
@@ -30,7 +36,7 @@ console.log(result.n, result.dropped, result.mean, result.median)
 
 Получится `12 1 2 2.5`. Для двенадцати недель есть пары, одну пропустили. Средний прирост — две пластинки, медианный — две с половиной. **В среднем по этой выборке** кабина сравнялась с полкой. В отдельные недели продажи падали. Прежде чем убирать полку, [оцените неопределённость](/foldy/ru/docs/mean-tests.md).
 
-Если вы только знакомитесь с Foldy, [подготовьте проект](/foldy/ru/docs/start.md) и запустите [пилотный пример](/foldy/ru/docs/examples/stats/pilot.md). В нём есть оба столбца продаж, поэтому расчёт легко изменить.
+Если вы только знакомитесь с Foldy, [скачайте репозиторий](/foldy/ru/docs/start/#запустите-примеры-из-репозитория) и запустите [пилотный пример](/foldy/ru/docs/examples/stats/pilot.md). В нём есть оба столбца продаж, поэтому расчёт легко изменить.
 
 ```sh
 bun packages/stats/examples/pilot.ts

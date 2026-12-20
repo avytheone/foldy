@@ -37,7 +37,7 @@ type FieldExpr<A> = Expr<A> & (NonNullable<A> extends object ? NonNullable<A> ex
 
 ## Исполняемый пример
 
-[Подготовьте окружение](/foldy/ru/docs/start.md). Сохраните файл `main.ts` в корне и выполните `bun main.ts`.
+[Установите пакеты из примера](/foldy/ru/docs/start.md). Сохраните файл `main.ts` в своём проекте и выполните `bun main.ts`.
 
 ```ts
 import { Effect } from "effect"

@@ -11,7 +11,13 @@
 
 ## Запустите запрос к архиву
 
-После [подготовки](/foldy/ru/docs/start.md) запустите пример из корня репозитория.
+Чтобы запустить программу из одного файла ниже, установите пакеты в свой проект с ESM. Понадобится нативная сборка `nodejs-polars` для вашей платформы.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0 @foldy/polars@0.1.0 nodejs-polars@0.26.2
+```
+
+Два [примера из репозитория](/foldy/ru/docs/start/#запустите-примеры-из-репозитория) запускайте из корня его копии.
 
 ```sh
 bun packages/polars/examples/parquet-report.ts

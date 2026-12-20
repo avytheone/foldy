@@ -4,20 +4,22 @@ Foldy is a set of TypeScript libraries built on Effect. Write typed queries over
 
 [Get started](/foldy/docs/start.md) · [Why Foldy?](/foldy/docs/why-foldy.md)
 
-## Run locally
+## Install from npm
 
-All Foldy libraries share one version. We use 0.0.* for local builds. The first npm release will be 0.1.0.
+Experimental public preview. Breaking changes are possible before 1.0.
 
-All Foldy packages are experimental and unstable until 1.0.0. APIs and behavior may change at any time without notice.
+Use the same version for all Foldy packages in a project.
+
+[Release notes](https://github.com/avytheone/foldy/releases/tag/v0.1.0)
 
 ```sh
-git clone https://github.com/avytheone/foldy.git
-cd foldy
-bun install --frozen-lockfile
-bun packages/frame/examples/shelf.ts
+npm init --yes
+npm pkg set type=module
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0
+npm install --save-exact @foldy/stats@0.1.0 @foldy/forecast@0.1.0
 ```
 
-Save each program below in a separate file at the repository root and run it with Bun. The sample data are fictional.
+Run the commands above in an empty directory. Save each program below in its own file there. Run it with Node.js 24 or Bun. The sample data are fictional.
 
 ## Queries · How many visits in that hour?
 
@@ -240,7 +242,7 @@ Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffe
 
 ## Explore Foldy
 
-- [Get started](/foldy/docs/start.md) — Set up the workspace and read your first two rows.
+- [Get started](/foldy/docs/start.md) — Install Foldy from npm and read your first two rows.
 - [Concepts](/foldy/docs/concepts.md) — Follow a row from its source to a result. See how each step changes the type, how plans run and when errors surface.
 - [Guides](/foldy/docs/guides.md) — Pick a task. Each guide includes the inputs, the code to run and a way to check the answer.
 - [Learn · Side B](/foldy/docs/side-b.md) — Run a record shop. Work out what to order, evaluate an experiment and make a forecast from daily sales.

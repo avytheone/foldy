@@ -49,6 +49,12 @@ Drift uses the first and last observations. The daily change here is `(5 - 1) / 
 
 ## Make the first forecast
 
+Install Forecast with its peers in your ESM project. Forecast uses Stats for the underlying calculations.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/stats@0.1.0 @foldy/forecast@0.1.0
+```
+
 After [setting up Foldy](/foldy/docs/start.md), run this example with just week 10. A single cycle suffices to repeat last week. The class only needs the time key and sales count during training. At prediction time it generates the future keys itself.
 
 ```ts

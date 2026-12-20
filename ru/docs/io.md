@@ -11,7 +11,11 @@
 
 ## Декодируйте запись
 
-После [подготовки](/foldy/ru/docs/start.md) сохраните код в корне проекта и выполните `bun feed.ts`.
+Установите IO в [проект с ESM](/foldy/ru/docs/start.md). Сохраните программу как `feed.ts` и выполните `bun feed.ts`.
+
+```sh
+npm install --save-exact effect@4.2.1 @foldy/frame@0.1.0 @foldy/io@0.1.0
+```
 
 ```ts
 import { Effect, Schema, Stream } from "effect"
