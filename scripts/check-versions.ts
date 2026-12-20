@@ -27,7 +27,10 @@ try {
   }
   assert.equal(versions.size, 1, "The Foldy libraries must share one version")
 
-  for (const [pkg, bump, version] of [["forecast", "patch", "0.0.1"], ["frame", "minor", "0.1.0"]] as const) {
+  for (const [pkg, bump, version] of [
+    ["forecast", "patch", "0.0.1"], ["frame", "minor", "0.1.0"],
+    ["quality", "patch", "0.1.1"], ["io", "minor", "0.2.0"],
+  ] as const) {
     await writeFile(join(dir, ".changeset/check.md"), `---\n"@foldy/${pkg}": ${bump}\n---\n\nCheck the shared version.\n`)
     run("run", "release:version")
     for (const { file, manifest, library } of packages) {
@@ -40,7 +43,7 @@ try {
     run("install", "--offline", "--lockfile-only")
     assert.equal(await read("bun.lock"), lock, "The version command left bun.lock out of date")
   }
-  console.log("Verified a local patch and the first npm version in a temporary workspace.")
+  console.log("Verified the first release and subsequent patch and minor bumps in a temporary workspace.")
 } finally {
   await rm(dir, { recursive: true, force: true })
 }

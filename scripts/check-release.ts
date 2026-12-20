@@ -77,9 +77,12 @@ try {
   for (const [runtime, file] of [["node", "build/entries.js"], ["bun", "entries.ts"]] as const) {
     run(runtime, file)
     for (const [slug, expected] of examples) {
-      const entry = runtime === "node" ? "build/" + slug + ".js" : slug + ".ts"
-      const result = execFileSync(runtime, [entry], { cwd: dir, encoding: "utf8" })
+      const result = execFileSync(runtime, [slug + ".ts"], { cwd: dir, encoding: "utf8" })
       assert.deepEqual(JSON.parse(result), expected, runtime + " " + slug)
+      if (runtime === "node") {
+        const compiled = execFileSync(runtime, ["build/" + slug + ".js"], { cwd: dir, encoding: "utf8" })
+        assert.deepEqual(JSON.parse(compiled), expected, "compiled " + slug)
+      }
     }
     console.log(`${runtime}: checked ${imports.length} exports and ${examples.size} README programs`)
   }

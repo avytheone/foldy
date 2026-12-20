@@ -1,6 +1,6 @@
 import assert, { deepStrictEqual } from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises"
+import { copyFile, mkdir, mkdtemp, open, readFile, readdir, rm, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import changesets from "../.changeset/config.json" with { type: "json" }
 
@@ -137,10 +137,12 @@ try {
   }))
   execFileSync("tsc", ["--project", declarations], { stdio: "inherit" })
   for (const pkg of packages) {
-    const result = execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", archives], {
-      cwd: join(modules, pkg), encoding: "utf8",
+    const report = join(staging, pkg + ".json")
+    await using file = await open(report, "w")
+    execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", archives], {
+      cwd: join(modules, pkg), stdio: ["ignore", file.fd, "inherit"],
     })
-    const [info] = JSON.parse(result)
+    const [info] = JSON.parse(await readFile(report, "utf8"))
     assert.equal(info.filename, "foldy-" + pkg + "-" + version + ".tgz")
     const files = new Set<string>(info.files.map((file: { path: string }) => file.path))
     for (const required of ["package.json", "LICENSE", "README.md", "README.ru.md", "docs/example.svg"]) {
