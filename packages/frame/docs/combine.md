@@ -36,9 +36,19 @@ console.table(await Effect.runPromise(Frame.collect(quoted).pipe(Effect.provide(
 
 A duplicate on a constrained side fails with `DataViolation`, even when it has no match or the repeated prices agree. An outer `limit` or `preview` cannot bypass this check.
 
-For a composite key, list all fields in `on`. A missing, `null` or `undefined` component prevents matching and excludes the key from uniqueness checks. Rename overlapping non-key fields with `Frame.select`. A name collision is an `InvalidPlan`.
+For a composite key, list all fields in `on`. A missing, `null` or `undefined` component prevents matching and excludes the key from uniqueness checks. For `inner` and `left`, rename overlapping non-key fields with `Frame.select`. A name collision is an `InvalidPlan`.
 
 **Empty price list?** A left join needs column names to fill missing cells with `null`. Give an empty input a `Schema.Struct` via `Frame.fromRows([], { schema })` or declare a projection. TypeScript types disappear at runtime.
+
+## Find sales outside the catalog
+
+A filtering join keeps each left row at most once. Use `semi` to keep rows with a match, or `anti` for those with no match. The output follows the left input order and contains only its fields.
+
+<!-- idea:join-filter -->
+
+In [the sales example](../examples/filter-joins.ts), two sales of SKU 1 meet two entries for SKU 1. An inner join gives four pairs. With `many-to-many`, `semi` keeps both sales once. `anti` finds IDs 13 and 14, one unknown SKU and one missing SKU. Both tables can have a non-key column named `id`. The same [cardinality checks](join-tables.md) apply even to rows the filter removes.
+
+Next try [reconciling both lists](outer-reconciliation.md) or [finding a price at sale time](../../quality/docs/prices-at-sale.md).
 
 ## Append another batch
 

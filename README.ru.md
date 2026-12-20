@@ -75,6 +75,7 @@ bun packages/frame/examples/shelf.ts
 | [`@foldy/frame`](packages/frame/README.ru.md) | Соединять таблицы, применять оконные функции, сравнивать снимки и читать результат потоком. | [Обнаружить дубликат ключа](https://avytheone.github.io/foldy/ru/docs/join-tables/) |
 | [`@foldy/io`](packages/io/README.ru.md) | Проверять CSV и JSON Lines, описывать чтение и запись Parquet. | [Прочитать CSV](https://avytheone.github.io/foldy/ru/docs/csv/) |
 | [`@foldy/polars`](packages/polars/README.ru.md) | Выполнять поддерживаемые запросы и записывать Parquet на нативном движке. | [Проверить миграцию](https://avytheone.github.io/foldy/ru/docs/source-parity/) |
+| [`@foldy/quality`](packages/quality/README.ru.md) | Проверять пропуски и повторы, сравнивать профили. | [Задать правила приёмки](https://avytheone.github.io/foldy/ru/docs/quality/) |
 | [`@foldy/stats`](packages/stats/README.ru.md) | Сравнивать выборки, оценивать неопределённость и обучать модели для приложения. | [Обучить и восстановить модель](https://avytheone.github.io/foldy/ru/docs/fit-and-save/) |
 | [`@foldy/forecast`](packages/forecast/README.ru.md) | Строить прогнозы по регулярному ряду и сравнивать девять методов на одних датах. | [Оценить прогноз](https://avytheone.github.io/foldy/ru/docs/evaluate-forecast/) |
 
@@ -85,9 +86,10 @@ bun packages/frame/examples/shelf.ts
 
 ### [`@foldy/frame`](packages/frame/README.ru.md)
 
-- **Выбор и изменение строк** [shelf.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/shelf/) · [catalog.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/catalog/) · [indexing.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/indexing/) · [optics.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/optics/)
+- **Выбор и изменение строк** [shelf.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/shelf/) · [catalog.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/catalog/) · [preparation.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/preparation/) · [indexing.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/indexing/) · [optics.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/optics/)
 - **Объединение и сравнение** [join.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/join/) · [restock.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/restock/) · [concat.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/concat/) · [delivery.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/delivery/)
-- **Сводки и форма таблицы** [groups.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/) · [quantile.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/quantile/) · [window.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/window/) · [pivot.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/pivot/) · [royalties.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/royalties/)
+- **Поиск пары** [filter-joins.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/filter-joins/) · [outer-reconciliation.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/outer-reconciliation/) · [prices-at-sale.ts](https://avytheone.github.io/foldy/ru/docs/examples/quality/prices-at-sale/)
+- **Сводки и форма таблицы** [groups.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/groups/) · [quantile.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/quantile/) · [window.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/window/) · [ordered-window.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/ordered-window/) · [pivot.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/pivot/) · [royalties.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/royalties/)
 - **Выполнение плана** [stream.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/stream/) · [snapshot.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/snapshot/) · [layers.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/layers/) · [live-stock.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/live-stock/)
 - **Свои исполнители** [executors.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/executors/) · [executor-errors.ts](https://avytheone.github.io/foldy/ru/docs/examples/frame/executor-errors/)
 
@@ -99,6 +101,12 @@ bun packages/frame/examples/shelf.ts
 ### [`@foldy/polars`](packages/polars/README.ru.md)
 
 - **Чтение и запись** [parquet-report.ts](https://avytheone.github.io/foldy/ru/docs/examples/polars/parquet-report/) · [write-parquet.ts](https://avytheone.github.io/foldy/ru/docs/examples/polars/write-parquet/)
+
+### [`@foldy/quality`](packages/quality/README.ru.md)
+
+- **Проверить артикулы** [profile.ts](https://avytheone.github.io/foldy/ru/docs/examples/quality/profile/) · [catalog.ts](https://avytheone.github.io/foldy/ru/docs/examples/quality/catalog/)
+
+Выполните `bun packages/quality/examples/catalog.ts` из корня репозитория. [Очистка каталога Side B](https://avytheone.github.io/foldy/ru/docs/catalog-quality/) выявит совпадение артикулов в строках 1 и 2. Загрузка остановится.
 
 ### [`@foldy/stats`](packages/stats/README.ru.md)
 

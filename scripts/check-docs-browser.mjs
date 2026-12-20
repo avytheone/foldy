@@ -1,6 +1,7 @@
 // Optional, against a local static preview. No browser is needed for docs:verify.
 import { deepStrictEqual, equal, match, ok } from "node:assert/strict"
 import { createRequire } from "node:module"
+import { libraries } from "../packages/www/src/docs/routes.ts"
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
 const origin = new URL(process.env.FOLDY_PREVIEW || "http://127.0.0.1:4321/foldy/")
@@ -197,6 +198,7 @@ async function cookbook(page, docs) {
   for (const [q, path] of Object.entries({
     "Parquet.target": "io/Parquet.target", "Frame.TargetExists": "frame/Frame.TargetExists",
     "Polars.layer": "polars/Polars.layer", "Frame.JoinCardinality": "frame/Frame.JoinCardinality",
+    "Quality.profile": "quality/Quality.profile", "Time.parseInstant": "frame/Time.parseInstant",
     "Stats.ols": "stats/Stats.ols", "Stats.Ols": "stats/Stats.Ols-model",
   })) {
     await input.fill(q)
@@ -319,6 +321,17 @@ async function journeys() {
     await through(page, language, other + "reference/frame/Frame.CollectOptions/#member-maxRows")
     await visit(page, api)
     await member(page, "w.lag", api + "frame/adapter/LagWindow/#member-lag")
+    await member(page, "w.forwardFill", api + "frame/adapter/LagWindow/#member-forwardFill")
+    await member(page, "w.rowNumber", api + "frame/adapter/LagWindow/#member-rowNumber")
+    await shortcut("quality")
+    await search(page, "Text.trim", api + "frame/Text.trim/")
+    await search(page, prefix ? "контроль качества" : "data quality", docs + "quality/")
+    await through(page, '.prose a[href$="/catalog-quality/"]', docs + "catalog-quality/")
+    await copyProgram(page)
+    await search(page, "Quality.profile", api + "quality/Quality.profile/")
+    await search(page, "Quality.Profile", api + "quality/Quality.Profile-type/")
+    await member(page, "Quality.ColumnProfile.missingRate", api + "quality/Quality.ColumnProfile/#member-missingRate")
+    await search(page, "QualityRejected", api + "quality/QualityRejected/")
     await member(page, "rSquared", api + "stats/OlsFit/#member-rSquared")
     await member(page, "Frame.Expr.mul", api + "frame/Frame.Expr/#member-mul")
     await member(page, "MASE", api + "forecast/Accuracy/#member-mase")
@@ -338,8 +351,12 @@ async function journeys() {
     await through(page, ".type-jump", api + "frame/Frame.join/#signature")
     await visit(page, docs + "api/#Frame.join")
     await through(page, 'tr[id="Frame.join"] a', api + "frame/Frame.join/")
-    await visit(page, api)
-    await search(page, "merge", api + "frame/Frame.join/", true)
+    for (const term of ["merge", "semi join", "anti join"]) {
+      await visit(page, api)
+      await search(page, term, api + "frame/Frame.join/", true)
+    }
+    await search(page, "full outer join", docs + "outer-reconciliation/")
+    await search(page, "as-of join", docs + "prices-at-sale/")
     await visit(page, api + "frame/Frame.where/#overload-3")
     await through(page, language, other + "reference/frame/Frame.where/#overload-3")
     await shortcut("fit-and-save")
@@ -517,7 +534,8 @@ async function homepages() {
       match(await page.locator(".join-result:visible .join-answer p").innerText(), answer)
       await layout(page)
     }
-    equal(await page.locator(".package-list article").count(), 5)
+    equal(await page.locator(".package-list article").count(), libraries.length)
+    deepStrictEqual(await page.locator(".package-list article h3 a").allTextContents(), libraries.map(pkg => "@foldy/" + pkg))
     await page.locator("#run summary").click()
     match(await page.locator("#run details").innerText(), /0\.1\.0/)
     if (js) {

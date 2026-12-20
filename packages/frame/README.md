@@ -46,6 +46,8 @@ console.log(JSON.stringify(lines))
 
 **An unknown price stays unknown.** TypeScript infers `total: number | null`. To see the uniqueness check, add a second Orbit quote to `prices`. [`Frame.join`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.join/) then fails at execution with `DataViolation` and the rule `duplicate-join-key`. [Try all three price lists](https://avytheone.github.io/foldy/docs/examples/frame/join/).
 
+[Prepare values](https://avytheone.github.io/foldy/docs/expressions/) with `Text.trim`, `Text.upper`, `Text.lower` and `Num.abs`. The [timestamp example](https://avytheone.github.io/foldy/docs/examples/frame/preparation/) keeps the source text and assigns each instant to its Moscow day.
+
 ## Choose a result
 
 | Need | Operation |
@@ -55,7 +57,7 @@ console.log(JSON.stringify(lines))
 | Rows as they become available | [`Frame.stream`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.stream/). A sort can still buffer the input. |
 | Two reports from one read | [`Frame.withMaterialized`](https://avytheone.github.io/foldy/docs/reference/frame/Frame.withMaterialized/) shares a snapshot within a callback. |
 
-[Group and summarize](https://avytheone.github.io/foldy/docs/group-report/) · [Windows](https://avytheone.github.io/foldy/docs/window/) · [Field optics](https://avytheone.github.io/foldy/docs/optics/) · [Reactive reports](https://avytheone.github.io/foldy/docs/reactivity/) · [Custom executors](https://avytheone.github.io/foldy/docs/adapters/)
+[Group and summarize](https://avytheone.github.io/foldy/docs/group-report/) · [Offsets, row numbers and filling gaps](https://avytheone.github.io/foldy/docs/window/) · [Field optics](https://avytheone.github.io/foldy/docs/optics/) · [Reactive reports](https://avytheone.github.io/foldy/docs/reactivity/) · [Custom executors](https://avytheone.github.io/foldy/docs/adapters/)
 
 ## Run from source
 
@@ -63,10 +65,13 @@ All Foldy libraries share one version. We use `0.0.*` for local builds. The firs
 
 [Clone the repository](https://avytheone.github.io/foldy/docs/start/) and run `bun install --frozen-lockfile` at its root. Save the snippet there as `main.ts` and run `bun main.ts`.
 
-The repository also includes the full price-list comparison.
+Compare price lists and [find sales with or without matches](https://avytheone.github.io/foldy/docs/join-tables/). Both `semi` and `anti` preserve the left fields and order. Then [reconcile both sides](https://avytheone.github.io/foldy/docs/outer-reconciliation/) and [fill gaps in an ordered window](https://avytheone.github.io/foldy/docs/window/).
 
 ```sh
 bun packages/frame/examples/join.ts
+bun packages/frame/examples/filter-joins.ts
+bun packages/frame/examples/outer-reconciliation.ts
+bun packages/frame/examples/ordered-window.ts
 ```
 
 [Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

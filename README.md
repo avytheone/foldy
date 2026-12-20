@@ -75,6 +75,7 @@ Expect Relay (1), then Orbit (2). For the request report above, save it as `main
 | [`@foldy/frame`](packages/frame/) | Join tables, use windows, compare snapshots and stream results. | [Catch a duplicate key](https://avytheone.github.io/foldy/docs/join-tables/) |
 | [`@foldy/io`](packages/io/) | Validate CSV or JSON Lines and declare Parquet scans and targets. | [Read a CSV file](https://avytheone.github.io/foldy/docs/csv/) |
 | [`@foldy/polars`](packages/polars/) | Run supported queries and write Parquet natively. | [Check a migration](https://avytheone.github.io/foldy/docs/source-parity/) |
+| [`@foldy/quality`](packages/quality/) | Measure missing values and repeats, then compare profiles. | [Set acceptance rules](https://avytheone.github.io/foldy/docs/quality/) |
 | [`@foldy/stats`](packages/stats/) | Compare samples, quantify uncertainty and train reusable models. | [Fit and restore a model](https://avytheone.github.io/foldy/docs/fit-and-save/) |
 | [`@foldy/forecast`](packages/forecast/) | Forecast a regular series and compare nine methods on the same dates. | [Evaluate a forecast](https://avytheone.github.io/foldy/docs/evaluate-forecast/) |
 
@@ -85,9 +86,10 @@ Use [Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/) to refresh
 
 ### [`@foldy/frame`](packages/frame/)
 
-- **Select and update** [shelf.ts](https://avytheone.github.io/foldy/docs/examples/frame/shelf/) · [catalog.ts](https://avytheone.github.io/foldy/docs/examples/frame/catalog/) · [indexing.ts](https://avytheone.github.io/foldy/docs/examples/frame/indexing/) · [optics.ts](https://avytheone.github.io/foldy/docs/examples/frame/optics/)
+- **Select and update** [shelf.ts](https://avytheone.github.io/foldy/docs/examples/frame/shelf/) · [catalog.ts](https://avytheone.github.io/foldy/docs/examples/frame/catalog/) · [preparation.ts](https://avytheone.github.io/foldy/docs/examples/frame/preparation/) · [indexing.ts](https://avytheone.github.io/foldy/docs/examples/frame/indexing/) · [optics.ts](https://avytheone.github.io/foldy/docs/examples/frame/optics/)
 - **Join and compare** [join.ts](https://avytheone.github.io/foldy/docs/examples/frame/join/) · [restock.ts](https://avytheone.github.io/foldy/docs/examples/frame/restock/) · [concat.ts](https://avytheone.github.io/foldy/docs/examples/frame/concat/) · [delivery.ts](https://avytheone.github.io/foldy/docs/examples/frame/delivery/)
-- **Summarize and reshape** [groups.ts](https://avytheone.github.io/foldy/docs/examples/frame/groups/) · [quantile.ts](https://avytheone.github.io/foldy/docs/examples/frame/quantile/) · [window.ts](https://avytheone.github.io/foldy/docs/examples/frame/window/) · [pivot.ts](https://avytheone.github.io/foldy/docs/examples/frame/pivot/) · [royalties.ts](https://avytheone.github.io/foldy/docs/examples/frame/royalties/)
+- **Find a match** [filter-joins.ts](https://avytheone.github.io/foldy/docs/examples/frame/filter-joins/) · [outer-reconciliation.ts](https://avytheone.github.io/foldy/docs/examples/frame/outer-reconciliation/) · [prices-at-sale.ts](https://avytheone.github.io/foldy/docs/examples/quality/prices-at-sale/)
+- **Summarize and reshape** [groups.ts](https://avytheone.github.io/foldy/docs/examples/frame/groups/) · [quantile.ts](https://avytheone.github.io/foldy/docs/examples/frame/quantile/) · [window.ts](https://avytheone.github.io/foldy/docs/examples/frame/window/) · [ordered-window.ts](https://avytheone.github.io/foldy/docs/examples/frame/ordered-window/) · [pivot.ts](https://avytheone.github.io/foldy/docs/examples/frame/pivot/) · [royalties.ts](https://avytheone.github.io/foldy/docs/examples/frame/royalties/)
 - **Run a plan** [stream.ts](https://avytheone.github.io/foldy/docs/examples/frame/stream/) · [snapshot.ts](https://avytheone.github.io/foldy/docs/examples/frame/snapshot/) · [layers.ts](https://avytheone.github.io/foldy/docs/examples/frame/layers/) · [live-stock.ts](https://avytheone.github.io/foldy/docs/examples/frame/live-stock/)
 - **Extend the engine** [executors.ts](https://avytheone.github.io/foldy/docs/examples/frame/executors/) · [executor-errors.ts](https://avytheone.github.io/foldy/docs/examples/frame/executor-errors/)
 
@@ -99,6 +101,12 @@ Use [Effect Atom](https://avytheone.github.io/foldy/docs/reactivity/) to refresh
 ### [`@foldy/polars`](packages/polars/)
 
 - **Read and write** [parquet-report.ts](https://avytheone.github.io/foldy/docs/examples/polars/parquet-report/) · [write-parquet.ts](https://avytheone.github.io/foldy/docs/examples/polars/write-parquet/)
+
+### [`@foldy/quality`](packages/quality/)
+
+- **Check product codes** [profile.ts](https://avytheone.github.io/foldy/docs/examples/quality/profile/) · [catalog.ts](https://avytheone.github.io/foldy/docs/examples/quality/catalog/)
+
+Run `bun packages/quality/examples/catalog.ts` from the repository root. [Cleaning the Side B catalog](https://avytheone.github.io/foldy/docs/catalog-quality/) reveals a collision between rows 1 and 2 and stops the load.
 
 ### [`@foldy/stats`](packages/stats/)
 

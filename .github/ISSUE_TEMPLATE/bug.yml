@@ -12,6 +12,7 @@ body:
         - "@foldy/frame"
         - "@foldy/io"
         - "@foldy/polars"
+        - "@foldy/quality"
         - "@foldy/stats"
         - "@foldy/forecast"
         - Website

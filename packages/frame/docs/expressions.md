@@ -67,6 +67,50 @@ console.log(JSON.stringify(rows.map(r => [r.fraction, r.logSize?.toFixed(2) ?? n
 
 The local executor evaluates just the chosen branch of `Frame.ifElse`. A false or unknown condition selects the fallback. Boolean `.and` and `.or` can evaluate both operands. Using `$.total.gt(0).and($.total.log().gt(1))` as a guard can still fail with `DataViolation` and rule `numeric-domain`. [Polars](../../polars/docs/README.md) checks which expressions it can execute separately.
 
+## Which local day contains the reading?
+
+An instrument sends timestamps in UTC. The report groups readings by the day in Moscow. Keep the original text until you can distinguish an impossible date from an absent reading.
+
+<!-- idea:local-day -->
+
+```ts
+import { Effect } from "effect"
+import { Frame, Num, Text, Time } from "@foldy/frame"
+
+const readings = Frame.fromRows([
+  { code: " a ", change: -1, at: "2026-03-01T21:00:00Z" },
+  { code: " ", change: null, at: "2026-02-30T12:00:00Z" },
+  { code: null, change: 0, at: null },
+])
+const plan = readings.pipe(
+  Frame.derive($ => ({ instant: Time.parseInstant($.at, { onInvalid: "null" }) })),
+  Frame.select($ => ({
+    code: Text.upper(Text.trim($.code)),
+    size: Num.abs($.change),
+    day: Time.localDate($.instant, { timeZone: "Europe/Moscow" }),
+    invalid: $.at.isNotNull().and($.instant.isNull()),
+  })),
+)
+console.log(JSON.stringify(await Effect.runPromise(Frame.collect(plan).pipe(Effect.provide(Frame.local)))))
+```
+
+```json
+[
+  { "code": "A", "size": 1, "day": "2026-03-02", "invalid": false },
+  { "code": "", "size": null, "day": null, "invalid": true },
+  { "code": null, "size": 0, "day": null, "invalid": false }
+]
+```
+
+At 21:00 UTC on March 1 the Moscow clock reaches midnight on March 2. Compare the [adjustments one minute apart](../examples/preparation.ts). A timestamp without an offset cannot answer this question.
+
+- `Time.parseDate` reads a Gregorian `YYYY-MM-DD` (years 0001–9999) into a branded string, `Time.CalendarDate`. A calendar date has no time zone.
+- `Time.parseInstant` needs the same date, `T`, `HH:mm:ss`, optionally a dot and one to three decimal digits, and `Z` or `±HH:mm`. Hours are 00–23 and minutes and seconds 00–59. `Time.Instant` is a branded number of whole Unix milliseconds. Excess digits fail instead of rounding.
+- By default a malformed present value, including `""`, fails locally with `DataViolation` and rule `invalid-date` or `invalid-instant`. The explicit soft mode above returns null. A missing input always yields null. February 30 stays invalid.
+- `Time.localDate` requires a named zone. An unrecognized name yields `InvalidPlan` before reading. An offset that moves the local year outside 0001–9999 gives `local-date-range`. The host's default zone plays no role.
+
+`Text.trim` removes ECMAScript whitespace at both ends. `Text.upper` and `Text.lower` use locale-independent Unicode case conversion. A blank becomes `""`. Use a second derivation with `Frame.ifElse($.code.eq(""), null, $.code)` if your application treats it as missing. `Num.abs` preserves exact rational intermediates in [exact mode](arithmetic.md). All these expressions keep their input phase. The [Polars guide](../../polars/docs/README.md) lists the supported subset and the additional zone check.
+
 ## Check the phase
 
 An ordinary column has phase `"row"`. `Frame.mean($.delay)` reduces several observations to one `Frame.Expr<number | null, "group">`. Combine it with another aggregate in `Frame.summarize`. To keep each input row and attach information from its neighbors, use a [window](window.md). The phase prevents an accidental mixture of the two units of observation.

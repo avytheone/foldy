@@ -3,12 +3,13 @@ import { access, readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { createMarkdownProcessor } from "@astrojs/markdown-remark"
 import { remarkWorkspaceLinks } from "../src/docs/remark-workspace-links.ts"
-import { Frame } from "@foldy/frame"
+import { Frame, Num, Text, Time } from "@foldy/frame"
 import { Selection } from "@foldy/frame/selection"
 import * as io from "@foldy/io"
 import * as files from "@foldy/io/files"
 import { NodeFiles } from "@foldy/io/node"
 import { Polars } from "@foldy/polars"
+import * as quality from "@foldy/quality"
 import * as stats from "@foldy/stats"
 import * as forecast from "@foldy/forecast"
 import { apiEntries } from "../src/docs/api-symbols.ts"
@@ -85,7 +86,7 @@ test("concepts have a single home, a readable introduction and localized alterna
 
 test("the references index public package members once in both languages", async () => {
   const renderer = await createMarkdownProcessor({ remarkPlugins: [remarkWorkspaceLinks], syntaxHighlight: false })
-  const members = Object.entries({ Frame, Selection, ...io, ...files, NodeFiles, Polars, ...stats, ...forecast }).flatMap(([name, value]) =>
+  const members = Object.entries({ Frame, Num, Text, Time, Selection, ...io, ...files, NodeFiles, Polars, ...quality, ...stats, ...forecast }).flatMap(([name, value]) =>
     typeof value === "object" ? Object.keys(value).map(key => name + "." + key) : [name],
   )
   const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(Frame.literal(1)))

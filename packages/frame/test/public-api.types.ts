@@ -1,6 +1,6 @@
 // Also compiled as a standalone consumer by pack:local. Inferred exports must
 // have portable declarations, including the base class of a named filter.
-import { Frame } from "@foldy/frame"
+import { Frame, Num, Text, Time } from "@foldy/frame"
 import { Selection } from "@foldy/frame/selection"
 import { Schema } from "effect"
 
@@ -51,3 +51,18 @@ export const page = Selection.slice(1, 3).select(title, cents)
 export const readPrices = Frame.select(tagPrices)
 export const markDown = Frame.update(tagPrices, p => p.sub(100))
 export const revised = scenarios.pipe(markDown, readPrices)
+
+export const cleaned = Frame.fromRows([{ sku: " x ", n: -2, at: "1970-01-01T00:00:00Z" }]).pipe(
+  Frame.derive($ => ({ sku: Text.upper(Text.trim($.sku)), magnitude: Num.abs($.n), instant: Time.parseInstant($.at) })),
+  Frame.derive($ => ({ day: Time.localDate($.instant, { timeZone: "UTC" }) })),
+)
+export const collected = Frame.collect(cleaned)
+export const available = cleaned.pipe(Frame.join(cleaned, { on: ["sku"], how: "semi", cardinality: "many-to-many" }))
+export const unavailable = Frame.join(cleaned, cleaned, { on: ["sku"], how: "anti", cardinality: "many-to-many" })
+export const history = cleaned.pipe(Frame.window({
+  partitionBy: $ => [$.sku], orderBy: $ => [$.instant.asc()],
+  derive: ($, w) => ({
+    prior: w.lag($.instant, 2), next: w.lead($.instant), position: w.rowNumber(),
+    previousDay: w.forwardFill($.day), followingDay: w.backwardFill($.day),
+  }),
+}))

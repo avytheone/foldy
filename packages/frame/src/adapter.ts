@@ -17,3 +17,5 @@ export { floatUnits, fromUnits, interpolateFinite, nearestRankIndex } from "./in
 export { Float64Moments, validateMoment } from "./internal/moments.ts"
 export { validateJoin } from "./internal/join.ts"
 export { validateMembership } from "./internal/membership.ts"
+export { validateTime } from "./internal/time.ts"
+export { validateWindowNode } from "./internal/window.ts"

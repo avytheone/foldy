@@ -25,7 +25,7 @@ export interface ArithmeticOptions {
 
 export interface JoinOptions {
   readonly on: ReadonlyArray<string>
-  readonly how: "left" | "inner"
+  readonly how: "left" | "inner" | "semi" | "anti"
   readonly cardinality: JoinCardinality
 }
 
@@ -63,7 +63,7 @@ export interface WindowOperation {
   readonly _tag: "Window"
   readonly owner: symbol
   readonly partitionBy: ReadonlyArray<Expr<Literal>>
-  /** A null order denotes the whole partition. Lag needs at least one key. */
+  /** A null order denotes the whole partition. Ordered operations need at least one key. */
   readonly orderBy: ReadonlyArray<SortKey> | null
   readonly columns: Columns
 }

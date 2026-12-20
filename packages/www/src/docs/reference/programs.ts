@@ -1,3 +1,4 @@
+import { qualityPrograms } from "./quality.ts"
 import { forecastPrograms } from "./forecast-programs.ts"
 import { statsAdapterPrograms } from "./stats-adapter.ts"
 import { modelApiPrograms } from "./model-api.ts"
@@ -17,12 +18,14 @@ import { combiningPrograms } from "./combining.ts"
 import { rowPrograms } from "./rows.ts"
 import { aggregatePrograms } from "./aggregates.ts"
 import { expressionPrograms } from "./expressions.ts"
+import { preparationPrograms } from "./preparation.ts"
 import { withCallForms } from "./call-forms.ts"
 import { example } from "./program.ts"
 import { queryPrograms } from "./query-programs.ts"
 export type { Program } from "./program.ts"
 
 export const programs = [
+  ...qualityPrograms,
   ...forecastPrograms,
   ...statsAdapterPrograms,
   ...modelApiPrograms,
@@ -42,9 +45,24 @@ export const programs = [
   ...rowPrograms,
   ...aggregatePrograms,
   ...expressionPrograms,
+  ...preparationPrograms,
   ...queryPrograms,
 
-  example("Frame.join Frame.JoinCardinality", `import { Effect } from "effect"
+  example("Frame.JoinCardinality", `import { Effect } from "effect"
+import { Frame } from "@foldy/frame"
+
+const left = Frame.fromRows([{ k: 1 }, { k: 1 }, { k: 2 }, { k: null }])
+const right = Frame.fromRows([{ k: 1 }, { k: 1 }, { k: null }])
+const cardinality: Frame.JoinCardinality = "many-to-many"
+const read = Effect.gen(function*() {
+  const kept = yield* left.pipe(Frame.join(right, { on: ["k"], how: "semi", cardinality }), Frame.collect)
+  const missing = yield* Frame.collect(Frame.join(left, right, { on: ["k"], how: "anti", cardinality }))
+  return { semi: kept.map(r => r.k), anti: missing.map(r => r.k) }
+})
+console.log(JSON.stringify(await Effect.runPromise(read.pipe(Effect.provide(Frame.local)))))`,
+    { semi: [1, 1], anti: [2, null] }),
+
+  example("Frame.join", `import { Effect } from "effect"
 import { Frame } from "@foldy/frame"
 
 const left = Frame.fromRows([{ id: 1 }, { id: 2 }])

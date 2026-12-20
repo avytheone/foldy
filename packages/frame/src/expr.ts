@@ -10,6 +10,8 @@ type Numeric = number | Missing
 type Predicate = boolean | Missing
 type Cell = Literal | undefined
 type NullIf<A> = null extends A ? null : undefined extends A ? null : never
+/** Scalar transforms turn either kind of missing input into a null cell. */
+export type Mapped<A, B> = A extends Missing ? null : B
 // Missing fields can be read from rows. Literal inputs still use null.
 type Operand<A, P extends ExprPhase> = (A & Literal) | Expr<A, P>
 type ScalarFamily<A> = A extends number ? number
@@ -158,7 +160,7 @@ function toNode(value: Literal | Expr<unknown, ExprPhase>): ScalarNode {
   return value instanceof Expression ? value[expressionNode] : { _tag: "Literal", value }
 }
 
-function unary<A, P extends ExprPhase>(operator: UnaryOperator, expression: Expr<unknown, P>): Expr<A, P> {
+export function unary<A, P extends ExprPhase>(operator: UnaryOperator, expression: Expr<unknown, P>): Expr<A, P> {
   return makeExpr({ _tag: "Unary", operator, value: expression[expressionNode] })
 }
 

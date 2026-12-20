@@ -7,6 +7,8 @@ import type { LocalTable } from "./table.ts"
 
 type Key = ReadonlyArray<unknown>
 
+export const filtersLeft = (how: JoinOptions["how"]) => how === "semi" || how === "anti"
+
 function overlappingColumn(name: string): never {
   throw new InvalidPlan({ message: `Frame.join inputs both have column ${JSON.stringify(name)}; rename it with select before joining` })
 }
@@ -29,8 +31,8 @@ export function validateJoin(options: JoinOptions, left: ColumnNames, right: Col
   if (!Array.isArray(options.on) || options.on.length === 0) {
     throw new InvalidPlan({ message: "Frame.join on must be a non-empty list of key column names" })
   }
-  if (options.how !== "inner" && options.how !== "left") {
-    throw new InvalidPlan({ message: 'Frame.join how must be "inner" or "left"' })
+  if (options.how !== "inner" && options.how !== "left" && !filtersLeft(options.how)) {
+    throw new InvalidPlan({ message: 'Frame.join how must be "inner", "left", "semi" or "anti"' })
   }
   if (options.cardinality !== "one-to-one" && options.cardinality !== "one-to-many"
     && options.cardinality !== "many-to-one" && options.cardinality !== "many-to-many") {
@@ -51,6 +53,7 @@ export function validateJoin(options: JoinOptions, left: ColumnNames, right: Col
     }
   }
 
+  if (filtersLeft(options.how)) return left
   checkOverlap(keys, left, right)
   return mergedColumns(left, right)
 }
@@ -79,11 +82,50 @@ interface LeftMatch {
   readonly matches: ReadonlyArray<object> | undefined
 }
 
+// Only complete right keys are retained. Right payloads, including columns
+// named like left payloads, are irrelevant to an existence test.
+function filterLeft<E, R>(
+  options: JoinOptions, left: LocalTable<RowData<E, R>>, right: RowData<E, R>, leftUnique: boolean, rightUnique: boolean,
+): Effect.Effect<LocalTable<RowData<E | FrameError, R>>, E | FrameError, R> {
+  return Effect.gen(function*() {
+    const index = HashMap.beginMutation(HashMap.empty<Key, true>())
+    yield* forEachRow(right, row => {
+      const key = readKey(row, options.on)
+      if (key === undefined) return
+      if (rightUnique && HashMap.has(index, key)) duplicateKey(options.cardinality, "right")
+      HashMap.set(index, key, true)
+    })
+    const keys = HashMap.endMutation(index)
+    const seen = leftUnique ? HashMap.beginMutation(HashMap.empty<Key, true>()) : undefined
+    const keep = (row: object) => {
+      const key = readKey(row, options.on)
+      if (key === undefined) return options.how === "anti"
+      if (seen) {
+        if (HashMap.has(seen, key)) duplicateKey(options.cardinality, "left")
+        HashMap.set(seen, key, true)
+      }
+      return HashMap.has(keys, key) === (options.how === "semi")
+    }
+
+    let rows: RowData<E | FrameError, R>
+    if (leftUnique) {
+      // Check even discarded rows before emitting a prefix or opening a sink.
+      const selected: object[] = []
+      yield* forEachRow(left.rows, row => { if (keep(row)) selected.push(row) })
+      rows = selected
+    } else {
+      rows = isIterable(left.rows) ? Iterables.filter(left.rows, keep) : Stream.filterEffect(left.rows, row => attempt(() => keep(row)))
+    }
+    return { rows, get columns() { return left.columns } }
+  })
+}
+
 export const joinTables = <E = never, R = never>(options: JoinOptions, left: LocalTable<RowData<E, R>>, right: LocalTable<RowData<E, R>>):
   Effect.Effect<LocalTable<RowData<E | FrameError, R>>, E | FrameError, R> => Effect.gen(function*() {
-    const keys = new Set(options.on)
     const leftUnique = options.cardinality === "one-to-one" || options.cardinality === "one-to-many"
     const rightUnique = options.cardinality === "one-to-one" || options.cardinality === "many-to-one"
+    if (filtersLeft(options.how)) return yield* filterLeft(options, left, right.rows, leftUnique, rightUnique)
+    const keys = new Set(options.on)
     const leftNames = left.columns
     const rightNames = right.columns
     yield* attempt(() => checkOverlap(keys, leftNames, rightNames))

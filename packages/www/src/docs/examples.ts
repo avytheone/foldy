@@ -1,7 +1,7 @@
 /// <reference types="astro/client" />
 import { examplePath, type Language, type Library } from "./routes.ts"
 
-const sources = import.meta.glob<string>("../../../{frame,io,polars,stats,forecast}/examples/*.ts", {
+const sources = import.meta.glob<string>("../../../{frame,io,polars,quality,stats,forecast}/examples/*.ts", {
   eager: true, query: "?raw", import: "default",
 })
 
@@ -22,15 +22,33 @@ export const chapters = [
       example("frame", "shelf", "start", "Which records are running low?", "Что заканчивается на полке?",
         "Relay has one copy left and Orbit has two. Mono is right on the threshold, so it stays off the list.",
         "Осталась одна копия Relay и две Orbit. У Mono ровно три экземпляра, поэтому в списке его нет."),
+      example("quality", "profile", "quality", "Can every SKU identify a row?", "Каждый артикул указывает на одну строку?",
+        "Four rows contain one missing SKU. The same known code occurs three times, so two occurrences are repeats.",
+        "В четырёх строках один пропуск. Один и тот же артикул встречается трижды, поэтому повторов два."),
+      example("quality", "catalog", "catalog-quality", "Should the catalog be loaded?", "Можно ли загрузить каталог?",
+        "The missing SKU rate rises from 20% to 40%. IDs 1 and 2 now share RL-7. The report rejects the batch and no rows are written.",
+        "Доля пропусков SKU выросла с 20% до 40%. У строк 1 и 2 совпал артикул RL-7. Каталог отклонён, записи нет."),
       example("frame", "join", "combine", "Catch a missing price", "Найти пропущенную цену",
         "A left join exposes the missing quote. A duplicate quote fails with DataViolation before it can double the bill.",
         "Левое соединение показывает пропущенную цену. Две цены на один альбом дают DataViolation до подсчёта суммы."),
+      example("frame", "filter-joins", "combine", "Which sales have a catalog entry?", "У каких продаж есть артикул в каталоге?",
+        "Two sales match the same code. A second entry for that code adds no sales. IDs 13 and 14 need attention.",
+        "Две продажи нашли один и тот же артикул. Повтор артикула справа не добавил продаж. Проверьте строки 13 и 14."),
+      example("frame", "outer-reconciliation", "outer-reconciliation", "What did the count miss?", "Что пропустили при пересчёте?",
+        "Keep D with zero listed copies and O with four unexpected copies. The two missing codes stay on separate lines.",
+        "У D в списке ноль экземпляров, а четыре экземпляра O нашлись при пересчёте. Две строки без кода остаются порознь."),
+      example("quality", "prices-at-sale", "prices-at-sale", "What was the price at the till?", "Какая цена действовала на кассе?",
+        "A two-hour-old quote still counts. One millisecond later it expires. Two sales lack a valid quote and the check fails.",
+        "Цена двухчасовой давности ещё подходит. Через миллисекунду срок истекает. У двух продаж нет подходящей цены, проверка не пройдена."),
       example("frame", "restock", "order", "How much will the order cost?", "Сколько стоит заказ?",
         "Five copies of Relay and four of Orbit cost 11,600 cents. Both the line items and total come from the same snapshot.",
         "Пять экземпляров Relay и четыре Orbit стоят 11 600 центов. Строки и итог получены из одного снимка."),
       example("frame", "delivery", "combine", "Check the delivery", "Сверить поставку",
         "Orbit and Relay are back to six copies, but Mono disappeared and Signals arrived. The unchanged Dunes row is absent from the diff.",
         "У Orbit и Relay снова по шесть экземпляров. Mono исчез, появился Signals. Количество Dunes не изменилось, поэтому в сравнении его нет."),
+      example("frame", "preparation", "expressions", "Which day received the adjustment?", "На какой день пришлась поправка?",
+        "Two adjustments one minute apart fall on different days in Moscow. A malformed timestamp stays visible.",
+        "Две поправки с разницей в минуту попадают в разные московские дни. Испорченная метка времени остаётся видна."),
       example("frame", "catalog", "queries", "Clean up the catalog", "Привести каталог в порядок",
         "Three titles are available. One known label covers two of them. The third gets an explicit fallback for display.",
         "В продаже три альбома. У двух общий лейбл, у третьего вместо отсутствующего названия выводится подсказка."),
@@ -54,6 +72,9 @@ export const chapters = [
       example("frame", "window", "window", "Did stock fall overnight?", "Сколько продали за ночь?",
         "Relay lost four copies since the last count. Tuesday is missing, so the one-day change is unknown.",
         "С последнего подсчёта у Relay стало на четыре экземпляра меньше. За вторник данных нет, изменение за один день неизвестно."),
+      example("frame", "ordered-window", "window", "What did the buyer know on day 3?", "Что знал закупщик на третий день?",
+        "The last count was four. Backward fill brings a zero from day 5. Neither direction can fill Orbit.",
+        "Последний замер дал четыре. Обратное заполнение взяло ноль из пятого дня. Для Orbit в обоих направлениях остаётся пропуск."),
       example("frame", "pivot", "reshape", "Separate web and shop sales", "Разделить продажи по каналам",
         "Relay sold two copies in each channel. Orbit sold only in the shop, so its web cell is filled with zero.",
         "В каждом канале продано по две копии Relay. Orbit покупали только в магазине, для сайта подставлен ноль."),

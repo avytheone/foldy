@@ -1,5 +1,6 @@
-import type { ExprPhase } from "../expr.ts"
+import type { Expr, ExprPhase } from "../expr.ts"
 import { expressionNode, type ScalarNode } from "./expression.ts"
+import { filtersLeft } from "./join.ts"
 import type { Columns, Plan } from "./plan.ts"
 import { schemaColumns } from "./table.ts"
 
@@ -80,6 +81,7 @@ function fieldsOf(plan: Node, inputFields: (node: Node) => Fields): Fields {
     }
     case "Join": {
       const left = inputFields(plan.left)
+      if (filtersLeft(plan.options.how)) return left
       const right = inputFields(plan.right)
       if (right.length === 0) return left
       const keys = new Set(plan.options.on)
@@ -147,10 +149,29 @@ function fieldsOf(plan: Node, inputFields: (node: Node) => Fields): Fields {
   }
 }
 
-// frame.<kind> denotes a step. agg.<operator> and window.<operator> denote functions in expressions.
-function requireExpressionOperators(columns: Columns<ExprPhase>, requires: Set<string>, seen: Set<ScalarNode>): void {
+function* expressionsOf(plan: Node): Iterable<Expr<unknown, ExprPhase>> {
+  if (plan._tag === "GroupBy") {
+    for (const [, key] of plan.keys) yield key
+  } else if (plan._tag === "Float64Projection" && plan.projection._tag !== "Invalid") {
+    if (plan.projection._tag === "Extend") {
+      for (const [, value] of plan.projection.bindings.entries) yield value
+    }
+    for (const [, value] of plan.projection.columns.entries) yield value
+  } else if (plan._tag === "Step") {
+    const op = plan.operation
+    if (op._tag === "Filter") yield op.predicate
+    if (op._tag === "OrderBy") for (const key of op.keys) yield key.expression
+    if (op._tag === "Window") {
+      yield* op.partitionBy
+      if (op.orderBy) for (const key of op.orderBy) yield key.expression
+    }
+    if ("columns" in op) for (const [, value] of op.columns) yield value
+  }
+}
+
+function requireExpressionOperators(plan: Node, requires: Set<string>, seen: Set<ScalarNode>): void {
   const pending: ScalarNode[] = []
-  for (const [, expression] of columns) {
+  for (const expression of expressionsOf(plan)) {
     const root = expression?.[expressionNode]
     if (root === undefined) continue
     pending.push(root)
@@ -167,10 +188,19 @@ function requireExpressionOperators(columns: Columns<ExprPhase>, requires: Set<s
           break
         case "Window":
           requires.add(`window.${node.operator}`)
+          if (node.operator !== "rowNumber") pending.push(node.value)
+          break
+        case "Time":
+          requires.add(`expr.${node.operator}`)
+          pending.push(node.value)
+          break
+        case "Unary":
+          if (node.operator === "trim" || node.operator === "upper" || node.operator === "lower" || node.operator === "abs") {
+            requires.add(`expr.${node.operator}`)
+          }
           pending.push(node.value)
           break
         case "IsIn":
-        case "Unary":
           pending.push(node.value)
           break
         case "Binary":
@@ -211,9 +241,10 @@ export function explainPlan(plan: Plan<unknown, unknown>): PlanView {
     const node = visit.plan
     const kind = kindOf(node)
     requires.add(node._tag === "External" ? kind : `frame.${kind}`)
+    if (node._tag === "Join" && filtersLeft(node.options.how)) requires.add(`frame.join.${node.options.how}`)
     if (node._tag === "Arithmetic" || node.exact) requires.add("frame.exact-rational")
-    if (node._tag === "Step" && (node.operation._tag === "Summarize" || node.operation._tag === "Window")) {
-      requireExpressionOperators(node.operation.columns, requires, expressions ??= new Set())
+    if (node._tag === "Step" || node._tag === "GroupBy" || node._tag === "Float64Projection") {
+      requireExpressionOperators(node, requires, expressions ??= new Set())
     }
     const name = node._tag === "Step" && node.operation._tag === "Filter" ? node.operation.name : undefined
     const view: PlanNodeView = {

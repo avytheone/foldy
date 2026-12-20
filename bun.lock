@@ -10,6 +10,7 @@
         "@foldy/frame": "workspace:*",
         "@foldy/io": "workspace:*",
         "@foldy/polars": "workspace:*",
+        "@foldy/quality": "workspace:*",
         "@foldy/stats": "workspace:*",
         "@types/node": "^24.19.4",
         "effect": "4.2.1",
@@ -82,6 +83,23 @@
         "effect": "^4.2.1",
       },
     },
+    "packages/quality": {
+      "name": "@foldy/quality",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@effect/vitest": "4.2.1",
+        "@foldy/frame": "workspace:*",
+        "@foldy/io": "workspace:*",
+        "@foldy/polars": "workspace:*",
+        "effect": "4.2.1",
+        "nodejs-polars": "0.26.2",
+        "vitest": "5.1.2",
+      },
+      "peerDependencies": {
+        "@foldy/frame": "workspace:*",
+        "effect": "^4.2.1",
+      },
+    },
     "packages/stats": {
       "name": "@foldy/stats",
       "version": "0.0.0",
@@ -105,6 +123,7 @@
       "dependencies": {
         "@foldy/forecast": "workspace:*",
         "@foldy/frame": "workspace:*",
+        "@foldy/quality": "workspace:*",
         "@foldy/stats": "workspace:*",
         "@fontsource-variable/inter": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
@@ -267,6 +286,8 @@
     "@foldy/io": ["@foldy/io@workspace:packages/io"],
 
     "@foldy/polars": ["@foldy/polars@workspace:packages/polars"],
+
+    "@foldy/quality": ["@foldy/quality@workspace:packages/quality"],
 
     "@foldy/stats": ["@foldy/stats@workspace:packages/stats"],
 

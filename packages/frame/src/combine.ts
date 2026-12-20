@@ -7,12 +7,12 @@ type Name<A> = Extract<keyof A, string>
 type CommonName<A, B> = Name<A> & keyof B
 type HasKeys<A, K> = [K] extends [keyof A] ? unknown : never
 
-type JoinResult<A, B, K, How> = Merge<{
+type JoinResult<A, B, K, How> = How extends "semi" | "anti" ? A : Merge<{
   [P in keyof B as Exclude<P, K | symbol>]: B[P] | (How extends "left" ? null : never)
 }, A>
 type JoinOn<K, How> = { readonly on: K; readonly how: How; readonly cardinality: JoinOptions["cardinality"] }
 
-/** Match shared keys and check cardinality. A left join makes unmatched right-hand fields null. */
+/** Match shared keys and check cardinality. Semi and anti retain only left rows, once per occurrence. */
 export function join<B extends object, BE, BR, const K extends NonEmpty<Name<B>>, How extends JoinOptions["how"]>(
   right: Frame<B, BE, BR>, options: JoinOn<K, How>,
 ): <A extends object, E, R>(left: Frame<A, E, R> & HasKeys<A, K[number]>) =>

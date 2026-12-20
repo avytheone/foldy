@@ -2,7 +2,8 @@ import { DataViolation, InvalidPlan } from "../errors.ts"
 import type { Expr } from "../expr.ts"
 import { expressionNode, type AggregateNode, type BinaryOperator, type FieldNode, type Ordered, type ScalarNode, type WindowNode } from "./expression.ts"
 import { validateMembership } from "./membership.ts"
-import { addExact, compareExact, divExact, type Exact, isRational, mulExact, type Rational, sqrtExact, subExact, toFloat64 } from "./rational.ts"
+import { absExact, addExact, compareExact, divExact, type Exact, isRational, mulExact, type Rational, sqrtExact, subExact, toFloat64 } from "./rational.ts"
+import { compileTime } from "./time.ts"
 
 type Evaluate<Input> = (input: Input) => unknown
 type CompileLeaf<Input> = (node: FieldNode | AggregateNode | WindowNode) => Evaluate<Input>
@@ -70,11 +71,34 @@ function compile<Input>(node: ScalarNode, compileLeaf: CompileLeaf<Input>, exact
         return result == null ? null : candidates.has(result)
       }
     }
+    case "Time": {
+      const value = compile(node.value, compileLeaf, exact)
+      const transform = compileTime(node)
+      return input => transform(value(input))
+    }
     case "Unary": {
       const value = compile(node.value, compileLeaf, exact)
       switch (node.operator) {
         case "isNull": return input => value(input) == null
         case "isNotNull": return input => value(input) != null
+        case "trim":
+        case "upper":
+        case "lower": {
+          const method = { trim: "trim", upper: "toUpperCase", lower: "toLowerCase" } as const
+          const op = method[node.operator]
+          return input => {
+            const x = value(input)
+            if (x == null) return null
+            if (typeof x !== "string") throw new DataViolation({ rule: "non-text-operand", message: "Expected text" })
+            return x[op]()
+          }
+        }
+        case "abs": return input => {
+          const x = value(input)
+          if (x == null) return null
+          if (!isExact(x)) throw new DataViolation({ rule: "non-numeric-operand", message: "abs requires a number" })
+          return exact || isRational(x) ? absExact(x) : Math.abs(x)
+        }
         case "exp":
         case "log":
         case "sqrt": {

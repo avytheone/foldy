@@ -1,5 +1,5 @@
 import { Frame } from "@foldy/frame"
-import type { Plan } from "@foldy/frame/adapter"
+import type { Plan, ScalarNode } from "@foldy/frame/adapter"
 import type pl from "nodejs-polars"
 import type { DataType } from "nodejs-polars"
 
@@ -10,6 +10,10 @@ export type Shape = {
   readonly names: ReadonlySet<string>
   /** Private numeric columns of a model projection. The final result is checked for finiteness. */
   readonly bindings?: ReadonlyMap<string, string>
+  /** Resolve leaves in this window's output projection only. */
+  readonly windowValue?: (node: Extract<ScalarNode, { _tag: "Window" }>) => Scalar
+  /** A shifted or filled operand may reach only a subset of its source rows. */
+  readonly windowOperand?: boolean
   /** Rows that reach this branch of a conditional during domain validation. */
   readonly active?: MakeExpr
 }

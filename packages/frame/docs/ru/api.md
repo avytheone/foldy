@@ -11,9 +11,22 @@
 | [`@foldy/frame`](#источники-frame) | [Запросы](#строки-столбцы-и-выражения), [агрегации](#группы-и-ряды), [соединения](#объединение-и-форма) и [выполнение](#выполнение-и-проверка) |
 | [`@foldy/io`](#csv-и-json-lines) | CSV, JSON Lines, потоки байтов, [описание Parquet](#parquet) и [файловые сервисы](#файловые-сервисы) |
 | [`@foldy/polars`](#исполнитель-polars) | Слои исполнителя для нативных запросов и записи в Parquet |
+| [`@foldy/quality`](#профили-и-правила-приёмки) | Профили столбцов, правила приёмки и отказ |
 | [`@foldy/stats`](../../../stats/docs/ru/stats-api.md) | [Классы моделей](#классы-моделей), [распределения](../../../stats/docs/ru/stats-api.md#конструкторы-распределений), [тесты](../../../stats/docs/ru/stats-api.md#тесты-и-интервалы) и [диагностика](../../../stats/docs/ru/stats-api.md#диагностика-и-главные-компоненты) |
 | [`@foldy/forecast`](../../../forecast/docs/ru/forecast-api.md) | [Временные ряды](../../../forecast/docs/ru/README.md), [сглаживание](../../../forecast/docs/ru/smoothing.md), [ARIMA](../../../forecast/docs/ru/arima.md) и [проверка прогнозов](../../../forecast/docs/ru/backtesting.md) |
 | [`effect/reactivity`](#реактивные-запросы) | Подключение запросов и прогнозов к Effect Atom |
+
+## Профили и правила приёмки
+
+[Проверьте выгрузку](../../../quality/docs/ru/README.md) · [profile.ts](../../../quality/examples/profile.ts)
+
+| Операция | Результат |
+| --- | --- |
+| `Quality.profile` | Одна сводка по заданным скалярным полям. Формы вызова `Quality.profile(rows, "sku")` и `rows.pipe(Quality.profile("sku"))`. |
+| `Quality.assess` | Проверка числа строк, обязательности, уникальности и предельной доли пропусков. В отчёт попадут все нарушения. |
+| `Quality.diff` | Сравнение совместимых профилей. Из новых счётчиков и долей вычитаются прежние. |
+| `Quality.enforce` | По готовому отчёту возвращает `void` при успехе или ошибку `QualityRejected` при отказе. |
+| `QualityRejected` | Типизированная ошибка с полным отчётом `report`. |
 
 ## Классы моделей
 
@@ -143,6 +156,20 @@
 | `Frame.ratio` | `numerator, denominator` | Делит с результатом `null` при нулевом знаменателе или пропуске. |
 | `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Включает локальные вычисления с точными дробями для конечных входных значений binary64. |
 
+### Подготовка значений
+
+Импортируйте `Text`, `Num` и `Time` из `@foldy/frame`. [Разбор и проверка меток времени](expressions.md) · [preparation.ts](../../examples/preparation.ts)
+
+| Функция | Вход | Результат |
+| --- | --- | --- |
+| `Text.trim` | `value` | Убирает пробелы по краям. Из одних пробелов получается `""`. |
+| `Text.upper` | `value` | Верхний регистр Unicode. |
+| `Text.lower` | `value` | Нижний регистр Unicode. |
+| `Num.abs` | `value` | Модуль числа, локально сохраняет точность дробей. |
+| `Time.parseDate` | `text, options?` | Григорианская дата в форме строки `YYYY-MM-DD`. |
+| `Time.parseInstant` | `text, options?` | Целые миллисекунды Unix по метке со смещением. |
+| `Time.localDate` | `instant, { timeZone }` | Календарный день в указанном часовом поясе. |
+
 ### Оптики полей
 
 [Выбор строк и изменение цен](optics.md) · [optics.ts](../../examples/optics.ts)
@@ -207,7 +234,7 @@
 | `Frame.groupBy` | `$ => ({ key: $.id })` | Сгруппированный запрос `Frame.Grouped` для последующей агрегации. |
 | `Frame.Grouped` | `A, K, E, R` | Тип строки `A` и ключей группировки `K`. Перед чтением результата вызовите `Frame.summarize`. |
 | `Frame.summarize` | `build` | Одна строка на группу или один итог по таблице. Используйте агрегаты, например `Frame.sum` и `Frame.count`. |
-| `Frame.window` | `{ partitionBy, derive, … }` | Для `lag` задайте `orderBy`, для `max` — `frame: "whole-partition"`. [window.ts](../../examples/window.ts) |
+| `Frame.window` | `{ partitionBy, derive, … }` | С `orderBy` доступны `lag`, `lead`, `rowNumber`, `forwardFill` и `backwardFill`. Для `max` укажите `frame: "whole-partition"`. [Смещения и пропуски](../../examples/ordered-window.ts) · [Соседи](../../examples/window.ts) |
 | `Frame.count` | `()` | Все строки, включая строки с пропусками. |
 | `Frame.countWhere` | `predicate` | Число истинных результатов. |
 | `Frame.nUnique` | `value, { includeNull? }?` | Число разных значений. Пропуски можно учесть как одну категорию. |
@@ -234,7 +261,7 @@
 
 | Метод | Вход | Результат |
 | --- | --- | --- |
-| `Frame.join` | `right, { on, how, cardinality }` | Соединение `"inner"` или `"left"` с явным ограничением кратности `Frame.JoinCardinality`. |
+| `Frame.join` | `right, { on, how, cardinality }` | `inner` и `left` образуют пары. `semi` и `anti` отбирают строки слева с парой или без неё. Везде нужен `Frame.JoinCardinality`. |
 | `Frame.JoinCardinality` | — | Допустимая кратность ключей — `"one-to-one"`, `"many-to-one"`, `"one-to-many"` или `"many-to-many"`. |
 | `Frame.concat` | `first, ...others` | Склеивает фреймы по порядку. Передайте все аргументы напрямую. |
 | `Frame.diff` | `after, { key, compare }` | Строки `Frame.DiffRow` для добавленных, удалённых и изменённых записей. |

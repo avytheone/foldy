@@ -17,6 +17,8 @@ Five parts, each with a decision to make. At the end of each part, write down wh
 Start anywhere. To relate the shop to your own work, think of a receipt as a server request, a shift as a test run and daily sales as the number of jobs completed in a day. The queue length at midnight is like a stock count.
 
 - **Find what needs attention.** Start with a list of albums and stock counts. Keep only the albums with fewer than three copies. [Set up Foldy and run your first query](start.md).
+- **Explain a mismatch.** [Reconcile inventory from both sides](outer-reconciliation.md) or [look up the last price in effect](../../quality/docs/prices-at-sale.md) without seeing a later change.
+- **Check a supplier’s catalog.** [Normalize product codes and compare quality](../../quality/docs/catalog-quality.md) before loading a batch. Which rows now have the same key?
 - **Find out where time goes.** An average hides occasional late deliveries. A [histogram](../../stats/docs/resampling.md) counts deliveries in each time range. A [quantile](aggregation.md#estimate-a-delivery-date) gives a deadline that a chosen fraction met.
 - **Check whether a change worked.** Some shifts had a listening booth and some didn’t. [Compare the shifts](../../stats/docs/README.md), then ask [whether the gain is large enough](../../stats/docs/mean-tests.md). If you care about the fraction of visitors who bought a record, [keep the visitor counts](../../stats/docs/proportions.md).
 - **Decide how much to trust an estimate.** Does one unusual week swing the average? A [bootstrap](../../stats/docs/resampling.md#keep-related-days-together) shows how the average varies when you draw weeks from the history again.

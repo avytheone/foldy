@@ -96,6 +96,11 @@ function sum(a: Exact, b: Exact, subtract: boolean): Exact {
 export function addExact(a: Exact, b: Exact): Exact { return sum(a, b, false) }
 export function subExact(a: Exact, b: Exact): Exact { return sum(a, b, true) }
 
+export function absExact(value: Exact): Exact {
+  if (typeof value === "number") return Math.abs(finite(value))
+  return value.n < 0n ? Rational[fromReduced](-value.n, value.d) : value
+}
+
 function product(a: Fraction, n: bigint, d: bigint): Exact {
   if (a.n === 0n || n === 0n) return 0
   const left = gcd(a.n, d)

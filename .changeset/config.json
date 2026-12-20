@@ -2,7 +2,7 @@
   "baseBranch": "main",
   "changedFilePatterns": ["src/**", "package.json"],
   "fixed": [
-    ["@foldy/frame", "@foldy/io", "@foldy/polars", "@foldy/stats", "@foldy/forecast"]
+    ["@foldy/frame", "@foldy/io", "@foldy/polars", "@foldy/quality", "@foldy/stats", "@foldy/forecast"]
   ],
   "ignore": ["@foldy/www"],
   "privatePackages": { "version": true, "tag": false },

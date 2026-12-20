@@ -3,8 +3,50 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Effect, Schema } from "effect"
 import { Frame } from "@foldy/frame"
+import { Quality } from "@foldy/quality"
 import { Forecast } from "@foldy/forecast"
 import { Distribution, Stats } from "@foldy/stats"
+
+test("two timetable entries multiply pairs but never multiply a trip in a filtering join", async () => {
+  const trips = Frame.fromRows([{ route: "A" }, { route: "A" }, { route: "B" }, { route: null }])
+  const timetable = Frame.fromRows([{ route: "A" }, { route: "A" }, { route: null }])
+  const run = (how: "inner" | "semi" | "anti") => trips.pipe(
+    Frame.join(timetable, { on: ["route"], how, cardinality: "many-to-many" }),
+    Frame.collect, Effect.provide(Frame.local), Effect.runPromise,
+  )
+  assert.equal((await run("inner")).length, 4)
+  assert.deepEqual(await run("semi"), [{ route: "A" }, { route: "A" }])
+  assert.deepEqual(await run("anti"), [{ route: "B" }, { route: null }])
+})
+
+test("a future count can change a backward fill and leave the available history intact", async () => {
+  const atNoon = (later: number) => Frame.fromRows([
+    { hour: 10, value: 4 }, { hour: 12, value: null }, { hour: 14, value: later },
+  ]).pipe(
+    Frame.window({
+      partitionBy: () => [], orderBy: $ => [$.hour.asc()],
+      derive: ($, w) => ({ previous: w.forwardFill($.value), next: w.backwardFill($.value), position: w.rowNumber() }),
+    }),
+    Frame.where($ => $.hour.eq(12)), Frame.collect, Effect.provide(Frame.local), Effect.runPromise,
+  )
+  assert.deepEqual(await atNoon(0), [{ hour: 12, value: null, previous: 4, next: 0, position: 2 }])
+  assert.deepEqual(await atNoon(8), [{ hour: 12, value: null, previous: 4, next: 8, position: 2 }])
+})
+
+test("a missing-rate improvement can coexist with more duplicate keys", async () => {
+  const rows = Frame.fromRows([{ sku: "X" }, { sku: null }, { sku: null }])
+  await Effect.runPromise(Effect.gen(function* () {
+    const before = yield* rows.pipe(Quality.profile("sku"))
+    const after = yield* rows.pipe(Frame.derive($ => ({ sku: $.sku.fillNull("X") })), Quality.profile("sku"))
+    const rules = { columns: { sku: { unique: true } } }
+    assert.equal(Quality.assess(before, rules).passed, true)
+    assert.equal(Quality.assess(after, rules).violations[0]!.actual, 2)
+    const change = Quality.diff(before, after)
+    assert.equal(change._tag, "Difference")
+    assert.equal(change.columns.sku.missingRate, -2 / 3)
+    assert.equal(change.columns.sku.distinctKnown, 0)
+  }).pipe(Effect.provide(Frame.local)))
+})
 
 test("the reported count and standardized difference survive rounding in the displayed means", async () => {
   const calls = Frame.fromRows(Array.from({ length: 22 }, (_, i) => ({ ok: i < 15 })))

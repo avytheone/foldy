@@ -2,14 +2,15 @@ import { t } from "./ideas.ts"
 
 export const overview = {
   title: t("Documentation", "Документация"),
-  intro: t("Foldy is a TypeScript toolkit for data queries, statistics and forecasting. Build a plan one step at a time. TypeScript tracks the columns, errors and services you need before Effect runs it.",
-    "Foldy — набор библиотек на TypeScript для запросов к данным, статистики и прогнозирования. Вы собираете план по шагам. Ещё до запуска через Effect видны столбцы результата, возможные ошибки и нужные сервисы."),
+  intro: t("Foldy is a TypeScript toolkit for queries, data quality checks, statistics and forecasting. Build a plan one step at a time. TypeScript tracks the columns, errors and services you need before Effect runs it.",
+    "Foldy — набор библиотек на TypeScript для запросов, контроля качества данных, статистики и прогнозирования. Вы собираете план по шагам. Ещё до запуска через Effect видны столбцы результата, возможные ошибки и нужные сервисы."),
 }
 export const shortcuts = [
   { slug: "csv", label: t("Read a CSV file", "Прочитать CSV") },
   { slug: "other-dataframes", label: t("From pandas or Polars", "Перейти с pandas или Polars") },
   { slug: "effect-and-errors", label: t("Handle errors in Effect", "Обработать ошибки в Effect") },
   { slug: "join-tables", label: t("Join two tables", "Соединить таблицы") },
+  { slug: "quality", label: t("Check data quality", "Проверить качество данных") },
   { slug: "csv-report", label: t("Build a report from two files", "Собрать отчёт из двух файлов") },
   { slug: "fit-and-save", label: t("Fit and save a model", "Обучить и сохранить модель") },
   { slug: "evaluate-forecast", label: t("Evaluate a forecast", "Оценить прогноз") },
@@ -35,7 +36,7 @@ export const synopsis: Record<string, ReturnType<typeof t>> = {
   "why-foldy": t("Choose packages for a report and trace one number back to its source.", "Подберите пакеты для отчёта и проследите путь от одного числа до исходных строк."),
   "thinking-in-frames": t("Follow a bus delay through a filter, a computed column and a group summary.", "Проследите, как задержка автобуса проходит через фильтр, новый столбец и групповую сводку."),
   "rows-and-schemas": t("Where a row type comes from and what a schema can verify at runtime.", "Откуда берётся тип строки и что проверяет схема при чтении."),
-  expressions: t("How the builder sees columns, missing values and arithmetic branches.", "Что получает функция в запросе и как работают сравнения, пропуски и ветвление."),
+  expressions: t("Read columns, handle missing values, clean text and assign instants to local days.", "Как работать со столбцами и пропусками, очистить текст и определить местную дату."),
   "query-shape": t("Why a summary reduces a group and a window keeps its rows.", "Почему сводка сокращает группу до одной строки, а окно сохраняет все строки."),
   "type-inference": t("Read the inferred row, error and service types after each step.", "Типы строки, ошибок и сервисов после каждого шага."),
   "execution-model": t("What happens when you explain, check and run the same plan twice.", "Что происходит при разборе, проверке и повторном запуске плана."),
@@ -59,6 +60,8 @@ export const synopsis: Record<string, ReturnType<typeof t>> = {
   "large-inputs": t("Bound what the caller retains and identify operations that still buffer rows.", "Ограничьте память на стороне получателя и найдите шаги, которые накапливают строки."),
   destinations: t("Choose a sink, encode rows and publish the result to a file.", "Выберите приёмник, закодируйте строки и запишите файл."),
   parquet: t("Declare a scan and a file target for a compatible executor.", "Задайте источник и целевой файл для совместимого исполнителя."),
+  quality: t("Measure missing and repeated values, compare profiles and decide whether to accept a batch.",
+    "Посчитайте пропуски и повторы, сравните профили и решите, можно ли принять данные."),
   polars: t("Run a native query and check which operations can stay in Polars.", "Выполните нативный запрос и проверьте, какие операции поддерживает Polars."),
   "source-parity": t("Compare an analysis across arrays, CSV, JSON Lines and Parquet.", "Сверьте результаты для массива, CSV, JSON Lines и Parquet."),
   "describe-sample": t("Check the sample size, median and quartiles before interpreting the mean.", "Проверьте размер выборки, медиану и квартили перед интерпретацией среднего."),

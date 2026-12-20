@@ -4,7 +4,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import { join, resolve } from "node:path"
 import changesets from "../.changeset/config.json"
 
-const packages = ["frame", "io", "polars", "stats", "forecast"]
+const packages = ["frame", "io", "polars", "quality", "stats", "forecast"]
 const output = resolve("dist/npm")
 await mkdir(output, { recursive: true })
 const staging = await mkdtemp("dist/pack-")
@@ -72,6 +72,13 @@ try {
   // An exported subclass must produce portable declarations. Exercise the
   // compiled package exports with Node resolution before writing any tarballs.
   await copyFile("packages/frame/test/public-api.types.ts", join(staging, "frame.ts"))
+  await copyFile("packages/quality/test/public-api.types.ts", join(staging, "quality.ts"))
+  for (const file of ["ordered-window", "filter-joins", "outer-reconciliation"]) {
+    await copyFile(`packages/frame/examples/${file}.ts`, join(staging, file + ".ts"))
+  }
+  for (const file of ["catalog", "prices-at-sale"]) {
+    await copyFile(`packages/quality/examples/${file}.ts`, join(staging, file + ".ts"))
+  }
   await copyFile("packages/stats/test/public-api.types.ts", join(staging, "stats.ts"))
   await copyFile("packages/forecast/test/public-api.types.ts", join(staging, "forecast.ts"))
   await copyFile("packages/io/examples/parquet.ts", join(staging, "parquet.ts"))

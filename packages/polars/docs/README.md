@@ -85,12 +85,19 @@ The native driver loads when the layer is built. Polars opens its own input, ind
 | Columns | `select`, `derive`, compatible branches of `Frame.ifElse`, `fillNull` and `asString`. A null condition takes the fallback branch. |
 | Struct fields | Read paths such as `$.offer.price` or [`price.read($.offer)`](../../frame/docs/optics.md). A null parent gives null. Physical paths are resolved at execution. Project a leaf before updating it as a top-level column. |
 | Arithmetic | `add`, `sub` and `mul` accept expressions. For `div` in an ordinary projection, use a nonzero numeric literal. `Frame.ratio` accepts a variable divisor in rows and summaries and returns `null` on zero. |
+| Preparation | `Text.trim`, `Text.upper`, `Text.lower` and `Num.abs` use native expressions. Absolute value widens supported numbers before taking the magnitude. Int64 and UInt64 are rejected. |
+| Dates | `Time.parseDate` and `Time.parseInstant` require `{ onInvalid: "null" }`. Strict parsing gives `UnsupportedOperation`. Apply `Time.localDate` in a row projection, including after a summary. |
 | Transformations | `sqrt`, `log` and `exp` on numeric row expressions. To transform a summary, add a subsequent projection. |
 | Groups | `count`, `countWhere`, `nUnique`, `share`, `min`, `max`, `sum`, `mean`, `variance`, `stdDev`, `covariance` and `correlation` with or without `groupBy`. |
-| Multiple inputs | `concat` and `inner` or `left` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
-| Local only | Arrays, streams, `Frame.run`, snapshots, windows, pivot, unpivot, diff, quantiles, weighted means, exact fractions and histogram aggregation. |
+| Ordered windows | `lag` and `lead` with positive offsets, `forwardFill`, `backwardFill` and `rowNumber`. The result retains input order. |
+| Multiple inputs | `concat` and `inner`, `left`, `semi` or `anti` joins on Parquet queries, plus `distinct` and `dropDuplicates`. |
+| Local only | Arrays, streams, `Frame.run`, snapshots, whole-partition window maxima, pivot, unpivot, diff, quantiles, weighted means, exact fractions and histogram aggregation. |
 
 `preview` bounds the output. `collect({ maxRows })` fails on overflow. Neither bounds the cost of sorting or validating a join. Interrupting a wait during preparation can prevent the final query from starting. A native call already sent to the driver may finish.
+
+[Ordered windows](../../frame/docs/window.md) use a stable native sort and restore input positions after partitioned operations. Both windows and `Frame.orderBy` compare text in JavaScript UTF-16 order using native sort keys. The original strings stay intact. Sorting can buffer all input, even for a short preview. For a window operand that uses `Time.localDate`, `sqrt`, `log` or `exp`, compute the field in a preceding `Frame.derive` if it should be checked on every row. Inside the operand Polars cannot guarantee that validation visits only the cells used, so it returns `UnsupportedOperation`.
+
+[Time and text expressions](../../frame/docs/expressions.md) stay in the native plan. The parser checks the full spelling and verifies the calendar day before applying the offset. Local day conversion adds a native range check that can read the input again. Only a count and a flag from that check cross into JavaScript. Unicode and zone databases can differ by version. The tests cover whitespace including U+FEFF, Cyrillic, German sharp S, Greek sigma, leap days, offsets and midnight in Moscow.
 
 ## Fit and score a model
 
@@ -108,8 +115,9 @@ Select safe fields or apply `$.id.asString()` for an exact decimal string. A nat
 
 ## Understand joins and numeric limits
 
-- Multi-input `concat`, `distinct` and joins support scalar strings, booleans, Float32/64, integers up to 32 bits, UInt64 and null. Signed Int64 and nested fields are unsupported here. `distinct` checks only selected fields. Joins check even non-key columns. A single-input `concat` passes its input through.
+- Multi-input `concat`, `distinct` and joins support scalar strings, booleans, Float32/64, integers up to 32 bits, UInt64 and null. Signed Int64 and nested fields are unsupported in these comparisons. `distinct` checks only selected fields. Inner and left joins check every column. Semi and anti check only keys. A single-input `concat` passes its input through.
 - Compatible mixed numeric keys and columns widen to Float64. UInt64 combines only with UInt64 or null. No implicit number-to-string conversion occurs. Physical type conflicts can surface at execution even after a successful check.
+- Semi and anti use a native existence check, keeping left rows in input order without any right payloads. Extra right matches add no rows. Temporary widened keys preserve the original left widths in Parquet. The usual restrictions on JavaScript output still apply.
 - [Join cardinality](../../frame/docs/combine.md) is enforced before output, including a zero limit. Matches follow left then right input order. Null keys never match. For distinct and join key equality, NaN matches NaN and signed zeros match. In ordinary predicates, comparisons with NaN are false. NaN sort keys fail with `DataViolation`.
 - `Frame.sum` and `Frame.mean` skip nulls and require finite numbers. They accumulate binary units and round after the calculation. Value batches can cross into JavaScript for accumulation even when a native write avoids constructing result row objects. Known Int64 inputs are unsupported here. UInt64 is a bigint and fails numeric validation. Minima and maxima accept infinities but reject NaN.
 

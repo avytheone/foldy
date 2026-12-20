@@ -8,6 +8,7 @@ import { frameFields } from "./frame-results.ts"
 import { ioFields } from "./io-fields.ts"
 import { testResults } from "./test-results.ts"
 import { fitResults } from "./fit-results.ts"
+import { qualityFields } from "./quality-results.ts"
 import { forecastFields } from "./forecast-results.ts"
 
 // The compiler owns property names and types. Describe decisions that the
@@ -36,6 +37,7 @@ const moment = (kind: Text) => note(
 
 export const notes: Record<string, Record<string, Note>> = {
   ...settings,
+  ...qualityFields,
   ...forecastFields,
   ...statistics,
   ...testResults,
@@ -44,8 +46,16 @@ export const notes: Record<string, Record<string, Note>> = {
   ...receiverFields,
   ...ioFields,
   LagWindow: {
-    lag: note("Return the preceding row’s value in the window order. The first row gets `null`. A missing value still occupies its position. Resolve ties in `orderBy`.",
-      "Возвращает предыдущее значение в порядке окна. У первой строки будет `null`. Пропущенное значение занимает своё место. Разрешите совпадения в `orderBy`.", "w.lag window.lag"),
+    lag: note("Look back by a positive safe integer number of rows, default 1. Count gaps. Outside the partition return `null`.",
+      "Отсчитывает строки назад вместе с пропусками. Расстояние задаётся положительным безопасным целым числом, по умолчанию 1. За границей раздела вернётся `null`.", "w.lag window.lag"),
+    lead: note("Look ahead by a positive safe integer number of rows, default 1. Count gaps. Outside the partition return `null`.",
+      "Отсчитывает строки вперёд вместе с пропусками. Расстояние задаётся положительным безопасным целым числом, по умолчанию 1. За границей раздела вернётся `null`.", "w.lead window.lead"),
+    forwardFill: note("Keep the current value or carry the latest known value forward within the partition. Leading gaps stay `null`.",
+      "Сохраняет текущее значение или переносит последнее известное в пределах раздела. До первого замера остаётся `null`.", "w.forwardFill window.forwardFill"),
+    backwardFill: note("Keep the current value or borrow the next known value within the partition. Trailing gaps stay `null`. Beware of future data.",
+      "Сохраняет текущее значение или берёт следующее известное в пределах раздела. После последнего замера остаётся `null`. Учитывайте риск заглянуть в будущее.", "w.backwardFill window.backwardFill"),
+    rowNumber: note("Count from 1 within each ordered partition. Even complete ties receive different positions in input order.",
+      "Нумерует строки каждого раздела с 1. При полном совпадении ключей присваивает разные номера в порядке входа.", "w.rowNumber window.rowNumber"),
   },
   WholePartitionWindow: {
     max: note("Give every row the highest known value in its partition, including rows with no observation. A partition without any known values gets `null`.",

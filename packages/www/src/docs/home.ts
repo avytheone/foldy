@@ -21,6 +21,12 @@ export const packages = [
       "Выполняйте поддерживаемые запросы к локальным файлам Parquet на движке Polars."),
   },
   {
+    pkg: "quality", guide: "quality", example: "quality/catalog",
+    activity: t("Check a catalog", "Проверка каталога"),
+    intro: t("Count missing values and duplicates. Compare profiles and decide whether to accept a batch.",
+      "Считайте пропуски и повторы, сравнивайте профили и задавайте правила приёмки данных."),
+  },
+  {
     pkg: "stats", guide: "statistical-computations", example: "stats/holdout",
     activity: t("Check a model", "Проверка модели"),
     intro: t("Summarize samples, test hypotheses, estimate intervals and fit regression models.",

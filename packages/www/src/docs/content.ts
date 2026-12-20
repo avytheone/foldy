@@ -14,7 +14,7 @@ import type { SearchEntry } from "./search.ts"
 import { lesson } from "./lessons.ts"
 
 const markdown = import.meta.glob<MarkdownInstance<Record<string, never>>>(
-  "../../../{frame,io,polars,stats,forecast}/docs/{*.md,ru/*.md}", { eager: true },
+  "../../../{frame,io,polars,quality,stats,forecast}/docs/{*.md,ru/*.md}", { eager: true },
 )
 
 function chapters(lang: Language) {
@@ -64,6 +64,10 @@ export function failureLinks(name: string, lang: Language) {
 
 const pinned = ["start", "thinking-in-frames", "csv", "troubleshooting", "Frame.join", "Frame.collect", "Stats.describe", "Forecast.backtest", "Frame.fromRows", "Source.csv", "Stats.Ols", "Frame.summarize"]
 const featured = (key: string) => pinned.includes(key) ? pinned.length - pinned.indexOf(key) : 0
+function diagnosticTitle(id: string, guide: string) {
+  const title = id.replace(/^Frame\./, "")
+  return byName.has(title) ? title + " · " + guide : title
+}
 const words = (text: string) => [...new Set(plainText(text).split(/\s+/))].join(" ")
 export function searchIndex(lang: Language): SearchEntry[] {
   const chapters = book(lang)
@@ -75,7 +79,8 @@ export function searchIndex(lang: Language): SearchEntry[] {
     return [
       { title: guide.title, group, href, body: intro?.slice(0, 900), keywords: topicWords[guide.slug], summary: synopsis[guide.slug]?.[lang], featured: featured(guide.slug) },
       ...(guide.slug === "troubleshooting" ? diagnostics(source).map(row => ({
-        title: row.id.replace(/^Frame\./, ""), group: row.family, href: href + "#" + row.id, body: row.advice,
+        title: diagnosticTitle(row.id, guide.title),
+        group: row.family, href: href + "#" + row.id, body: row.advice,
         keywords: [row.code, row.family, row.id.split(".").at(-1), diagnosticWords[row.id]].join(" "), summary: plainText(row.advice), symbol: true,
       })) : []),
       ...guide.ideas.map(({ key, text }) => ({

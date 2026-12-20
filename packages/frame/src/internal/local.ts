@@ -5,7 +5,7 @@ import { validateAddress } from "./address.ts"
 import { diffRows, validateDiff } from "./diff.ts"
 import { compileDistinct, compileDropDuplicates } from "./distinct.ts"
 import type { QuantileSpec } from "./expression.ts"
-import { joinTables, validateJoin } from "./join.ts"
+import { filtersLeft, joinTables, validateJoin } from "./join.ts"
 import { exposeArray, exposeRow, rememberDiff } from "./output.ts"
 import { pivotRows, validatePivot } from "./pivot.ts"
 import type { Address, ColumnNames, MaterializedPlan, Output, Plan, SeriesPlan, StoredTable } from "./plan.ts"
@@ -51,10 +51,13 @@ function prepareSource<E, R>(plan: Extract<Plan<E, R>, { _tag: "Rows" | "Stream"
   return { columns, streaming: false, read }
 }
 
-function prepareJoin<E, R>(plan: Extract<Plan<E, R>, { _tag: "Join" }>, exact: boolean): Effect.Effect<PreparedPlan<E, R>, FrameError> {
+function prepareJoin<E, R>(
+  plan: Extract<Plan<E, R>, { _tag: "Join" }>, request: ColumnRequest, exact: boolean,
+): Effect.Effect<PreparedPlan<E, R>, FrameError> {
   return Effect.gen(function*() {
-    const left = yield* prepare(plan.left, "infer", exact)
-    const right = yield* prepare(plan.right, "infer", exact)
+    const filter = filtersLeft(plan.options.how)
+    const left = yield* prepare(plan.left, filter && request !== "infer" ? "declared" : "infer", exact)
+    const right = yield* prepare(plan.right, filter ? "declared" : "infer", exact)
     const columns = yield* attempt(() => validateJoin(plan.options, left.columns, right.columns))
     const read = Effect.gen(function*() {
       const a = yield* left.read
@@ -209,7 +212,7 @@ function prepare<E, R>(plan: Plan<E, R>, request: ColumnRequest = "none", exact 
       case "Rows":
       case "Stream": source = yield* attempt(() => prepareSource(base, sourceRequest)); break
       case "External": return yield* Effect.fail(new UnsupportedOperation({ operation: base.source.kind }))
-      case "Join": source = yield* prepareJoin(base, exact); break
+      case "Join": source = yield* prepareJoin(base, sourceRequest, exact); break
       case "Concat": source = yield* prepareConcat(base, sourceRequest, exact); break
       case "Slice":
       case "TakeAt":

@@ -1,6 +1,7 @@
 import { Frame } from "@foldy/frame"
 import { expressionNode, Float64Moments, floatUnits, fromUnits, validateMembership, validateMoment, type MomentSpec, type ScalarNode } from "@foldy/frame/adapter"
 import pl, { type DataType } from "nodejs-polars"
+import { prepareTime, transformValue } from "./preparation.ts"
 import { canBeNaN, checkPhysicalTypes, invalid, numberTypes, unsupported, validateName, type Checks, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
 
 const comparison = { eq: "eq", gt: "gt", gte: "gtEq", lt: "lt", lte: "ltEq" } as const
@@ -49,6 +50,21 @@ function physicalKind(type: PhysicalType | undefined): ScalarKind | undefined {
     case "Bool": return "boolean"
     case "Null": return "null"
     default: return undefined
+  }
+}
+
+function operand(value: Scalar, expected: "string" | "number", operator: string, checks: Checks): Scalar {
+  checkPhysicalTypes(checks, [value])
+  const check = (kind: ScalarKind | undefined) => {
+    if (kind !== expected && kind !== "null") unsupported(`${operator} requires ${expected} input`)
+  }
+  if (value.kind !== undefined) check(value.kind)
+  return {
+    row: value.row, kind: expected,
+    make: types => {
+      if (value.kind === undefined) check(physicalKind(types.get(value.make)))
+      return value.make(types).cast(expected === "number" ? pl.Float64 : pl.String)
+    },
   }
 }
 
@@ -200,14 +216,24 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
       if (kind === "number" || kind === "string" || kind === "boolean") return { make: () => pl.lit(value), row: false, kind }
       return invalid("Expected a scalar literal")
     }
+    case "Time": {
+      const value = scalar(node.value, input, checks, phase)
+      const typed = operand(value, node.operator === "localDate" ? "number" : "string", node.operator, checks)
+      return prepareTime(node, typed, input, checks, phase)
+    }
     case "Unary": {
       const { operator } = node
+      if (operator === "trim" || operator === "upper" || operator === "lower" || operator === "abs") {
+        const value = scalar(node.value, input, checks, phase)
+        return transformValue(operator, operand(value, operator === "abs" ? "number" : "string", operator, checks))
+      }
       if (operator === "exp" && input.bindings) {
         const value = scalar(node.value, input, checks, phase)
         return { row: value.row, kind: "number", make: types => value.make(types).cast(pl.Float64).exp() }
       }
       if (operator === "log" || operator === "exp" || operator === "sqrt") {
         if (phase === "group") unsupported(`${operator} on a summary. Apply it in a subsequent row projection.`)
+        if (input.windowOperand) unsupported(`${operator} inside a window operand. Project the value first.`)
         return numericUnary(operator, scalar(node.value, input, checks, phase), input, checks)
       }
       if (operator !== "isNull" && operator !== "isNotNull" && operator !== "asString") unsupported(operator)
@@ -291,7 +317,7 @@ export function scalar(node: ScalarNode, input: Shape, checks: Checks, phase: "r
     }
     case "Aggregate": return phase === "group" ? aggregate(node, input, checks)
       : invalid("An aggregate cannot be used in a row expression")
-    case "Window": return invalid("A window expression cannot be used in a row expression")
+    case "Window": return input.windowValue?.(node) ?? invalid("A window expression cannot be used in a row expression")
     case "IfElse": {
       const when = predicate(node.when, input, checks, phase)
       const truth = (types: PhysicalTypes) => when.make(types).fillNull(pl.lit(false))

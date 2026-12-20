@@ -31,6 +31,7 @@
     "@foldy/frame": "workspace:*",
     "@foldy/io": "workspace:*",
     "@foldy/polars": "workspace:*",
+    "@foldy/quality": "workspace:*",
     "@foldy/stats": "workspace:*",
     "@types/node": "^24.19.4",
     "effect": "4.2.1",

@@ -80,10 +80,10 @@ function preparePlan<E, R>(plan: Plan<E, R>): Prepared {
     case "Join": {
       const left = preparePlan(source.left), right = preparePlan(source.right)
       const names = validateJoin(source.options, left.names, right.names) ?? invalid("join requires known columns")
-      const { on, how, cardinality } = source.options
+      const { options } = source
       base = {
         names,
-        open: async () => joinFrames(await left.open(), await right.open(), left.names, right.names, on, how, cardinality),
+        open: async () => joinFrames(await left.open(), await right.open(), left.names, right.names, options),
       }
       break
     }

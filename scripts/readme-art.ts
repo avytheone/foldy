@@ -79,6 +79,21 @@ function receipts() {
     }))
 }
 
+function quality() {
+  const { known, missing, distinctKnown, duplicates } = expected("quality")
+  return chart(186,
+    text(32, 38, "sku", grey, 22), text(252, 38, "known", grey, 22),
+    text(462, 38, "missing", grey, 22), line("M32 54H688", "#d9d9e3"),
+    ...["A", "A", "A", "null"].map((sku, index) =>
+      text(32 + index * 39, 101, sku, index === 0 ? blue : index === 3 ? grey : red)),
+    text(252, 101, known), text(462, 101, missing, red),
+    line("M32 118H688", "#d9d9e3"),
+    text(32, 158, "duplicates", grey, 21), text(174, 158, "="),
+    text(212, 158, known), text(241, 158, "known", grey, 21), text(320, 158, "−"),
+    text(361, 158, distinctKnown, blue), text(390, 158, "distinctKnown", grey, 21),
+    text(589, 158, "="), text(629, 158, duplicates, red, 30))
+}
+
 function gain() {
   const { bounds: [lo, hi], estimate } = expected("stats")
   const gains = shifts.flatMap(s => s.plain == null ? [] : [s.booth - s.plain])
@@ -115,7 +130,7 @@ function order() {
 }
 
 export function readmeFigures() {
-  return { frame: bill(), io: cells(), polars: receipts(), stats: gain(), forecast: order() }
+  return { frame: bill(), io: cells(), polars: receipts(), quality: quality(), stats: gain(), forecast: order() }
 }
 if (import.meta.main) {
   for (const [pkg, svg] of Object.entries(readmeFigures())) {

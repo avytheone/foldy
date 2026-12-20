@@ -12,6 +12,8 @@ export function lesson(key: string) {
 
 // A guide can explain several techniques. Pick the one the program actually uses.
 const focus: Record<string, string> = {
+  "frame/ordered-window": "fill-direction",
+  "frame/filter-joins": "join-filter",
   "frame/delivery": "diff", "frame/concat": "concat", "frame/indexing": "index", "frame/quantile": "quantile",
   "stats/listening-time": "tail", "stats/weekly-interval": "bootstrap", "stats/release-profile": "pca",
   "stats/holdout": "holdout", "stats/forecast": "interval", "stats/traffic": "joint", "stats/booth-hours": "exposure",

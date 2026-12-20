@@ -5,6 +5,74 @@
 import { deepStrictEqual, ok } from "node:assert/strict"
 import { stripVTControlCharacters } from "node:util"
 
+const structured: Record<string, unknown> = {
+  "quality/catalog": {
+    before: {
+      scope: "all", missingPolicy: "nullish", rows: 5,
+      columns: {
+        sku: { known: 4, missing: 1, missingRate: 0.2, distinctKnown: 4, duplicates: 0 },
+        fee: { known: 4, missing: 1, missingRate: 0.2, distinctKnown: 3, duplicates: 1 },
+      },
+    },
+    after: {
+      scope: "all", missingPolicy: "nullish", rows: 5,
+      columns: {
+        sku: { known: 3, missing: 2, missingRate: 0.4, distinctKnown: 2, duplicates: 1 },
+        fee: { known: 5, missing: 0, missingRate: 0, distinctKnown: 3, duplicates: 2 },
+      },
+    },
+    impact: {
+      _tag: "Difference", rateUnit: "fraction", rows: 0,
+      columns: {
+        sku: { known: -1, missing: 1, missingRate: 0.2, distinctKnown: -2, duplicates: 1 },
+        fee: { known: 1, missing: -1, missingRate: -0.2, distinctKnown: 0, duplicates: 1 },
+      },
+    },
+    report: {
+      passed: false,
+      checks: [
+        { rule: "minRows", status: "pass", actual: 5, expected: 1 },
+        { rule: "required", column: "sku", status: "fail", actual: 2, expected: 0 },
+        { rule: "unique", column: "sku", status: "fail", actual: 1, expected: 0 },
+      ],
+      violations: [
+        { rule: "required", column: "sku", status: "fail", actual: 2, expected: 0 },
+        { rule: "unique", column: "sku", status: "fail", actual: 1, expected: 0 },
+      ],
+    },
+    conflictIds: [1, 2], invalidAtIds: [3], decision: "QualityRejected",
+  },
+  "quality/profile": { rows: 4, known: 3, missing: 1, missingRate: 0.25, distinctKnown: 1, duplicates: 2, passed: false },
+  "frame/filter-joins": { semi: [1, 1], anti: [2, null], unmatchedIds: [13, 14] },
+  "frame/outer-reconciliation": [
+    { sku: "R", listed: 2, counted: 1 }, { sku: "D", listed: 0, counted: null },
+    { sku: null, listed: 7, counted: null }, { sku: "O", listed: null, counted: 4 },
+    { sku: null, listed: null, counted: 8 },
+  ],
+  "quality/prices-at-sale": {
+    sample: [
+      { id: 1, cents: 1200, ageMs: 0 }, { id: 2, cents: 0, ageMs: 3600000 },
+      { id: 3, cents: 1200, ageMs: 7200000 }, { id: 4, cents: null, ageMs: null },
+      { id: 5, cents: null, ageMs: null },
+    ],
+    unpriced: 2, decision: "QualityRejected",
+  },
+  "frame/ordered-window": [
+    { id: 1, position: 1, twoBack: null, next: 4, lastKnown: null, nextKnown: 4 },
+    { id: 2, position: 2, twoBack: null, next: null, lastKnown: 4, nextKnown: 4 },
+    { id: 3, position: 3, twoBack: null, next: null, lastKnown: 4, nextKnown: 0 },
+    { id: 4, position: 4, twoBack: 4, next: 0, lastKnown: 4, nextKnown: 0 },
+    { id: 5, position: 5, twoBack: null, next: null, lastKnown: 0, nextKnown: 0 },
+    { id: 6, position: 6, twoBack: null, next: null, lastKnown: 0, nextKnown: null },
+    { id: 7, position: 1, twoBack: null, next: null, lastKnown: null, nextKnown: null },
+  ],
+  "frame/preparation": [
+    { sku: "RL-7", magnitude: 2, day: "2026-03-01", invalidAt: false },
+    { sku: "RL-7", magnitude: 0, day: "2026-03-02", invalidAt: false },
+    { sku: "ORB", magnitude: null, day: null, invalidAt: true },
+  ],
+}
+
 const results: Record<string, string[]> = {
   "frame/shelf": ["0 Relay 1 1 Orbit 2"],
   "frame/restock": ["Relay, buy: 5, cost: 6000", "records: 9, cents: 11600"],
@@ -119,6 +187,11 @@ const results: Record<string, string[]> = {
 
 const checked = new Set<string>()
 export function checkTranscript(key: string, stdout: string) {
+  if (Object.hasOwn(structured, key)) {
+    deepStrictEqual(JSON.parse(stdout), structured[key], key)
+    checked.add(key)
+    return
+  }
   const expected = results[key]
   ok(expected?.length, "Missing output expectations for " + key)
   const text = stripVTControlCharacters(stdout)
@@ -135,6 +208,6 @@ export function checkTranscript(key: string, stdout: string) {
   checked.add(key)
 }
 export function transcriptCount() {
-  deepStrictEqual([...checked].sort(), Object.keys(results).sort(), "Unused output expectations")
+  deepStrictEqual([...checked].sort(), [...Object.keys(results), ...Object.keys(structured)].sort(), "Unused output expectations")
   return checked.size
 }

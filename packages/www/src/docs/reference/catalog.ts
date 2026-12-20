@@ -1,4 +1,5 @@
 import { guides } from "../routes.ts"
+import { quality } from "./quality.ts"
 import { forecasts } from "./forecast.ts"
 import { statsAdapter } from "./stats-adapter.ts"
 import { modelApi } from "./model-api.ts"
@@ -19,6 +20,7 @@ import { combining } from "./combining.ts"
 import { rows } from "./rows.ts"
 import { aggregates } from "./aggregates.ts"
 import { expressions } from "./expressions.ts"
+import { preparation } from "./preparation.ts"
 import { combine } from "./concise.ts"
 import type { Exposure, SymbolInfo } from "./extract.ts"
 import { notes, propertyAliases } from "./properties.ts"
@@ -32,8 +34,8 @@ export const importLine = (entry: Exposure) =>
   'import ' + (entry.access === "type" || entry.access === "typeof" ? "type " : "") +
     '{ ' + entry.binding + ' } from "' + entry.module + '"'
 const contracts = combine(
-  fundamentals, queries, rows, expressions, aggregates, combining, optics, execution,
-  frameTypes, frameErrors, frameAdapter, readers, writers, parquet,
+  fundamentals, queries, rows, expressions, preparation, aggregates, combining, optics, execution,
+  frameTypes, frameErrors, frameAdapter, readers, writers, parquet, quality,
   statsCore, summaries, distributions, tests, regression, modelApi, statsAdapter, forecasts,
 )
 export const { inventory, mentions, inferences } = scanUses()

@@ -44,4 +44,6 @@ The producer sends a JSON number inside a string. The first duration becomes the
 
 A preview of one row still asks this source to decode the array. To validate independently as records arrive, pass an Effect stream to `Frame.fromStream` with a schema. If the task is to quarantine bad records while keeping good ones, decode each value into a success or rejection **before** building the accepted frame. A failing stream stops at its first error.
 
+A feed can pass every individual schema check and still repeat an identifier. After decoding, use [a quality profile](../../quality/docs/README.md) to check the batch as a whole.
+
 Read about [decoded row types](rows-and-schemas.md) or [parse a CSV file with record addresses](../../io/docs/csv.md).

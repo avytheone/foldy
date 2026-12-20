@@ -94,6 +94,27 @@ const period = field("Observations per complete seasonal cycle. An integer from 
   "Число наблюдений в полном сезонном цикле. Целое от 2 до 4 294 967 295.")
 
 const options = {
+  "Quality.Rules": {
+    minRows: field("Nonnegative safe integer. Omit to skip this check. Use 1 to reject an empty batch.",
+      "Неотрицательное целое в безопасном диапазоне. Опустите для отключения проверки. Укажите 1, чтобы запретить пустой вход."),
+    columns: field("Use only measured column names. Omit to skip column checks.",
+      "Используйте только имена измеренных столбцов. Опустите для отключения проверок столбцов."),
+  },
+  "Quality.ColumnRules": {
+    required: field("Require a known value in every row.", "Требовать известное значение в каждой строке.", false),
+    unique: field("Reject repeats among known values. Missing cells do not participate.",
+      "Отклонять повторы среди известных значений. Пропуски не участвуют.", false),
+    maxMissingRate: field("Inclusive upper bound in [0, 1]. With zero rows the status is `no-data`. Omit to skip.",
+      "Верхняя граница от 0 до 1 включительно. При нуле строк статус `no-data`. Опустите для отключения проверки."),
+  },
+  "Time.ParseOptions": {
+    onInvalid: field("Fail with a data violation on malformed text, including an empty string. Choose `null` to keep the row with a missing result. A missing input always yields null.",
+      "При испорченном тексте, включая пустую строку, разбор завершается ошибкой данных. Выберите `null`, чтобы сохранить строку с пропущенным результатом. Пропущенный вход всегда даёт null.", "fail"),
+  },
+  "Time.LocalDateOptions": {
+    timeZone: field("Required named zone such as `UTC` or `Europe/Moscow`. An unknown name makes the plan invalid.",
+      "Обязательное имя зоны, например `UTC` или `Europe/Moscow`. При неизвестном имени план недопустим."),
+  },
   "Frame.CollectOptions": { maxRows: limit },
   "Frame.PreviewOptions": {
     rows: field("Maximum prefix length, a nonnegative safe integer. Shorter inputs are returned in full.",

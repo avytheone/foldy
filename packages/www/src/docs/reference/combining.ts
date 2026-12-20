@@ -6,8 +6,8 @@ export const combining = {
   "Frame.JoinCardinality": describe("join-tables", "Frame.join Frame.DataViolation",
     "Declare the key multiplicity that a join must enforce. Choose explicitly for each join.",
     "Описывает ограничения на повторы ключей при соединении. Для каждого соединения выберите кратность явно.", {
-      notes: [t("Read the names left to right. `\"one-to-many\"` requires unique keys on the left. `\"many-to-one\"` requires them on the right. `\"one-to-one\"` checks both and `\"many-to-many\"` permits repeats on both. Rows with any missing key component do not match or count toward uniqueness.",
-        "Читайте имена слева направо. При `\"one-to-many\"` нужны уникальные ключи слева, при `\"many-to-one\"` — справа. Вариант `\"one-to-one\"` проверяет обе стороны, `\"many-to-many\"` допускает повторы на обеих. Если в ключе есть пропуск, строка не находит пару и не участвует в проверке уникальности.")],
+      notes: [t("All four join modes check the promised inputs, including unmatched keys. Read the names left to right. `\"one-to-many\"` requires unique keys on the left. `\"many-to-one\"` requires them on the right. `\"one-to-one\"` checks both and `\"many-to-many\"` permits repeats on both. Rows with any missing key component do not match or count toward uniqueness.",
+        "Все четыре режима соединения проверяют обещания по входам, включая ключи без пары. Читайте имена слева направо. При `\"one-to-many\"` нужны уникальные ключи слева, при `\"many-to-one\"` — справа. Вариант `\"one-to-one\"` проверяет обе стороны, `\"many-to-many\"` допускает повторы на обеих. Если в ключе есть пропуск, строка не находит пару и не участвует в проверке уникальности.")],
     }),
   "Frame.concat": describe("combine", "Frame.join Frame.distinct Frame.dropDuplicates",
     "Append one or more compatible frames in argument order, keeping repeated rows. Pass all frames to one call.",

@@ -48,10 +48,14 @@ Handle the tag with `Effect.catchTag` and inspect `rule`. Keep a fallback for ne
 
 | `DataViolation.rule` | What to check |
 | --- | --- |
+| `invalid-date` | Check the complete Gregorian date, including its leap day. For review, use `Time.parseDate` with `onInvalid: "null"` and keep the original text. |
+| `invalid-instant` | Check the calendar, seconds, precision and Z or explicit offset. `Time.localDate` requires integer Unix milliseconds. |
+| `local-date-range` | Applying the zone put the year outside 0001–9999. Check the incoming instant and the chosen zone. |
+| `non-text-operand` | A text operation received a non-string value. Decode and validate the input field first. |
 | `division-by-zero` | The divisor is zero. Use `Frame.ratio` if the intended result is missing, or reject the observation. |
 | `numeric-domain` | Check finite operands. `expr.log` needs a positive argument and `expr.sqrt` a nonnegative one. Guard the expression with `Frame.ifElse`. |
 | `numeric-range` | A numerical function produced a nonfinite value. Inspect magnitudes, units and especially the input to `expr.exp`. |
-| `non-numeric-operand` | Exact arithmetic received a nonnumeric operand. Decode numeric text at input. |
+| `non-numeric-operand` | Exact arithmetic or `Num.abs` received a nonnumeric operand. Decode numeric text at input. |
 | `non-finite-arithmetic-input` | An infinite value or NaN entered exact arithmetic. Check that the input schema requires finite numbers. |
 | `incompatible-scalar-types` | A rational value cannot be ordered against a nonnumeric one. Convert both to the same numerical domain. |
 | `unordered-arithmetic-input` | An exact comparison encountered NaN. Validate before applying the predicate. |
@@ -111,6 +115,12 @@ For `WriteError` check the stage in `operation`. A cleanup error can occur after
 | `WriteError.write` | Check the staged file sink, available space and quota. A row encoding failure has its own `RecordError`. |
 | `WriteError.publish` | Check directory permissions and support for hard links in create mode or rename in replace mode. A name already taken in create mode gives `Frame.TargetExists`. |
 | `WriteError.cleanup` | Verify the destination first. The writer may have committed the file before failing to remove the temporary directory. |
+
+## Acceptance rules
+
+| Error | What to check |
+| --- | --- |
+| `QualityRejected` | Inspect `report.violations` for each measured value and limit. [Review the rules](../../quality/docs/README.md) and the input before writing. Only `Quality.enforce` turns a failed report into this error. |
 
 ## Statistics and forecasting
 

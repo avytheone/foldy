@@ -7,6 +7,7 @@ const categories = [
   ["rows", "Order and select rows", "Порядок и отбор строк", "Frame.orderBy Frame.limit Frame.slice Frame.takeAt Frame.indexBy Frame.distinct Frame.dropDuplicates Frame.window"],
   ["combine", "Combine and reshape", "Соединение и изменение формы", "Frame.join Frame.concat Frame.diff Frame.pivot Frame.unpivot"],
   ["expressions", "Expressions", "Выражения", "Frame.literal Frame.ifElse Frame.ratio Frame.withArithmetic expr.*"],
+  ["prepare", "Text, magnitude and dates", "Текст, модуль и даты", "Text Text.* Num Num.* Time Time.*"],
   ["aggregates", "Groups and series", "Группы и серии", "Frame.groupBy Frame.summarize Frame.count Frame.countWhere Frame.nUnique Frame.share Frame.sum Frame.mean Frame.variance Frame.stdDev Frame.covariance Frame.correlation Frame.min Frame.max Frame.weightedMean Frame.series Frame.quantile"],
   ["field", "Field optics", "Оптики полей", "Frame.field field.* selection.*"],
   ["execute", "Execution and snapshots", "Выполнение и снимки", "Frame.explain Frame.check Frame.collect Frame.preview Frame.stream Frame.run Frame.write Frame.fileTarget Frame.materialize Frame.withMaterialized Frame.local Frame.Executor Frame.Executor.*"],
@@ -15,13 +16,14 @@ const categories = [
   ["parquet", "Parquet", "Parquet", "Parquet Parquet.*"],
   ["samples", "Samples and estimates", "Выборки и оценки", "Stats Stats.describe Stats.empirical Stats.fitDistribution Stats.histogram Stats.bootstrapMean Stats.correlation Stats.correlationMatrix Stats.covarianceMatrix Stats.autocorrelation"],
   ["tests", "Hypothesis tests", "Проверка гипотез", "Stats.tTest Stats.pairedTTest Stats.independentTTest Stats.binomialTest Stats.chiSquareTest Stats.fisherExact Stats.mannWhitney Stats.wilcoxon Stats.anova Stats.kruskalWallis Stats.jarqueBera Stats.kolmogorovSmirnov Stats.adjustPValues"],
+  ["quality", "Data quality", "Качество данных", "Quality Quality.profile Quality.assess Quality.diff Quality.enforce"],
   ["models", "Models and diagnostics", "Модели и диагностика", "Stats.Ols Stats.Glm Stats.Pca Stats.fit Stats.ols Stats.glm Stats.olsInfluence Stats.contrast Stats.wald Stats.estimate Stats.predict Stats.pca Stats.project"],
   ["distribution", "Probability distributions", "Распределения вероятностей", "Distribution Distribution.* law.*"],
   ["forecast", "Time series", "Временные ряды", "Forecast Forecast.*"],
 ] as const
 
 export const moduleId = (name: string) => name.slice("@foldy/".length).replaceAll("/", "-")
-const order = ["frame", "frame/selection", "io", "io/files", "io/node", "polars", "stats", "forecast", "frame/adapter", "stats/adapter"]
+const order = ["frame", "frame/selection", "io", "io/files", "io/node", "polars", "quality", "stats", "forecast", "frame/adapter", "stats/adapter"]
 export const modules = order.map(id => {
   const name = "@foldy/" + id
   const slug = moduleId(name)

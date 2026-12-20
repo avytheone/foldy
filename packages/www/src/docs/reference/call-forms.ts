@@ -11,7 +11,7 @@ const paired = new Set([
     "independentTTest binomialTest chiSquareTest fisherExact mannWhitney wilcoxon anova kruskalWallis " +
     "jarqueBera kolmogorovSmirnov autocorrelation adjustPValues fit ols olsInfluence glm predict bootstrapMean " +
     "pca project").split(" ").map(key => "Stats." + key),
-  "Forecast.fit", "Forecast.backtest",
+  "Quality.profile", "Forecast.fit", "Forecast.backtest",
 ])
 
 // Rewrite only the demonstrated call in a standalone example. Keeping the rest

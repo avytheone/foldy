@@ -21,6 +21,7 @@ For a bug report, include a small input, the query, expected and actual output, 
 - `frame` owns query construction, the executor contract and in-memory execution. Building or checking a plan should never open a file or run a source. Preserve the row, error and service types in both direct and piped calls.
 - `io` handles record codecs, Parquet declarations and file publication. Keep platform services behind `@foldy/io/node`. Scope file access to a subscription. Test malformed data, early termination and interruption.
 - `polars` implements a native executor. Compare supported queries with the local engine and fail explicitly on unsupported operations.
+- `quality` measures named columns through public Frame aggregates. Keep acceptance rules pure and make rejection explicit. Test the number of source reads.
 - `stats` owns statistical methods. Include a small calculation a reader can verify by hand.
 - `forecast` fits regular time series and evaluates future horizons. Test the order of the time keys and check that future observations cannot change earlier fits.
 - For a public API change, update the English and Russian guides, the runnable examples and [the website](packages/www/README.md).
@@ -35,7 +36,7 @@ bun run docs:check
 bun run docs:verify
 ```
 
-`check:examples` compares the two languages and type-checks the TypeScript snippets. It runs the README and guide snippets, every slider setting on the homepage, the API examples in each supported call form and the programs from all five libraries. Structured results must match the expected JSON. For terminal tables it checks the values discussed in the text. The Polars tests and examples require the native binary for your platform.
+`check:examples` compares the two languages and type-checks the TypeScript snippets. It runs the README and guide snippets, every slider setting on the homepage, the API examples in each supported call form and the programs from all six libraries. Structured results must match the expected JSON. For terminal tables it checks the values discussed in the text. The Polars tests and examples require the native binary for your platform.
 
 `docs:verify` builds the site and checks its HTML, Markdown, links, search results and API contracts. Include the [reference entry and example](packages/www/AUTHORING.md#reference-and-search) with any new symbol. Run `bun run docs:coverage` to see which examples, tests and lessons use it.
 
@@ -51,7 +52,7 @@ The [forecast generator](packages/forecast/test/reference.py) produces [separate
 
 All Foldy libraries share one version. We use `0.0.*` for local builds. The first npm release will be `0.1.0`.
 
-[Changesets](https://changesets.dev/guide/fixed-packages) treats `frame`, `io`, `polars`, `stats` and `forecast` as [one fixed group](.changeset/config.json). A change in one library bumps all five together. The workspace root and website keep their own versions. Use `workspace:*` for dependencies between libraries. The local build writes exact versions into the archives.
+[Changesets](https://changesets.dev/guide/fixed-packages) treats `frame`, `io`, `polars`, `quality`, `stats` and `forecast` as [one fixed group](.changeset/config.json). A change in one library bumps all six together. The workspace root and website keep their own versions. Use `workspace:*` for dependencies between libraries. The local build writes exact versions into the archives.
 
 For regular pull requests, leave the versions alone. Changesets looks for edits to each library’s `src/` and `package.json` when suggesting packages. Documentation changes need no changeset. `bun run test` includes `bun run check:versions`, which tests both version steps in a temporary workspace.
 
@@ -63,13 +64,13 @@ bun run changeset status
 bun run release:version
 ```
 
-Choose the library you changed and describe the change in English. Review the plan before running the last command. It consumes the pending changesets, updates all five manifests and refreshes `bun.lock`. It does not generate changelogs, commit, tag or publish.
+Choose the library you changed and describe the change in English. Review the plan before running the last command. It consumes the pending changesets, updates all six manifests and refreshes `bun.lock`. It does not generate changelogs, commit, tag or publish.
 
 Reserve `--minor` for the first npm release. From any `0.0.*` build it selects `0.1.0` for the group. The libraries stay private during local development. Publishing requires a separate step using the compiled archives.
 
 ## Try a local package build
 
-`bun run pack:local` uses the npm CLI to create five ESM archives with TypeScript declarations in `dist/npm/`. Before packaging, it checks that applications can export model classes and emit their own declarations against the compiled libraries using Node resolution. The archives keep `private: true` and can be installed from disk. No registry upload is involved.
+`bun run pack:local` uses the npm CLI to create six ESM archives with TypeScript declarations in `dist/npm/`. Before packaging, it checks that applications can export model classes and emit their own declarations against the compiled libraries using Node resolution. The archives keep `private: true` and can be installed from disk. No registry upload is involved.
 
 In a **separate** test project, point `FOLDY` at your checkout. Install only the packages you need, including local dependencies.
 
@@ -79,4 +80,4 @@ VERSION=$(node -p 'require(process.argv[1]).version' "$FOLDY/packages/frame/pack
 npm install effect@4.2.1 "$FOLDY/dist/npm/foldy-frame-$VERSION.tgz" "$FOLDY/dist/npm/foldy-io-$VERSION.tgz"
 ```
 
-When testing Polars, include the `frame`, `io` and `polars` archives in the same install. The `stats` archive needs `frame`. For `forecast`, include both `frame` and `stats`.
+When testing Polars, include the `frame`, `io` and `polars` archives in the same install. The `quality` and `stats` archives each need `frame`. For `forecast`, include both `frame` and `stats`.

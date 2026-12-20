@@ -2,11 +2,20 @@ import { Frame } from "@foldy/frame"
 import { expressionNode, type ScalarNode } from "@foldy/frame/adapter"
 import pl from "nodejs-polars"
 import { groupScalar, nodeOf, predicate, scalar } from "./expressions.ts"
+import { orderedWindow } from "./window.ts"
 import { addName, canBeNaN, checkPhysicalTypes, invalid, unsupported, type Apply, type Checks, type MakeExpr, type Operation, type PhysicalType, type PhysicalTypes, type Scalar, type Shape } from "./shared.ts"
 
 type Projection = ReadonlyArray<readonly [string, { readonly [expressionNode]: ScalarNode }]>
 const MAX_ROWS = 0xffff_ffff // LazyDataFrame.limit passes the length to native slice as a u32.
 const noPhysicalTypes: PhysicalTypes = new Map()
+
+// JavaScript compares UTF-16 code units. Supplementary characters therefore
+// sort before U+E000..U+FFFF. Give the two ranges ordered, disjoint prefixes
+// only in the native sort expression. This also escapes the prefixes themselves.
+function stringSortKey(expr: pl.Expr): pl.Expr {
+  return expr.str.replaceAll("([\uE000-\uFFFF])", "\uE001$1")
+    .str.replaceAll("([\u{10000}-\u{10FFFF}])", "\uE000$1")
+}
 
 function project(
   columns: Projection, input: Shape, names: Set<string>, operation: string,
@@ -97,7 +106,10 @@ export function prepare(operation: Operation, input: Shape): { readonly apply: A
             const floats = canBeNaN(key, types)
             if (!key.row && !floats) continue
             const expr = key.make(types)
-            if (key.row) sorts.push(expr)
+            if (key.row) {
+              const text = key.kind === "string" || types.get(key.make) === "String"
+              sorts.push(text ? stringSortKey(expr) : expr)
+            }
             if (floats) {
               const next = expr.isNan()
               unordered = unordered === undefined ? next : unordered.or(next)
@@ -146,6 +158,17 @@ export function prepare(operation: Operation, input: Shape): { readonly apply: A
         names: input.names,
       }
     }
-    case "Window": return unsupported("frame.window")
+    case "Window": {
+      if (operation.orderBy === null) return unsupported("frame.window with whole-partition")
+      const order = prepare({ _tag: "OrderBy", keys: operation.orderBy }, input)
+      const window = orderedWindow(operation, input, order.apply)
+      // Compile ordinary scalar operations around the window leaves against
+      // their computed columns, with the original input fields still visible.
+      const output = prepare({ _tag: "Derive", columns: operation.columns }, window.shape)
+      return {
+        names: output.names,
+        apply: async frame => (await output.apply(await window.apply(frame))).select([...output.names]),
+      }
+    }
   }
 }

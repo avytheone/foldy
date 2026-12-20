@@ -11,9 +11,22 @@ Choosing an operation? Look at one row. A [filter](start.md) decides whether to 
 | [`@foldy/frame`](#frame-inputs) | [Queries](#rows-columns-and-expressions), [aggregates](#groups-and-series), [joins](#combine-and-reshape) and [execution](#execute-and-inspect) |
 | [`@foldy/io`](#csv-and-json-lines) | CSV, JSON Lines, byte streams, [Parquet declarations](#parquet) and [file services](#file-services) |
 | [`@foldy/polars`](#polars-executor) | Executor layers for native Parquet queries and writes |
+| [`@foldy/quality`](#profiles-and-acceptance-rules) | Column profiles, acceptance rules and rejection |
 | [`@foldy/stats`](../../stats/docs/stats-api.md) | [Model classes](#model-classes), [distributions](../../stats/docs/stats-api.md#distribution-constructors), [tests](../../stats/docs/stats-api.md#tests-and-intervals) and [diagnostics](../../stats/docs/stats-api.md#diagnostics-and-principal-components) |
 | [`@foldy/forecast`](../../forecast/docs/forecast-api.md) | [Time series](../../forecast/docs/README.md), [smoothing](../../forecast/docs/smoothing.md), [ARIMA](../../forecast/docs/arima.md) and [backtesting](../../forecast/docs/backtesting.md) |
 | [`effect/reactivity`](#reactive-queries) | Connect queries and predictions to Effect Atom |
+
+## Profiles and acceptance rules
+
+[Measure a batch](../../quality/docs/README.md) · [profile.ts](../../quality/examples/profile.ts)
+
+| Operation | Result |
+| --- | --- |
+| `Quality.profile` | Run one summary over explicit scalar fields. Use `Quality.profile(rows, "sku")` or `rows.pipe(Quality.profile("sku"))`. |
+| `Quality.assess` | Evaluate row count, required values, uniqueness and maximum missing rates. Collect every violation. |
+| `Quality.diff` | Compare matching profiles. Subtract the earlier counts and fractions from the later ones. |
+| `Quality.enforce` | Succeed with `void` or fail with `QualityRejected` using the existing report. |
+| `QualityRejected` | Typed error carrying the rejected `report`. |
 
 ## Model classes
 
@@ -143,6 +156,20 @@ Use `import { Frame } from "@foldy/frame"` for queries, expressions, aggregates 
 | `Frame.ratio` | `numerator, denominator` | Divide, returning `null` on zero denominator or missing input. |
 | `Frame.withArithmetic` | `{ mode: "exact-rational", inputs: "binary64-exact" }` | Use exact rational arithmetic on finite binary64 inputs locally. |
 
+### Prepare values
+
+Import `Text`, `Num` and `Time` from `@foldy/frame`. [Parse and check timestamps](expressions.md) · [preparation.ts](../examples/preparation.ts)
+
+| Function | Input | Result |
+| --- | --- | --- |
+| `Text.trim` | `value` | Strip outer whitespace. A blank becomes `""`. |
+| `Text.upper` | `value` | Unicode uppercase. |
+| `Text.lower` | `value` | Unicode lowercase. |
+| `Num.abs` | `value` | Absolute value, preserving exact fractions locally. |
+| `Time.parseDate` | `text, options?` | Gregorian `YYYY-MM-DD` string. |
+| `Time.parseInstant` | `text, options?` | Whole Unix milliseconds from an offset timestamp. |
+| `Time.localDate` | `instant, { timeZone }` | Calendar day in a named zone. |
+
 ### Field optics
 
 [Choose rows or change prices](optics.md) · [optics.ts](../examples/optics.ts)
@@ -207,7 +234,7 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 | `Frame.groupBy` | `$ => ({ key: $.id })` | A `Frame.Grouped` query awaiting a summary. |
 | `Frame.Grouped` | `A, K, E, R` | The row type `A` and grouping keys `K`. Call `Frame.summarize` before reading the result. |
 | `Frame.summarize` | `build` | One row per group or one global row. Use aggregates such as `Frame.sum` and `Frame.count`. |
-| `Frame.window` | `{ partitionBy, derive, … }` | Use `lag` with `orderBy` or `max` with `frame: "whole-partition"`. [window.ts](../examples/window.ts) |
+| `Frame.window` | `{ partitionBy, derive, … }` | With `orderBy` use `lag`, `lead`, `rowNumber`, `forwardFill` or `backwardFill`. For `max` use `frame: "whole-partition"`. [Offsets and gaps](../examples/ordered-window.ts) · [Neighbors](../examples/window.ts) |
 | `Frame.count` | `()` | All rows, including missing values. |
 | `Frame.countWhere` | `predicate` | Number of true results. |
 | `Frame.nUnique` | `value, { includeNull? }?` | Distinct scalars. Optionally count missing values as one category. |
@@ -234,7 +261,7 @@ Here `expr` is a column such as `$.price` or a computed expression. [Arithmetic 
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `Frame.join` | `right, { on, how, cardinality }` | `"inner"` or `"left"` join with explicit `Frame.JoinCardinality`. |
+| `Frame.join` | `right, { on, how, cardinality }` | `inner` and `left` return pairs. `semi` and `anti` keep left rows with and without a match. All require `Frame.JoinCardinality`. |
 | `Frame.JoinCardinality` | — | Allowed key multiplicities are `"one-to-one"`, `"many-to-one"`, `"one-to-many"` and `"many-to-many"`. |
 | `Frame.concat` | `first, ...others` | Append frames in argument order. Pass all frames directly. |
 | `Frame.diff` | `after, { key, compare }` | `Frame.DiffRow` values for added, removed and changed records. |

@@ -1,4 +1,5 @@
 import { Frame } from "@foldy/frame"
+import type { Plan } from "@foldy/frame/adapter"
 import pl from "nodejs-polars"
 import { unsupported } from "./shared.ts"
 
@@ -56,34 +57,44 @@ export async function dropDuplicatesFrame(
   return frame.unique(keys, keep, true)
 }
 
+type JoinOptions = Extract<Plan<never, never>, { _tag: "Join" }>["options"]
+
 export async function joinFrames(
   left: pl.LazyDataFrame, right: pl.LazyDataFrame, leftNames: ReadonlySet<string>, rightNames: ReadonlySet<string>,
-  keys: ReadonlyArray<string>, how: "inner" | "left", cardinality: "one-to-one" | "one-to-many" | "many-to-one" | "many-to-many",
+  { on: keys, how, cardinality }: JoinOptions,
 ): Promise<pl.LazyDataFrame> {
+  const filter = how === "semi" || how === "anti"
+  if (filter) right = right.select([...keys])
   // Resolve both physical schemas before a downstream projection or limit can hide an unsafe column.
   const [leftSchema, rightSchema] = await Promise.all([
     left.limit(0).collect().then(data => data.schema), right.limit(0).collect().then(data => data.schema),
   ])
   for (const [names, schema] of [[leftNames, leftSchema], [rightNames, rightSchema]] as const) {
-    for (const name of names) {
+    for (const name of filter ? keys : names) {
       if (!primitiveType.test(String(schema[name]))) unsupported("frame.join on unsupported physical columns")
     }
   }
-  for (const name of keys) {
+  const leftKeys = [...keys]
+  for (const [i, name] of keys.entries()) {
     const leftType = leftSchema[name]!, rightType = rightSchema[name]!
     const a = String(leftType), b = String(rightType)
     if (a === b) continue
-    // JS number keys compare by value regardless of their Polars physical width.
-    if (a === "DataType(Null)") {
-      left = left.withColumns(pl.col(name).cast(rightType).alias(name))
-    } else if (b === "DataType(Null)") {
+    if (b === "DataType(Null)") {
       right = right.withColumns(pl.col(name).cast(leftType).alias(name))
-    } else if (numberType.test(a) && numberType.test(b)) {
-      left = left.withColumns(pl.col(name).cast(pl.Float64).alias(name))
-      right = right.withColumns(pl.col(name).cast(pl.Float64).alias(name))
-    } else {
-      unsupported(`frame.join key ${JSON.stringify(name)} with different physical types`)
+      continue
     }
+    // JS number keys compare by value regardless of their Polars physical width.
+    // In a filtering join cast a private key, preserving the original left column on disk.
+    const target = a === "DataType(Null)" ? rightType : numberType.test(a) && numberType.test(b)
+      ? pl.Float64 : unsupported(`frame.join key ${JSON.stringify(name)} with different physical types`)
+    let alias = name
+    if (filter) {
+      alias = "__frame_join_key"
+      while (leftNames.has(alias) || leftKeys.includes(alias)) alias += "_"
+      leftKeys[i] = alias
+    }
+    left = left.withColumns(pl.col(name).cast(target).alias(alias))
+    if (a !== "DataType(Null)") right = right.withColumns(pl.col(name).cast(target).alias(name))
   }
   // Null keys are neither matches nor duplicates. Validate BEFORE the join, regardless of later limit/preview/write.
   const complete = (frame: pl.LazyDataFrame) => frame.filter(keys.map(name => pl.col(name).isNotNull()).reduce((a, b) => a.and(b)))
@@ -100,6 +111,11 @@ export async function joinFrames(
   }
   if (leftUnique && await duplicate(left)) {
     throw new Frame.DataViolation({ rule: "duplicate-join-key", message: `Frame.join ${cardinality} requires unique keys on the left input` })
+  }
+  if (filter) {
+    return left.join(right, {
+      leftOn: leftKeys, rightOn: [...keys], how, nullsEqual: false, maintainOrder: "left", allowParallel: false,
+    }).select([...leftNames])
   }
   const result = left.join(right, {
     on: [...keys], how, coalesce: true, nullsEqual: false, maintainOrder: "left_right", allowParallel: false,

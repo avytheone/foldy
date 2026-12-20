@@ -11,7 +11,7 @@ export function articleLink(source: string, href: string) {
   if (!page || /^(?:[\w+.-]+:|\/|#)/.test(href)) return
   const [path = "", fragment] = href.split("#", 2)
   const target = posix.join(posix.dirname(source), path)
-  const example = /^(frame|polars|io|stats|forecast)\/examples\/([\w-]+)\.ts$/.exec(target)
+  const example = /^(frame|polars|io|quality|stats|forecast)\/examples\/([\w-]+)\.ts$/.exec(target)
   const next = articleSources.get(target)
   const destination: { path: string; lang: Language } | undefined = example
     ? { lang: page.lang, path: examplePath(example[1]!, example[2]!) } : next

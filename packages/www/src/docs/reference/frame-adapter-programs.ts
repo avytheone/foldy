@@ -77,6 +77,10 @@ console.log(JSON.stringify(options.keep))`, "first"),
 }
 validateMoment(spec)
 console.log(JSON.stringify(spec.ddof))`, 1),
+  adapter("validateWindowNode", "validateWindowNode, type ScalarNode", `const owner = Symbol()
+const node: ScalarNode = { _tag: "Window", operator: "rowNumber", owner }
+validateWindowNode(node, owner)
+console.log(JSON.stringify(node.operator))`, "rowNumber"),
   adapter("validateJoin", "validateJoin",
     `const columns = validateJoin(
   { on: ["id"], how: "left", cardinality: "many-to-one" },

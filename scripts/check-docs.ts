@@ -204,7 +204,7 @@ for (const { module, name, access, binding, aliases, path, source, line, kind, s
   check(mentions.get(current.example)?.has(name), name + " is not used in example " + current.example)
   const code = entry.program.code
   const alternate = name === current.example && entry.program.alternate
-  const supportsBoth = entry.kind === "function" && [ "Frame", "Forecast", "Stats" ].some(n => name.startsWith(n + ".")) &&
+  const supportsBoth = entry.kind === "function" && [ "Frame", "Forecast", "Quality", "Stats" ].some(n => name.startsWith(n + ".")) &&
     !!entry.contract.forms?.match(/\bpipe\(/) && !["Frame.Filter", "Frame.indexBy"].includes(name)
   check(!!alternate === supportsBoth, name + " unpaired call forms")
   for (const lang of languages) {
@@ -278,6 +278,14 @@ function searchChecks(lang: Language) {
     "как прочитать csv": "csv", "how do I read a CSV file?": "csv",
     "два CSV": "csv-report", "CSV join": "csv-report",
     "ошибка схемы": "troubleshooting#RecordError.schema", "пустой файл csv": "csv", "empty string": "csv",
+    "data quality": "quality", "контроль качества": "quality", "качество данных": "quality",
+    "Quality.profile": "reference/quality/Quality.profile", "Text.trim": "reference/frame/Text.trim",
+    "full outer join": "outer-reconciliation", "полное соединение": "outer-reconciliation",
+    "as-of join": "prices-at-sale", "цена на момент продажи": "prices-at-sale",
+    "w.forwardFill": "reference/frame/adapter/LagWindow#member-forwardFill",
+    "w.backwardFill": "reference/frame/adapter/LagWindow#member-backwardFill",
+    "w.lead": "reference/frame/adapter/LagWindow#member-lead",
+    "w.rowNumber": "reference/frame/adapter/LagWindow#member-rowNumber",
     "точность прогноза": "evaluate-forecast", serialize: "fit-and-save",
     "деление на ноль": "troubleshooting#division-by-zero", "join duplicates": "troubleshooting#duplicate-join-key",
     "test normality": "reference/stats/Stats.jarqueBera", "sort nulls": "reference/frame/Frame.orderBy",
@@ -297,6 +305,7 @@ function searchChecks(lang: Language) {
     deepStrictEqual(matches, ["Coefficient.pValue", "LagDiagnostic.pValue"], lang + " nullable fields")
   }
   for (const [term, target] of Object.entries({
+    "semi join": "Frame.join", "anti join": "Frame.join", "без пары": "Frame.join",
     merge: "Frame.join", "left join": "Frame.join", "фильтрация": "Frame.where", "frame.collect()": "Frame.collect",
     "moving average": "Forecast.MovingAverage", "скользящее среднее": "Forecast.MovingAverage",
     SMA: "Forecast.MovingAverage", "окно обучения": "BacktestOptions",
@@ -329,6 +338,7 @@ deepStrictEqual(en?.diagnostics, ru?.diagnostics, "Diagnostic translations")
 const tags = (text: string) => Array.from(text.matchAll(/"([\w-]+)"/g), m => m[1]!)
 const expectedCodes = [
   ...Object.values(byName.get("Frame.Failure")!.types).filter(name => name !== "Frame.DataViolation"),
+  byName.get("QualityRejected")!.name,
   ...tags(byName.get("StatsErrorReason")!.declaration).map(reason => "StatsError." + reason),
 ]
 for (const name of ["RecordError", "SourceError", "WriteError"]) {

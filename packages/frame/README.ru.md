@@ -46,6 +46,8 @@ console.log(JSON.stringify(lines))
 
 **Неизвестная цена остаётся неизвестной.** TypeScript выводит тип `total: number | null`. Для проверки уникальности добавьте в `prices` вторую строку с Orbit. При выполнении [`Frame.join`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.join/) вернёт ошибку `DataViolation` с правилом `duplicate-join-key`. [Проверить все три прайса](https://avytheone.github.io/foldy/ru/docs/examples/frame/join/).
 
+Для [подготовки значений](https://avytheone.github.io/foldy/ru/docs/expressions/) есть `Text.trim`, `Text.upper`, `Text.lower` и `Num.abs`. [Пример с метками времени](https://avytheone.github.io/foldy/ru/docs/examples/frame/preparation/) сохраняет исходный текст и определяет московский день для каждого момента.
+
 ## Выберите способ получить результат
 
 | Что нужно | Операция |
@@ -55,7 +57,7 @@ console.log(JSON.stringify(lines))
 | Читать строки по мере готовности | [`Frame.stream`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.stream/). Сортировка всё равно может потребовать весь вход. |
 | Построить два отчёта за одно чтение | [`Frame.withMaterialized`](https://avytheone.github.io/foldy/ru/docs/reference/frame/Frame.withMaterialized/) даёт обоим отчётам общий снимок на время вызова. |
 
-[Группировка](https://avytheone.github.io/foldy/ru/docs/group-report/) · [Оконные функции](https://avytheone.github.io/foldy/ru/docs/window/) · [Оптика полей](https://avytheone.github.io/foldy/ru/docs/optics/) · [Реактивные отчёты](https://avytheone.github.io/foldy/ru/docs/reactivity/) · [Свои исполнители](https://avytheone.github.io/foldy/ru/docs/adapters/)
+[Группировка](https://avytheone.github.io/foldy/ru/docs/group-report/) · [Смещения, номера строк и заполнение пропусков](https://avytheone.github.io/foldy/ru/docs/window/) · [Оптика полей](https://avytheone.github.io/foldy/ru/docs/optics/) · [Реактивные отчёты](https://avytheone.github.io/foldy/ru/docs/reactivity/) · [Свои исполнители](https://avytheone.github.io/foldy/ru/docs/adapters/)
 
 ## Запуск из исходников
 
@@ -63,10 +65,13 @@ console.log(JSON.stringify(lines))
 
 [Клонируйте репозиторий](https://avytheone.github.io/foldy/ru/docs/start/) и выполните в его корне `bun install --frozen-lockfile`. Сохраните там же пример как `main.ts` и запустите `bun main.ts`.
 
-Отдельная программа из репозитория сравнит варианты прайса.
+Сравните прайсы и проверьте, [у каких продаж есть пара](https://avytheone.github.io/foldy/ru/docs/join-tables/). Режимы `semi` и `anti` сохраняют поля и порядок левого входа. Затем [сверьте обе стороны](https://avytheone.github.io/foldy/ru/docs/outer-reconciliation/) и [заполните пропуски в окне](https://avytheone.github.io/foldy/ru/docs/window/).
 
 ```sh
 bun packages/frame/examples/join.ts
+bun packages/frame/examples/filter-joins.ts
+bun packages/frame/examples/outer-reconciliation.ts
+bun packages/frame/examples/ordered-window.ts
 ```
 
 [Foldy](https://github.com/avytheone/foldy) · [MIT](https://github.com/avytheone/foldy/blob/main/LICENSE)

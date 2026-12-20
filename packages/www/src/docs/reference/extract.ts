@@ -60,7 +60,7 @@ function typeExports(file: ts.SourceFile, checker: ts.TypeChecker) {
   return types
 }
 
-const containers = new Set(["Frame", "Selection", "Polars", "Source", "Destination", "NodeFiles",
+const containers = new Set(["Frame", "Text", "Num", "Time", "Quality", "Selection", "Polars", "Source", "Destination", "NodeFiles",
   "Parquet", "Stats", "Distribution", "Forecast"])
 const instanceGroups: Record<string, [string, string, string]> = {
   "Frame.Expr": ["expr", "Frame", "*"],
@@ -81,7 +81,7 @@ const clean = (text: string) => text.replace(/import\("[^"]+"\)\./g, "").replace
 const declarationOf = (s: ts.Symbol) => s.declarations?.find(d => ts.isInterfaceDeclaration(d) || ts.isTypeAliasDeclaration(d))
 const referencePath = (module: string, name: string) => "docs/reference/" + module.slice("@foldy/".length) + "/" +
   (["Stats.Ols", "Stats.Glm", "Stats.Pca"].includes(name) ? name + "-model"
-    : ["Frame.Field", "Frame.Series", "RowExpressionScope"].includes(name) ? name + "-type" : name)
+    : ["Frame.Field", "Frame.Series", "Quality.Profile", "RowExpressionScope"].includes(name) ? name + "-type" : name)
 
 // The optional consumer files include virtual documentation samples. Reuse
 // the same checker so imported aliases and inferred receivers resolve to
@@ -239,8 +239,8 @@ export function extractSymbols(consumers?: Consumers): SymbolInfo[] {
       const container = containers.has(name)
       const bindingInfo = { module: entry.module, name, binding, access }
       record(symbol, bindingInfo, entry.pkg, container)
-      if (container && name === "Frame") {
-        for (const member of checker.getExportsOfModule(target)) add(member, "Frame." + member.name, "Frame")
+      if (container && target.declarations?.some(ts.isSourceFile)) {
+        for (const member of checker.getExportsOfModule(target)) add(member, name + "." + member.name, binding)
       } else if (container) {
         for (const member of valueOf(target).getProperties()) add(member, name + "." + member.name, binding)
         if (target.flags & ts.SymbolFlags.Namespace) {

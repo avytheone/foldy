@@ -23,8 +23,8 @@ const en = lang === "en"
     </div>
     <details class="capacity">
       <summary>{en ? "What stays in memory?" : "Что остаётся в памяти?"}</summary>
-      <p>{en ? <>A filter can process one row at a time. Sorting can buffer the whole input, even with <code>Frame.stream</code>. Training keeps the selected observations in memory. Filter early, select only the columns you need and <a href={url(lang, "docs/large-inputs")}>set limits on the right step</a>.</>
-        : <>Фильтр может читать по одной строке. Для сортировки может понадобиться весь вход даже с <code>Frame.stream</code>. При обучении выборка хранится в памяти. Заранее отберите нужные строки и столбцы, затем <a href={url(lang, "docs/large-inputs")}>задайте лимит на подходящем шаге</a>.</>}</p>
+      <p>{en ? <>A filter can process one row at a time. Sorting can buffer the whole input, even with <code>Frame.stream</code>. A profile tracks distinct values in each selected column. Training keeps the selected observations in memory. Filter early, select only the columns you need and <a href={url(lang, "docs/large-inputs")}>set limits on the right step</a>.</>
+        : <>Фильтр может читать по одной строке. Для сортировки может понадобиться весь вход даже с <code>Frame.stream</code>. При построении профиля хранятся разные значения каждого выбранного столбца. При обучении выборка хранится в памяти. Заранее отберите нужные строки и столбцы, затем <a href={url(lang, "docs/large-inputs")}>задайте лимит на подходящем шаге</a>.</>}</p>
     </details>
   </section>
   <section id="run">

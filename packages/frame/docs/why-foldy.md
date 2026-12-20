@@ -57,6 +57,7 @@ The compiler can catch a misspelled `$.delay`. It cannot check tomorrow’s file
 | Typed rows or a stream | `@foldy/frame` and `effect` | Build and run [a query](thinking-in-frames.md) locally. |
 | Files or bytes | `@foldy/io` | Declare a [source](../../io/docs/csv.md) or [destination](../../io/docs/destinations.md). Local paths need file services. |
 | A Parquet query to run natively | `@foldy/polars` | Supply [a different executor](../../polars/docs/README.md) for a supported plan. Check its limits before moving a query. |
+| Missing or repeating keys in a batch | `@foldy/quality` | [Compare two profiles](../../quality/docs/README.md) and make an acceptance decision. |
 | A sample, experiment or set of predictors | `@foldy/stats` | Estimate, test or [fit a model](../../stats/docs/statistical-models.md) on selected columns. |
 | Measurements at regular intervals | `@foldy/forecast` | Fit one series and [evaluate predictions](../../forecast/docs/evaluate-forecast.md) at historical cutoffs. |
 

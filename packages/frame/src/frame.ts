@@ -4,7 +4,7 @@ import { type Expr, type ExprPhase, type ExprValue, type Fields, ifElse, makeExp
 import type { Field, FieldInput, FieldList, FieldRef, FieldSelection, FieldUpdate, FixedFields } from "./field.ts"
 import type { Frame } from "./index.ts"
 import { explainPlan } from "./internal/explain.ts"
-import { expressionNode, type Literal, type Ordered, type WindowNode } from "./internal/expression.ts"
+import { expressionNode, type Literal, type Ordered } from "./internal/expression.ts"
 import { type Merge, type NonEmpty, snapshotNames } from "./internal/options.ts"
 import type { Address, ArithmeticOptions, DropDuplicatesOptions, Float64Extension, Float64Projection, IndexAtom, Operation, Plan, ScopedColumns } from "./internal/plan.ts"
 import { type AnyFrame, type PlanOrTransform, planKey, Query, type Snapshot } from "./internal/query.ts"
@@ -286,8 +286,20 @@ export const orderBy: {
     keys: snapshotSortKeys(build($)),
   })))
 
+type Filled<A> = A extends null | undefined ? null : A
+
+/** Operations available in the ordered branch of Frame.window. */
 export interface LagWindow {
-  lag<A>(value: Expr<A>): Expr<A | null>
+  /** Read an earlier row. The offset defaults to one and counts missing cells. */
+  lag<A>(value: Expr<A>, offset?: number): Expr<A | null>
+  /** Read a later row. The offset defaults to one and counts missing cells. */
+  lead<A>(value: Expr<A>, offset?: number): Expr<A | null>
+  /** Keep known cells and use the nearest earlier known value for missing ones. */
+  forwardFill<A>(value: Expr<A>): Expr<Filled<A>>
+  /** Keep known cells and use the nearest later known value for missing ones. */
+  backwardFill<A>(value: Expr<A>): Expr<Filled<A>>
+  /** One-based position in this partition, including rows with missing values. */
+  rowNumber(): Expr<number>
 }
 
 export interface WholePartitionWindow {
@@ -304,32 +316,38 @@ type WholePartition<A extends object, P> = Partition<A> & {
   readonly derive: (fields: Fields<A>, window: WholePartitionWindow) => P
 }
 
-type OrderedLag<A extends object, P> = Partition<A> & {
+type OrderedWindow<A extends object, P> = Partition<A> & {
   readonly frame?: never
   readonly orderBy: (fields: Fields<A>) => NonEmpty<SortKey>
   readonly derive: (fields: Fields<A>, window: LagWindow) => P
 }
 
-/** Add columns from ordered `lag` or whole-partition `max` without collapsing the rows. */
+/** Use ordered neighbors, fill missing values, number rows or repeat a partition maximum in the original row order. */
 export const window: {
-  /** Read a value from the preceding row in the same ordered partition. */
-  <A extends object, const P extends Projection>(options: OrderedLag<A, P>): Transform<A, Merge<A, Values<P>>>
+  /** Work within each ordered partition. Equal sort keys retain input order. */
+  <A extends object, const P extends Projection>(options: OrderedWindow<A, P>): Transform<A, Merge<A, Values<P>>>
   /** Add a partition-wide value to each of its rows. */
   <A extends object, const P extends Projection>(options: WholePartition<A, P>): Transform<A, Merge<A, Values<P>>>
-  <A extends object, E, R, const P extends Projection>(self: Frame<A, E, R>, options: OrderedLag<A, P>): Frame<Merge<A, Values<P>>, E, R>
+  <A extends object, E, R, const P extends Projection>(self: Frame<A, E, R>, options: OrderedWindow<A, P>): Frame<Merge<A, Values<P>>, E, R>
   <A extends object, E, R, const P extends Projection>(self: Frame<A, E, R>, options: WholePartition<A, P>): Frame<Merge<A, Values<P>>, E, R>
 } = dual(2, <A extends object, E, R>(
-  self: Frame<A, E, R>, options: WholePartition<A, Projection> | OrderedLag<A, Projection>,
+  self: Frame<A, E, R>, options: WholePartition<A, Projection> | OrderedWindow<A, Projection>,
 ) => transform(self, $ => {
   const owner = Symbol()
   const partitionBy = [...options.partitionBy($)]
   const ordered = options.frame !== "whole-partition"
   const orderBy = ordered ? snapshotSortKeys(options.orderBy($)) : null
-  const compute = <V>(operator: WindowNode["operator"], value: Expr<V>): Expr<V | null> =>
-    makeExpr({ _tag: "Window", owner, operator, value: value[expressionNode] })
   const columns = Object.entries(ordered
-    ? options.derive($, { lag: value => compute("lag", value) })
-    : options.derive($, { max: value => compute("max", value) }))
+    ? options.derive($, {
+        lag: (value, offset = 1) => makeExpr({ _tag: "Window", owner, operator: "lag", value: value[expressionNode], offset }),
+        lead: (value, offset = 1) => makeExpr({ _tag: "Window", owner, operator: "lead", value: value[expressionNode], offset }),
+        forwardFill: value => makeExpr({ _tag: "Window", owner, operator: "forwardFill", value: value[expressionNode] }),
+        backwardFill: value => makeExpr({ _tag: "Window", owner, operator: "backwardFill", value: value[expressionNode] }),
+        rowNumber: () => makeExpr({ _tag: "Window", owner, operator: "rowNumber" }),
+      })
+    : options.derive($, {
+        max: value => makeExpr({ _tag: "Window", owner, operator: "max", value: value[expressionNode] }),
+      }))
   return { _tag: "Window", owner, partitionBy, orderBy, columns }
 }))
 

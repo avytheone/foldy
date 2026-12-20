@@ -2,9 +2,13 @@ import { describe, expect, layer, test } from "@effect/vitest"
 import { Context, Effect, Option, Schema, SchemaIssue } from "effect"
 import { Frame } from "@foldy/frame"
 
-test("the package exposes a single flat Frame API", async () => {
-  expect(Object.keys(await import("@foldy/frame"))).toEqual(["Frame"])
-  for (const name of ["Rows", "Columns", "Index", "Agg", "Expr", "Series", "Target", "Sink"]) {
+test("the package keeps table operations flat and scalar families separate", async () => {
+  const api = await import("@foldy/frame")
+  expect(Object.keys(api).sort()).toEqual(["Frame", "Num", "Text", "Time"])
+  expect(Object.keys(api.Num)).toEqual(["abs"])
+  expect(Object.keys(api.Text).sort()).toEqual(["lower", "trim", "upper"])
+  expect(Object.keys(api.Time).sort()).toEqual(["localDate", "parseDate", "parseInstant"])
+  for (const name of ["Rows", "Columns", "Index", "Agg", "Expr", "Series", "Target", "Sink", "Num", "Text", "Time"]) {
     expect(Frame).not.toHaveProperty(name)
   }
 })

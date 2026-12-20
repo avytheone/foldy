@@ -67,6 +67,50 @@ console.log(JSON.stringify(rows.map(r => [r.fraction, r.logSize?.toFixed(2) ?? n
 
 Локальный исполнитель вычисляет только выбранную ветвь `Frame.ifElse`. Ложное или неизвестное условие выбирает последний аргумент. У логических `.and` и `.or` могут вычисляться оба операнда. Защита вида `$.total.gt(0).and($.total.log().gt(1))` всё равно может привести к `DataViolation` с правилом `numeric-domain`. У [Polars](../../../polars/docs/ru/README.md) свои ограничения на выражения.
 
+## В какой день попало измерение?
+
+Прибор передаёт время в UTC. В отчёте нужны измерения за московские сутки. Сохраним исходный текст, чтобы отличить невозможную дату от пропущенного измерения.
+
+<!-- idea:local-day -->
+
+```ts
+import { Effect } from "effect"
+import { Frame, Num, Text, Time } from "@foldy/frame"
+
+const readings = Frame.fromRows([
+  { code: " a ", change: -1, at: "2026-03-01T21:00:00Z" },
+  { code: " ", change: null, at: "2026-02-30T12:00:00Z" },
+  { code: null, change: 0, at: null },
+])
+const plan = readings.pipe(
+  Frame.derive($ => ({ instant: Time.parseInstant($.at, { onInvalid: "null" }) })),
+  Frame.select($ => ({
+    code: Text.upper(Text.trim($.code)),
+    size: Num.abs($.change),
+    day: Time.localDate($.instant, { timeZone: "Europe/Moscow" }),
+    invalid: $.at.isNotNull().and($.instant.isNull()),
+  })),
+)
+console.log(JSON.stringify(await Effect.runPromise(Frame.collect(plan).pipe(Effect.provide(Frame.local)))))
+```
+
+```json
+[
+  { "code": "A", "size": 1, "day": "2026-03-02", "invalid": false },
+  { "code": "", "size": null, "day": null, "invalid": true },
+  { "code": null, "size": 0, "day": null, "invalid": false }
+]
+```
+
+1 марта в 21:00 UTC в Москве наступает полночь 2 марта. Сравните [две поправки с разницей в минуту](../../examples/preparation.ts). По времени без смещения определить этот день нельзя.
+
+- `Time.parseDate` читает григорианскую дату `YYYY-MM-DD` с годом от 0001 до 9999. Результат — маркированная строка `Time.CalendarDate`. У календарной даты нет часового пояса.
+- Для `Time.parseInstant` нужны такая же дата, `T`, `HH:mm:ss`, при необходимости точка и от одной до трёх цифр, затем `Z` или `±HH:mm`. Часы от 00 до 23, минуты и секунды от 00 до 59. `Time.Instant` — маркированное число целых миллисекунд Unix. Лишние знаки дробной части считаются ошибкой.
+- По умолчанию испорченное значение, в том числе `""`, при локальном выполнении даёт `DataViolation` с кодом `invalid-date` или `invalid-instant`. В мягком режиме из примера результат равен null. Пропущенный вход всегда даёт null. 30 февраля не переносится на март.
+- `Time.localDate` требует имени часового пояса. При неизвестной зоне проверка даёт `InvalidPlan` до чтения данных. Если смещение вывело местный год за пределы 0001–9999, возникает `local-date-range`. Часовой пояс компьютера на расчёт не влияет.
+
+`Text.trim` удаляет по краям пробельные символы по правилам ECMAScript. `Text.upper` и `Text.lower` меняют регистр Unicode без привязки к языку. Из одних пробелов получается `""`. Если в приложении это пропуск, во втором шаге используйте `Frame.ifElse($.code.eq(""), null, $.code)`. В [точном режиме](arithmetic.md) `Num.abs` сохраняет точность промежуточных дробей. Все эти выражения сохраняют фазу. В [руководстве по Polars](../../../polars/docs/ru/README.md) перечислены поддержанные операции и описана дополнительная проверка даты.
+
 ## Учитывайте фазу
 
 Обычный столбец относится к фазе `"row"`. Вызов `Frame.mean($.delay)` сводит несколько наблюдений к одному выражению `Frame.Expr<number | null, "group">`. Его можно сочетать с другими агрегатами в `Frame.summarize`. Чтобы сохранить исходные строки и добавить к каждой сведения о соседях, используйте [окно](window.md). Фаза в типе защищает от случайного смешения разных единиц наблюдения.

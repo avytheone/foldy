@@ -39,18 +39,25 @@ const plan = data.pipe(
 )`, [{ rows: 2, known: 0, mean: null }]),
 
   localRows("Frame.window", `const readings = Frame.fromRows([
-  { day: 2, x: 5 }, { day: 1, x: 7 },
+  { day: 2, x: null }, { day: 3, x: 0 }, { day: 1, x: 7 },
 ])
 const lagged = readings.pipe(Frame.window({
   partitionBy: () => [],
   orderBy: $ => [$.day.asc()],
-  derive: ($, w) => ({ prior: w.lag($.x) }),
+  derive: ($, w) => ({
+    n: w.rowNumber(), prior: w.lag($.x), next: w.lead($.x, 2),
+    past: w.forwardFill($.x), future: w.backwardFill($.x),
+  }),
 }))
 const plan = lagged.pipe(Frame.window({
   partitionBy: () => [],
   frame: "whole-partition",
   derive: ($, w) => ({ peak: w.max($.x) }),
-}))`, [{ day: 2, x: 5, prior: 7, peak: 7 }, { day: 1, x: 7, prior: null, peak: 7 }]),
+}))`, [
+    { day: 2, x: null, n: 2, prior: 7, next: null, past: 7, future: 0, peak: 7 },
+    { day: 3, x: 0, n: 3, prior: null, next: null, past: 0, future: 0, peak: 7 },
+    { day: 1, x: 7, n: 1, prior: null, next: 0, past: 7, future: 7, peak: 7 },
+  ]),
 
   example("Frame.stream Frame.fromStream", `import { Effect, Stream } from "effect"
 import { Frame } from "@foldy/frame"

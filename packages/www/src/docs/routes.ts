@@ -40,7 +40,7 @@ export const sections = {
   examples: { en: "Examples", ru: "Примеры", path: "docs/examples" },
 } as const
 export type Section = keyof typeof sections
-export const libraries = ["frame", "io", "polars", "stats", "forecast"] as const
+export const libraries = ["frame", "io", "polars", "quality", "stats", "forecast"] as const
 export type Library = typeof libraries[number]
 
 export const parts = {
@@ -109,6 +109,7 @@ export const guides = [
 
   article("prepare", "transform-rows"),
   article("prepare", "group-report"),
+  article("prepare", "quality", "quality"),
   article("prepare", "join-tables"),
   article("prepare", "csv-report", "io"),
   article("prepare", "compare-snapshots"),
@@ -134,6 +135,9 @@ export const guides = [
   lesson("orders", "queries"),
   lesson("orders", "optics"),
   lesson("orders", "combine"),
+  lesson("orders", "catalog-quality", "quality"),
+  lesson("orders", "outer-reconciliation"),
+  lesson("orders", "prices-at-sale", "quality"),
   lesson("orders", "arithmetic"),
   lesson("closing", "aggregation"),
   lesson("closing", "window"),

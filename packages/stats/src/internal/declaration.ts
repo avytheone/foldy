@@ -101,6 +101,7 @@ export function fingerprint(
       case "Literal": return ["literal", node.value]
       case "IsIn": return ["in", visit(node.value, allowed), node.values]
       case "Unary": return [node.operator, visit(node.value, allowed)]
+      case "Time": return [node.operator, visit(node.value, allowed), node.operator === "localDate" ? node.timeZone : node.onInvalid]
       case "Binary": return [node.operator, visit(node.left, allowed), visit(node.right, allowed)]
       case "IfElse": return ["if", visit(node.when, allowed), visit(node.then, allowed), visit(node.otherwise, allowed)]
       default: return fail("InvalidArgument", "Only row expressions are supported in models")

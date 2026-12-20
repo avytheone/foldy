@@ -213,8 +213,8 @@ function homepage(lang: Language) {
     link(en ? "Run a shift" : "Прогноз на смену", doc("examples/stats/what-if")) + " · " +
       link(en ? "Save a model" : "Сохранить модель", doc("fit-and-save")),
     section(en ? "Choose a package" : "Что подключить"),
-    en ? "Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffer the whole input. Training keeps the selected observations in memory."
-      : "Для массивов и потоков хватит `@foldy/frame` и `effect`. Для сортировки может понадобиться весь вход. При обучении выборка хранится в памяти.",
+    en ? "Start with `@foldy/frame` and `effect` for arrays and streams. Sorting can buffer the whole input. A profile tracks distinct values in each selected column. Training keeps the selected observations in memory."
+      : "Для массивов и потоков хватит `@foldy/frame` и `effect`. Для сортировки может понадобиться весь вход. При построении профиля хранятся разные значения каждого выбранного столбца. При обучении выборка хранится в памяти.",
     link(en ? "Set limits" : "Как задать лимиты", doc("large-inputs")) + " · " +
       link(en ? "Compare with pandas, Polars and SQL" : "Сравнить с pandas, Polars и SQL", doc("other-dataframes")),
     list(packages.map(p => item(inline(project.scope + "/" + p.pkg), doc(p.guide), p.intro[lang]) +

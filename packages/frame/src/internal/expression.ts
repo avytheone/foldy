@@ -13,6 +13,7 @@ export type FieldNode = {
 export type BinaryOperator = "eq" | "gt" | "gte" | "lt" | "lte" | "and" | "or"
   | "add" | "sub" | "mul" | "div" | "ratio" | "fillNull"
 export type UnaryOperator = "isNull" | "isNotNull" | "toFloat64" | "asString" | "exp" | "log" | "sqrt"
+  | "trim" | "upper" | "lower" | "abs"
 
 export type QuantileMethod = "nearestRank" | "linear"
 export interface QuantileSpec {
@@ -42,14 +43,16 @@ export type AggregateNode = { readonly _tag: "Aggregate" } & (
   | ({ readonly operator: "histogram"; readonly value: ScalarNode } & HistogramOptions)
 )
 
-export interface WindowNode {
-  readonly _tag: "Window"
-  readonly owner: symbol
-  readonly operator: "lag" | "max"
-  readonly value: ScalarNode
-}
+export type WindowNode = { readonly _tag: "Window"; readonly owner: symbol } & (
+  | { readonly operator: "lag" | "lead"; readonly value: ScalarNode; readonly offset: number }
+  | { readonly operator: "forwardFill" | "backwardFill"; readonly value: ScalarNode }
+  | { readonly operator: "rowNumber" }
+  | { readonly operator: "max"; readonly value: ScalarNode }
+)
 
 export type ScalarNode = FieldNode | AggregateNode | WindowNode
+  | { readonly _tag: "Time"; readonly operator: "parseDate" | "parseInstant"; readonly onInvalid: "fail" | "null"; readonly value: ScalarNode }
+  | { readonly _tag: "Time"; readonly operator: "localDate"; readonly timeZone: string; readonly value: ScalarNode }
   | { readonly _tag: "Literal"; readonly value: Literal }
   | { readonly _tag: "IsIn"; readonly value: ScalarNode; readonly values: ReadonlyArray<Exclude<Literal, null>> }
   | {

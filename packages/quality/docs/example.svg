@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="248" viewBox="0 0 720 186" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-weight="600" letter-spacing="-1">
+<rect width="720" height="186" fill="#faf9f5"/>
+<text x="32" y="38" text-anchor="start" fill="#545266" font-size="22">sku</text>
+<text x="252" y="38" text-anchor="start" fill="#545266" font-size="22">known</text>
+<text x="462" y="38" text-anchor="start" fill="#545266" font-size="22">missing</text>
+<path d="M32 54H688" fill="none" stroke="#d9d9e3" stroke-width="2"/>
+<text x="32" y="101" text-anchor="start" fill="#203ddd" font-size="25">A</text>
+<text x="71" y="101" text-anchor="start" fill="#bd3217" font-size="25">A</text>
+<text x="110" y="101" text-anchor="start" fill="#bd3217" font-size="25">A</text>
+<text x="149" y="101" text-anchor="start" fill="#545266" font-size="25">null</text>
+<text x="252" y="101" text-anchor="start" fill="#17171e" font-size="25">3</text>
+<text x="462" y="101" text-anchor="start" fill="#bd3217" font-size="25">1</text>
+<path d="M32 118H688" fill="none" stroke="#d9d9e3" stroke-width="2"/>
+<text x="32" y="158" text-anchor="start" fill="#545266" font-size="21">duplicates</text>
+<text x="174" y="158" text-anchor="start" fill="#17171e" font-size="25">=</text>
+<text x="212" y="158" text-anchor="start" fill="#17171e" font-size="25">3</text>
+<text x="241" y="158" text-anchor="start" fill="#545266" font-size="21">known</text>
+<text x="320" y="158" text-anchor="start" fill="#17171e" font-size="25">−</text>
+<text x="361" y="158" text-anchor="start" fill="#203ddd" font-size="25">1</text>
+<text x="390" y="158" text-anchor="start" fill="#545266" font-size="21">distinctKnown</text>
+<text x="589" y="158" text-anchor="start" fill="#17171e" font-size="25">=</text>
+<text x="629" y="158" text-anchor="start" fill="#bd3217" font-size="30">2</text>
+</svg>
